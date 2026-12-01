@@ -19,7 +19,7 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
 }) {
   const [dismissed, setDismissed] = useState<string>()
   if (!rpeOn(settings)) return null
-  const s = loadSuggestion(exercise, targetRpe(settings.block, at), settings.unit, usedWeights(exercise.exerciseId, finishedSessions(getData())))
+  const s = loadSuggestion(exercise, targetRpe(settings.block, at), settings.unit, usedWeights(exercise.exerciseId, finishedSessions(getData())), settings.barKg)
   if (!s || dismissed === s.setId) return null
   const down = s.to < s.from
   const n = s.apply.length

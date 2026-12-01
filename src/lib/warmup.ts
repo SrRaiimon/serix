@@ -1,5 +1,5 @@
 import { fromKg, increment, toKg, type Unit } from './format'
-import { dumbbellSeries, equipmentOf } from './progression'
+import { dumbbellSeries, equipmentOf } from './weightLadder'
 import type { SessionExercise } from './store'
 import { trackingOf } from './tracking'
 

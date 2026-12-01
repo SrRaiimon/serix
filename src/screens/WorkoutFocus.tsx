@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
 import { clock, fromKg, increment, toKg, weight, type Unit } from '../lib/format'
 import { t } from '../lib/i18n'
-import { type Session, type SetEntry } from '../lib/store'
+import { getData, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession } from '../lib/workout'
@@ -32,7 +32,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
     return (
       <div className="workout-pre">
         {!hidden && !session.readiness && <button className="chip" onClick={() => setOpen(true)}><HeartPulse size={15} aria-hidden="true" /> {t('¿Cómo estás hoy?', 'How do you feel today?')}</button>}
-        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         <button className="chip" onClick={warmup} aria-label={t('Movilidad 5 min: activación antes de empezar', 'Mobility 5 min: activation before you start')}><Flame size={15} aria-hidden="true" /> {t('Movilidad 5 min', 'Mobility 5 min')}</button>
       </div>
     )
@@ -63,7 +63,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
         <div className="small" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span>{t('Día flojo: entrenar ayuda, pero mejor sin forzar. Baja un poco el peso o haz una serie menos.', 'Rough day: training still helps, but do not push it. Lower the weight a little or do one set less.')}</span>
           {lightened ? <span className="muted">{t('Hecho: un 10 % menos de peso en todo lo de hoy.', 'Done: 10% less weight on everything today.')}</span>
-            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         </div>
       )}
       {level === 'high' && <span className="small" style={{ color: 'var(--green-text)' }}>{t('Buen día para ir a por una marca.', 'A good day to go for a personal best.')}</span>}

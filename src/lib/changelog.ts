@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.62',
+    items: [
+      ['Todo lo que propone la app (progresión, descarga, «Bajar un 10 %» por molestia o cansancio, ajuste por esfuerzo, drop set, ayuda de las asistidas y el TM del 5/3/1) sale ahora de un mismo sitio y siempre es un peso que existe: mancuernas por sus pesos reales, kettlebells de la lista, barra sin bajar de tu barra de Ajustes.', 'Everything the app suggests (progression, deload, «Go 10% lighter» for discomfort or tiredness, effort adjustment, drop set, assisted help and the 5/3/1 TM) now comes from one single place and is always a weight that exists: dumbbells by their real weights, kettlebells from the list, barbell never below your bar in Settings.'],
+      ['Poleas y máquinas suben y bajan con el paso de Ajustes (2,5 kg / 5 lb por defecto), el mismo de los botones: antes subían de 1 en 1 y bajaban de 0,5 en 0,5. Si tus pilas son más finas, baja el paso en Ajustes.', 'Cables and machines go up and down by the step in Settings (2.5 kg / 5 lb by default), the same as the buttons: before they went up by 1 and down by 0.5. If your stacks are finer, lower the step in Settings.'],
+    ],
+  },
+  {
     version: '0.1.61',
     items: [
       ['Entrenador: el cardio y los saltos ya no se proponen como «una serie más» para un grupo (no cuentan en su volumen y el consejo volvía cada semana). Logros: un ejercicio en dos bloques del mismo entreno cuenta un solo récord, y el 1RM estimado no pasa de 12 repeticiones.', 'Coach: cardio and jumps are no longer suggested as «one more set» for a muscle group (they do not count toward its volume and the tip came back every week). Achievements: an exercise in two blocks of the same workout counts as a single record, and the estimated 1RM stops at 12 reps.'],
