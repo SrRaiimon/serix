@@ -254,7 +254,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const image = images[format]
 
   return (
-    <Sheet title="" onClose={onClose}
+    <Sheet title="" label={t('Resumen del entreno', 'Workout summary')} onClose={onClose}
       left={<button className="icon-btn" onClick={() => share(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard')))} aria-label={t('Compartir', 'Share')}><Share2 size={18} /></button>}
       right={<button className="nav-btn bold" onClick={onClose}>{t('Listo', 'Done')}</button>}>
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>

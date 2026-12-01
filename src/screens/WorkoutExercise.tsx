@@ -11,7 +11,7 @@ import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repe
 import { t } from '../lib/i18n'
 import { muscleLabel } from '../lib/labels'
 import { stallOffered } from '../lib/exerciseHints'
-import { easier, harder } from '../lib/weightLadder'
+import { easier, harder, loadOf } from '../lib/weightLadder'
 import { progressionHint, STALL_SESSIONS, type Stall } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type AutoProgress, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { startRest, stopRest } from '../lib/timer'
@@ -94,6 +94,8 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const [noteOpen, setNoteOpen] = useState(false)
   const [painOpen, setPainOpen] = useState(false)
   const data = useData()
+  // Lo que la escalera de pesos necesita de este ejercicio, igual para la lista, los botones, el drop set y las bajadas.
+  const ladder = useMemo(() => loadOf(exercise, unit, data.settings.barKg, finishedSessions(data)), [exercise, unit, data])
   const { exerciseNotes, settings } = data
   const previousDiscomfort = useMemo(() => lastDiscomfort(data.sessions, exercise.exerciseId, sessionId),
     [data.sessions, exercise.exerciseId, sessionId])
@@ -179,7 +181,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const lastWorking = [...exercise.sets].reverse().find((s) => !s.warmup && s.weight > 0)
   const addDropSet = () => edit((e) => {
     // Un 20 % más fácil, a un peso que existe (con mancuernas, la de al lado; en una asistida, más ayuda).
-    const kg = easier(lastWorking!.weight, { exerciseId: exercise.exerciseId, muscle: exercise.muscle, unit, assisted: exercise.assisted, barKg: data.settings.barKg }, 0.2)
+    const kg = easier(lastWorking!.weight, ladder, 0.2)
     e.sets.push({ id: crypto.randomUUID(), weight: kg, reps: lastWorking!.reps, done: false, warmup: false, kind: 'drop' })
   })
   const prevMain = previous.filter((p) => p.kind !== 'drop')
@@ -190,7 +192,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
     fresh: !previous.length, bodyweight, barbell, needsWeight: needsWeight && !exercise.assisted, tracking, unit, lastMax,
     repsPlaceholder: hasTarget ? target : '0', defaultReps: exercise.auto?.kind === 'wave' ? 0 : exercise.repsMin,
     timePlaceholder: clock(targetSeconds), targetSeconds, tempo: exercise.tempo,
-    load: { exerciseId: exercise.exerciseId, muscle: exercise.muscle, unit, assisted: exercise.assisted, barKg: data.settings.barKg, used: previous.map((p) => p.weight) },
+    load: ladder,
   }
 
   return (
@@ -234,7 +236,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       {!hasZoneHistory && !exercise.discomfort && painBefore && exercise.pain === undefined && !exercise.sets.some((x) => x.done) && (
         <PainWarning last={painBefore} assisted={exercise.assisted} onAlternatives={() => setReplacing(true)}
           onLighter={() => edit((e) => {
-            for (const x of e.sets) if (!x.done && x.weight > 0) x.weight = easier(x.weight, { exerciseId: e.exerciseId, muscle: e.muscle, unit, assisted: e.assisted, barKg: data.settings.barKg })
+            for (const x of e.sets) if (!x.done && x.weight > 0) x.weight = easier(x.weight, ladder)
           })} />
       )}
       {exercise.pain !== undefined && (
@@ -245,7 +247,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         {previousDiscomfort.discomfort.side && <span className="small muted">{discomfortSide(previousDiscomfort.discomfort.side)}</span>}
         <div className="discomfort-actions">
           <button className="btn small secondary" disabled={lighterEpisode === previousDiscomfort.discomfort.at || !exercise.sets.some((s) => !s.done && s.weight > 0)} onClick={() => {
-            edit((e) => lightenDiscomfort(e, unit, data.settings.barKg))
+            edit((e) => lightenDiscomfort(e, ladder))
             setLighterEpisode(previousDiscomfort.discomfort.at)
           }}>{exercise.assisted ? t('Aumentar ayuda un 10 %', 'Increase assistance by 10%') : t('Bajar un 10 %', 'Go 10% lighter')}</button>
           <button className="btn small secondary" onClick={() => setReplacing(true)}>{t('Cambiar de ejercicio', 'Change exercise')}</button>
@@ -262,7 +264,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         <span className="small row" style={{ color: 'var(--green-text)', gap: 6, alignItems: 'flex-start' }}>
           <ArrowUpRight size={16} style={{ flexShrink: 0 }} />
           {hint === 'reps' ? t('La última vez llegaste al máximo de repeticiones.', 'Last time you reached the top of the rep range.') : t('La última vez te sobró margen (RPE 7 o menos).', 'Last time you had reps to spare (RPE 7 or less).')}
-          {' '}{t('Prueba con', 'Try')} {weight(harder(Math.max(...previous.map((p) => p.weight)), { exerciseId: exercise.exerciseId, muscle: exercise.muscle, unit, used: previous.map((p) => p.weight) }), unit)}.
+          {' '}{t('Prueba con', 'Try')} {weight(harder(Math.max(...previous.map((p) => p.weight)), ladder), unit)}.
         </span>
       )}
 
@@ -557,7 +559,7 @@ function AutoNote({ auto, unit, repsMax }: { auto: AutoProgress; unit: Unit; rep
       ? (auto.reason === 'rpe'
         ? t('Lo completaste, pero al límite (RPE 9,5-10): mismo peso hasta que salga con algo de margen.', 'You completed it, but at your limit (RPE 9.5-10): same weight until it feels easier.')
         // Con la cifra de este ejercicio: la frase genérica salía igual debajo de cada ejercicio.
-        : repsMax ? t(`Para subir de peso: ${repsMax} repeticiones en todas las series.`, `To move up in weight: ${repsMax} reps on every set.`)
+        : repsMax ? t(`Para subir de peso: ${auto.reps ?? repsMax} repeticiones en todas las series.`, `To move up in weight: ${auto.reps ?? repsMax} reps on every set.`)
           : t('Mismo peso hasta completar todas las reps.', 'Same weight until you complete every rep.'))
       : auto.kind === 'percent'
         ? t(`${Math.round(auto.pct * 100)} % de tu máximo estimado (${weight(auto.max, unit)}).`, `${Math.round(auto.pct * 100)}% of your estimated max (${weight(auto.max, unit)}).`)

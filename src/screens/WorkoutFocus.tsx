@@ -1,10 +1,10 @@
 import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
-import { clock, weight, type Unit } from '../lib/format'
-import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
+import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
+import { loadOf, stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
-import { getData, type Session, type SetEntry } from '../lib/store'
+import { finishedSessions, getData, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession } from '../lib/workout'
@@ -33,7 +33,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
     return (
       <div className="workout-pre">
         {!hidden && !session.readiness && <button className="chip" onClick={() => setOpen(true)}><HeartPulse size={15} aria-hidden="true" /> {t('¿Cómo estás hoy?', 'How do you feel today?')}</button>}
-        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()))); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         <button className="chip" onClick={warmup} aria-label={t('Movilidad 5 min: activación antes de empezar', 'Mobility 5 min: activation before you start')}><Flame size={15} aria-hidden="true" /> {t('Movilidad 5 min', 'Mobility 5 min')}</button>
       </div>
     )
@@ -64,7 +64,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
         <div className="small" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span>{t('Día flojo: entrenar ayuda, pero mejor sin forzar. Baja un poco el peso o haz una serie menos.', 'Rough day: training still helps, but do not push it. Lower the weight a little or do one set less.')}</span>
           {lightened ? <span className="muted">{t('Hecho: un 10 % menos de peso en todo lo de hoy.', 'Done: 10% less weight on everything today.')}</span>
-            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()))); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         </div>
       )}
       {level === 'high' && <span className="small" style={{ color: 'var(--green-text)' }}>{t('Buen día para ir a por una marca.', 'A good day to go for a personal best.')}</span>}
@@ -89,30 +89,39 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
     if (x) Object.assign(x, patch)
   })
   const resting = timer.endAt && timer.endAt > now
+  // Al abrir, el foco al nombre del ejercicio (antes se quedaba en el título del entreno, tapado), y Escape cierra.
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { heading.current?.focus() }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
   // Los botones − y + van por la escalera de pesos, como en la lista de series.
-  const load: LoadInfo = { exerciseId: exercise?.exerciseId ?? '', muscle: exercise?.muscle, unit, assisted: exercise?.assisted, barKg: getData().settings.barKg, used: exercise?.sets.map((x) => x.weight) ?? [] }
+  const jump = (to: number) => Math.round(Math.abs(fromKg(to, unit) - fromKg(set?.weight ?? 0, unit)) * 100) / 100
+  const load: LoadInfo = loadOf(exercise ?? { exerciseId: '' }, unit, getData().settings.barKg, finishedSessions(getData()))
   if (!exercise || !set) {
     return (
-      <Overlay>
+      <>
         <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
           <h2>{t('¡Todo hecho!', 'All done!')}</h2>
           <p className="muted">{t('Cierra el modo foco y pulsa «Terminar» para guardar el entreno.', 'Close focus mode and tap "Finish" to save the workout.')}</p>
           <button className="btn primary focus-done" onClick={onClose}>{t('Cerrar', 'Close')}</button>
         </div>
-      </Overlay>
+      </>
     )
   }
   const working = exercise.sets.filter((x) => !x.warmup && x.kind !== 'drop')
   const number = set.warmup ? undefined : working.findIndex((x) => x.id === set.id) + 1
   const timed = trackingOf(exercise) !== 'weight_reps'
   return (
-    <Overlay>
+    <>
       <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
         <div className="row between">
           <span className="small muted">{session.name}</span>
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
-        <h2 className="focus-name">{exercise.name}</h2>
+        <h2 className="focus-name" tabIndex={-1} ref={heading}>{exercise.name}</h2>
         <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
         {resting ? (
           <div className="focus-rest">
@@ -125,13 +134,20 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
         ) : (
           <div className="focus-fields">
             {[
-              { label: exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit, value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0', minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }) },
-              { label: 'reps', value: String(set.reps || 0), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), plus: () => edit({ reps: set.reps + 1 }) },
+              {
+                label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit,
+                value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0',
+                // Como en la lista: el botón dice cuánto sube o baja (con mancuernas, +2 kg; con kettlebell, +4 kg).
+                minusLabel: t(`Bajar ${editable(jump(stepDown(set.weight, load)))} ${unit}`, `Remove ${editable(jump(stepDown(set.weight, load)))} ${unit}`),
+                plusLabel: t(`Subir ${editable(jump(stepUp(set.weight, load)))} ${unit}`, `Add ${editable(jump(stepUp(set.weight, load)))} ${unit}`),
+                minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }),
+              },
+              { label: 'reps', value: String(set.reps || 0), minusLabel: t('Una repetición menos', 'One rep less'), plusLabel: t('Una repetición más', 'One more rep'), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), plus: () => edit({ reps: set.reps + 1 }) },
             ].map((f) => (
               <div key={f.label} className="focus-field">
-                <button className="focus-step" onClick={f.minus} aria-label={t(`Menos ${f.label}`, `Less ${f.label}`)}>−</button>
+                <button className="focus-step" onClick={f.minus} aria-label={f.minusLabel}>−</button>
                 <span className="focus-value"><strong>{f.value}</strong><small>{f.label}</small></span>
-                <button className="focus-step" onClick={f.plus} aria-label={t(`Más ${f.label}`, `More ${f.label}`)}>+</button>
+                <button className="focus-step" onClick={f.plus} aria-label={f.plusLabel}>+</button>
               </div>
             ))}
           </div>
@@ -143,7 +159,7 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
           </button>
         )}
       </div>
-    </Overlay>
+    </>
   )
 }
 
@@ -154,7 +170,7 @@ export function RestBar() {
   // no vibra desde una web).
   if (!timer.endAt && timer.finishedAt && now - timer.finishedAt < 5000) {
     return (
-      <Overlay>
+      <>
         {timer.big ? (
           <button className="rest-full rest-full-done" onClick={() => { dismissRestDone(); setRestBig(true) }}>
             <Timer size={64} />
@@ -169,7 +185,7 @@ export function RestBar() {
             </div>
           </button>
         )}
-      </Overlay>
+      </>
     )
   }
   if (!timer.endAt) return null
@@ -177,7 +193,7 @@ export function RestBar() {
   const progress = timer.total > 0 ? remaining / (timer.total / 1000) : 0
   if (timer.big) return <RestFullScreen remaining={remaining} progress={progress} />
   return (
-    <Overlay>
+    <>
     <div className="rest-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45 }}>
       <span className="rest-line" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <div style={{ maxWidth: 528, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -190,7 +206,7 @@ export function RestBar() {
         <button className="btn small primary" onClick={stopRest} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
       </div>
     </div>
-    </Overlay>
+    </>
   )
 }
 

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { loadSuggestion, PAIN_WARN, targetRpe } from '../lib/autoreg'
 import { day, weight } from '../lib/format'
 import { t } from '../lib/i18n'
-import { usedWeights } from '../lib/progression'
+import { loadOf } from '../lib/weightLadder'
 import { finishedSessions, getData, rpeOn, type SessionExercise, type Settings } from '../lib/store'
 import { Chip, Sheet } from './ui'
 
@@ -19,7 +19,7 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
 }) {
   const [dismissed, setDismissed] = useState<string>()
   if (!rpeOn(settings)) return null
-  const s = loadSuggestion(exercise, targetRpe(settings.block, at), settings.unit, usedWeights(exercise.exerciseId, finishedSessions(getData())), settings.barKg)
+  const s = loadSuggestion(exercise, targetRpe(settings.block, at), loadOf(exercise, settings.unit, settings.barKg, finishedSessions(getData())))
   if (!s || dismissed === s.setId) return null
   const down = s.to < s.from
   const n = s.apply.length

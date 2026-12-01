@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { NavBar } from '../components/ui'
 import { addsLoad, liftText } from '../lib/bodyweight'
 import { day, duration, editable, fromKg, int, shortDay, tons, weight } from '../lib/format'
-import { locale, t } from '../lib/i18n'
+import { locale, plural, t } from '../lib/i18n'
 import { dayGoalOptions, dayStatus, dayTotals, goalsForDay } from '../lib/nutrition'
 import { periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
 import { finishedSessions, useData } from '../lib/store'
@@ -43,6 +43,8 @@ export function ReportScreen() {
     return { sessions, stats, beaten, weights, lastMeasure, food: { days: totals.length, kcal: avg('kcal'), p: avg('p'), met }, streak: streakWeeks(all.filter((s) => s.start < to), Math.min(to - 1, Date.now())) }
   }, [data, from, to])
 
+  // «1 día» / «2 días» (antes «1 días apuntados»).
+  const foodDays = plural(r.food.days, ['día', 'días'], ['day', 'days'])
   const w0 = r.weights[0]?.weight
   const w1 = r.weights.at(-1)?.weight
   return (
@@ -122,7 +124,7 @@ export function ReportScreen() {
             <section>
               <h2>{t('Comida', 'Food')}</h2>
               <p>
-                {t(`${r.food.days} días apuntados · media de ${int(r.food.kcal)} kcal y ${int(r.food.p)} g de proteína.`, `${r.food.days} days logged · average ${int(r.food.kcal)} kcal and ${int(r.food.p)} g of protein.`)}
+                {t(`${foodDays} con comida apuntada · media de ${int(r.food.kcal)} kcal y ${int(r.food.p)} g de proteína.`, `${foodDays} with food logged · average ${int(r.food.kcal)} kcal and ${int(r.food.p)} g of protein.`)}
                 {/* El objetivo de cada día (cambia si entrenas), el mismo que se ve en Comidas: no una cifra fija. */}
                 {data.settings.nutrition && ` ${t(`${r.food.met} días dentro de tu objetivo del día, como lo ves en Comidas.`, `${r.food.met} days within that day's goal, as shown in Food.`)}`}
               </p>

@@ -124,7 +124,8 @@ export type AutoProgress =
   /** `assist`: máquina asistida; subir de nivel es MENOS ayuda (to < from). */
   | { kind: 'up'; from: number; to: number; mode: 'double' | 'linear'; assist?: true }
   /** reason 'rpe': se completó, pero al límite (RPE 9,5-10), así que aún no se sube. */
-  | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe' }
+  /** `reps`: las que hacen falta para subir si no son el máximo del rango (escalón grande: el máximo + 2). */
+  | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe'; reps?: number }
   /** Tres sesiones seguidas sin completar el objetivo (lineal): se baja un 10 % para volver a subir. */
   | { kind: 'down'; from: number; to: number; mode: 'linear' | 'double' }
   /** `reset`: este ciclo empieza con el TM un 10 % más bajo (algún AMRAP no llegó al mínimo). */
@@ -430,7 +431,7 @@ const pick3 = <T,>(theirs: T, ours: T, common: T | undefined, known: boolean): T
  * - solo aquí: se queda, salvo que allí se borrara y aquí siga como estaba;
  * - solo allí: se queda, salvo que aquí se borrara y allí siga como estaba.
  */
-function mergeList<T extends Keyed>(theirs: T[], ours: T[], common: T[] | undefined): T[] {
+function mergeList<T extends Keyed>(theirs: T[], ours: T[], common: T[] | undefined, combine?: (theirs: T, ours: T, common: T | undefined) => T): T[] {
   const before = new Map((common ?? []).map((x) => [keyOf(x), x]))
   const there = new Map(theirs.map((x) => [keyOf(x), x]))
   const here = new Set(ours.map(keyOf))
@@ -450,7 +451,8 @@ function mergeList<T extends Keyed>(theirs: T[], ours: T[], common: T[] | undefi
     const k = keyOf(o)
     const t = there.get(k)
     const b = before.get(k)
-    if (t !== undefined) add(k, pick3(t, o, b, b !== undefined))
+    // Cambiado en las dos pestañas: con `combine`, por dentro (las series de un mismo entreno); si no, gana esta.
+    if (t !== undefined) add(k, combine && b !== undefined && !same(t, b) && !same(o, b) ? combine(t, o, b) : pick3(t, o, b, b !== undefined))
     else if (!(b !== undefined && same(o, b))) add(k, o)
   }
   for (const t of theirs) {
@@ -475,6 +477,17 @@ function mergeRecord<T extends object>(theirs: T, ours: T, common: T | undefined
   return out as T
 }
 
+/** Claves de un objeto que son a su vez objetos (por día), juntadas una a una a tres bandas. */
+function nested<T extends object>(theirs: T, ours: T, common: T | undefined, keys: string[]): Partial<T> {
+  const out: Record<string, unknown> = {}
+  const t = theirs as Record<string, unknown>, o = ours as Record<string, unknown>, c = common as Record<string, unknown> | undefined
+  const isObj = (v: unknown): v is object => typeof v === 'object' && v !== null && !Array.isArray(v)
+  for (const k of keys) {
+    if (isObj(t[k]) && isObj(o[k])) out[k] = mergeRecord(t[k] as object, o[k] as object, isObj(c?.[k]) ? (c![k] as object) : undefined)
+  }
+  return out as Partial<T>
+}
+
 /**
  * Datos de otra pestaña + los de esta, con `common` como la versión de partida de esta pestaña. Las listas
  * se juntan elemento a elemento y los ajustes y notas clave a clave: gana lo que cambió cada lado y, si
@@ -485,7 +498,12 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
   return {
     ...ours,
     routines: list((d) => d.routines),
-    sessions: list((d) => d.sessions),
+    // Un entreno cambiado en las dos pestañas se junta ejercicio a ejercicio y serie a serie: antes, una serie marcada en
+    // cada pestaña dejaba solo la de esta.
+    sessions: mergeList(theirs.sessions, ours.sessions, common?.sessions, (t, o, b) => ({
+      ...o,
+      exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({ ...oe, sets: mergeList(te.sets, oe.sets, be?.sets) })),
+    })),
     measurements: list((d) => d.measurements),
     friends: list((d) => d.friends),
     challenges: list((d) => d.challenges),
@@ -495,6 +513,8 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
     nutrition: {
       // Sin las listas (se juntan aparte): compararlas enteras con JSON serían megas con años de comidas.
       ...mergeRecord(withoutLists(theirs.nutrition), withoutLists(ours.nutrition), common && withoutLists(common.nutrition)),
+      // Agua, suplementos y semana tipo, día a día (antes como un solo valor: el vaso de la otra pestaña se perdía).
+      ...nested(theirs.nutrition, ours.nutrition, common?.nutrition, ['water', 'supplements', 'week']),
       entries: list((d) => d.nutrition.entries),
       foods: list((d) => d.nutrition.foods),
       meals: list((d) => d.nutrition.meals),
@@ -623,7 +643,7 @@ export function migrateData(stored: unknown): AppData | 'newer' | undefined {
     ...empty, ...(d as Partial<AppData>), version: DATA_VERSION,
     // Una medida sin fecha válida (antes se podía guardar con la fecha vacía) rompía las gráficas: fuera.
     routines: list(d.routines, empty.routines), sessions: list<Session>(d.sessions, empty.sessions).map((s) => ({ ...s,
-      exercises: list<SessionExercise>(s.exercises, []).map((e) => ({ ...e, discomfort: cleanDiscomfort(e.discomfort) })),
+      exercises: list<SessionExercise>(s.exercises, []).map((e) => ({ ...e, sets: list<SetEntry>(e.sets, []), discomfort: cleanDiscomfort(e.discomfort) })),
     })), measurements: list<Measurement>(d.measurements, empty.measurements).filter((m) => Number.isFinite(m.date)),
     friends: list(d.friends, empty.friends), challenges: list(d.challenges, empty.challenges), customExercises: list(d.customExercises, empty.customExercises),
     exerciseNotes: obj(d.exerciseNotes, empty.exerciseNotes),

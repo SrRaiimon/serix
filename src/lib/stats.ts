@@ -116,7 +116,8 @@ export interface RepRecord {
 /** Mejor peso para cada número de repeticiones (`undefined` si nunca se llegó a esas repeticiones). */
 export function repRecords(exerciseId: string, sessions: Session[]): (RepRecord | undefined)[] {
   const best: (RepRecord | undefined)[] = REP_TARGETS.map(() => undefined)
-  for (const s of sessions) {
+  // De la más antigua a la más nueva: a igual peso, el récord es la primera vez (como `records`), sea cual sea el orden recibido.
+  for (const s of [...sessions].sort((a, b) => a.start - b.start)) {
     for (const e of s.exercises) {
       if (e.exerciseId !== exerciseId) continue
       for (const x of loadSets(e)) {

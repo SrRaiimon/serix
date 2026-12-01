@@ -2,6 +2,7 @@ import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
 import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast } from '../components/ui'
+import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
 import { navigate } from '../lib/router'
 import { isStandalone, promptInstall, useCanPromptInstall } from '../lib/pwa'
@@ -695,7 +696,6 @@ export function OneRepMaxScreen() {
   const [w, setW] = useState('')
   const [reps, setReps] = useState(5)
   const value = e1rm(parseDecimal(w) ?? 0, reps)
-  const step = unit === 'kg' ? 2.5 : 5
   const hint = (pct: number) =>
     pct >= 95 ? '~2 reps' : pct >= 90 ? '~3-4 reps' : pct >= 85 ? '~5-6 reps' : pct >= 80 ? '~7-8 reps' : pct >= 75 ? '~9-10 reps' : pct >= 70 ? '~11-12 reps' : t('calentamiento / técnica', 'warm-up / technique')
   return (
@@ -724,8 +724,8 @@ export function OneRepMaxScreen() {
                 <div key={pct} className="list-row">
                   <strong style={{ width: 52 }}>{pct} %</strong>
                   <span className="grow small muted">{hint(pct)}</span>
-                  {/* Hacia abajo al salto de disco: redondeando, con pesos pequeños el 95 % salía por encima del propio 1RM. */}
-                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>{num(Math.floor((value * pct) / 100 / step) * step)} {unit}</span>
+                  {/* Hacia abajo, al peso que existe (escalera de pesos, con el salto de tus discos): redondeando, el 95 % salía por encima del propio 1RM. */}
+                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>{num(fromKg(atMost(toKg((value * pct) / 100, unit), { exerciseId: '', unit, equipment: 'barbell' }), unit))} {unit}</span>
                 </div>
               ))}
             </div>

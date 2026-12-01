@@ -46,8 +46,9 @@ test('logros: un ejercicio en dos bloques del mismo entreno es un solo récord (
   const sessions = [
     session(0, [exercise('Barbell_Bench_Press_-_Medium_Grip', [set(60, 8)])]),
     ...Array.from({ length: 10 }, (_, i) => session(1 + i, [
-      exercise('Barbell_Bench_Press_-_Medium_Grip', [set(62 + i * 2, 8)]),
-      exercise('Barbell_Bench_Press_-_Medium_Grip', [set(62 + i * 2, 8)]),
+      // El segundo bloque, más pesado que el primero: los dos superan la marca anterior (antes contaba 2 récords).
+      exercise('Barbell_Bench_Press_-_Medium_Grip', [set(61 + i * 3, 8)]),
+      exercise('Barbell_Bench_Press_-_Medium_Grip', [set(62 + i * 3, 8)]),
     ])),
   ]
   const a = achievements(sessions, [], 'kg').find((x) => x.id === 'records-10')!

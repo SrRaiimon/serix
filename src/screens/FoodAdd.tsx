@@ -205,7 +205,7 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
       left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>}>
       <label className="search">
         <Search size={18} />
-        <input type="search" placeholder={t('Buscar alimento', 'Search food')} value={query} onChange={(e) => setQuery(e.target.value)}
+        <input type="search" aria-label={t('Buscar alimento', 'Search food')} placeholder={t('Buscar alimento', 'Search food')} value={query} onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && q.length >= 3 && !basics.length && !mine.length) void searchOnline(q) }} />
         {query && <button onClick={() => setQuery('')} aria-label={t('Borrar', 'Clear')}><X size={18} /></button>}
       </label>

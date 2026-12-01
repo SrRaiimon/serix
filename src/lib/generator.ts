@@ -893,6 +893,79 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     }
     if (!added) break
   }
+  // Por último, los grupos que siguen por debajo de su mínimo (bíceps sin barra, isquios en casa, pecho en «perder grasa» de 45
+  // min): una serie más a su ejercicio o, si ninguno admite más, uno nuevo a 2 series en un día de su zona. Para hacer sitio se
+  // quita antes una serie de acondicionamiento; y si así el empuje pasara de 1,5 veces el tirón, se sube también un tirón.
+  // Nada de esto puede pasar un grupo de su máximo ni dejar un día fuera de su tiempo.
+  const withinAll = (before: number[]) => {
+    const v = totals()
+    const pushOk = v[N] <= 1.5 * v[N + 1] + 1e-9 || v[N] <= before[N] + 1e-9
+    return pushOk && v.slice(0, N).every((x, g) => x <= ranges[g][1] + 1e-9 || x <= before[g] + 1e-9)
+  }
+  const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p)): boolean => {
+    p.ex.sets++
+    // Sitio en el día: primero series de acondicionamiento (hasta dejar 1); si no basta, una serie de otro ejercicio del día cuyo
+    // grupo vaya sobrado (sin bajarlo de su mínimo ni al ejercicio de su mínimo de series).
+    const undo: Picked[] = []
+    for (let i = 0; i < 6 && !fits(day); i++) {
+      // Si sobra tiempo pero no series (tope de series del día), el acondicionamiento no ayuda: va directo a otro ejercicio.
+      const overSets = strengthSets(day) > MAX_DAY_SETS[c.level]
+      const cond = overSets ? undefined : day.find((q) => q.kind === 'conditioning' && q.ex.sets > 1)
+      if (cond) { cond.ex.sets--; undo.push(cond); continue }
+      const v = totals()
+      const donor = day.find((q) => q !== p && q.kind !== 'conditioning' && q.ex.sets > floor(q) && mainGroup(q) >= 0 && mainGroup(q) !== g0 && v[mainGroup(q)] - 1 >= ranges[mainGroup(q)][0])
+      if (!donor) break
+      donor.ex.sets--; undo.push(donor)
+    }
+    const restore = () => { for (const q of undo) q.ex.sets++ }
+    if (fits(day) && withinAll(before)) return true
+    // Con el empuje al límite, una serie de tirón (en cualquier día donde quepa) lo compensa.
+    if (fits(day)) {
+      for (const d2 of days) {
+        const pull = d2.find((q) => q.kind !== 'conditioning' && mainGroup(q) === BACK_GROUP && q.ex.sets < setCap(q.kind, c.level))
+        if (!pull) continue
+        pull.ex.sets++
+        if (fits(d2) && withinAll(before)) return true
+        pull.ex.sets--
+      }
+    }
+    p.ex.sets--
+    restore()
+    return false
+  }
+  for (let k = 0; k < 24; k++) {
+    const before = totals()
+    const lows = before.slice(0, N).map((x, g) => ({ g, gap: ranges[g][0] - x })).filter((x) => x.gap > 1e-9 && x.g !== ABS_GROUP).sort((a, b) => b.gap - a.gap)
+    let done = false
+    for (const { g } of lows) {
+      // 1) Una serie más a un ejercicio suyo.
+      for (const day of days) {
+        for (const p of day.filter((q) => q.kind !== 'conditioning' && mainGroup(q) === g && q.ex.sets < setCap(q.kind, c.level))) {
+          if (tryRaise(day, p, before)) { done = true; break }
+        }
+        if (done) break
+      }
+      if (done) break
+      // 2) Uno nuevo a 2 series, en un día de su zona.
+      const leg = isLegGroup(g)
+      for (let d = 0; d < days.length && !done; d++) {
+        const day = days[d]
+        if (!day.some((q) => { const m = mainGroup(q); return m >= 0 && m !== ABS_GROUP && isLegGroup(m) === leg })) continue
+        for (const slot of GROUP_SLOTS[g]) {
+          const p = add(d, slot)
+          if (!p || mainGroup(p) !== g || day.some((q) => q.ex.exercise.id === p.ex.exercise.id)) continue
+          p.ex.sets = 2
+          const at = day.findIndex((q) => q.kind === 'conditioning')
+          day.splice(at < 0 ? day.length : at, 0, p)
+          p.ex.sets = 1
+          if (tryRaise(day, p, before)) { done = true; break }
+          day.splice(day.indexOf(p), 1)
+        }
+      }
+      if (done) break
+    }
+    if (!done) break
+  }
   // Bíceps y tríceps del mismo día, como mucho a una serie de diferencia (Torso B salía con curl 4× y francés 2×):
   // una serie pasa del que más tiene al otro si cabe.
   for (const day of days) {

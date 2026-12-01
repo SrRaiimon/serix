@@ -426,7 +426,7 @@ export function RoutineEditor({ id, onClose }: { id: string; onClose: () => void
     <Sheet title={t('Editar rutina', 'Edit routine')} onClose={done}
       footer={<button className="btn primary block" onClick={done}>{t('Listo', 'Done')}</button>}>
       <div className="list">
-        <div className="list-row"><input className="grow" style={{ fontSize: 17 }} value={routine.name} placeholder={t('Nombre de la rutina', 'Routine name')} onChange={(e) => edit((r) => { r.name = e.target.value })} /></div>
+        <div className="list-row"><input className="grow field-plain" style={{ fontSize: 17 }} value={routine.name} placeholder={t('Nombre de la rutina', 'Routine name')} onChange={(e) => edit((r) => { r.name = e.target.value })} /></div>
         <div className="list-row"><textarea className="grow" rows={2} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
       </div>
       <div className="list-header">{t('Ejercicios', 'Exercises')}</div>

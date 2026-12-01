@@ -1,5 +1,4 @@
 import { blockWeek, type TrainingBlock } from './block'
-import type { Unit } from './format'
 import { MAIN_GROUPS } from './labels'
 import { easier, harder, type LoadInfo } from './weightLadder'
 import { setCount, workingSets } from './stats'
@@ -89,7 +88,7 @@ export interface LoadSuggestion {
  * serie hecha se alejó un punto o más de lo previsto, se propone ese ajuste para las series que faltan
  * con el mismo peso: hasta −10 % si costó de más y, por prudencia, como mucho +5 % si sobró.
  */
-export function loadSuggestion(e: SessionExercise, target: number, unit: Unit, used: number[] = [], barKg?: number): LoadSuggestion | undefined {
+export function loadSuggestion(e: SessionExercise, target: number, x: LoadInfo): LoadSuggestion | undefined {
   if (e.deload || e.auto?.kind === 'wave') return undefined
   const done = e.sets.filter((s) => s.done && !s.warmup && s.kind !== 'drop' && s.kind !== 'amrap' && s.weight > 0)
   const last = done[done.length - 1]
@@ -104,7 +103,6 @@ export function loadSuggestion(e: SessionExercise, target: number, unit: Unit, u
   // Si el escalón real se pasa mucho del ajuste (un 5 % de 20 kg no es +2,5), no se propone.
   let to: number
   // En esfuerzo: costó de más → más fácil; sobró → más duro (en una asistida, la escalera lo traduce a más o menos ayuda).
-  const x: LoadInfo = { exerciseId: e.exerciseId, muscle: e.muscle, unit, used, assisted: e.assisted, barKg }
   const tooHard = e.assisted ? pct > 0 : pct < 0
   to = tooHard ? easier(last.weight, x, Math.abs(pct)) : harder(last.weight, x)
   if (Math.abs(to - last.weight) > last.weight * Math.min(0.15, Math.max(0.08, Math.abs(pct) * 1.75))) return undefined

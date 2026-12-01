@@ -145,3 +145,12 @@ test('barrido: el curl nórdico (Glute-Ham Raise) solo en avanzado; sin material
 test('barrido: la búlgara y el peso muerto a una pierna no salen a quien empieza', () => {
   fails(all.filter(({ c }) => c.level === 'beginner').flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => /Bulgarian|Single_Leg_Deadlift/i.test(x.exercise.id)).map((x) => `${tag}: ${x.exercise.id}`))))
 })
+
+test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan algún grupo por debajo de su mínimo (y nunca el pecho en «perder grasa» de 4 días)', () => {
+  // Quedan sobre todo los de 45 min en casa (bíceps sin barra ni mancuernas): ahí no cabe todo. Era 101 de 1152 antes de la
+  // pasada final de mínimos de balanceWeek.
+  const below = all.filter(({ c }) => c.minutes >= 45 && c.days >= 3).filter(({ c, p }) => weekly(p).slice(0, MAIN_GROUPS.length).some((v, g) => g !== ABS_GROUP && v < groupRange(c.goal, c.level, g)[0] - 1e-9))
+  assert.ok(below.length <= 0.07 * all.filter(({ c }) => c.minutes >= 45 && c.days >= 3).length, `${below.length} programas con algún grupo bajo su mínimo`)
+  const chest = all.find(({ c }) => c.goal === 'fatLoss' && c.level === 'intermediate' && c.equipment === 'gym' && c.days === 4 && c.minutes === 45)!
+  assert.ok(weekly(chest.p)[0] >= groupRange('fatLoss', 'intermediate', 0)[0], `pecho ${weekly(chest.p)[0]}`)
+})

@@ -220,7 +220,8 @@ export function foodAchievements(entries: FoodEntry[], goalsOf: (day: string) =>
     streak = i > 0 && shiftDay(days[i - 1], 1) === day ? streak + 1 : 1
     for (const n of [7, 30]) if (streak >= n) unlock(`food-streak-${n}`, day)
     const goals = goalsOf(day)
-    if (!goals) return
+    // El día de hoy aún no ha terminado: «en objetivo» a mediodía podía dejar de estarlo por la noche (el logro salía y se iba).
+    if (!goals || day === dayKey()) return
     const v = dayTotals(byDay.get(day)!)
     if (v.p >= goals.protein * 0.9) protein++
     if (!goals.proteinOnly && dayStatus(v, goals) === 'met') target++

@@ -86,6 +86,8 @@ export default function App() {
     const c = new Catalog(raw.exercises, raw.legacy, JSON.parse(customKey))
     // Para el «+» del lastre en todas las pantallas (bodyweight.ts), también en los ejercicios propios.
     registerBodyweightExercises(c.exercises.filter((e) => (e.equipment === 'bodyweight' || e.equipment === 'suspension')).map((e) => e.id))
+    // El material de cada ejercicio, para la escalera de pesos: ya en el primer pintado (en un efecto llegaba tarde).
+    rememberEquipment(c.exercises)
     return c
   }, [raw, language, customKey])
 
@@ -113,11 +115,9 @@ export default function App() {
       .catch((e: unknown) => setError(t(`No se pudo cargar la app: ${String(e)}`, `The app could not load: ${String(e)}`)))
   }, [])
   // Nombres de ejercicios guardados al idioma actual.
-  // Y su material, para que la progresión suba las mancuernas a pesos que existen.
   useEffect(() => {
     if (!catalog) return
     relabelExercises(catalog)
-    rememberEquipment(catalog.exercises)
   }, [catalog])
 
   if (!catalog && (!early || error)) return <Loading error={error} />
@@ -295,6 +295,8 @@ function TabBar({ tab, inert }: { tab: Tab; inert?: boolean }) {
 function ActiveBar({ name, start }: { name: string; start: number }) {
   const now = useTick()
   return (
+    // En su propia región: con un entreno minimizado está en todas las pantallas (axe «region»).
+    <section aria-label={t('Entreno en curso', 'Workout in progress')}>
     <button className="active-bar" onClick={openWorkout}>
       <Dumbbell size={22} />
       <span className="grow">
@@ -306,6 +308,7 @@ function ActiveBar({ name, start }: { name: string; start: number }) {
       <strong>{t('Continuar', 'Resume')}</strong>
       <ChevronUp size={20} />
     </button>
+    </section>
   )
 }
 

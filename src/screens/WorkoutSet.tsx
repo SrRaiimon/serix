@@ -217,8 +217,8 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
       )}
       <button className={`set-check ${set.done ? 'done' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
         {set.done
-          ? <svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M7 12.5l3.2 3.2L17 9" style={{ stroke: 'var(--on-ink)' }} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          : <svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>}
+          ? <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M7 12.5l3.2 3.2L17 9" style={{ stroke: 'var(--on-ink)' }} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          : <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>}
       </button>
       {menu && (
         <ActionSheet onClose={() => setMenu(false)} options={[

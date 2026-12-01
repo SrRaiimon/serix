@@ -134,7 +134,11 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
         const pick = catalog.exercises
           .filter((e) => muscles.includes(e.muscle) && e.category === 'strength' && allowed.has(e.equipment))
           .sort((a, b) => Number(STAPLES.has(b.id)) - Number(STAPLES.has(a.id)) || a.nameEn.length - b.nameEn.length)[0]
-        const target = [...routines].sort((a, b) => a.exercises.length - b.exercises.length)[0]
+        // A una rutina de su zona (isquios a un día de pierna, no a «Torso»), y entre ellas la más corta.
+        const LEG = ['quads', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors']
+        const isLeg = muscles.some((m) => LEG.includes(m))
+        const sameZone = routines.filter((r) => r.exercises.some((x) => LEG.includes(x.muscle) === isLeg && x.muscle !== 'abs'))
+        const target = [...(sameZone.length ? sameZone : routines)].sort((a, b) => a.exercises.length - b.exercises.length)[0]
         if (pick && target) tips.push({ id: `add:${group}`, kind: 'addExercise', group, exercise: pick, routineId: target.id, routineName: target.name, planned: sets })
       }
     }

@@ -111,8 +111,8 @@ export function PlateInventory() {
         ))}
       </div>
       <span className="small muted">
-        {t(`Salto mínimo de peso: ${editable(stepFor(plates))} ${unit} (el doble del disco más pequeño: uno a cada lado de la barra). La app redondea a él los pesos que propone: calentamiento, progresión automática y descargas.`,
-          `Smallest weight jump: ${editable(stepFor(plates))} ${unit} (twice the smallest plate: one on each side of the bar). The app rounds the weights it suggests to it: warm-up, automatic progression and deloads.`)}
+        {t(`Salto mínimo de peso: ${editable(stepFor(plates))} ${unit} (el doble del disco más pequeño: uno a cada lado de la barra). Es el que usa la app con barra, poleas y máquinas al proponer pesos; las mancuernas y las kettlebells van por sus pesos reales.`,
+          `Smallest weight jump: ${editable(stepFor(plates))} ${unit} (twice the smallest plate: one on each side of the bar). The app uses it with barbells, cables and machines when suggesting weights; dumbbells and kettlebells go by their real weights.`)}
       </span>
     </div>
   )

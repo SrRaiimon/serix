@@ -40,7 +40,10 @@ function autoProgress(v: unknown): AutoProgress | undefined {
     const from = optNum(v.from, 0, 2000), to = optNum(v.to, 0, 2000)
     return from !== undefined && to !== undefined ? { kind: 'up', from, to, mode, ...(v.assist === true ? { assist: true as const } : {}) } : undefined
   }
-  if (v.kind === 'hold' && mode) return { kind: 'hold', mode, ...(v.reason === 'rpe' ? { reason: 'rpe' as const } : {}) }
+  if (v.kind === 'hold' && mode) {
+    const reps = optNum(v.reps, 1, 200)
+    return { kind: 'hold', mode, ...(v.reason === 'rpe' ? { reason: 'rpe' as const } : {}), ...(reps ? { reps: Math.round(reps) } : {}) }
+  }
   if (v.kind === 'down' && mode) {
     const from = optNum(v.from, 0, 2000), to = optNum(v.to, 0, 2000)
     return from !== undefined && to !== undefined ? { kind: 'down', from, to, mode } : undefined

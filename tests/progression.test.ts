@@ -171,9 +171,12 @@ test('5/3/1: si un AMRAP no llega al mínimo, el TM baja un 10 % en el ciclo sig
 })
 
 test('pierna con mancuerna o a una pierna sube como el tren superior', () => {
-  assert.equal(progressionStep('quads', 'kg', 'Barbell_Squat'), 5)
-  assert.equal(progressionStep('quads', 'kg', 'Goblet_Squat'), 2.5)
-  assert.equal(progressionStep('quads', 'kg', 'Dumbbell_Lunges'), 2.5)
+  assert.equal(progressionStep('quads', 'kg', 'Barbell_Squat', 100), 5)
+  // Con mancuerna o kettlebell, al siguiente peso que existe (no el doble): zancadas 20 → 22, goblet 16 → 20.
+  assert.equal(harder(20, { exerciseId: 'Dumbbell_Lunges', equipment: 'dumbbell', muscle: 'quads', unit: 'kg' }), 22)
+  assert.equal(harder(16, { exerciseId: 'Goblet_Squat', equipment: 'kettlebell', muscle: 'quads', unit: 'kg' }), 20)
+  // A una pierna con barra (búlgara), sin doblar: +2,5.
+  assert.equal(progressionStep('quads', 'kg', 'Barbell_Lunge', 60), 2.5)
 })
 
 test('porcentaje: usa el 1RM de los últimos 90 días desde hoy; tras una pausa, el de antes −10 %', () => {
@@ -270,4 +273,15 @@ test('asistidas: con todas las repeticiones, un escalón menos de ayuda; si no, 
   assert.equal(planAssisted(pull, [set(40, 10)], 'kg'), undefined)
   // Con 2,5 kg de ayuda, la siguiente es sin ayuda (0): el peso corporal solo.
   assert.equal(planAssisted(pull, [set(2.5, 10), set(2.5, 10), set(2.5, 10)], 'kg')?.sets[0].weight, 0)
+})
+
+test('doble con un escalón grande (polea ligera, +25 %): antes de subir, 2 repeticiones más que el máximo', () => {
+  rememberEquipment([{ id: 'Triceps_Pushdown', equipment: 'cable' }])
+  const pushdown = { exerciseId: 'Triceps_Pushdown', muscle: 'triceps', sets: 3, repsMin: 10, repsMax: 15, progression: 'double' as const }
+  const hold = plan(pushdown, [set(10, 15), set(10, 15), set(10, 15)], [], 'kg')
+  assert.deepEqual(hold?.auto, { kind: 'hold', mode: 'double', reps: 17 })
+  const up = plan(pushdown, [set(10, 17), set(10, 17), set(10, 17)], [], 'kg')
+  assert.deepEqual(up?.auto, { kind: 'up', from: 10, to: 12.5, mode: 'double' })
+  // Con 40 kg el escalón es pequeño (+6 %): el máximo del rango de siempre.
+  assert.equal(plan(pushdown, [set(40, 15), set(40, 15), set(40, 15)], [], 'kg')?.auto?.kind, 'up')
 })

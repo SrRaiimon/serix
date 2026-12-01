@@ -157,3 +157,13 @@ test('entrenador: el cardio y los saltos no son «donde añadir una serie» a un
   const tips = coachTips({ routines, sessions: history(), settings: { ...settings, weeklyGoal: 1 }, catalog, now: NOW }, 20)
   for (const tip of tips) assert.ok(!/Freehand_Jump_Squat/.test(JSON.stringify(tip)), JSON.stringify(tip).slice(0, 200))
 })
+
+test('entrenador: un ejercicio que falta se propone en una rutina de su zona (isquios a un día de pierna, no a «Torso»)', () => {
+  const routines = [
+    routine('a', [ex('Barbell_Bench_Press_-_Medium_Grip', 'pectorals', 4), ex('Bent_Over_Barbell_Row', 'upper-back', 4)]),
+    routine('pierna', [ex('Barbell_Full_Squat', 'quads', 4), ex('Leg_Extensions', 'quads', 3), ex('Standing_Calf_Raises', 'calves', 3), ex('Barbell_Lunge', 'quads', 3)]),
+  ]
+  const tips = coachTips({ routines, sessions: history(), settings: { ...settings, weeklyGoal: 2 }, catalog, now: NOW }, 20)
+  const hams = tips.find((tip) => tip.kind === 'addExercise' && MAIN_GROUPS[tip.group][1].includes('hamstrings'))
+  assert.ok(hams && hams.kind === 'addExercise' && hams.routineId === 'pierna', JSON.stringify(hams))
+})

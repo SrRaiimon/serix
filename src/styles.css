@@ -3003,3 +3003,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 .field { min-height: 44px; }
 /* Una elección con pocas opciones (tipo de reto): se ve entera, sin cortarse por la derecha. */
 .chip-row.wrap { flex-wrap: wrap; overflow: visible; }
+
+/* El nombre de la rutina en el editor: un campo sin caja, pero con 44 px de alto para tocarlo. */
+.field-plain { min-height: 44px; }
+/* Al tabular dentro del entreno, el anillo de foco no queda cortado por el borde. */
+.fullscreen :focus-visible { scroll-margin: 12px; }

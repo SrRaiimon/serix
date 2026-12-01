@@ -9,6 +9,7 @@ import { parseBackup } from '../src/lib/backup'
 import { addDays, fromKg, setWeightSteps, startOfDay, toKg } from '../src/lib/format'
 import { weekdayIndex } from '../src/lib/schedule'
 import { exercise, fakeIndexedDB, session, set } from './helpers'
+import { loadOf } from '../src/lib/weightLadder'
 
 fakeIndexedDB()
 const now = new Date(2026, 9, 28, 12).getTime()
@@ -92,10 +93,10 @@ test('molestias: ya no me molesta se guarda sin borrar el registro y un episodio
 
 test('molestias: bajar un 10 % solo toca series pendientes; en asistidas aumenta la ayuda', () => {
   const e = exercise('bench', [set(40, 8), set(40, 8, { done: false }), set(0, 8, { done: false })])
-  lightenDiscomfort(e, 'kg')
+  lightenDiscomfort(e, loadOf(e, 'kg', undefined))
   assert.deepEqual(e.sets.map((s) => s.weight), [40, 35, 0])
   e.assisted = true
-  lightenDiscomfort(e, 'kg')
+  lightenDiscomfort(e, loadOf(e, 'kg', undefined))
   assert.deepEqual(e.sets.map((s) => s.weight), [40, 40, 0])
 })
 
@@ -103,19 +104,19 @@ test('molestias: redondea a pesos montables en kg y lb y respeta el escalón con
   try {
     setWeightSteps({})
     const e = exercise('bench', [set(60, 8, { done: false }), set(2.5, 8, { done: false })])
-    lightenDiscomfort(e, 'kg')
+    lightenDiscomfort(e, loadOf(e, 'kg', undefined))
     // Al peso que existe más cercano al −10 % (55), y una carga de 2,5 kg no pasa a 0.
     assert.deepEqual(e.sets.map((s) => s.weight), [55, 2.5])
     e.sets = [set(toKg(60, 'lb'), 8, { done: false })]
-    lightenDiscomfort(e, 'lb')
+    lightenDiscomfort(e, loadOf(e, 'lb', undefined))
     assert.ok(Math.abs(fromKg(e.sets[0].weight, 'lb') - 55) < 1e-8)
     setWeightSteps({ kg: 5 })
     e.sets = [set(60, 8, { done: false })]
-    lightenDiscomfort(e, 'kg')
+    lightenDiscomfort(e, loadOf(e, 'kg', undefined))
     assert.equal(e.sets[0].weight, 55)
     e.assisted = true
     e.sets = [set(2.5, 8, { done: false }), set(60, 8, { done: false })]
-    lightenDiscomfort(e, 'kg')
+    lightenDiscomfort(e, loadOf(e, 'kg', undefined))
     assert.deepEqual(e.sets.map((s) => s.weight), [5, 70])
   } finally {
     setWeightSteps({})

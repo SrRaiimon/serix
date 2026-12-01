@@ -107,6 +107,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
   // (y la lista entera ya está en Progreso).
   const stalledAt = session.exercises.findIndex((e) => trackingOf(e) === 'weight_reps' && stall(e.exerciseId, history))
   const [focus, setFocus] = useState(false)
+  const focusButton = useRef<HTMLButtonElement>(null)
   const block = (i: number) => {
     const e = session.exercises[i]
     return (
@@ -174,12 +175,13 @@ export function WorkoutScreen({ session }: { session: Session }) {
     <div className="fullscreen" role="dialog" aria-modal="true" aria-labelledby="workout-title">
       {/* Su título para el lector (el nombre se edita en un campo), y el foco al abrir: el entreno es lo que hay. */}
       <h1 id="workout-title" className="sr-only" tabIndex={-1} ref={heading}>{t(`Entrenamiento: ${session.name}`, `Workout: ${session.name}`)}</h1>
-      {focus && <FocusMode session={session} unit={unit} onClose={() => setFocus(false)} />}
-      <div className="fullscreen-inner">
+      {focus && <FocusMode session={session} unit={unit} onClose={() => { setFocus(false); requestAnimationFrame(() => focusButton.current?.focus()) }} />}
+      {/* Con el modo foco abierto, lo de debajo no se alcanza con el teclado ni con el lector (antes, 100 tabulaciones tapadas). */}
+      <div className="fullscreen-inner" inert={focus || undefined}>
         <div className="nav-bar">
           <div className="left" style={{ gap: 6 }}>
             <button className="icon-btn" onClick={minimizeWorkout} aria-label={t('Minimizar', 'Minimize')}><ChevronDown size={22} /></button>
-            {currentSet && <button className="btn small secondary" onClick={() => setFocus(true)} aria-label={t('Modo foco: solo la serie que toca, en grande', 'Focus mode: just the current set, big')}><Maximize2 size={15} /> {t('Foco', 'Focus')}</button>}
+            {currentSet && <button ref={focusButton} className="btn small secondary" onClick={() => setFocus(true)} aria-label={t('Modo foco: solo la serie que toca, en grande', 'Focus mode: just the current set, big')}><Maximize2 size={15} /> {t('Foco', 'Focus')}</button>}
           </div>
           <div className="title workout-clock">{clock((now - session.start) / 1000)}</div>
           <div className="right">
