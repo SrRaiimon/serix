@@ -9,3 +9,6 @@ Términos del dominio que usa el código y que conviene usar igual al hablar de 
 - **Más fácil** (`easier`): el peso que existe más cerca de un porcentaje menos de esfuerzo (por defecto un 10 %), y
   siempre al menos un escalón. En una asistida, más ayuda. Si no hay uno más fácil (la barra vacía), el mismo.
 - **Más cercano** (`nearest`): el peso que existe más cerca de un cálculo (5/3/1, porcentaje del máximo).
+- **Paso arriba / paso abajo** (`stepUp` / `stepDown`): los botones − y + de una serie. El peso que existe justo al lado,
+  en números (en una asistida, «+» es más ayuda). Desde un peso escrito a mano, el real más cercano por ese lado.
+- **Como mucho** (`atMost`): el peso que existe más alto sin pasar de un cálculo (las series de calentamiento).

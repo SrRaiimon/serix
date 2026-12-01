@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.63',
+    items: [
+      ['Los botones − y + de cada serie y del modo foco van al peso que existe justo al lado: con mancuernas de 22 a 24 (antes 24,5), con kettlebell de 16 a 20, y con barra sin bajar de tu barra. Si escribes un peso a mano, el siguiente toque va al real más cercano.', 'The − and + buttons of each set and of focus mode go to the weight that exists right next to it: with dumbbells from 22 to 24 (before 24.5), with a kettlebell from 16 to 20, and with a barbell never below your bar. If you type a weight by hand, the next tap goes to the nearest real one.'],
+      ['El calentamiento usa pesos que existen, cada serie el más alto sin pasar de su porcentaje: con mancuernas de 2 en 2, 14 kg y no 15.', 'The warm-up uses weights that exist, each set the highest that does not exceed its percentage: with dumbbells in 2 kg steps, 14 kg and not 15.'],
+    ],
+  },
+  {
     version: '0.1.62',
     items: [
       ['Todo lo que propone la app (progresión, descarga, «Bajar un 10 %» por molestia o cansancio, ajuste por esfuerzo, drop set, ayuda de las asistidas y el TM del 5/3/1) sale ahora de un mismo sitio y siempre es un peso que existe: mancuernas por sus pesos reales, kettlebells de la lista, barra sin bajar de tu barra de Ajustes.', 'Everything the app suggests (progression, deload, «Go 10% lighter» for discomfort or tiredness, effort adjustment, drop set, assisted help and the 5/3/1 TM) now comes from one single place and is always a weight that exists: dumbbells by their real weights, kettlebells from the list, barbell never below your bar in Settings.'],

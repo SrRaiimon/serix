@@ -190,6 +190,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
     fresh: !previous.length, bodyweight, barbell, needsWeight: needsWeight && !exercise.assisted, tracking, unit, lastMax,
     repsPlaceholder: hasTarget ? target : '0', defaultReps: exercise.auto?.kind === 'wave' ? 0 : exercise.repsMin,
     timePlaceholder: clock(targetSeconds), targetSeconds, tempo: exercise.tempo,
+    load: { exerciseId: exercise.exerciseId, muscle: exercise.muscle, unit, assisted: exercise.assisted, barKg: data.settings.barKg, used: previous.map((p) => p.weight) },
   }
 
   return (
