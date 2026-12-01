@@ -46,9 +46,10 @@ test('calentamiento sin barra y sin peso', () => {
   assert.deepEqual(warmupSets(0, 'kg', 20), [])
 })
 
-test('calentamiento en libras redondea a 5 lb', () => {
+test('calentamiento en libras: de 5 en 5, el más alto sin pasar de cada porcentaje', () => {
   const sets = warmupSets(toKg(140, 'lb'), 'lb', toKg(45, 'lb')).map((s) => Math.round(fromKg(s.weight, 'lb')))
-  assert.deepEqual(sets, [45, 70, 100, 120])
+  // 70 % = 98 → 95 y 85 % = 119 → 115 (como mucho su porcentaje, por la escalera de pesos).
+  assert.deepEqual(sets, [45, 70, 95, 115])
 })
 
 test('calentamiento: siempre por debajo del peso de trabajo y cada vez más pesado', () => {
@@ -81,7 +82,7 @@ test('el salto mínimo cambia los redondeos de la app', () => {
   setWeightSteps({ kg: 1 })
   try {
     assert.equal(increment('kg'), 1)
-    assert.deepEqual(warmupSets(30, 'kg'), [{ weight: 15, reps: 8 }, { weight: 23, reps: 4 }]) // 22,5 → 23
+    assert.deepEqual(warmupSets(30, 'kg'), [{ weight: 15, reps: 8 }, { weight: 22, reps: 4 }]) // 22,5 → 22 (como mucho el 75 %)
   } finally {
     setWeightSteps({})
   }

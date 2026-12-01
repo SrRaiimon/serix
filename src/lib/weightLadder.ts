@@ -72,6 +72,62 @@ export function nearest(target: number, x: LoadInfo): number {
   return toKg(Math.round(fromKg(target, x.unit) / step) * step, x.unit)
 }
 
+/**
+ * Los botones − y + de una serie: el peso que existe justo por debajo o por encima (en números, no en esfuerzo: en una
+ * asistida «+» también es más ayuda). Desde un peso escrito a mano que no está en la escalera (23 kg con mancuernas), al
+ * real más cercano por ese lado (24 o 22). Nunca por debajo de 0; un básico con barra, no por debajo de tu barra.
+ */
+export function stepUp(weight: number, x: LoadInfo): number {
+  const points = ladderPoints(x, weight)
+  if (points) return points.find((p) => p > weight + 1e-9) ?? weight
+  const step = gridStep(x)
+  return toKg((Math.floor(fromKg(weight, x.unit) / step + 1e-9) + 1) * step, x.unit)
+}
+export function stepDown(weight: number, x: LoadInfo): number {
+  if (weight <= 0) return 0
+  const points = ladderPoints(x, weight)
+  let down: number
+  if (points) down = [...points].reverse().find((p) => p < weight - 1e-9) ?? 0
+  else {
+    const step = gridStep(x)
+    down = Math.max(0, toKg((Math.ceil(fromKg(weight, x.unit) / step - 1e-9) - 1) * step, x.unit))
+  }
+  const bar = x.barKg ?? toKg(x.unit === 'kg' ? 20 : 45, x.unit)
+  return equipmentFor(x) === 'barbell' && x.exerciseId && !isIsolation(x.exerciseId) && weight > bar + 1e-9 ? Math.max(bar, down) : down
+}
+
+/** El peso más alto que existe sin pasar de `target` (las series de calentamiento: «el 60 %» es como mucho el 60 %). */
+export function atMost(target: number, x: LoadInfo): number {
+  if (target <= 0) return 0
+  // `target` es un cálculo (el 75 % de 20 = 15), no un peso que tengas: no dice tu serie de mancuernas.
+  const points = ladderPoints(x, target, false)
+  if (points) return [...points].reverse().find((p) => p <= target + 1e-9) ?? 0
+  const step = gridStep(x)
+  return toKg(Math.floor(fromKg(target, x.unit) / step + 1e-9) * step, x.unit)
+}
+
+/** Paso de los pesos con escalera fija: mancuernas en libras de 5 en 5; lo demás, el paso de Ajustes. */
+const gridStep = (x: LoadInfo) => (!x.assisted && x.unit === 'lb' && equipmentFor(x) === 'dumbbell' ? 5 : increment(x.unit))
+
+/** Los pesos que existen (en kg) hasta pasar `weight`, para mancuernas y kettlebells; con paso fijo, `undefined`. */
+function ladderPoints(x: LoadInfo, weight: number, isLoad = true): number[] | undefined {
+  const equipment = equipmentFor(x)
+  if (x.assisted) return undefined
+  if (equipment === 'kettlebell') {
+    const list = KETTLEBELLS[x.unit].map((k) => toKg(k, x.unit))
+    for (let next = list[list.length - 1]; next <= weight + toKg(KB_BEYOND[x.unit], x.unit) + 1e-9; ) list.push((next += toKg(KB_BEYOND[x.unit], x.unit)))
+    return list
+  }
+  if (equipment === 'dumbbell' && x.unit === 'kg') {
+    // El peso de ahora también dice la serie (22,5 es de la de 2,5 aunque nunca la hayas usado antes), si es una carga real.
+    const used = isLoad ? [...(x.used ?? []), weight] : x.used ?? []
+    const list: number[] = []
+    for (let p = 1; p <= weight + 3; p += dumbbellUp(p, used)) list.push(p)
+    return list
+  }
+  return undefined
+}
+
 /** Material del ejercicio apuntado al cargar el catálogo (App). Solo lo lee la escalera y el calentamiento. */
 const equipmentById = new Map<string, string>()
 /** Sustituye lo apuntado (no lo suma): así cada test empieza limpio y no depende del orden. */

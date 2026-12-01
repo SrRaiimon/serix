@@ -1,7 +1,8 @@
 import { Play, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ActionSheet, useTick } from '../components/ui'
-import { clock, editable, fromKg, increment, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
+import { clock, editable, fromKg, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
+import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
 import { getData, useData, withUndo, type SetEntry, type SetKind } from '../lib/store'
 import { playTone, stopRestFor, unlockAudio } from '../lib/timer'
@@ -42,6 +43,8 @@ export interface SetContext {
   tempo?: string
   /** Mayor peso apuntado en este ejercicio la última vez (kg), para avisar de un peso imposible. */
   lastMax: number
+  /** Lo que la escalera de pesos necesita para los botones − y + (material, ayuda, tu juego de mancuernas, tu barra). */
+  load: LoadInfo
 }
 
 /** La pregunta del esfuerzo (RPE) de una serie. */
@@ -270,13 +273,14 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
     {current && !set.done && tracking === 'weight_reps' && !set.warmup && !(bodyweight && set.weight <= 0) && (
       <div className="weight-steps">
         {[-1, 1].map((sign) => {
-          const step = increment(unit)
-          const next = Math.max(0, fromKg(set.weight, unit) + sign * step)
+          // Al peso que existe justo por debajo o por encima (escalera de pesos): con mancuernas, de 22 a 24, no a 24,5.
+          const next = sign > 0 ? stepUp(set.weight, context.load) : stepDown(set.weight, context.load)
+          const diff = Math.round(Math.abs(fromKg(next, unit) - fromKg(set.weight, unit)) * 100) / 100
           return (
-            <button key={sign} className="btn secondary btn-sm" disabled={sign < 0 && set.weight <= 0}
-              onClick={() => change({ weight: toKg(Math.round(next / step) * step, unit) })}
-              aria-label={sign > 0 ? t(`Subir ${editable(step)} ${unit}`, `Add ${editable(step)} ${unit}`) : t(`Bajar ${editable(step)} ${unit}`, `Remove ${editable(step)} ${unit}`)}>
-              {sign > 0 ? '+' : '−'}{editable(step)} {unit}
+            <button key={sign} className="btn secondary btn-sm" disabled={sign < 0 ? set.weight <= 0 || next >= set.weight : next <= set.weight}
+              onClick={() => change({ weight: next })}
+              aria-label={sign > 0 ? t(`Subir ${editable(diff)} ${unit}`, `Add ${editable(diff)} ${unit}`) : t(`Bajar ${editable(diff)} ${unit}`, `Remove ${editable(diff)} ${unit}`)}>
+              {sign > 0 ? '+' : '−'}{editable(diff)} {unit}
             </button>
           )
         })}

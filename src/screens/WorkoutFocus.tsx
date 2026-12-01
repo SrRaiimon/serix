@@ -1,7 +1,8 @@
 import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
-import { clock, fromKg, increment, toKg, weight, type Unit } from '../lib/format'
+import { clock, weight, type Unit } from '../lib/format'
+import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
 import { getData, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
@@ -83,12 +84,13 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
   const now = useTick(250)
   const exercise = session.exercises.find((e) => e.sets.some((x) => !x.done))
   const set = exercise?.sets.find((x) => !x.done)
-  const step = increment(unit)
   const edit = (patch: Partial<SetEntry>) => editSession(session.id, (s) => {
     const x = s.exercises.find((e) => e.id === exercise?.id)?.sets.find((y) => y.id === set?.id)
     if (x) Object.assign(x, patch)
   })
   const resting = timer.endAt && timer.endAt > now
+  // Los botones − y + van por la escalera de pesos, como en la lista de series.
+  const load: LoadInfo = { exerciseId: exercise?.exerciseId ?? '', muscle: exercise?.muscle, unit, assisted: exercise?.assisted, barKg: getData().settings.barKg, used: exercise?.sets.map((x) => x.weight) ?? [] }
   if (!exercise || !set) {
     return (
       <Overlay>
@@ -123,7 +125,7 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
         ) : (
           <div className="focus-fields">
             {[
-              { label: exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit, value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0', minus: () => edit({ weight: toKg(Math.max(0, fromKg(set.weight, unit) - step), unit) }), plus: () => edit({ weight: toKg(fromKg(set.weight, unit) + step, unit) }) },
+              { label: exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit, value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0', minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }) },
               { label: 'reps', value: String(set.reps || 0), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), plus: () => edit({ reps: set.reps + 1 }) },
             ].map((f) => (
               <div key={f.label} className="focus-field">

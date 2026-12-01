@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fromKg, toKg, type Unit } from '../src/lib/format'
-import { easier, harder, type LoadInfo } from '../src/lib/weightLadder'
+import { atMost, easier, harder, stepDown, stepUp, type LoadInfo } from '../src/lib/weightLadder'
 
 // La escalera de pesos por su interfaz: «más duro» y «más fácil», con el material dicho en cada pregunta (sin lista global).
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
@@ -70,10 +70,8 @@ test('escalera: un lastre pequeño no pasa a 0 al hacerlo más fácil (se queda 
   assert.equal(easier(2.5, { exerciseId: 'Pullups', equipment: 'body only', muscle: 'lats', unit: 'kg' }), 2.5)
 })
 
-test('nadie redondea pesos por su cuenta: el paso solo se usa en la escalera (y en lo que pasa a ella en la versión 2)', () => {
-  // Versión 2: los botones −/+ de cada serie, el modo foco y el calentamiento. Cuando pasen, se quitan de aquí.
-  const PENDING_V2 = new Set(['src/screens/WorkoutSet.tsx', 'src/screens/WorkoutFocus.tsx', 'src/lib/warmup.ts'])
-  const ALLOWED = new Set(['src/lib/weightLadder.ts', 'src/lib/format.ts', ...PENDING_V2])
+test('nadie redondea pesos por su cuenta: el paso solo se usa en la escalera', () => {
+  const ALLOWED = new Set(['src/lib/weightLadder.ts', 'src/lib/format.ts'])
   const files: string[] = []
   const walk = (dir: string) => {
     for (const f of readdirSync(dir)) {
@@ -85,4 +83,37 @@ test('nadie redondea pesos por su cuenta: el paso solo se usa en la escalera (y 
   walk('src')
   const offenders = files.filter((f) => !ALLOWED.has(f) && /\bincrement\(/.test(readFileSync(f, 'utf8')))
   assert.deepEqual(offenders, [], `redondean con el paso fuera de la escalera: ${offenders.join(', ')}`)
+})
+
+test('botones − y +: al peso que existe justo al lado; desde uno escrito a mano, al real más cercano por ese lado', () => {
+  const db: LoadInfo = { exerciseId: 'Hammer_Curls', equipment: 'dumbbell', muscle: 'biceps', unit: 'kg' }
+  assert.equal(stepUp(22, db), 24)
+  assert.equal(stepDown(22, db), 20)
+  assert.equal(stepUp(23, db), 24) // escrito a mano: no 25,5
+  assert.equal(stepDown(23, db), 22)
+  assert.equal(stepUp(22.5, db), 25) // 22,5 es de la serie de 2,5
+  assert.equal(stepUp(8, db), 9)
+  assert.equal(stepDown(1, db), 0)
+  const kb: LoadInfo = { exerciseId: 'Goblet_Squat', equipment: 'kettlebell', muscle: 'quads', unit: 'kg' }
+  assert.equal(stepUp(16, kb), 20)
+  assert.equal(stepDown(18, kb), 16)
+  assert.equal(stepUp(48, kb), 52)
+  const lbDb: LoadInfo = { ...db, unit: 'lb' }
+  assert.ok(close(fromKg(stepUp(toKg(27, 'lb'), lbDb), 'lb'), 30))
+  const bench: LoadInfo = { exerciseId: 'Barbell_Bench_Press_-_Medium_Grip', equipment: 'barbell', muscle: 'pectorals', unit: 'kg' }
+  assert.equal(stepUp(60, bench), 62.5)
+  assert.equal(stepDown(21, bench), 20) // no por debajo de la barra
+  assert.equal(stepDown(61, bench), 60)
+  // En una asistida, «+» también es un número mayor (más ayuda), a pasos de Ajustes.
+  const assisted: LoadInfo = { exerciseId: 'Assisted_Pull-Up', unit: 'kg', assisted: true }
+  assert.equal(stepUp(25, assisted), 27.5)
+  assert.equal(stepDown(25, assisted), 22.5)
+})
+
+test('calentamiento: cada serie, el peso que existe más alto sin pasar de su porcentaje', () => {
+  const db: LoadInfo = { exerciseId: 'Hammer_Curls', equipment: 'dumbbell', muscle: 'biceps', unit: 'kg', used: [20] }
+  assert.equal(atMost(15, db), 14) // con un juego de 2 en 2, 15 no existe
+  assert.equal(atMost(15, { ...db, used: [22.5] }), 15)
+  assert.equal(atMost(22.5, { exerciseId: 'Barbell_Squat', equipment: 'barbell', unit: 'kg' }), 22.5)
+  assert.equal(atMost(23, { exerciseId: 'Barbell_Squat', equipment: 'barbell', unit: 'kg' }), 22.5)
 })

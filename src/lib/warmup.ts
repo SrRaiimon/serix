@@ -1,5 +1,5 @@
-import { fromKg, increment, toKg, type Unit } from './format'
-import { dumbbellSeries, equipmentOf } from './weightLadder'
+import type { Unit } from './format'
+import { atMost } from './weightLadder'
 import type { SessionExercise } from './store'
 import { trackingOf } from './tracking'
 
@@ -29,13 +29,9 @@ export const fromFloor = (exerciseId: string) => /deadlift/i.test(exerciseId) &&
  */
 export function warmupSets(workKg: number, unit: Unit, barKg?: number, floor = false, exerciseId = '', used: number[] = []): WarmupSet[] {
   if (workKg <= 0) return []
-  const step = increment(unit)
-  // Con mancuernas, a pesos que existen: de 1 en 1 hasta 10 kg y después en la serie de tu juego (de 2 en 2, o de
-  // 2,5 en 2,5), la misma que usa la subida de peso: la dicen el de trabajo y los que ya has usado.
-  const series = dumbbellSeries([workKg, ...used])
-  const dumbbellStep = (kg: number) => (kg < 10 ? 1 : series)
-  const dumbbell = unit === 'kg' && equipmentOf(exerciseId) === 'dumbbell'
-  const round = (kg: number) => dumbbell ? Math.round(kg / dumbbellStep(kg)) * dumbbellStep(kg) : toKg(Math.round(fromKg(kg, unit) / step) * step, unit)
+  // Cada serie al peso que existe más alto sin pasar de su porcentaje (escalera de pesos): con mancuernas, de tu juego
+  // (de 1 en 1 hasta 10 kg y después de 2 o de 2,5, según el de trabajo y los que ya usaste); con barra, a discos.
+  const round = (kg: number) => atMost(kg, { exerciseId, unit, used: [workKg, ...used] })
   const ramp: [number, number][] = workKg >= HEAVY_KG ? [[0.5, 5], [0.7, 3], [0.85, 1]] : [[0.5, 8], [0.75, 4]]
   const sets: WarmupSet[] = []
   if (barKg && !floor && workKg >= barKg * 1.6) sets.push({ weight: barKg, reps: 10 })
