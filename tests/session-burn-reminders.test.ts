@@ -64,7 +64,7 @@ test('cómo estás hoy: nota y aligerar un 10 % lo pendiente', () => {
   assert.equal(readinessLevel({ sleep: 5, energy: 5, soreness: 1 }), 'high')
   assert.equal(readinessLevel({ sleep: 3, energy: 3, soreness: 3 }), 'ok')
   const s = session(0, [exercise('Squat', [set(100, 5), set(100, 5, { done: false }), set(0, 10, { done: false })])])
-  lighten(s, 'kg')
+  lighten(s, 'kg', undefined)
   assert.deepEqual(s.exercises[0].sets.map((x) => x.weight), [100, 90, 0])
 })
 

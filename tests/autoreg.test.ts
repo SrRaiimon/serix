@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { lastPain, loadSuggestion, targetRpe, weeklyCalfSets, weeklyGroupSets } from '../src/lib/autoreg'
-import { rememberEquipment } from '../src/lib/weightLadder'
+import { loadOf, rememberEquipment } from '../src/lib/weightLadder'
+import type { SessionExercise } from '../src/lib/store'
 import { weeklyRange } from '../src/lib/volume'
 import { DAY, exercise, session, set, T0 } from './helpers'
 
-const kg = 'kg' as const
+const suggest = (e: SessionExercise, target: number) => loadSuggestion(e, target, loadOf(e, 'kg', undefined))
+
 
 test('RPE previsto: 8 sin bloque, 10 − RIR con bloque', () => {
   assert.equal(targetRpe(undefined), 8)
@@ -17,23 +19,23 @@ test('RPE previsto: 8 sin bloque, 10 − RIR con bloque', () => {
 
 test('autorregulación: costó de más → bajar las que quedan con ese peso', () => {
   const e = exercise('bench', [set(100, 5, { rpe: 10 }), set(100, 5, { done: false }), set(100, 5, { done: false }), set(80, 8, { done: false, kind: 'drop' })])
-  const s = loadSuggestion(e, 8, kg)!
+  const s = suggest(e, 8)!
   assert.equal(s.to, 92.5) // −8 % → 92 → redondeado a 92,5
   assert.equal(s.apply.length, 2) // el drop set no
-  assert.equal(loadSuggestion(e, 9, kg)?.to, 95) // un punto: −4 %
+  assert.equal(suggest(e, 9)?.to, 95) // un punto: −4 %
 })
 
 test('autorregulación: sobró fuerza → subir con prudencia (máx. +5 %)', () => {
   const e = exercise('bench', [set(100, 5, { rpe: 6 }), set(100, 5, { done: false })])
-  assert.equal(loadSuggestion(e, 8, kg)?.to, 102.5) // un escalón de la barra, sin pasarse del +5 %
+  assert.equal(suggest(e, 8)?.to, 102.5) // un escalón de la barra, sin pasarse del +5 %
 })
 
 test('autorregulación: sin propuesta si va según lo previsto o no aplica', () => {
-  assert.equal(loadSuggestion(exercise('b', [set(100, 5, { rpe: 8.5 }), set(100, 5, { done: false })]), 8, kg), undefined)
-  assert.equal(loadSuggestion(exercise('b', [set(100, 5), set(100, 5, { done: false })]), 8, kg), undefined) // sin RPE
-  assert.equal(loadSuggestion(exercise('b', [set(100, 5, { rpe: 10 })]), 8, kg), undefined) // no quedan series
-  assert.equal(loadSuggestion(exercise('b', [set(100, 5, { rpe: 10 }), set(100, 5, { done: false })], { deload: true }), 8, kg), undefined)
-  assert.equal(loadSuggestion(exercise('b', [set(100, 5, { rpe: 10 }), set(90, 5, { done: false })]), 8, kg), undefined) // ya cambió el peso
+  assert.equal(suggest(exercise('b', [set(100, 5, { rpe: 8.5 }), set(100, 5, { done: false })]), 8), undefined)
+  assert.equal(suggest(exercise('b', [set(100, 5), set(100, 5, { done: false })]), 8), undefined) // sin RPE
+  assert.equal(suggest(exercise('b', [set(100, 5, { rpe: 10 })]), 8), undefined) // no quedan series
+  assert.equal(suggest(exercise('b', [set(100, 5, { rpe: 10 }), set(100, 5, { done: false })], { deload: true }), 8), undefined)
+  assert.equal(suggest(exercise('b', [set(100, 5, { rpe: 10 }), set(90, 5, { done: false })]), 8), undefined) // ya cambió el peso
 })
 
 test('series semanales por grupo: secundarios a media serie y media de las semanas que hay (hasta 4)', () => {
@@ -66,7 +68,7 @@ test('molestias: se recuerda la de la última vez que se hizo el ejercicio', () 
 
 test('autorregulación en una asistida: si costó de más, más ayuda (no menos)', () => {
   const e = { ...exercise('Assisted_Pull-Up', [set(40, 6, { rpe: 10 }), set(40, 6, { done: false })]), assisted: true }
-  const s = loadSuggestion(e, 8, kg)!
+  const s = suggest(e, 8)!
   assert.ok(s.to > 40, `propone ${s.to} kg de ayuda`)
 })
 
@@ -81,11 +83,11 @@ test('gemelos por semana: principales a 1 y secundarios a media, fuera de los gr
 
 test('autorregulación: con una barra ligera no propone un escalón mucho mayor que el ajuste (−4 % de 20 kg no es −12,5 %)', () => {
   const e = exercise('Barbell_Curl', [set(20, 8, { rpe: 9 }), set(20, 8, { done: false })])
-  assert.equal(loadSuggestion(e, 8, kg), undefined)
+  assert.equal(suggest(e, 8), undefined)
 })
 
 test('autorregulación: con la barra vacía de un básico no propone bajar más (20 kg es lo mínimo)', () => {
   rememberEquipment([{ id: 'Barbell_Bench_Press_-_Medium_Grip', equipment: 'barbell' }])
   const e = exercise('Barbell_Bench_Press_-_Medium_Grip', [set(20, 8, { rpe: 10 }), set(20, 8, { done: false })])
-  assert.equal(loadSuggestion(e, 8, kg), undefined)
+  assert.equal(suggest(e, 8), undefined)
 })

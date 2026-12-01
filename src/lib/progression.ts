@@ -1,5 +1,5 @@
 import { startOfWeek, uid, type Unit } from './format'
-import { easier, harder, nearest, type LoadInfo } from './weightLadder'
+import { easier, harder, nearest, usedWeights, type LoadInfo } from './weightLadder'
 import { records, workingSets } from './stats'
 import type { AutoProgress, Progression, Session, SessionExercise, SetEntry } from './store'
 
@@ -16,9 +16,7 @@ import type { AutoProgress, Progression, Session, SessionExercise, SetEntry } fr
 
 export { isIsolation } from './isolation'
 
-/** Pesos de trabajo ya usados en el ejercicio (sin calentamiento, drop sets ni descargas: no dicen qué juego de mancuernas tienes). */
-export const usedWeights = (exerciseId: string, history: Session[]) =>
-  history.flatMap((s) => s.exercises.filter((e) => e.exerciseId === exerciseId && !e.deload).flatMap((e) => e.sets.filter((x) => !x.warmup && x.kind !== 'drop').map((x) => x.weight)))
+export { usedWeights } from './weightLadder'
 
 /** Sesiones seguidas (de la más reciente hacia atrás) en las que no se completó el objetivo con este peso. */
 function failedStreak(ex: PlanInput, history: Session[], weight: number): number {
@@ -71,7 +69,8 @@ export const WAVE: [number, number][][] = [
 ]
 
 /** El peso que existe más cerca de un cálculo (5/3/1, porcentaje): lo decide la escalera de pesos. */
-const round = (kg: number, unit: Unit) => nearest(kg, { exerciseId: '', unit, equipment: 'barbell' })
+/** Sin ejercicio (el TM, el 1RM), un peso de barra. */
+const round = (kg: number, unit: Unit, x?: LoadInfo) => nearest(kg, x ?? { exerciseId: '', unit, equipment: 'barbell' })
 
 export interface PlanInput {
   exerciseId: string
@@ -133,7 +132,7 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
       reset = missed
       tm = missed ? round(tm * 0.9, unit) : harder(tm, { exerciseId: '', muscle: ex.muscle, unit, equipment: 'barbell' })
     }
-    const sets = WAVE[week].map(([pct, reps], i) => blank(round(tm * pct, unit), reps, week < 3 && i === 2 ? { kind: 'amrap' } : {}))
+    const sets = WAVE[week].map(([pct, reps], i) => blank(round(tm * pct, unit, load(ex, unit)), reps, week < 3 && i === 2 ? { kind: 'amrap' } : {}))
     return { sets, auto: { kind: 'wave', week: week + 1, tm, ...(reset && week === 0 ? { reset: true as const } : {}) }, deload: week === 3 }
   }
   if (ex.progression === 'percent') {
@@ -149,7 +148,7 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
     const max = recent ?? (before !== undefined ? before * 0.9 : undefined)
     if (!max || !ex.percent) return undefined
     const reps = ex.repsMax || ex.repsMin || 5
-    return { sets: Array.from({ length: Math.max(ex.sets, 1) }, () => blank(round(max * ex.percent!, unit), reps)), auto: { kind: 'percent', pct: ex.percent, max } }
+    return { sets: Array.from({ length: Math.max(ex.sets, 1) }, () => blank(round(max * ex.percent!, unit, load(ex, unit, usedWeights(ex.exerciseId, history))), reps)), auto: { kind: 'percent', pct: ex.percent, max } }
   }
   const bw = bodyweightPlan(ex, last)
   if (bw) return bw
@@ -160,13 +159,18 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   const weight = Math.max(...main.map((s) => s.weight))
   // Se sube si la última vez se hicieron todas las series previstas y en todas se llegó al máximo
   // de repeticiones del rango (en lineal, a las repeticiones fijadas).
-  const completed = main.length >= count && main.every((s) => s.reps >= ex.repsMax)
+  // Doble con un escalón grande para ese peso (más de un 15 %: una polea ligera de 10 a 12,5 kg es +25 %): antes de subir,
+  // 2 repeticiones más que el máximo del rango; si no, con el peso nuevo no se llegaba al mínimo y volvía a bajar (10 ↔ 12,5).
+  const usedHere = usedWeights(ex.exerciseId, history)
+  const bigJump = ex.progression === 'double' && (harder(weight, load(ex, unit, usedHere)) - weight) / weight > 0.15
+  const goal = ex.repsMax + (bigJump ? 2 : 0)
+  const completed = main.length >= count && main.every((s) => s.reps >= goal)
   // El esfuerzo (si se apuntó) matiza: completar al límite (RPE 9,5-10) aún no es para subir, y en doble
   // progresión ir sobrado (RPE 7 o menos en todas) a 1 repetición del máximo ya lo es.
   const rpes = main.map((s) => s.rpe).filter((r): r is number => r !== undefined)
   const allRated = rpes.length === main.length
   const maxed = allRated && Math.max(...rpes) >= 9.5
-  const easy = ex.progression === 'double' && allRated && main.length >= count && Math.max(...rpes) <= 7 && main.every((s) => s.reps >= ex.repsMax - 1)
+  const easy = ex.progression === 'double' && allRated && main.length >= count && Math.max(...rpes) <= 7 && main.every((s) => s.reps >= goal - 1)
   if (completed && maxed) {
     return { sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : (main[Math.min(i, main.length - 1)].reps || ex.repsMin))), auto: { kind: 'hold', mode: ex.progression, reason: 'rpe' } }
   }
@@ -193,7 +197,7 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   // Mismo peso; en lineal se vuelve a intentar el objetivo completo.
   return {
     sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : (main[Math.min(i, main.length - 1)].reps || ex.repsMin))),
-    auto: { kind: 'hold', mode: ex.progression },
+    auto: { kind: 'hold', mode: ex.progression, ...(bigJump ? { reps: goal } : {}) },
   }
 }
 

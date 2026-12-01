@@ -97,7 +97,8 @@ function WeeklyVolume({ sessions }: { sessions: Session[] }) {
   const pct = (v: number) => `${(v / scale) * 100}%`
   // Los que más faltan primero y como mucho tres (con un entreno de cuerpo entero salían cinco sin orden): lo urgente a la vista.
   const lowAll = groups.map((g, i) => ({ g, gap: range(i)[0] - g.sets })).filter((x) => x.gap > 0).sort((a, b) => b.gap - a.gap).map((x) => t(...x.g.name).toLowerCase())
-  const lowShown = lowAll.slice(0, 3).join(', ') + (lowAll.length > 3 ? t(` y ${lowAll.length - 3} más`, ` and ${lowAll.length - 3} more`) : '')
+  // Todos, del que más falta al que menos («y 4 más» escondía cuáles).
+  const lowShown = lowAll.join(', ')
   const high = groups.filter((g, i) => g.sets > range(i)[1]).map((g) => t(...g.name).toLowerCase())
   return (
     <Card title={t('Series por semana y grupo', 'Weekly sets per group')} icon={Dumbbell}>
@@ -121,7 +122,7 @@ function WeeklyVolume({ sessions }: { sessions: Session[] }) {
         {span >= 1.5 ? t(`Media de las últimas ${weeks} semanas.`, `Average of the last ${weeks} weeks.`) : span > 1 ? t(`Por semana, con tus ${Math.round(span * 7)} días.`, `Per week, over your ${Math.round(span * 7)} days.`) : t('Esta semana.', 'This week.')}
         {' '}{t(`Zona marcada: ${min}–${max} series por semana, lo orientativo para tu objetivo. Los músculos secundarios cuentan media serie.`, `Shaded zone: ${min}–${max} sets per week, the usual guide for your goal. Secondary muscles count as half a set.`)}
         {' '}{range(ABS_GROUP)[0] === 0 ? (calves > 0 ? t('El abdomen y los gemelos no tienen mínimo: los trabajan los básicos.', 'Abs and calves have no minimum: the main lifts work them.') : t('El abdomen no tiene mínimo: lo trabajan los básicos.', 'Abs have no minimum: the main lifts work them.')) : range(ABS_GROUP)[0] !== min ? t(`En abdomen, desde ${range(ABS_GROUP)[0]}.`, `For abs, from ${range(ABS_GROUP)[0]}.`) : ''}
-        {lowAll.length > 0 && ` ${t(`Por debajo: ${lowShown}.`, `Below: ${lowShown}.`)}`}
+        {lowAll.length > 0 && ` ${t(`En naranja, por debajo de su zona: ${lowShown}.`, `In orange, below their zone: ${lowShown}.`)}`}
         {/* Con uno o dos días a la semana no llega a todo: no es un fallo del plan. */}
         {lowAll.length > 0 && ((settings.trainingDays?.length ?? settings.days) <= 2 || settings.minutes <= 30) && ` ${t('Con tus días y minutos de entreno es normal: suma lo que puedas.', 'With your training days and minutes that is normal: add what you can.')}`}
         {high.length > 0 && ` ${t(`Por encima (vigila la recuperación): ${high.join(', ')}.`, `Above (watch your recovery): ${high.join(', ')}.`)}`}
@@ -194,7 +195,7 @@ function WeeklyMuscles({ sessions }: { sessions: Session[] }) {
           ? t(`No has entrenado en ${span}.`, `You have not trained in ${span}.`)
           : missing.length
             ? t(`Sin trabajar en ${span}: ${missing.join(', ')}.`, `Not trained in ${span}: ${missing.join(', ')}.`)
-            : t(`Has trabajado todos los grupos principales en ${span}.`, `You have trained every main group in ${span}.`)}
+            : t(`Todos los grupos principales tienen alguna serie en ${span}.`, `Every main group has some sets in ${span}.`)}
       </span>
     </Card>
   )

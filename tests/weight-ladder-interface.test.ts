@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fromKg, toKg, type Unit } from '../src/lib/format'
-import { atMost, easier, harder, stepDown, stepUp, type LoadInfo } from '../src/lib/weightLadder'
+import { atMost, easier, harder, nearest, stepDown, stepUp, type LoadInfo } from '../src/lib/weightLadder'
 
 // La escalera de pesos por su interfaz: «más duro» y «más fácil», con el material dicho en cada pregunta (sin lista global).
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
@@ -11,10 +11,12 @@ const onGrid = (v: number, step: number) => close(Math.round(v / step) * step, v
 const KB: Record<Unit, number[]> = { kg: [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48], lb: [9, 13, 18, 26, 35, 44, 53, 62, 70, 80, 90, 106] }
 
 /** ¿Existe este peso (en la unidad del usuario) para ese material? */
-function exists(v: number, equipment: string, unit: Unit): boolean {
+function exists(v: number, equipment: string, unit: Unit, series: 2 | 2.5 = 2): boolean {
   if (v === 0) return true
-  if (equipment === 'dumbbell') return unit === 'lb' ? onGrid(v, 5) : v <= 10 ? onGrid(v, 1) || onGrid(v, 2.5) : onGrid(v, 2) || onGrid(v, 2.5)
-  if (equipment === 'kettlebell') return KB[unit].some((k) => close(k, v)) || v > KB[unit][KB[unit].length - 1]
+  // Mancuernas: en kg, la serie de tu juego (de 2 o de 2,5 desde 10 kg); no vale un peso de la otra.
+  if (equipment === 'dumbbell') return unit === 'lb' ? onGrid(v, 5) : v <= 10 ? onGrid(v, 1) : onGrid(v, series)
+  const top = KB[unit][KB[unit].length - 1]
+  if (equipment === 'kettlebell') return KB[unit].some((k) => close(k, v)) || (v > top && onGrid(v - top, unit === 'kg' ? 4 : 10))
   return onGrid(v, unit === 'kg' ? 2.5 : 5)
 }
 
@@ -35,10 +37,14 @@ test('escalera: «más duro» y «más fácil» caen en pesos que existen, para 
       for (const v of START[unit].filter((x) => exists(x, c.equipment, unit))) {
         const x: LoadInfo = { ...c, unit }
         const w = toKg(v, unit)
+        // El propio peso dice tu juego de mancuernas: 12,5 o 25 son de la serie de 2,5.
+        const series = v > 10 && v % 2.5 === 0 && v % 2 !== 0 ? 2.5 : 2
         const up = fromKg(harder(w, x), unit)
         const down = fromKg(easier(w, x), unit)
-        assert.ok(up > v && exists(up, c.equipment, unit), `${c.exerciseId} ${v} ${unit}: más duro ${up}`)
-        assert.ok(down <= v && exists(down, c.equipment, unit), `${c.exerciseId} ${v} ${unit}: más fácil ${down}`)
+        const drop = fromKg(easier(w, x, 0.2), unit)
+        assert.ok(up > v && exists(up, c.equipment, unit, series), `${c.exerciseId} ${v} ${unit}: más duro ${up}`)
+        assert.ok(down <= v && exists(down, c.equipment, unit, series), `${c.exerciseId} ${v} ${unit}: más fácil ${down}`)
+        assert.ok(drop <= v && exists(drop, c.equipment, unit, series), `${c.exerciseId} ${v} ${unit}: drop set ${drop}`)
       }
     }
   }
@@ -116,4 +122,39 @@ test('calentamiento: cada serie, el peso que existe más alto sin pasar de su po
   assert.equal(atMost(15, { ...db, used: [22.5] }), 15)
   assert.equal(atMost(22.5, { exerciseId: 'Barbell_Squat', equipment: 'barbell', unit: 'kg' }), 22.5)
   assert.equal(atMost(23, { exerciseId: 'Barbell_Squat', equipment: 'barbell', unit: 'kg' }), 22.5)
+})
+
+test('mancuernas de 2,5 en 2,5: bajar (descarga, molestia, drop set) se queda en tu juego', () => {
+  const db: LoadInfo = { exerciseId: 'Hammer_Curls', equipment: 'dumbbell', muscle: 'biceps', unit: 'kg' }
+  assert.equal(easier(22.5, db, 0.2), 17.5) // no 18
+  assert.equal(easier(32.5, db, 0.2), 25) // no 26
+  assert.equal(easier(20, { ...db, used: [22.5, 25] }), 17.5) // no 18
+  assert.equal(easier(30, { ...db, used: [27.5] }), 27.5)
+})
+
+test('barra: el botón «−» no baja de tu barra y, desde 0, «+» va directo a ella; en libras, tu barra redondeada (45, no 44,09)', () => {
+  const bench: LoadInfo = { exerciseId: 'Barbell_Bench_Press_-_Medium_Grip', equipment: 'barbell', muscle: 'pectorals', unit: 'kg' }
+  assert.equal(stepDown(20, bench), 20)
+  assert.equal(stepDown(22.5, bench), 20)
+  assert.equal(stepUp(0, bench), 20)
+  assert.equal(stepUp(2.5, bench), 20)
+  assert.equal(stepUp(0, { ...bench, barKg: 15 }), 15)
+  const lb: LoadInfo = { ...bench, unit: 'lb', barKg: 20 }
+  assert.ok(close(fromKg(stepDown(toKg(45, 'lb'), lb), 'lb'), 45))
+  assert.ok(close(fromKg(easier(toKg(50, 'lb'), lb), 'lb'), 45))
+})
+
+test('kettlebell escrita a mano por encima de la lista: subir, bajar y los botones dicen lo mismo', () => {
+  const kb: LoadInfo = { exerciseId: 'Goblet_Squat', equipment: 'kettlebell', muscle: 'quads', unit: 'kg' }
+  assert.equal(stepUp(50, kb), 52)
+  assert.equal(harder(50, kb), 52)
+  assert.equal(easier(50, kb), 48)
+})
+
+test('más cercano (5/3/1, % del máximo) con el material del ejercicio', () => {
+  const db: LoadInfo = { exerciseId: 'Dumbbell_Bench_Press', equipment: 'dumbbell', muscle: 'pectorals', unit: 'kg' }
+  assert.equal(nearest(3, db), 3)
+  assert.equal(nearest(27.4, db), 28) // juego de 2 en 2: 27,5 no existe
+  assert.equal(nearest(3, { exerciseId: 'Goblet_Squat', equipment: 'kettlebell', unit: 'kg' }), 2)
+  assert.equal(nearest(16, { exerciseId: 'Barbell_Squat', equipment: 'barbell', muscle: 'quads', unit: 'kg' }), 20) // no por debajo de la barra
 })

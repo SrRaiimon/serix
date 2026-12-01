@@ -41,6 +41,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.54 | 9,6 | 9,5 | 9,2 | 9,6 | 9,5 (9,475) |
 | 0.1.55 | 9,6 | 9,3 | 9,4 | 9,8 | 9,5 (9,525) |
 | 0.1.60 | 9,6 | 9,4 | 9,6 | 9,7 | 9,6 (9,575) |
+| 0.1.63 | 9,5 | 9,4 | 9,6 | 9,6 | 9,5 (9,525) |
 
 ## Rotación de zonas (serix-code)
 
@@ -54,7 +55,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.55 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.54 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.60 |
-| Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.45 |
+| Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.63 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.46 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.47 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.49 |
@@ -205,3 +206,33 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 - Versión 1 (0.1.62): progresión, descarga, molestia, cansancio, RPE, drop set, pista «Prueba con», TM del 5/3/1 y asistidas pasan por la escalera. El material sigue saliendo de `equipmentOf` (lista apuntada al cargar el catálogo) cuando quien pregunta no lo sabe: pasar el catálogo por workout.ts es más grande; los tests dicen el material explícitamente.
 - Versión 2 (pendiente): botones −/+ de cada serie (`WorkoutSet.tsx`), modo foco (`WorkoutFocus.tsx`) y calentamiento (`warmup.ts`); al pasarlos, quitarlos de `PENDING_V2` en el test.
 - Versión 2 (0.1.63): botones −/+ de la serie y del modo foco con `stepUp`/`stepDown` (etiqueta con el salto real), calentamiento con `atMost`; `PENDING_V2` quitado del test: ya nadie fuera de la escalera usa el paso. Comprobado en el navegador: press con mancuernas a 26 kg muestra −2/+2 y «+» lleva a 28; asistida ±2,5; calentamiento de sentadilla 20 · 32,5 · 45 · 55.
+
+## Pendientes tras 0.1.63 (global 9,5; ux 9,5, code 9,4, coach 9,6, perf 9,6)
+
+### Fallos míos de la escalera de pesos (los cuatro evaluadores)
+- **Mancuernas de 2,5 al bajar:** `downTo` no cuenta el propio peso como pista de la serie (`ladderPoints` sí); drop set, «Bajar un 10 %», molestia y cansancio no pasan `used`: 22,5 → 18, 32,5 → 26, 20 → 18 en un juego de 2,5. Cada pantalla deduce el juego de otra forma (lista con `previous` con drops y calentamientos, foco con las series de hoy, progresión con `usedWeights`): hace falta un `loadOf(exercise, settings, history)` único y que la escalera sume el propio peso.
+- **Botón «−» bajo la barra:** `stepDown` solo aplica el suelo si `weight > bar`: 20 → 17,5 → 15 en sentadilla, contra lo que anuncia la 0.1.63. Desde 0, «+» va a 2,5 y 5 (no existen con barra) y se ve «−0 kg»: desde 0, «+» al peso de la barra. Suelo sin redondear al cambiar de unidad (barra de 20 kg en lb → 44,09 lb).
+- **5/3/1 y «% de tu máximo» ignoran el material** (`round` con `equipment: 'barbell'`): press con mancuernas al 70 % → 27,5; `nearest` con mancuernas/kettlebell empieza en 2,5 (3 → 2,5).
+- Kettlebell escrita a mano por encima de 48 (harder 50 → 54, stepUp 52, easier 46); `harder` desde un peso fuera de la rejilla no se ajusta (61 → 63,5); `dumbbellUp`/`dumbbellDown` casi duplicadas; `rememberEquipment` en un `useEffect` (primer pintado sin material); la calculadora de 1RM (`Profile.tsx:698`, `:728`) redondea a 2,5/5 fijos; el test `exists()` acepta pesos de cualquiera de los dos juegos; el test de logros por ejercicio pasa con el código viejo (los dos bloques pesan igual).
+- **Modo foco:** sin etiqueta del salto real ni «ayuda» en asistidas (la lista sí); con teclado no es modal (el entreno de debajo no queda inerte, el foco se queda detrás, 100 tabulaciones, Escape no cierra); el modo foco y `.rest-bar` van en portales fuera del `aria-modal` del entreno (VoiceOver podría ocultar «Saltar»).
+- Texto de la calculadora de discos («la app redondea a él… calentamiento, progresión y descargas»), ya falso para mancuernas y kettlebells.
+
+### serix-coach (9,6)
+- Saltos de 2,5 kg en poleas de aislamiento ligeras (5 → 7,5 = +50 %): el paso está bien, falta que la doble progresión pida más repeticiones antes de subir cuando el escalón pasa del ~15 % (si no, vaivén 10 ↔ 12,5). El paso de poleas y máquinas es el de los discos (con discos de 0,5, las poleas suben de 1 en 1): paso propio de columnas o mínimo 2,5. Generador sin cambios: pecho/bíceps 7,5 en perder grasa 4d/45, isquios 3,5-5,5 en casa, pierna al mínimo en principiante con mancuernas 3d/45; `Barbell_Deadlift` a principiantes (defendible). Nutrición coherente.
+
+### serix-code (9,4): zona Guardado y varias pestañas leída entera (0.1.63)
+- Bajos: agua, suplementos y semana tipo se mezclan como un solo valor entre pestañas (se pierde un vaso); la sesión en curso es la unidad de mezcla (una serie marcada en cada pestaña se pierde); `migrateData` no comprueba que `sets` sea lista; si `migrateData` lanza con datos de la otra pestaña, cada guardado acaba en `writeError`; `slice(0, 60)` puede partir un emoji. Siguen: `repRecords` sin ordenar, logros de comida con el día en curso, sin test el límite de `vite:preloadError` y el `try` de lockScreen.
+
+### serix-ux (9,5)
+- Textos: «unas 7.5 series» con punto (`Coach.tsx:39`), «1 días apuntados» sin `plural` (`Report.tsx:125`), «Hoy descansas» con «Sin entreno aún hoy: −190 kcal (sube al entrenar)», Músculos con «Has trabajado todos los grupos» y 7 barras naranjas sin leyenda («y 4 más» esconde cuáles), consejo «Añadir Curl femoral con fitball a Torso». Menores: el paso de material de la bienvenida no avanza solo, títulos de hoja algo descentrados, cintura con decimales sin redondear. Músculos sigue en ~1.890 px.
+
+### serix-perf-a11y (9,6)
+- Además del modo foco: hoja de resumen al terminar sin nombre (`Session.tsx:257`, `title=""`); `.active-bar` y `.rest-bar` fuera de landmarks; buscador de «Añadir a…» sin nombre accesible (`FoodAdd.tsx:206`); nombre de rutina 309×26 sin `.field`; icono «Editar rutina» 42×44; chips de tipo de reto 42 de alto; contornos de foco recortados 4 px en `.fullscreen` (falta `scroll-margin`); SVG del botón de marcar serie sin `aria-hidden`. LCP 1,9 s (entrada 313 kB).
+
+## Hecho en la 0.1.64 (tras el panel de la 0.1.63)
+- Escalera: modelo único de puntos (mancuernas en kg, kettlebells) o rejilla (paso de Ajustes; poleas y máquinas con mínimo de 2,5 kg / 5 lb); `easier` usa el propio peso como pista del juego; `loadOf` único (historial de trabajo + lo de hoy) en lista, foco, drop set, molestia, cansancio, RPE y descarga; suelo de barra en `stepDown`, `stepUp` desde 0 a la barra y redondeado a la unidad; `nearest` con el material (5/3/1 y porcentaje); kettlebell a mano por encima de 48 coherente; `rememberEquipment` en el `useMemo` del catálogo; calculadora de 1RM con `atMost`; tests más estrictos (`exists` por serie de mancuernas, drop set en el barrido, barra, kettlebell, `nearest`) y el de logros que ahora falla con el código viejo.
+- Doble progresión con escalón > 15 %: hacen falta máximo + 2 repeticiones (`AutoProgress.hold.reps`).
+- Modo foco y barra de descanso dentro del diálogo del entreno (sin portal), `.fullscreen-inner` inerte, foco al nombre, Escape cierra y devuelve el foco a «Foco» (comprobado en el navegador), etiquetas con el salto real y «de ayuda».
+- Textos (Coach con `num`, informe con `plural`, día de descanso en la tarjeta de comidas, leyenda del naranja y lista completa en Músculos, mapa «alguna serie»), entrenador que propone en una rutina de su zona (test), hoja de resumen con nombre, `.active-bar` en una región, buscador con `aria-label`, nombre de rutina a 44 px, `scroll-margin` en el entreno, SVG de marcar serie oculto al lector.
+- Guardado entre pestañas: agua/suplementos/semana tipo por día y entrenos serie a serie (test); `sets` no lista se carga vacío. `repRecords` ordenado; logros de comida sin el día en curso.
+- Sin hacer: generador (pecho/bíceps en perder grasa 4d/45, isquios en casa, pierna en principiante con mancuernas), bienvenida que no avanza sola en el material (a propósito: debajo va la pregunta de la barra de dominadas), cintura con decimales (dato sembrado), LCP de 1,9 s (React).

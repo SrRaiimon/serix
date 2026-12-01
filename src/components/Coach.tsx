@@ -1,7 +1,7 @@
 import { BadgeCheck, Feather, Minus, Plus, Repeat, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { applyTip, coachTips, hideTip, type CoachTip } from '../lib/coach'
-import { startOfWeek } from '../lib/format'
+import { num, startOfWeek } from '../lib/format'
 import { t } from '../lib/i18n'
 import { MAIN_GROUPS } from '../lib/labels'
 import { finishedSessions, update, useData } from '../lib/store'
@@ -36,7 +36,7 @@ function tipText(tip: CoachTip): { title: string; detail: string; action: string
       return {
         title: tip.planned > 0 ? t(`Poco trabajo directo de ${groupName(tip.group)}`, `Little direct ${groupName(tip.group)} work`) : t(`Tu programa no trabaja ${groupName(tip.group)}`, `Your program skips ${groupName(tip.group)}`),
         detail: tip.planned > 0
-          ? t(`Solo le llega de rebote de otros ejercicios (unas ${tip.planned} series a la semana). Uno propio equilibra el cuerpo.`, `It only gets indirect work from other exercises (about ${tip.planned} sets a week). One of its own keeps your body balanced.`)
+          ? t(`Solo le llega de rebote de otros ejercicios (unas ${num(tip.planned)} series a la semana). Uno propio equilibra el cuerpo.`, `It only gets indirect work from other exercises (about ${num(tip.planned)} sets a week). One of its own keeps your body balanced.`)
           : t(`Ningún ejercicio lo trabaja. Añadir uno equilibra el cuerpo y evita descompensaciones.`, `No exercise works it. Adding one keeps your body balanced.`),
         action: t(`Añadir ${tip.exercise.name} a ${tip.routineName}`, `Add ${tip.exercise.name} to ${tip.routineName}`),
       }

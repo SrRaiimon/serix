@@ -9,7 +9,7 @@ import { activeSession, expectedMinutes, finishedSessions, getData, lastPerforme
 import { resetRestView } from './timer'
 import { t } from './i18n'
 import { plan, planAssisted, usedWeights } from './progression'
-import { easier, equipmentOf } from './weightLadder'
+import { easier, equipmentOf, loadOf } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
 import { blockWeek } from './block'
@@ -184,7 +184,7 @@ export function applyDeload(e: SessionExercise, unit: Unit, history: Session[] =
     // Con peso: un 10 % menos a un peso que existe (mancuernas, poleas…), como la bajada por estancamiento. Asistidas: la ayuda sube.
     if (s.weight > 0) {
       // Un lastre pequeño (+2,5 kg) no pasa a 0: se queda como está.
-      s.weight = easier(s.weight, { exerciseId: e.exerciseId, muscle: e.muscle, unit, used, assisted: e.assisted, barKg: getData().settings.barKg })
+      s.weight = easier(s.weight, { ...loadOf(e, unit, getData().settings.barKg, history), used })
     }
     delete s.kind
   }

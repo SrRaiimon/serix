@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DATA_VERSION, flush, forgetDB, getData, loadData, mergeData, migrateData, refreshFromDisk, replaceData, storageProblem, update } from '../src/lib/store'
+import { DATA_VERSION, type AppData, flush, forgetDB, getData, loadData, mergeData, migrateData, refreshFromDisk, replaceData, storageProblem, update } from '../src/lib/store'
 import { fakeIndexedDB, session } from './helpers'
 import { parseBackup } from '../src/lib/backup'
 
@@ -160,3 +160,25 @@ test('varias pestañas: el aviso de otra pestaña a mitad de un guardado no borr
   assert.deepEqual(saved.measurements.map((m) => m.id), ['m2'])
   assert.deepEqual(saved.sessions.map((s) => s.id), [other.id])
 }))
+
+test('varias pestañas: el agua de un día y las series de un mismo entreno se juntan, no gana una pestaña entera', () => {
+  const base = migrateData({ version: DATA_VERSION, routines: [], sessions: [], measurements: [], exerciseNotes: {}, friends: [], challenges: [], customExercises: [],
+    nutrition: { entries: [], foods: [], meals: [], water: { '2026-03-01': 2 } }, settings: {} }) as AppData
+  const s = { ...session(0, [{ id: 'e1', exerciseId: 'bench', name: 'Press', muscle: 'pectorals', rest: 90, repsMin: 8, repsMax: 12,
+    sets: [{ id: 'a', weight: 60, reps: 0, done: false, warmup: false }, { id: 'b', weight: 60, reps: 0, done: false, warmup: false }] }]), id: 's1', end: undefined }
+  const common = { ...base, sessions: [s] }
+  // Esta pestaña marca la serie a y bebe un vaso el día 2; la otra marca la b y bebe un vaso el día 1.
+  const markSet = (id: string) => ({ ...s, exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.map((x) => (x.id === id ? { ...x, done: true, reps: 8 } : x)) })) })
+  const ours = { ...common, sessions: [markSet('a')], nutrition: { ...common.nutrition, water: { '2026-03-01': 2, '2026-03-02': 1 } } }
+  const theirs = { ...common, sessions: [markSet('b')], nutrition: { ...common.nutrition, water: { '2026-03-01': 3 } } }
+  const merged = mergeData(theirs, ours, common)
+  assert.deepEqual(merged.sessions[0].exercises[0].sets.map((x) => x.done), [true, true])
+  assert.deepEqual(merged.nutrition.water, { '2026-03-01': 3, '2026-03-02': 1 })
+})
+
+test('datos dañados: un ejercicio con «sets» que no es una lista se carga sin series en vez de romper las pantallas', () => {
+  const d = migrateData({ version: DATA_VERSION, routines: [], measurements: [], exerciseNotes: {}, friends: [], challenges: [], customExercises: [],
+    nutrition: { entries: [], foods: [], meals: [] }, settings: {},
+    sessions: [{ id: 'x', name: 'X', start: 1, end: 2, notes: '', exercises: [{ id: 'e', exerciseId: 'bench', name: 'P', muscle: 'pectorals', rest: 90, repsMin: 8, repsMax: 12, sets: null }] }] }) as AppData
+  assert.deepEqual(d.sessions[0].exercises[0].sets, [])
+})

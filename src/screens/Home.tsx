@@ -172,7 +172,8 @@ function FoodTodayCard() {
   // proteína: la tarjeta más alta de Inicio después del entreno).
   const shift = !goals?.proteinOnly && goals?.shift ? (goals.shift > 0
     ? t(`Día de entreno: +${int(goals.shift)} kcal`, `Training day: +${int(goals.shift)} kcal`)
-    : weekDone(data) ? t(`Día de descanso: −${int(-goals.shift)} kcal`, `Rest day: −${int(-goals.shift)} kcal`)
+    // Un día que no toca entrenar (tus días de Ajustes) es de descanso, como dice la tarjeta del entreno: no «sube al entrenar».
+    : weekDone(data) || dayPlan(data.settings)?.today === false ? t(`Día de descanso: −${int(-goals.shift)} kcal`, `Rest day: −${int(-goals.shift)} kcal`)
       : t(`Sin entreno aún hoy: −${int(-goals.shift)} kcal (sube al entrenar)`, `No workout yet today: −${int(-goals.shift)} kcal (goes up when you train)`)) : ''
   const detail = goals?.proteinOnly
     ? (totals.p < goals.protein ? t(`Te quedan ${int(goals.protein - totals.p)} g`, `${int(goals.protein - totals.p)} g left`) : t('Objetivo cumplido', 'Goal reached'))
