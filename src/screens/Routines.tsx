@@ -1,11 +1,12 @@
 import { BlockCard } from '../components/Block'
+import { trainingMaxFrom } from '../lib/progression'
 import { todayWhy } from '../lib/exerciseHints'
 import { dueToday } from '../lib/schedule'
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown, ChevronRight, ClipboardList, Library, Clock, Dumbbell, Ellipsis, FilePlus2, Flame, Link2, Minus, Pencil, Play, Plus, Timer, Trash2, Unlink, WandSparkles, Link as LinkIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { ActionSheet, Card, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
-import { clock, day, duration as durationText, editable, fromKg, increment, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
+import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
 import { BARBELL_EQUIPMENT } from '../lib/warmup'
 import { GeneratorSheet, LibrarySheet, Program531Sheet } from './RoutinesPrograms'
 import { muscleSummary } from '../lib/labels'
@@ -410,7 +411,7 @@ export function RoutineEditor({ id, onClose }: { id: string; onClose: () => void
     if (p === 'percent') ex.percent ??= 0.75
     if (p === 'wave531' && !ex.trainingMax) {
       const best = records(finishedSessions(data)).find((x) => x.exerciseId === ex.exerciseId)?.e1rm
-      if (best) ex.trainingMax = toKg(Math.round(fromKg(best * 0.9, data.settings.unit) / increment(data.settings.unit)) * increment(data.settings.unit), data.settings.unit)
+      if (best) ex.trainingMax = trainingMaxFrom(best, data.settings.unit)
       ex.tmSince = Date.now()
     }
   })

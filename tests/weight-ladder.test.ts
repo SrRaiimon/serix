@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromKg, toKg, type Unit } from '../src/lib/format'
-import { lowerWeight, progressionStep, raiseAssist, rememberEquipment } from '../src/lib/progression'
+import { easier, harder, rememberEquipment } from '../src/lib/weightLadder'
+
+// Las preguntas de antes («cuánto se sube», «a cuánto se baja»), hechas a la escalera de pesos.
+const progressionStep = (muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []) => harder(weight, { exerciseId, muscle, unit, used }) - weight
+const lowerWeight = (exerciseId: string, weight: number, unit: Unit, used: number[] = [], factor = 0.9) => easier(weight, { exerciseId, unit, used }, 1 - factor)
+const raiseAssist = (w: number, unit: Unit) => easier(w, { exerciseId: 'Assisted', unit, assisted: true })
 
 // Barrido: todo peso que la app propone, al subir o al bajar, existe en el material y es distinto del de partida.
 const EQUIPMENT = [
@@ -58,13 +63,15 @@ test('barra: subir y bajar a saltos de 2,5 kg / 5 lb, también en aislamiento (c
   }
 })
 
-test('polea: baja de 0,5 kg / 1 lb sin pasarse del 10 % por mucho', () => {
+test('polea y máquina: suben y bajan por el paso de Ajustes (2,5 kg / 5 lb), siempre un escalón como mínimo', () => {
   use()
-  for (const [unit, list] of [['kg', KG], ['lb', LB]] as [Unit, number[]][]) {
+  for (const [unit, list, step] of [['kg', KG.filter((x) => multiple(x, 2.5)), 2.5], ['lb', LB.filter((x) => multiple(x, 5)), 5]] as [Unit, number[], number][]) {
     for (const v of list) {
       const w = toKg(v, unit)
       const down = fromKg(lowerWeight('Triceps_Pushdown', w, unit), unit)
-      assert.ok(down < v && down >= v * 0.85 - 1, `${v} ${unit} baja a ${down}`)
+      const up = fromKg(w + progressionStep('triceps', unit, 'Triceps_Pushdown', w), unit)
+      assert.ok(down < v && multiple(down, step), `${v} ${unit} baja a ${down}`)
+      assert.ok(close(up, v + step), `${v} ${unit} sube a ${up}`)
     }
   }
 })

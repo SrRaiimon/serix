@@ -1,6 +1,6 @@
 import { addDays, startOfDay, type Unit } from './format'
 import { t } from './i18n'
-import { lowerWeight, raiseAssist } from './progression'
+import { easier } from './weightLadder'
 import type { Session, SessionExercise } from './store'
 
 // Zonas elegidas por la persona, sin deducir diagnósticos de ejercicios ni de notas antiguas.
@@ -67,10 +67,9 @@ export function resolveDiscomfort(sessions: Session[], record: DiscomfortRecord)
 }
 
 /** Solo las series pendientes; en máquinas asistidas bajar la carga significa dar más ayuda. */
-export function lightenDiscomfort(exercise: SessionExercise, unit: Unit) {
+export function lightenDiscomfort(exercise: SessionExercise, unit: Unit, barKg?: number) {
   for (const set of exercise.sets) if (!set.done && set.weight > 0) {
     // Un peso que existe y siempre un escalón distinto (el mismo que usa la descarga).
-    const lower = lowerWeight(exercise.exerciseId, set.weight, unit)
-    set.weight = exercise.assisted ? raiseAssist(set.weight, unit) : lower > 0 ? lower : set.weight
+    set.weight = easier(set.weight, { exerciseId: exercise.exerciseId, muscle: exercise.muscle, unit, assisted: exercise.assisted, barKg })
   }
 }

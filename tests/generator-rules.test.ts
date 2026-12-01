@@ -3,12 +3,16 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Catalog, type RawExercise } from '../src/lib/catalog'
 import { buildLibraryProgram, dayMinutes, equipmentProfiles, exerciseCount, generate, HEAVY_AXIAL, levels, LIBRARY, MAX_SETS_PER_SESSION, type GeneratorConfig } from '../src/lib/generator'
-import { progressionStep } from '../src/lib/progression'
+import { harder } from '../src/lib/weightLadder'
 import { routineMinutes, type Routine } from '../src/lib/store'
 import { plannedGroupSets } from '../src/lib/coach'
 import { MAIN_GROUPS } from '../src/lib/labels'
 import { defaultTracking } from '../src/lib/tracking'
 import { ABS_GROUP, countsForVolume, groupRange, pushPullShares } from '../src/lib/volume'
+
+import type { Unit } from '../src/lib/format'
+// Las preguntas de antes («cuánto se sube», «a cuánto se baja»), hechas a la escalera de pesos.
+const progressionStep = (muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []) => harder(weight, { exerciseId, muscle, unit, used }) - weight
 
 const catalog = new Catalog((JSON.parse(readFileSync('public/exercises_es.json', 'utf8')) as { exercises: RawExercise[] }).exercises)
 const BAR = /pull[-_]?up|chin[-_]?up|chest_to_bar|hanging|muscle.?up|toes.?to.?bar/i

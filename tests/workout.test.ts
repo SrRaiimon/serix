@@ -5,7 +5,7 @@ import { applyDeload, deloadSets, deloadSummary, undoDeload, deloadWeek, prefill
 import { sessionSets } from '../src/lib/stats'
 import { startOfWeek } from '../src/lib/format'
 import { migrateData, type SetEntry } from '../src/lib/store'
-import { rememberEquipment } from '../src/lib/progression'
+import { rememberEquipment } from '../src/lib/weightLadder'
 import { exercise, session, set } from './helpers'
 
 const shape = (sets: SetEntry[]) => sets.map((s) => `${s.weight}x${s.reps}${s.kind ? ':' + s.kind : ''}${s.done ? '✓' : ''}`)

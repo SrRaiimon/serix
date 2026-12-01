@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { lastPain, loadSuggestion, targetRpe, weeklyCalfSets, weeklyGroupSets } from '../src/lib/autoreg'
-import { rememberEquipment } from '../src/lib/progression'
+import { rememberEquipment } from '../src/lib/weightLadder'
 import { weeklyRange } from '../src/lib/volume'
 import { DAY, exercise, session, set, T0 } from './helpers'
 

@@ -1,5 +1,5 @@
-import { fromKg, increment, startOfWeek, toKg, uid, type Unit } from './format'
-import { isIsolation } from './isolation'
+import { startOfWeek, uid, type Unit } from './format'
+import { easier, harder, nearest, type LoadInfo } from './weightLadder'
 import { records, workingSets } from './stats'
 import type { AutoProgress, Progression, Session, SessionExercise, SetEntry } from './store'
 
@@ -14,141 +14,7 @@ import type { AutoProgress, Progression, Session, SessionExercise, SetEntry } fr
 //   Al acabar cada ciclo el TM sube 2,5 kg (tren superior) o 5 kg (pierna), salvo que en algún AMRAP no
 //   se llegara a las repeticiones mínimas: entonces el TM baja un 10 % (el «reinicio» de Wendler).
 
-// «spine»: el peso muerto convencional (en el catálogo, su músculo es la zona lumbar).
-const LOWER = new Set(['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves', 'spine'])
-/** Pierna con mancuerna, kettlebell o a una pierna (goblet, zancadas, búlgaras…): sube como el tren superior. */
-const LIGHT_LEG = /dumbbell|kettlebell|goblet|lunge|split|step|single|one[-_]leg|pistol/i
-
 export { isIsolation } from './isolation'
-
-/**
- * Material de cada ejercicio, que apunta App al cargar el catálogo: la subida de mancuernas va por el material y
- * no por el nombre (Goblet_Squat o Hammer_Curls son con mancuerna y no lo dicen).
- */
-const equipmentById = new Map<string, string>()
-/** Sustituye lo apuntado (no lo suma): así cada test empieza limpio y no depende del orden. */
-export function rememberEquipment(list: { id: string; equipment: string }[]) {
-  equipmentById.clear()
-  for (const e of list) equipmentById.set(e.id, e.equipment)
-}
-/** Material del ejercicio; sin catálogo apuntado, por el nombre (Dumbbell_… son con mancuerna). */
-export const equipmentOf = (exerciseId: string) => equipmentById.get(exerciseId) ?? (/dumbbell/i.test(exerciseId) ? 'dumbbell' : undefined)
-
-/**
- * El siguiente peso de mancuerna que existe, en kg. Hasta 10 kg van de 1 en 1. Desde ahí hay dos series: de 2 en 2
- * (12, 14…) y de 2,5 en 2,5 (12,5, 15…). Los pesos de las dos (10, 20, 30) no dicen cuál tienes: lo dicen los
- * que ya has usado en el ejercicio (si alguno es solo de la de 2,5).
- */
-function dumbbellStep(weight: number, used: number[]): number {
-  if (weight < 10) return weight % 1 === 0 ? 1 : 2.5
-  if (only25(weight)) return 2.5
-  if (weight % 2 === 0 && weight % 2.5 !== 0) return 2
-  return dumbbellSeries(used)
-}
-
-/** Barra o EZ: se carga con discos (saltos de 2,5 kg / 5 lb), también en aislamiento. */
-const barLoaded = (exerciseId: string, equipment: string) => equipment === 'barbell' || equipment === 'e-z curl bar' || /barbell|(^|_)ez/i.test(exerciseId)
-const isLb = (w: number) => Math.round(fromKg(w, 'lb') * 100) / 100
-/** Kettlebells que hay en casi todos los gimnasios (kg y lb): la subida y la bajada van de una a la contigua. */
-const KETTLEBELLS: Record<Unit, number[]> = {
-  kg: [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48],
-  lb: [9, 13, 18, 26, 35, 44, 53, 62, 70, 80, 90, 106],
-}
-// En libras, a la libra entera: una pesa de 16 kg guardada antes de cambiar de unidad son 35,27 lb y es la de 35.
-const kbValue = (w: number, unit: Unit) => (unit === 'lb' ? Math.round(fromKg(w, unit)) : fromKg(w, unit))
-const kbNext = (w: number, unit: Unit) => KETTLEBELLS[unit].find((x) => x > kbValue(w, unit) + 0.01)
-const only25 = (w: number) => w % 2.5 === 0 && w % 2 !== 0
-/** La serie de mancuernas desde 10 kg (de 2 o de 2,5 kg) que dicen los pesos ya usados. La usa también el calentamiento. */
-export const dumbbellSeries = (used: number[]): 2 | 2.5 => (used.some((w) => w >= 10 && only25(w)) ? 2.5 : 2)
-
-/**
- * Lo que se sube cada vez: un salto de la unidad (2,5 kg / 5 lb), el doble en los básicos de pierna. En
- * aislamiento, un 5 % del peso (al menos 1 kg / 2 lb), redondeado a 0,5 kg / 1 lb: mancuernas y poleas
- * van de 1-2 kg en 1-2 kg.
- */
-export function progressionStep(muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []): number {
-  // Mancuernas: a la siguiente que existe (24 → 26 kg, no 26,5), también en aislamiento (un martillo de 24 no
-  // pasa a 25). Antes de la regla del 5 %, que daba pesos que no hay en ningún gimnasio.
-  const equipment = equipmentOf(exerciseId) ?? ''
-  if (unit === 'kg' && equipment === 'dumbbell' && weight > 0) return dumbbellStep(weight, used)
-  // Kettlebells (la goblet del catálogo): de 2 en 2 kg hasta 16 y de 4 en 4 desde ahí (16, 20, 24…: las que hay en
-  // casi todos los gimnasios), a la siguiente que existe.
-  if (equipment === 'kettlebell' && weight > 0) {
-    const next = kbNext(weight, unit)
-    if (next !== undefined) return toKg(next, unit) - weight
-    // Más pesadas que la última de la lista (48 kg / 106 lb): de 4 en 4 kg o de 10 en 10 lb, no 2,5 (50,5 no existe).
-    return toKg(unit === 'kg' ? 4 : 10, unit)
-  }
-  // Mancuernas en libras: de 5 en 5 (a la siguiente que existe: 25 → 30, no 27).
-  if (unit === 'lb' && equipment === 'dumbbell' && weight > 0) { const w = isLb(weight); return toKg(5 - (w % 5 || 0) || 5, 'lb') }
-  if (exerciseId && isIsolation(exerciseId) && !barLoaded(exerciseId, equipment)) {
-    const fine = unit === 'kg' ? 0.5 : 1
-    const min = unit === 'kg' ? 1 : 2
-    return toKg(Math.max(min, Math.round((fromKg(weight, unit) * 0.05) / fine) * fine), unit)
-  }
-  return toKg(increment(unit) * (LOWER.has(muscle) && !LIGHT_LEG.test(exerciseId) ? 2 : 1), unit)
-}
-
-/**
- * El peso tras bajar un 10 %: uno que existe y siempre más bajo que el actual. Redondear al paso de la barra (2,5 kg)
- * dejaba 12,5 → 11,25 → 12,5 en un curl (no bajaba nunca), y las mancuernas de 24 kg pasaban a 22,5 (en series de 2 kg
- * no hay). Mancuernas y kettlebells bajan a la siguiente que hay; el aislamiento, de 0,5 kg / 1 lb; el resto, al
- * paso de la unidad.
- */
-export function lowerWeight(exerciseId: string, weight: number, unit: Unit, used: number[] = [], factor = 0.9): number {
-  const target = weight * factor
-  const equipment = equipmentOf(exerciseId) ?? ''
-  if (unit === 'lb' && equipment === 'dumbbell' && weight > 0) {
-    // Mancuernas en libras: de 5 en 5, al más cercano al objetivo y siempre uno por debajo.
-    const wl = isLb(weight), tl = fromKg(target, 'lb')
-    let lower = wl % 5 === 0 ? wl - 5 : Math.floor(wl / 5) * 5
-    while (lower > tl && lower > 0) {
-      const next = Math.max(0, lower - 5)
-      if (Math.abs(next - tl) < Math.abs(lower - tl)) lower = next
-      else break
-    }
-    return toKg(Math.max(0, lower), 'lb')
-  }
-  if (equipment === 'kettlebell' && weight > 0) {
-    // La más cercana al 10 % menos entre las que existen, siempre por debajo (24 → 20, 18 → 16).
-    const list = KETTLEBELLS[unit].filter((x) => x < kbValue(weight, unit) - 0.01)
-    if (!list.length) return 0
-    if (kbValue(weight, unit) > KETTLEBELLS[unit][KETTLEBELLS[unit].length - 1]) return weight - toKg(unit === 'kg' ? 4 : 10, unit)
-    const tl = fromKg(target, unit)
-    return toKg(list.reduce((best, x) => (Math.abs(x - tl) < Math.abs(best - tl) ? x : best)), unit)
-  }
-  if (unit === 'kg' && equipment === 'dumbbell' && weight > 0) {
-    // Un escalón hacia abajo: el espejo de dumbbellStep (hasta 10 kg de 1 en 1; desde ahí, la serie de 2 o de 2,5 kg).
-    const step = (w: number) => {
-      if (w <= 10) return w % 1 === 0 ? 1 : 2.5
-      if (only25(w)) return 2.5
-      if (w % 2 === 0 && w % 2.5 !== 0) return 2
-      return dumbbellSeries(used)
-    }
-    // El más cercano al 10 % menos (24 → 22, no 20), siempre al menos un escalón por debajo.
-    let lower = Math.max(0, weight - step(weight))
-    while (lower > target && lower > 0) {
-      const next = Math.max(0, lower - step(lower))
-      if (Math.abs(next - target) < Math.abs(lower - target)) lower = next
-      else break
-    }
-    return lower
-  }
-  // La barra olímpica vacía (20 kg / 45 lb) es lo mínimo que se monta: en un básico con barra no se baja de ahí (20 → 17,5 no existe).
-  if (equipment === 'barbell' && exerciseId && !isIsolation(exerciseId) && weight > 0 && fromKg(weight, unit) <= (unit === 'kg' ? 20 : 45) + 0.01) return weight
-  // Barra y discos: a la unidad de la barra (2,5 kg / 5 lb), también en aislamiento (un curl con barra a 0,5 kg no existe).
-  // Poleas y máquinas en aislamiento: pasos finos (0,5 kg / 1 lb), como al subir; si no, 10 kg bajaba a 7,5 (−25 %).
-  const step = exerciseId && isIsolation(exerciseId) && !barLoaded(exerciseId, equipment) ? (unit === 'kg' ? 0.5 : 1) : increment(unit)
-  const rounded = toKg(Math.round(fromKg(target, unit) / step) * step, unit)
-  return rounded < weight - 0.01 ? Math.max(0, rounded) : Math.max(0, toKg(fromKg(weight, unit) - step, unit))
-}
-
-/** Más ayuda en una máquina asistida (un 10 % más, y siempre al menos un escalón: 5 kg × 1,1 se quedaba en 5). */
-export function raiseAssist(weight: number, unit: Unit): number {
-  const step = increment(unit)
-  const w = fromKg(weight, unit)
-  return toKg(Math.max(Math.ceil((w * 1.1) / step - 1e-9) * step, (Math.floor(w / step + 1e-9) + 1) * step), unit)
-}
 
 /** Pesos de trabajo ya usados en el ejercicio (sin calentamiento, drop sets ni descargas: no dicen qué juego de mancuernas tienes). */
 export const usedWeights = (exerciseId: string, history: Session[]) =>
@@ -193,6 +59,9 @@ function stalledDouble(ex: PlanInput, history: Session[], weight: number): boole
   return totals.length >= 4 && Math.max(...totals.slice(0, 3)) <= Math.max(...totals.slice(3))
 }
 
+/** Lo que la escalera de pesos necesita de este ejercicio. */
+const load = (ex: PlanInput, unit: Unit, used: number[] = []): LoadInfo => ({ exerciseId: ex.exerciseId, muscle: ex.muscle, unit, used, barKg: ex.barKg })
+
 /** Semanas del 5/3/1: [porcentaje del TM, repeticiones] por serie; la última de las 3 primeras es AMRAP. */
 export const WAVE: [number, number][][] = [
   [[0.65, 5], [0.75, 5], [0.85, 5]],
@@ -201,11 +70,14 @@ export const WAVE: [number, number][][] = [
   [[0.4, 5], [0.5, 5], [0.6, 5]],
 ]
 
-const round = (kg: number, unit: Unit) => toKg(Math.round(fromKg(kg, unit) / increment(unit)) * increment(unit), unit)
+/** El peso que existe más cerca de un cálculo (5/3/1, porcentaje): lo decide la escalera de pesos. */
+const round = (kg: number, unit: Unit) => nearest(kg, { exerciseId: '', unit, equipment: 'barbell' })
 
 export interface PlanInput {
   exerciseId: string
   muscle: string
+  /** Peso de tu barra (Ajustes), en kg: un básico con barra no baja de ahí. */
+  barKg?: number
   sets: number
   repsMin: number
   repsMax: number
@@ -259,7 +131,7 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
         return !amrap || amrap.reps < WAVE[w][2][1]
       })
       reset = missed
-      tm = missed ? round(tm * 0.9, unit) : tm + progressionStep(ex.muscle, unit)
+      tm = missed ? round(tm * 0.9, unit) : harder(tm, { exerciseId: '', muscle: ex.muscle, unit, equipment: 'barbell' })
     }
     const sets = WAVE[week].map(([pct, reps], i) => blank(round(tm * pct, unit), reps, week < 3 && i === 2 ? { kind: 'amrap' } : {}))
     return { sets, auto: { kind: 'wave', week: week + 1, tm, ...(reset && week === 0 ? { reset: true as const } : {}) }, deload: week === 3 }
@@ -300,7 +172,7 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   }
   // Lineal: tras 3 sesiones seguidas sin completar con el mismo peso, un 10 % menos para volver a subir.
   if (ex.progression === 'linear' && !completed && failedStreak(ex, history, weight) >= 3) {
-    const lower = lowerWeight(ex.exerciseId, weight, unit, usedWeights(ex.exerciseId, history))
+    const lower = easier(weight, load(ex, unit, usedWeights(ex.exerciseId, history)))
     if (lower > 0 && lower < weight) return { sets: Array.from({ length: count }, () => blank(lower, ex.repsMax)), auto: { kind: 'down', from: weight, to: lower, mode: 'linear' } }
   }
   // Doble: tras 3 sesiones sin mejorar con el mismo peso, un 10 % menos y de nuevo desde el mínimo del rango.
@@ -308,13 +180,13 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   const sparing = allRated && Math.max(...rpes) <= 7
   if (ex.progression === 'double' && !completed && !easy && !sparing && stalledDouble(ex, history, weight)) {
     const used = usedWeights(ex.exerciseId, history)
-    const lower = lowerWeight(ex.exerciseId, weight, unit, used)
+    const lower = easier(weight, load(ex, unit, used))
     if (lower > 0 && lower < weight) return { sets: Array.from({ length: count }, () => blank(lower, ex.repsMin)), auto: { kind: 'down', from: weight, to: lower, mode: 'double' } }
   }
   if (completed || easy) {
     // Solo las series de trabajo: el calentamiento (redondeado a 2,5) y los drop sets no dicen qué juego tienes.
     const used = usedWeights(ex.exerciseId, history)
-    const next = weight + progressionStep(ex.muscle, unit, ex.exerciseId, weight, used)
+    const next = harder(weight, load(ex, unit, used))
     const reps = ex.progression === 'double' ? ex.repsMin : ex.repsMax
     return { sets: Array.from({ length: count }, () => blank(next, reps)), auto: { kind: 'up', from: weight, to: next, mode: ex.progression } }
   }
@@ -335,8 +207,7 @@ export function planAssisted(ex: PlanInput, last: SetEntry[], unit: Unit): Plan 
   const count = Math.max(ex.sets, 1)
   if (!main.length || main.length < count || !main.every((s) => s.reps >= ex.repsMax)) return undefined
   const from = Math.max(...main.map((s) => s.weight))
-  const step = increment(unit)
-  const to = toKg(Math.max(0, Math.round(fromKg(from, unit) / step) * step - step), unit)
+  const to = harder(from, { ...load(ex, unit), assisted: true })
   if (to >= from - 0.01) return undefined
   return { sets: Array.from({ length: count }, () => blank(to, ex.progression === 'linear' ? ex.repsMax : ex.repsMin)), auto: { kind: 'up', from, to, mode: ex.progression, assist: true } }
 }

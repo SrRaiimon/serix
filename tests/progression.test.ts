@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { LIFTS_531, lowerWeight, plan, planAssisted, progressionStep, rememberEquipment, trainingMaxFrom } from '../src/lib/progression'
+import { LIFTS_531, plan, planAssisted, trainingMaxFrom } from '../src/lib/progression'
+import { easier, harder, rememberEquipment } from '../src/lib/weightLadder'
 import { fromKg, toKg } from '../src/lib/format'
 import { exercise, session, set } from './helpers'
 import { warmupSets } from '../src/lib/warmup'
+
+import type { Unit } from '../src/lib/format'
+// Las preguntas de antes («cuánto se sube», «a cuánto se baja»), hechas a la escalera de pesos.
+const progressionStep = (muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []) => harder(weight, { exerciseId, muscle, unit, used }) - weight
+const lowerWeight = (exerciseId: string, weight: number, unit: Unit, used: number[] = [], factor = 0.9) => easier(weight, { exerciseId, unit, used }, 1 - factor)
 
 const base = { exerciseId: 'bench', muscle: 'pectorals', sets: 3, repsMin: 8, repsMax: 12 }
 const shape = (p: ReturnType<typeof plan>) => p?.sets.map((s) => `${s.weight}x${s.reps}${s.kind ? ':' + s.kind : ''}`)
@@ -76,11 +82,12 @@ test('progresión con RPE: al límite no se sube; sobrado, se sube antes', () =>
   assert.equal(plan(dbl, [set(80, 11), set(80, 11), set(80, 12)], [], 'kg')?.auto?.kind, 'hold')
 })
 
-test('aislamiento: saltos pequeños (5 %, al menos 1 kg)', () => {
-  const lateral = { exerciseId: 'Side_Lateral_Raise', muscle: 'delts', sets: 3, repsMin: 12, repsMax: 15, progression: 'double' as const }
-  const up = plan(lateral, [set(8, 15), set(8, 15), set(8, 15)], [], 'kg')
-  assert.deepEqual(up?.auto, { kind: 'up', from: 8, to: 9, mode: 'double' })
-  assert.equal(progressionStep('quads', 'kg', 'Leg_Extensions', 60), 3)
+test('aislamiento con polea o máquina: el paso de Ajustes (como los botones), sin doblarlo en pierna', () => {
+  const pushdown = { exerciseId: 'Triceps_Pushdown', muscle: 'triceps', sets: 3, repsMin: 12, repsMax: 15, progression: 'double' as const }
+  const up = plan(pushdown, [set(20, 15), set(20, 15), set(20, 15)], [], 'kg')
+  assert.deepEqual(up?.auto, { kind: 'up', from: 20, to: 22.5, mode: 'double' })
+  // Una extensión de cuádriceps es aislamiento: +2,5, no los 5 de una sentadilla.
+  assert.equal(progressionStep('quads', 'kg', 'Leg_Extensions', 60), 2.5)
   assert.equal(progressionStep('quads', 'kg', 'Barbell_Squat', 100), 5)
 })
 
@@ -119,9 +126,9 @@ test('la bajada de la doble progresión siempre baja, también con pesos pequeñ
   assert.equal(lowerWeight('Hammer_Curls', 8, 'kg'), 7)
 })
 
-test('bajar en aislamiento: barra de 2,5 en 2,5 kg; polea y máquina de 0,5 en 0,5 (no −25 %)', () => {
-  assert.equal(lowerWeight('Triceps_Pushdown', 10, 'kg'), 9)
-  assert.equal(lowerWeight('Triceps_Pushdown', 5, 'kg'), 4.5)
+test('bajar en aislamiento: barra, polea y máquina con el paso de Ajustes (el mismo al subir y al bajar)', () => {
+  assert.equal(lowerWeight('Triceps_Pushdown', 40, 'kg'), 35)
+  assert.equal(lowerWeight('Triceps_Pushdown', 10, 'kg'), 7.5)
   assert.equal(lowerWeight('Barbell_Curl', 12.5, 'kg'), 10)
 })
 

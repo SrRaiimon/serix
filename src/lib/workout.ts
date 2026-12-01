@@ -8,7 +8,8 @@ import { defaultTracking, isSetFilled, trackingOf, type Tracking } from './track
 import { activeSession, expectedMinutes, finishedSessions, getData, lastPerformed, routineMinutes, routineSets, update, type AppData, type Routine, type Session, type SessionExercise, type Progression, type SetEntry, type SetKind, withUndo } from './store'
 import { resetRestView } from './timer'
 import { t } from './i18n'
-import { equipmentOf, lowerWeight, plan, planAssisted, raiseAssist, usedWeights } from './progression'
+import { plan, planAssisted, usedWeights } from './progression'
+import { easier, equipmentOf } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
 import { blockWeek } from './block'
@@ -97,7 +98,9 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
   const count = Math.max(ex.sets, 1)
   // Con progresión automática las series se calculan; si no, se copian de la última vez. En las
   // máquinas asistidas, progresar es quitar ayuda (planAssisted).
-  const auto = trackingOf(ex) !== 'weight_reps' ? undefined : mode.assisted ? planAssisted(ex, last, unit) : plan(ex, last, history, unit)
+  // Con tu barra de Ajustes: un básico con barra no baja de ella.
+  const input = { ...ex, barKg: getData().settings.barKg }
+  const auto = trackingOf(ex) !== 'weight_reps' ? undefined : mode.assisted ? planAssisted(input, last, unit) : plan(input, last, history, unit)
   const sets = auto?.sets ?? prefillSets(count, last)
   const bodyweight = BODYWEIGHT_LIFTS.has(ex.exerciseId) ? bodyweightAt(getData(), Date.now()) : undefined
   return {
@@ -181,8 +184,7 @@ export function applyDeload(e: SessionExercise, unit: Unit, history: Session[] =
     // Con peso: un 10 % menos a un peso que existe (mancuernas, poleas…), como la bajada por estancamiento. Asistidas: la ayuda sube.
     if (s.weight > 0) {
       // Un lastre pequeño (+2,5 kg) no pasa a 0: se queda como está.
-      const lower = lowerWeight(e.exerciseId, s.weight, unit, used)
-      s.weight = e.assisted ? raiseAssist(s.weight, unit) : lower > 0 ? lower : s.weight
+      s.weight = easier(s.weight, { exerciseId: e.exerciseId, muscle: e.muscle, unit, used, assisted: e.assisted, barKg: getData().settings.barKg })
     }
     delete s.kind
   }

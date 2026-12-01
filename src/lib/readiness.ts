@@ -1,5 +1,5 @@
 import type { Unit } from './format'
-import { lowerWeight } from './progression'
+import { easier } from './weightLadder'
 import type { Session } from './store'
 
 // «¿Cómo estás hoy?» antes de entrenar: sueño, energía y agujetas del 1 al 5. Con una nota baja se
@@ -16,12 +16,11 @@ export const readinessLevel = (r: Readiness): 'low' | 'ok' | 'high' => {
 }
 
 /** Un 10 % menos de peso en las series pendientes, a un peso que existe (como la descarga). */
-export function lighten(session: Session, unit: Unit) {
+export function lighten(session: Session, unit: Unit, barKg?: number) {
   for (const e of session.exercises) {
     for (const x of e.sets) {
       if (x.done || x.weight <= 0 || e.assisted) continue
-      const lower = lowerWeight(e.exerciseId, x.weight, unit)
-      if (lower > 0) x.weight = lower
+      x.weight = easier(x.weight, { exerciseId: e.exerciseId, muscle: e.muscle, unit, barKg })
     }
   }
 }
