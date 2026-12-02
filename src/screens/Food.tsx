@@ -135,12 +135,19 @@ export function FoodScreen() {
 
       {advice && baseGoals && <WeightAdviceCard advice={advice} goals={baseGoals} />}
       {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={!!goalOpts.training && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
-        <Card title={t('Calcula tu objetivo', 'Work out your goal')}>
+        // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.
+        <div className="card food-summary food-poster">
+          <span className="small food-label">{t('Calcula tu objetivo', 'Work out your goal')}</span>
+          <div className="food-kcal-row">
+            <span>
+              <strong className="food-big">{int(totals.kcal)}</strong>
+              <span className="muted"> kcal · {g(totals.p)} g {t('de proteína', 'of protein')}</span>
+            </span>
+          </div>
           <span className="small muted">{t('Con tu peso, altura, edad y actividad te decimos cuántas calorías y cuánta proteína te tocan al día para tu objetivo.', 'With your weight, height, age and activity we tell you how many calories and how much protein you need a day for your goal.')}</span>
           {/* Secundario: lo que se viene a hacer aquí es apuntar comida («Añadir» en cada comida); el objetivo es opcional. */}
           <button className="btn secondary" onClick={() => setGoals(true)}><Target size={18} /> {t('Calcular objetivo (opcional)', 'Work out goal (optional)')}</button>
-          {entries.length > 0 && <span className="small">{t(`Hoy llevas ${int(totals.kcal)} kcal y ${g(totals.p)} g de proteína.`, `So far today: ${int(totals.kcal)} kcal and ${g(totals.p)} g of protein.`)}</span>}
-        </Card>
+        </div>
       )}
 
       {typical && (() => {
@@ -326,7 +333,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
   if (goals.proteinOnly) {
     const missing = goals.protein - totals.p
     return (
-      <div className="card food-summary">
+      <div className="card food-summary food-poster">
         <div className="food-kcal-row">
           <span>
             <strong className="food-big">{g(totals.p)}</strong>
@@ -346,7 +353,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
     { label: t('Grasa', 'Fat'), value: totals.f, goal: goals.fat },
   ]
   return (
-    <div className="card food-summary">
+    <div className="card food-summary food-poster">
       <div className="food-kcal-row">
         <span>
           <strong className="food-big">{int(totals.kcal)}</strong>
