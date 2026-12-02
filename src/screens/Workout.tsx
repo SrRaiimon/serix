@@ -125,6 +125,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
     else runs.push([i])
   })
   const currentSet = session.exercises.flatMap((x) => x.sets).find((x) => !x.done)?.id
+  const currentIdx = session.exercises.findIndex((e) => e.sets.some((x) => x.id === currentSet))
   // El aviso de «estancado», solo en el primer ejercicio que lo esté: en todos a la vez desanimaba
   // (y la lista entera ya está en Progreso).
   const stalledAt = session.exercises.findIndex((e) => trackingOf(e) === 'weight_reps' && stall(e.exerciseId, history))
@@ -147,6 +148,8 @@ export function WorkoutScreen({ session }: { session: Session }) {
         previous={lastSets(e.exerciseId, history)}
         upcoming={session.exercises.slice(i + 1).find((x) => x.sets.some((s) => !s.done))}
         currentSet={currentSet}
+        // Los ejercicios ya terminados se pliegan en una línea, salvo el último que acabaste (se ven su esfuerzo y su descanso).
+        folded={e.sets.length > 0 && e.sets.every((x) => x.done) && i < currentIdx - 1}
         stalled={i === stalledAt ? stall(e.exerciseId, history) : undefined}
         lastPain={lastPain(e.exerciseId, history)}
         startedAt={session.start}

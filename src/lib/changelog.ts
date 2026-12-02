@@ -11,9 +11,11 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.67',
     items: [
-      ['Perfil: la cabecera es un cartel con tu nombre grande (a 2 líneas como mucho) y tus tres cifras sin partirse. «Tus mejores marcas» es un podio que se adapta a si tienes una, dos o tres.', 'Profile: the header is a poster with your name big (2 lines at most) and your three figures kept on one line. «Your best lifts» is a podium that adapts to whether you have one, two or three.'],
-      ['Comidas: la barra de calorías es un anillo con el porcentaje dentro y, si te pasas, las kcal de más en rojo.', 'Food: the calorie bar is a ring with the percentage inside and, if you go over, the extra kcal in red.'],
-      ['Consejos, novedades y el bloque de entrenamiento llevan un filo naranja arriba; los títulos de las tarjetas, en la fuente de Serix. Sin entrenos este mes, Progreso te enseña el mes pasado en vez de repetir que no hay nada.', 'Tips, news and the training block have an orange edge on top; card titles use the Serix font. With no workouts this month, Progress shows last month instead of repeating that there is nothing.'],
+      ['Nuevo aspecto: carteles oscuros con cifras grandes en Inicio, Entreno, Comidas, Progreso y Perfil.', 'New look: dark posters with big numbers on Home, Workout, Food, Progress and Profile.'],
+      ['Progreso: cada mejor marca con una mini gráfica de cómo ha subido, y las metas en una línea si aún no tienes.', 'Progress: each best lift with a mini chart of how it has gone up, and goals on one line if you have none yet.'],
+      ['Comidas: las calorías en un anillo con el porcentaje dentro (y las kcal de más en rojo), y menos texto debajo.', 'Food: calories in a ring with the percentage inside (and the extra kcal in red), and less text below.'],
+      ['Entreno: los ejercicios que ya has hecho se pliegan en una línea. Inicio muestra un solo consejo a la vez.', 'Workout: exercises you have already done fold into one line. Home shows one tip at a time.'],
+      ['Perfil más compacto, con tus tres cifras en una fila; en Rutinas, dos líneas de datos limpias por rutina.', 'A more compact Profile with your three figures in a row; in Routines, two clean lines of data per routine.'],
     ],
   },
   {

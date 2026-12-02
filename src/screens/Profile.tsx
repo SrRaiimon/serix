@@ -317,7 +317,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         </div>
         <div className="hero-facts">
           <span className="hero-fact"><strong>{sessions.length}</strong>{sessions.length === 1 ? t('entrenamiento', 'workout') : t('entrenamientos', 'workouts')}</span>
-          <span className="hero-fact"><strong>{duration(sessions.reduce((t, s) => t + sessionDuration(s), 0))}</strong>{t('en total', 'in total')}</span>
+          <span className="hero-fact"><strong>{(() => { const ms = sessions.reduce((t, s) => t + sessionDuration(s), 0); return ms >= 10 * 3600000 ? `${Math.round(ms / 3600000)} h` : duration(ms) })()}</strong>{t('en total', 'in total')}</span>
           <span className="hero-fact"><strong>{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)}</strong>{t('movidos', 'moved')}</span>
         </div>
       </section>

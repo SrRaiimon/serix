@@ -179,7 +179,8 @@ export function FoodScreen() {
           <Sparkles size={20} aria-hidden="true" />
           <span className="grow">
             <span className="bold" style={{ display: 'block' }}>{day === today ? t('Proponme el menú de hoy', 'Suggest a menu for today') : t('Proponme el menú de mañana', 'Suggest a menu for tomorrow')}</span>
-            <span className="small muted">{t('Desayuno, comida, merienda y cena que cuadran con tu objetivo. Aprende de lo que apuntas y de lo que cambias.', 'Breakfast, lunch, snack and dinner that fit your goal. It learns from what you log and what you change.')}</span>
+            {/* Con comida ya apuntada basta el título: la explicación solo hace falta la primera vez. */}
+            {entries.length === 0 && <span className="small muted">{t('Desayuno, comida, merienda y cena que cuadran con tu objetivo. Aprende de lo que apuntas y de lo que cambias.', 'Breakfast, lunch, snack and dinner that fit your goal. It learns from what you log and what you change.')}</span>}
           </span>
         </button>
       ))}
@@ -256,10 +257,13 @@ export function FoodScreen() {
         </div>
       )}
 
-      <p className="list-footer" style={{ margin: 0 }}>
+      <details className="list-footer food-sources">
+        <summary>{t('Fuentes de los datos', 'Data sources')}</summary>
+        <p style={{ margin: '6px 0 0' }}>
         {t('Alimentos básicos: tabla CIQUAL de la ANSES (Francia, Licence Ouverte 2.0), con las calorías calculadas como en las etiquetas de la UE. Productos de supermercado: base de datos de alimentos y bebidas comercializados en España en 2022 de la AESAN (actualizada el 29/09/2026) y Open Food Facts (ODbL). Son valores orientativos, no consejo médico.',
           'Basic foods: ANSES CIQUAL table (France, Licence Ouverte 2.0), with calories calculated as on EU labels. Supermarket products: AESAN database of food and drinks sold in Spain in 2022 (updated 29/09/2026) and Open Food Facts (ODbL). Values are approximate, not medical advice.')}
-      </p>
+        </p>
+      </details>
 
       {dayMenu && (
         <ActionSheet title={dayLabel} onClose={() => setDayMenu(false)} options={[

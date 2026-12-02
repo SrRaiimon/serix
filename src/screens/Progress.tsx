@@ -432,6 +432,19 @@ function hours(ms: number): string {
 }
 
 /** Las tres mejores marcas (1RM estimado), en grande: lo primero que se quiere ver en Progreso. */
+/** Mini gráfica de la evolución de una marca (las últimas 8 veces): solo la forma, sin ejes. */
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null
+  const min = Math.min(...values), max = Math.max(...values), span = max - min || 1
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${26 - ((v - min) / span) * 22}`)
+  return (
+    <svg className="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={pts.join(' ')} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <circle cx="100" cy={pts[pts.length - 1].split(',')[1]} r="3" fill="currentColor" />
+    </svg>
+  )
+}
+
 function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const { top, before } = useMemo(() => {
     const monthAgo = Date.now() - 30 * 86400000
@@ -457,6 +470,7 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             {(r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)) >= 0.5 && (
               <em title={t('Mejora en los últimos 30 días', 'Gain in the last 30 days')}>+{int(fromKg(r.e1rm - before.get(r.exerciseId)!, unit))} {unit} · 30 d</em>
             )}
+            <Spark values={exerciseHistory(r.exerciseId, sessions).slice(-8).map((p) => p.e1rm)} />
           </button>
         ))}
       </div>
@@ -496,7 +510,7 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const dateText = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   return (
     <Card title={t('Tus metas', 'Your goals')} icon={Target}>
-      {goals.length === 0 && !settings.weightGoal && <span className="small muted">{t('Ponte una meta, por ejemplo «100 kg en press de banca» o «75 kg de peso para junio», y te diremos cuándo llegarías a tu ritmo.', 'Set a goal, e.g. "100 kg bench press" or "75 kg body weight by June", and we will tell you when you would get there at your pace.')}</span>}
+      {goals.length === 0 && !settings.weightGoal && <span className="small muted">{t('Ponte una meta y te diremos cuándo llegarías a tu ritmo.', 'Set a goal and we will tell you when you would get there at your pace.')}</span>}
       <WeightGoalRow unit={unit} onEdit={() => setWeightGoal(true)} />
       {goals.map((g) => {
         const st = goalStatus(g, sessions)
@@ -656,7 +670,7 @@ function Stalls({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   if (!list.length) return null
   // Los 3 primeros; el resto, al tocar «Ver todos» (con muchos, la lista tapaba el resumen).
   return (
-    <Card title={t(`Sin mejorar últimamente (${list.length})`, `Not improving lately (${list.length})`)} icon={TrendingDown}>
+    <Card title={t(`Sin mejorar últimamente (${list.length})`, `Not improving lately (${list.length})`)} icon={TrendingDown} className="stat-poster">
       {(all ? list : list.slice(0, 3)).map((x) => (
         <button key={x.exerciseId} className="row" style={{ textAlign: 'left' }} onClick={() => navigate('progress', 'exercise', x.exerciseId)}>
           <Thumb exerciseId={x.exerciseId} size={36} />

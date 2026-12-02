@@ -213,9 +213,10 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
         <span className="bold" style={{ display: 'block' }}>{routine.name}</span>
         <span className="small muted clamp-2">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
         <span className="small routine-meta">
-          <span className="nowrap">{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span><span className="nowrap">{plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}</span><span className="nowrap">~{facts.minutes} min</span>
+          <span className="nowrap">{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span><span className="nowrap">{plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}</span>
         </span>
-        <span className="small muted">{last ? t(`Última vez: ${relative(last).toLowerCase()}`, `Last done: ${relative(last).toLowerCase()}`) : t('Sin estrenar', 'Not done yet')}</span>
+        {/* El tiempo con lo último que hiciste, en la misma línea: así los datos son siempre dos líneas limpias. */}
+        <span className="small muted">~{facts.minutes} min · {last ? t(`Última vez: ${relative(last).toLowerCase()}`, `Last done: ${relative(last).toLowerCase()}`) : t('Sin estrenar', 'Not done yet')}</span>
       </button>
       {routine.exercises.length > 0 && (
         <button className={`icon-btn routine-play ${next ? 'go' : ''}`} onClick={() => startRoutine(routine)} aria-label={t(`Empezar ${routine.name}`, `Start ${routine.name}`)}>
