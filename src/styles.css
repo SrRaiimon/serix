@@ -3282,3 +3282,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .poster-week .week .dot.past { color: var(--text-2); }
 .home-facts { padding: 0 4px; margin-top: -4px; }
 .poster-week .card-title { text-transform: none; letter-spacing: 0; font-size: 16px; padding: 0; }
+/* Las descripciones a una línea (clamp-1, sin salto) no ensanchan la fila: el contenedor flexible puede encogerse (en Rutinas desbordaba la pantalla). */
+.list-row > .grow, .block-offer > .grow { min-width: 0; }
+/* clamp-1 necesita ser un bloque para cortar con puntos suspensivos (en un span en línea el texto se salía de la pantalla). */
+.list-row .clamp-1, .block-offer .clamp-1 { display: block; }
