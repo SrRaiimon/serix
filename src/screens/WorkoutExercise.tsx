@@ -227,7 +227,6 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
             </span>
           </span>
         </button>
-        {folded && <button className="icon-btn" onClick={() => setUnfolded(false)} aria-label={t('Plegar', 'Fold')}><ChevronUp size={20} /></button>}
         <button className="icon-btn" onClick={() => setMenu('main')} aria-label={t('Opciones del ejercicio', 'Exercise options')}><Ellipsis size={20} /></button>
       </div>
 
@@ -449,6 +448,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         <AlternativesSheet current={exercise} onClose={() => setReplacing(false)}
           onPick={(picked) => replaceSessionExercise(sessionId, exercise.id, picked)} />
       )}
+      {folded && <button className="nav-btn ex-refold" onClick={() => setUnfolded(false)}><ChevronUp size={16} aria-hidden="true" /> {t('Plegar', 'Fold')}</button>}
     </section>
   )
 }
