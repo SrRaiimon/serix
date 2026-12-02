@@ -129,7 +129,14 @@ export function WorkoutScreen({ session }: { session: Session }) {
   // El aviso de «estancado», solo en el primer ejercicio que lo esté: en todos a la vez desanimaba
   // (y la lista entera ya está en Progreso).
   const stalledAt = session.exercises.findIndex((e) => trackingOf(e) === 'weight_reps' && stall(e.exerciseId, history))
+  // El entreno se abre en modo foco (una serie a la vez, en grande), salvo que lo hayas desactivado en Perfil › Entrenamiento o ya no quede ninguna serie.
   const [focus, setFocus] = useState(false)
+  // Se abre después de montar (no como valor inicial): así su capa de «Atrás» se apila encima de la del entreno y Atrás cierra primero el foco.
+  useEffect(() => {
+    if (data.settings.focusStart === false || !currentSet) return
+    const id = window.setTimeout(() => setFocus(true), 350)
+    return () => window.clearTimeout(id)
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   const focusButton = useRef<HTMLButtonElement>(null)
   const block = (i: number) => {
     const e = session.exercises[i]

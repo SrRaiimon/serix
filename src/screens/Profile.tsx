@@ -32,7 +32,7 @@ import { SessionRow } from '../components/SessionRow'
 import { LANGS, plural, t, type Lang } from '../lib/i18n'
 import type { Theme } from '../lib/theme'
 
-export type ProfileSection = 'general' | 'training' | 'alerts' | 'data'
+export type ProfileSection = 'general' | 'training' | 'alerts' | 'data' | 'help'
 
 export function ProfileScreen({ section }: { section?: ProfileSection }) {
   const data = useData()
@@ -191,6 +191,13 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         </div>
         <label className="list-row">
           <span className="grow">
+            {t('Empezar en modo foco', 'Start in focus mode')}
+            <span className="small muted" style={{ display: 'block' }}>{t('El entreno se abre con la serie que toca, en grande. Con «Salir del foco» ves la lista entera', 'The workout opens with the current set, big. «Exit focus» shows the whole list')}</span>
+          </span>
+          <input type="checkbox" className="toggle" checked={settings.focusStart !== false} onChange={(e) => updateSettings({ focusStart: e.target.checked ? undefined : false })} />
+        </label>
+        <label className="list-row">
+          <span className="grow">
             {t('Modo sencillo', 'Simple mode')}
             <span className="small muted" style={{ display: 'block' }}>{t('Oculta el RPE, los tipos de serie, los bloques y otras opciones avanzadas', 'Hides RPE, set types, blocks and other advanced options')}</span>
           </span>
@@ -300,9 +307,18 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       </p>
 
     </>
+  ) : section === 'help' ? (
+    <>
+      <div className="list">
+        <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
+        <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
+        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
+        <Row icon={ShieldCheck} label={t('Legal y privacidad', 'Legal and privacy')} onClick={() => navigate('profile', 'legal')} />
+      </div>
+    </>
   ) : null
 
-  const titles = { general: t('General', 'General'), training: t('Entrenamiento', 'Training'), alerts: t('Avisos y sonido', 'Alerts and sound'), data: t('Tus datos', 'Your data') }
+  const titles = { general: t('General', 'General'), training: t('Entrenamiento', 'Training'), alerts: t('Avisos y sonido', 'Alerts and sound'), data: t('Tus datos', 'Your data'), help: t('Ayuda y novedades', 'Help and news') }
   return (
     <>
     {section && <NavBar showBack title={titles[section]} />}
@@ -331,19 +347,15 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length || undefined} onClick={() => navigate('profile', 'friends')} />
       </div>
 
-      <div className="list-header">{t('Herramientas', 'Tools')}</div>
+      <div className="list-header">{t('Herramientas y programa', 'Tools and program')}</div>
       <div className="list">
         <Row icon={Calculator} label={t('Calculadora de 1RM', '1RM calculator')} onClick={() => navigate('profile', '1rm')} />
         <Row icon={Disc} label={t('Calculadora de discos', 'Plate calculator')} onClick={() => navigate('profile', 'plates')} />
-      </div>
-
-      <div className="list-header">{t('Programa', 'Program')}</div>
-      <div className="list">
         {/* Uno solo: «Generar» y «Repetir el cuestionario» acababan en lo mismo (las mismas preguntas y un programa). */}
         <Row icon={WandSparkles} label={t('Generar un programa nuevo', 'Generate a new program')} className="accent" onClick={() => navigate('routines', 'generate')} chevron={false} />
       </div>
 
-      <div className="list-header">{t('Ajustes', 'Settings')}</div>
+      <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>
       <div className="list">
         {/* Instalar es un ajuste de la app, no del programa. */}
         {canInstall && <Row icon={Smartphone} label={t('Instalar en el móvil', 'Install on your phone')} className="accent" onClick={() => void promptInstall()} chevron={false} />}
@@ -351,17 +363,9 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Dumbbell} label={t('Entrenamiento', 'Training')} onClick={() => navigate('profile', 'training')} />
         <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} onClick={() => navigate('profile', 'alerts')} />
         <Row icon={Database} label={t('Tus datos', 'Your data')} detail={settings.lastBackupAt ? `${t('Copia', 'Backup')}: ${relative(settings.lastBackupAt).toLowerCase()}` : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
+        {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
+        <Row icon={Lightbulb} label={t('Ayuda y novedades', 'Help and news')} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => navigate('profile', 'help')} />
       </div>
-
-      <div className="list-header">{t('Ayuda', 'Help')}</div>
-      <div className="list">
-        <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
-        <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
-        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
-        <Row icon={ShieldCheck} label={t('Legal y privacidad', 'Legal and privacy')} onClick={() => navigate('profile', 'legal')} />
-      </div>
-      {feedback && <FeedbackSheet kind={feedback} onClose={() => setFeedback(undefined)} />}
-      {news && <NewsSheet onClose={() => setNews(false)} />}
       {/* Lo que no se puede deshacer, aparte y al final: lejos de los ajustes que se tocan a menudo. */}
       <div className="list" style={{ marginTop: 8 }}>
         <Row icon={Trash2} label={t('Borrar todos los datos', 'Delete all data')} className="danger" onClick={() => setConfirmReset(true)} chevron={false} />
@@ -386,6 +390,9 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
             { label: t('Borrar todo y también las fotos', 'Delete everything, photos too'), destructive: true, onSelect: () => { void resetData(); void import('../lib/photos').then((m) => m.deleteAllPhotos()) } },
           ]} />
       )}
+      {/* Fuera de las pantallas: también se abren desde «Ayuda y novedades». */}
+      {feedback && <FeedbackSheet kind={feedback} onClose={() => setFeedback(undefined)} />}
+      {news && <NewsSheet onClose={() => setNews(false)} />}
       {toast}
     </div>
     </>
