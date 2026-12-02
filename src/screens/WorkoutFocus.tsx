@@ -7,7 +7,9 @@ import { t } from '../lib/i18n'
 import { finishedSessions, getData, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
 import { isSetFilled, trackingOf } from '../lib/tracking'
-import { editSession } from '../lib/workout'
+import { editSession, setProgress } from '../lib/workout'
+import { lastSets } from '../lib/stats'
+import { groupSlots } from '../lib/groups'
 import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 
 // Entreno · alrededor de las series: cómo llegas hoy, el modo foco (un ejercicio a pantalla completa) y el descanso.
@@ -77,12 +79,24 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
  * el suelo). «Hecha» pulsa el mismo botón de la serie en la lista, así el descanso, el RPE y los avisos
  * de récord funcionan igual que siempre.
  */
-export function FocusMode({ session, unit, onClose }: { session: Session; unit: Unit; onClose: () => void }) {
+export function FocusMode({ session, unit, onClose, onFinish }: { session: Session; unit: Unit; onClose: () => void; onFinish: () => void }) {
   useScrollLock()
   useBackLayer(onClose)
   const timer = useRestTimer()
   const now = useTick(250)
-  const exercise = session.exercises.find((e) => e.sets.some((x) => !x.done))
+  // El ejercicio que toca: el primero con series pendientes y, en una superserie o circuito, el del grupo con menos series hechas
+  // (así se alterna A1, A2, A1, A2… en vez de hacer todas las de A1 primero).
+  const exIndex = (() => {
+    const first = session.exercises.findIndex((e) => e.sets.some((x) => !x.done))
+    if (first < 0) return -1
+    const gid = session.exercises[first].groupId
+    if (!gid) return first
+    const done = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop').length
+    let best = first
+    session.exercises.forEach((e, i) => { if (e.groupId === gid && e.sets.some((x) => !x.done) && done(e) < done(session.exercises[best])) best = i })
+    return best
+  })()
+  const exercise = exIndex >= 0 ? session.exercises[exIndex] : undefined
   const set = exercise?.sets.find((x) => !x.done)
   const edit = (patch: Partial<SetEntry>) => editSession(session.id, (s) => {
     const x = s.exercises.find((e) => e.id === exercise?.id)?.sets.find((y) => y.id === set?.id)
@@ -105,8 +119,9 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
       <>
         <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
           <h2>{t('¡Todo hecho!', 'All done!')}</h2>
-          <p className="muted">{t('Cierra el modo foco y pulsa «Terminar» para guardar el entreno.', 'Close focus mode and tap "Finish" to save the workout.')}</p>
-          <button className="btn primary focus-done" onClick={onClose}>{t('Cerrar', 'Close')}</button>
+          <p className="muted">{t('Has hecho todas las series. Guarda el entreno o vuelve a la lista para añadir algo.', 'You have done every set. Save the workout or go back to the list to add something.')}</p>
+          <button className="btn primary focus-done" onClick={onFinish}>{t('Terminar y guardar', 'Finish and save')}</button>
+          <button className="btn secondary" onClick={onClose}>{t('Volver a la lista', 'Back to the list')}</button>
         </div>
       </>
     )
@@ -114,6 +129,14 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
   const working = exercise.sets.filter((x) => !x.warmup && x.kind !== 'drop')
   const number = set.warmup ? undefined : working.findIndex((x) => x.id === set.id) + 1
   const timed = trackingOf(exercise) !== 'weight_reps'
+  const slot = groupSlots(session.exercises)[exIndex]
+  // Lo que ayuda a decidir la carga: lo de la última vez, qué viene después y cuánto llevas.
+  const prev = lastSets(exercise.exerciseId, finishedSessions(getData())).filter((x) => x.kind !== 'drop')
+  const prevSet = !timed ? (prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)) : undefined
+  const nextEx = session.exercises.find((e, i) => i > exIndex && e.sets.some((x) => !x.done) && !(slot.letter && e.groupId === exercise.groupId))
+  const all = setProgress(session.exercises.flatMap((e) => e.sets))
+  // Para ejercicios por tiempo: segundos de la serie (o el objetivo si aún no hay) y pasos de 5 s.
+  const seconds = set.duration || exercise.targetSeconds || 0
   return (
     <>
       <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
@@ -121,13 +144,26 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
           <span className="small muted">{session.name}</span>
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
-        <h2 className="focus-name" tabIndex={-1} ref={heading}>{exercise.name}</h2>
+        <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
+        {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
+        <span className="small muted focus-context">
+          {prevSet ? <>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)} · </> : null}
+          {t(`${all.done} de ${all.total} series`, `${all.done} of ${all.total} sets`)}
+        </span>
         {resting ? (
           <div className="focus-rest">
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
             <strong>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
             <button className="btn secondary" onClick={stopRest}>{t('Saltar descanso', 'Skip rest')}</button>
+          </div>
+        ) : trackingOf(exercise) === 'time' ? (
+          <div className="focus-fields">
+            <div className="focus-field">
+              <button className="focus-step" onClick={() => edit({ duration: Math.max(0, seconds - 5) })} aria-label={t('5 segundos menos', '5 seconds less')}>−</button>
+              <span className="focus-value"><strong>{seconds}</strong><small>{t('segundos', 'seconds')}</small></span>
+              <button className="focus-step" onClick={() => edit({ duration: seconds + 5 })} aria-label={t('5 segundos más', '5 seconds more')}>+</button>
+            </div>
           </div>
         ) : timed ? (
           <p className="muted">{t('Este ejercicio es por tiempo: apúntalo en la lista.', 'This exercise is timed: log it in the list.')}</p>
@@ -154,12 +190,22 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
             ))}
           </div>
         )}
-        {!resting && !timed && (
-          <button className="btn primary focus-done" disabled={!isSetFilled(set, 'weight_reps')}
-            onClick={() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
+        {!resting && trackingOf(exercise) === 'time' && (
+          <button className="btn primary focus-done" disabled={seconds <= 0}
+            onClick={() => { if (!set.duration) edit({ duration: seconds }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }}>
             <Check size={28} /> {t('Hecha', 'Done')}
           </button>
         )}
+        {!resting && !timed && (
+          <>
+            <button className="btn primary focus-done" disabled={!isSetFilled(set, 'weight_reps')}
+              onClick={() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
+              <Check size={28} /> {t('Hecha', 'Done')}
+            </button>
+            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
+          </>
+        )}
+        {nextEx && <span className="small muted focus-next">{t(`Siguiente: ${nextEx.name}`, `Next: ${nextEx.name}`)}</span>}
       </div>
     </>
   )

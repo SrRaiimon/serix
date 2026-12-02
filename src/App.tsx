@@ -210,9 +210,11 @@ function Main() {
   const tab = currentTab(route)
   const summary = ui.summaryId ? data.sessions.find((s) => s.id === ui.summaryId) : undefined
   const behind = !!active && ui.open
+  // En Inicio el cartel de «Entrenamiento en curso» ya tiene su «Continuar»: la mini-barra repetía el mismo botón.
+  const showBar = !!active && !ui.open && tab !== 'home'
 
   return (
-    <div className={`app ${active && !ui.open ? 'has-active' : ''}`}>
+    <div className={`app ${showBar ? 'has-active' : ''}`}>
       <StorageBanner />
       {/* Con el entreno abierto (a pantalla completa, encima), lo de detrás queda inerte: Tab y el lector no
           se van a Inicio ni a la barra de pestañas tapados. */}
@@ -223,7 +225,7 @@ function Main() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      {active && !ui.open && <ActiveBar name={active.name} start={active.start} />}
+      {showBar && active && <ActiveBar name={active.name} start={active.start} />}
       <TabBar tab={tab} inert={behind} />
       <ErrorBoundary resetKey={`${ui.open}-${ui.summaryId ?? ''}`}>
         <Suspense fallback={null}>

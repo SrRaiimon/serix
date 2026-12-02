@@ -3286,3 +3286,6 @@ a.list-row { color: var(--text); text-decoration: none; }
 .list-row > .grow, .block-offer > .grow { min-width: 0; }
 /* clamp-1 necesita ser un bloque para cortar con puntos suspensivos (en un span en línea el texto se salía de la pantalla). */
 .list-row .clamp-1, .block-offer .clamp-1 { display: block; }
+.focus-context { display: block; }
+.focus-next { text-align: center; }
+.focus-name .group-badge { margin-right: 8px; }
