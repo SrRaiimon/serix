@@ -339,12 +339,15 @@ function PhotoReminderCard() {
 
 function ContinueCard({ session }: { session: Session }) {
   const now = useTick()
+  // Un cartel como el del siguiente entreno: antes, al empezar a entrenar, Inicio volvía a una tarjeta blanca cualquiera.
   return (
-    <Card title={t('Entrenamiento en curso', 'Workout in progress')} icon={Dumbbell}>
-      <strong className="exercise-name" style={{ fontSize: 22 }}>{session.name}</strong>
+    <section className="hero hero-poster" aria-labelledby="in-progress">
+      <span className="hero-ribbon" aria-hidden="true" />
+      <span className="small hero-meta">{t('Entrenamiento en curso', 'Workout in progress')}</span>
+      <h2 id="in-progress" className={session.name.length > 11 ? 'long' : undefined}>{session.name}</h2>
       <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{t('Llevas', 'Elapsed')} {clock((now - session.start) / 1000)}</span>
-      <button className="btn primary" onClick={openWorkout}>{t('Continuar', 'Resume')}</button>
-    </Card>
+      <button className="btn primary start" onClick={openWorkout}>{t('Continuar', 'Resume')}</button>
+    </section>
   )
 }
 

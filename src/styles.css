@@ -3125,3 +3125,38 @@ a.list-row { color: var(--text); text-decoration: none; }
 .routine-main .bold { font-family: var(--font-display); font-size: 17px; font-weight: 800; font-stretch: 104%; letter-spacing: -0.01em; }
 .routine-row.next { box-shadow: inset 3px 0 0 var(--accent); }
 .routines-empty .btn.primary { background: var(--accent); color: var(--on-accent); }
+
+/* MARK: Ajustes del rediseño tras la revisión de diseño */
+.nowrap { white-space: nowrap; }
+
+/* Los carteles: tono y borde propios en cada tema, y un brillo distinto en cada pantalla (mismo sistema, no cinco rectángulos iguales).
+   En claro, tinta con borde tenue; en oscuro, un tono más claro (se distingue del fondo casi negro) y un borde naranja suave. */
+:root { --poster-a: #262a31; --poster-b: #0e1013; --poster-edge: rgba(255, 255, 255, 0.14); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --poster-a: #353a44; --poster-b: #171a1f; --poster-edge: rgba(255, 106, 51, 0.42); }
+}
+:root[data-theme="dark"] { --poster-a: #353a44; --poster-b: #171a1f; --poster-edge: rgba(255, 106, 51, 0.42); }
+.hero-poster, .workout-poster, .food-poster, .stat-poster {
+  background: var(--poster-glow, none), radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
+  border-color: var(--poster-edge);
+}
+.food-poster { --poster-glow: radial-gradient(70% 80% at 0% 0%, rgba(255, 106, 51, 0.2) 0%, transparent 65%); }
+.stat-poster { --poster-glow: radial-gradient(60% 70% at 100% 100%, rgba(255, 106, 51, 0.16) 0%, transparent 65%); }
+.workout-poster { --poster-glow: radial-gradient(70% 90% at 0% 100%, rgba(255, 106, 51, 0.16) 0%, transparent 65%); }
+.routine-tile { background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 70%); box-shadow: inset 0 0 0 1px var(--poster-edge); }
+
+/* Inicio: el cuerpo, más grande y saliéndose por el borde derecho del cartel. */
+.hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr) 132px; }
+.hero-poster:not(.routines-empty) .poster-figure { margin-right: -26px; margin-top: -6px; }
+
+/* Entreno: el nombre en las líneas que haga falta (no se corta), el cuerpo mayor y el ejercicio actual con un filo que se ve. */
+.workout-head { margin-bottom: 6px; gap: 12px; }
+.workout-poster .workout-name {
+  flex: none; display: block; width: 100%; min-height: 0; padding: 4px 0; resize: none; overflow: hidden; border: 0; background: transparent;
+  font-size: clamp(20px, 6.4vw, 26px); line-height: 1.08; text-overflow: clip; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.workout-poster .poster-body { grid-template-columns: minmax(0, 1fr) 128px; align-items: end; }
+.workout-poster .poster-figure { min-height: 112px; }
+.workout-poster .poster-text { gap: 10px; align-self: center; }
+.workout-poster .workout-count { font-size: 22px; }
+.card.ex-current { box-shadow: inset 5px 0 0 var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }

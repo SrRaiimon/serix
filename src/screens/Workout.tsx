@@ -3,7 +3,7 @@ import { lastPain } from '../lib/autoreg'
 import { navigate } from '../lib/router'
 import { focusFor } from '../lib/warmupRoutine'
 import { BatteryLow, ChevronDown, Link2, Maximize2, Plus, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
@@ -18,6 +18,26 @@ import { BARS } from '../lib/plates'
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
 import { FocusMode, ReadinessCheck, RestBar } from './WorkoutFocus'
 import { ExerciseBlock, kitOf } from './WorkoutExercise'
+
+/** El nombre del entrenamiento, editable y en las líneas que haga falta (un campo de una línea lo cortaba). Se vuelve a medir al
+ *  escribir, al cargar la fuente (Archivo cambia el ancho de las letras) y al girar el móvil. */
+function WorkoutName({ session }: { session: Session }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const fit = () => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` } }
+  useLayoutEffect(fit, [session.name])
+  useEffect(() => {
+    void document.fonts?.ready.then(fit)
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(fit)
+    if (ref.current) ro?.observe(ref.current)
+    return () => ro?.disconnect()
+  }, [])
+  return (
+    <textarea ref={ref} className="workout-name" rows={1} aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80} value={session.name}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+      onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value.replace(/\n/g, ' ') })}
+      onBlur={() => editSession(session.id, (s) => { s.name = s.name.trim() || t('Entrenamiento', 'Workout') })} />
+  )
+}
 
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
@@ -195,12 +215,14 @@ export function WorkoutScreen({ session }: { session: Session }) {
           {/* Una franja y no una tarjeta: nombre y cuenta en una línea, la barra debajo. Antes de la primera serie había
               tres bloques (tarjeta, «¿Cómo estás?», «Calentar») y la serie 1 quedaba a media pantalla. */}
           <div className="workout-head workout-poster">
-            {/* Cartel: el nombre (editable) y la cuenta a la izquierda y, a la derecha, el cuerpo con el músculo del ejercicio que toca. */}
+            {/* Cartel: el nombre (editable, a todo el ancho y en las líneas que haga falta) y, debajo, la cuenta con la barra y el cuerpo
+                con el músculo del ejercicio que toca. */}
+            <WorkoutName session={session} />
             <div className="poster-body">
               <div className="poster-text">
-                <input className="workout-name" aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80} value={session.name} onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value })} onBlur={() => editSession(session.id, (s) => { s.name = s.name.trim() || t('Entrenamiento', 'Workout') })} />
                 {/* La cuenta debajo del nombre y no a su lado: con «Día 1 · Cuerpo completo A» el nombre salía cortado («Cuerpo com…»). */}
                 {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
+                {total > 0 && <Progress value={done} total={total} />}
               </div>
               {session.exercises.length > 0 && (
                 <div className="poster-figure">
@@ -208,7 +230,6 @@ export function WorkoutScreen({ session }: { session: Session }) {
                 </div>
               )}
             </div>
-            {total > 0 && <Progress value={done} total={total} />}
             <BlockStatus at={session.start} />
             {/* La semana de descarga, una vez arriba. Descargar un solo ejercicio (estancado) se dice en ese ejercicio. */}
             {deloadWeek(data, session.start) && session.exercises.some((e) => e.deload && e.auto?.kind !== 'wave') && (
