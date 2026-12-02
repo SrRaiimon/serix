@@ -28,6 +28,7 @@ import { shareReminderDue } from '../lib/friendReminder'
 // El entrenador tira del generador y de las alternativas; las novedades, de la lista entera: se cargan
 // después de pintar Inicio.
 const CoachCard = lazy(() => import('../components/Coach').then((m) => ({ default: m.CoachCard })))
+const PosterFigure = lazy(() => import('../components/PosterFigure'))
 const NewsCard = lazy(() => import('../components/News').then((m) => ({ default: m.NewsCard })))
 
 
@@ -69,15 +70,15 @@ export function HomeScreen() {
         </div>
       </header>
 
-      <IosDataWarning />
-
-      {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo. */}
+      {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo (también el de iPhone: antes ocupaba la primera pantalla). */}
       {active ? <ContinueCard session={active} /> : next ? <NextCard routine={next} sessions={sessions} /> : guideVisible(data, sessions.length) ? null : (
         <Card title={data.routines.length ? t('Prepara tu próxima rutina', 'Set up your next routine') : t('Crea tu primer programa', 'Create your first program')} icon={WandSparkles}>
           <span className="muted small">{t('Responde unas preguntas y te preparamos una rutina adaptada a tu objetivo y material.', 'Answer a few questions and we will build a routine for your goal and equipment.')}</span>
           <button className="btn primary" onClick={() => navigate('routines')}>{t('Ir a Rutinas', 'Go to Routines')}</button>
         </Card>
       )}
+      <IosDataWarning />
+
       {/* Un solo aviso a la vez, el más urgente: antes se apilaban novedades, resumen, racha, copia…
           y lo útil (la semana, las comidas) quedaba a dos pantallas. Al cerrarlo sale el siguiente. */}
       {!active && (() => {
@@ -217,7 +218,7 @@ function NextCard({ routine, sessions }: { routine: Routine; sessions: Session[]
   // Ya entrenado hoy: el siguiente no toca hoy (antes salía «Empezar» en grande como si tocara otra vez).
   const optional = done || trainedToday || (!!plan && !plan.today)
   return (
-    <section className="hero" aria-labelledby="next-workout">
+    <section className="hero hero-poster" aria-labelledby="next-workout">
       <span className="hero-ribbon" aria-hidden="true" />
       <span className="small clamp-2 hero-meta">
         <span className="sr-only">{t('Siguiente entrenamiento', 'Next workout')}: </span>
@@ -229,8 +230,17 @@ function NextCard({ routine, sessions }: { routine: Routine; sessions: Session[]
           : t(`Hoy descansas · el próximo, el ${plan.next.toLocaleDateString(locale(), { weekday: 'long' })}`, `Rest day · next one on ${plan.next.toLocaleDateString(locale(), { weekday: 'long' })}`))
           : routine.programName ?? t('Siguiente entrenamiento', 'Next workout')}
       </span>
-      <h2 id="next-workout">{routine.name}</h2>
-      <span className="muted">{muscleSummary(routine)}</span>
+      {/* Cartel: el nombre enorme a la izquierda y, a la derecha, el cuerpo con lo que se trabaja hoy. */}
+      <div className="poster-body">
+        <div className="poster-text">
+          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined}>{routine.name}</h2>
+          <span className="muted">{muscleSummary(routine)}</span>
+        </div>
+        {/* Sitio reservado (alto fijo) mientras carga el dibujo: la tarjeta no salta. */}
+        <div className="poster-figure">
+          <Suspense fallback={null}><PosterFigure routine={routine} /></Suspense>
+        </div>
+      </div>
       <div className="hero-facts">
         <span className="hero-fact"><strong>{routine.exercises.length}</strong>{routine.exercises.length === 1 ? t('ejercicio', 'exercise') : t('ejercicios', 'exercises')}</span>
         {/* Si ya la has hecho, es tu duración real (la mediana de las últimas veces), no una estimación. */}
