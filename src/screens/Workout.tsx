@@ -3,7 +3,7 @@ import { lastPain } from '../lib/autoreg'
 import { navigate } from '../lib/router'
 import { focusFor } from '../lib/warmupRoutine'
 import { BatteryLow, ChevronDown, Link2, Maximize2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
@@ -18,6 +18,8 @@ import { BARS } from '../lib/plates'
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
 import { FocusMode, ReadinessCheck, RestBar } from './WorkoutFocus'
 import { ExerciseBlock, kitOf } from './WorkoutExercise'
+
+const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
 export function WorkoutScreen({ session }: { session: Session }) {
   const data = useData()
@@ -192,12 +194,20 @@ export function WorkoutScreen({ session }: { session: Session }) {
         <div className="screen with-nav" style={{ paddingBottom: 140 }}>
           {/* Una franja y no una tarjeta: nombre y cuenta en una línea, la barra debajo. Antes de la primera serie había
               tres bloques (tarjeta, «¿Cómo estás?», «Calentar») y la serie 1 quedaba a media pantalla. */}
-          <div className="workout-head">
-            <div className="workout-head-row">
-              <input className="workout-name" aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80} value={session.name} onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value })} onBlur={() => editSession(session.id, (s) => { s.name = s.name.trim() || t('Entrenamiento', 'Workout') })} />
+          <div className="workout-head workout-poster">
+            {/* Cartel: el nombre (editable) y la cuenta a la izquierda y, a la derecha, el cuerpo con el músculo del ejercicio que toca. */}
+            <div className="poster-body">
+              <div className="poster-text">
+                <input className="workout-name" aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80} value={session.name} onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value })} onBlur={() => editSession(session.id, (s) => { s.name = s.name.trim() || t('Entrenamiento', 'Workout') })} />
+                {/* La cuenta debajo del nombre y no a su lado: con «Día 1 · Cuerpo completo A» el nombre salía cortado («Cuerpo com…»). */}
+                {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
+              </div>
+              {session.exercises.length > 0 && (
+                <div className="poster-figure">
+                  <Suspense fallback={null}><PosterFigure exercises={session.exercises} name={session.name} active={session.exercises.find((e) => e.sets.some((x) => x.id === currentSet))?.muscle} /></Suspense>
+                </div>
+              )}
             </div>
-            {/* La cuenta debajo del nombre y no a su lado: con «Día 1 · Cuerpo completo A» el nombre salía cortado («Cuerpo com…»). */}
-            {total > 0 && <span className="workout-count" style={{ alignSelf: 'flex-end', marginTop: -4 }}>{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
             {total > 0 && <Progress value={done} total={total} />}
             <BlockStatus at={session.start} />
             {/* La semana de descarga, una vez arriba. Descargar un solo ejercicio (estancado) se dice en ese ejercicio. */}

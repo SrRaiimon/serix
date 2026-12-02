@@ -3014,7 +3014,7 @@ a.list-row { color: var(--text); text-decoration: none; }
    Un bloque de tinta con el nombre de la rutina enorme y el cuerpo con lo que se trabaja hoy: lo primero que se ve y lo que
    da cara a la app. Es oscuro en los dos temas (las variables de texto se redefinen dentro), con el naranja solo en la
    cinta, el botón y el músculo. */
-.hero-poster {
+.hero-poster, .workout-poster {
   --text: #f3f4f6;
   --text-2: #a9adb5;
   --separator: rgba(255, 255, 255, 0.14);
@@ -3044,7 +3044,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Dibujo en el cartel: sin marco ni fondo, con la paleta oscura del mapa muscular (el cartel lo es siempre). */
 .poster-figure { min-height: 116px; }
 .poster-figure svg { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
-.hero-poster {
+.hero-poster, .workout-poster {
   --mm-body: #121418; --mm-muscle-1: #464b56; --mm-muscle-2: #33373f; --mm-shadow: rgba(0, 0, 0, 0.45);
   --mm-p1: #ff9a73; --mm-p2: #ff6a33; --mm-p3: #e2501c;
   --mm-s1: rgba(255, 138, 92, 0.55); --mm-s2: rgba(226, 80, 28, 0.4);
@@ -3054,3 +3054,31 @@ a.list-row { color: var(--text); text-decoration: none; }
 .hero-poster .hero-fact strong { font-size: 26px; }
 .hero-poster .btn.primary { background: var(--accent); color: var(--on-accent); }
 .hero-poster .btn.secondary { background: var(--fill); color: var(--text); border-color: var(--separator); }
+
+/* Cabecera de Entreno: el mismo cartel oscuro que en Inicio, con el nombre editable y la cuenta de series grandes.
+   Su dibujo es más pequeño (la lista de series es lo que importa aquí) y resalta el músculo del ejercicio que toca. */
+.workout-poster {
+  color: var(--text);
+  color-scheme: dark;
+  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+.workout-poster .poster-body { grid-template-columns: minmax(0, 1fr) 84px; }
+.workout-poster .poster-figure { min-height: 90px; }
+.workout-poster .workout-name {
+  color: var(--text);
+  font-size: clamp(22px, 7vw, 28px);
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.workout-poster .workout-count { align-self: flex-start; color: var(--accent); font-family: var(--font-display); font-size: 17px; font-weight: 800; font-stretch: 108%; }
+.workout-poster .progress { background: rgba(255, 255, 255, 0.16); }
+.workout-poster .progress > div { background: var(--accent); }
+/* El ejercicio en el que estás: un filo naranja a la izquierda de su tarjeta. */
+.card.ex-current { box-shadow: inset 3px 0 0 var(--accent); }

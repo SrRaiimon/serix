@@ -1,13 +1,12 @@
 import { useMemo } from 'react'
-import type { Routine } from '../lib/store'
 import { t } from '../lib/i18n'
 import { RoutineMuscleFigure } from './MuscleMap'
 import { useCatalog } from './ui'
 
-/** El cuerpo del cartel de Inicio: los músculos que trabaja la rutina de hoy, sin leyenda ni marco. Va en su propio archivo
- *  para cargarse después de pintar Inicio (lo importa `lazy`). */
-export default function PosterFigure({ routine }: { routine: Routine }) {
+/** El cuerpo de los carteles de Inicio y de Entreno: los músculos que trabaja la rutina (o el entreno), sin leyenda ni marco, y
+ *  con `active` el del ejercicio que toca. Va en su propio archivo para cargarse después de pintar la pantalla (lo importa `lazy`). */
+export default function PosterFigure({ exercises, name, active }: { exercises: { exerciseId: string; muscle: string }[]; name: string; active?: string }) {
   const catalog = useCatalog()
-  const muscles = useMemo(() => routine.exercises.map((e) => ({ muscle: e.muscle, secondaryMuscles: catalog.get(e.exerciseId)?.secondaryMuscles ?? [] })), [routine, catalog])
-  return <RoutineMuscleFigure exercises={muscles} label={`${t('Músculos que trabaja', 'Muscles worked')}: ${routine.name}`} />
+  const muscles = useMemo(() => exercises.map((e) => ({ muscle: e.muscle, secondaryMuscles: catalog.get(e.exerciseId)?.secondaryMuscles ?? [] })), [exercises, catalog])
+  return <RoutineMuscleFigure exercises={muscles} label={`${t('Músculos que trabaja', 'Muscles worked')}: ${name}`} active={active} />
 }

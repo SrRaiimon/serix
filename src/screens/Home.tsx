@@ -238,7 +238,7 @@ function NextCard({ routine, sessions }: { routine: Routine; sessions: Session[]
         </div>
         {/* Sitio reservado (alto fijo) mientras carga el dibujo: la tarjeta no salta. */}
         <div className="poster-figure">
-          <Suspense fallback={null}><PosterFigure routine={routine} /></Suspense>
+          <Suspense fallback={null}><PosterFigure exercises={routine.exercises} name={routine.name} /></Suspense>
         </div>
       </div>
       <div className="hero-facts">
