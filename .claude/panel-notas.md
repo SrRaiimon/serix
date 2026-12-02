@@ -267,3 +267,8 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 - Zonas de 44 px: separación de 6 px en `.nav-bar .left/.right` y `row-gap` en `.chip-row.wrap`. «−» oculto en la lista con peso 0/barra y desactivado en el foco. Comidas: «Quitar/Marcar entreno de hoy».
 - Generador: sin ejercicios a 1 serie salvo acondicionamiento (quedan 20 programas de ≥3 días y ≥45 min con acondicionamiento a 1 serie).
 - No hecho (siguen en pendientes): bisagra y cuádriceps en casa/mancuernas, Músculos más corto, «última vez» en el foco, `loadOf` en `useMemo` del foco (depende de las series de hoy), foco al cerrar si «Foco» desaparece, medidas sin editar, `GuidedCamera`, LCP sin medir con Lighthouse real.
+
+## Rediseño (0.1.66, revisión de diseño con serix-ux sobre commits locales; no es una fila del panel)
+- Camino A + C (cartel oscuro con Archivo grande y naranja; figuras de músculos en pantallas principales): Inicio, Entreno, Comidas, Progreso y Rutinas. Revisión 1: 7,8 (Inicio 8,5, Rutinas 8, Comidas 8, Progreso 7,5, Entreno 7). Revisión 2: 8,3 (8,7, 8,4, 8,3, 7,8, 8,2).
+- Hecho tras la 2.ª revisión: «Este mes» sin entrenos en una línea, fibra/azúcares/sal en una línea, «Esta semana» con cifra grande y días hechos en naranja, nombre largo del entreno a 2 líneas al leer, datos de Rutinas sin puntos colgando, nombres de marcas a 3 líneas, «Ver N consejos más» como botón.
+- Pendiente de diseño: más variedad de composición entre carteles, novedades y consejos de Inicio en estilo antiguo, tarjetas antiguas «Bloque de entrenamiento»/«Ejercicios» en Rutinas, `loadOf` en foco, zonas táctiles de la bienvenida, subpantallas de Perfil sin revisar, y las del panel anterior (bisagra de cadera en casa, etc.).

@@ -225,6 +225,15 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
       <Delta now={current[key]} before={previous[key]} format={format} />
     </div>
   )
+  // Sin ningún entreno este mes, cuatro ceros enormes no dicen nada: una línea (y la comparación, si el mes pasado sí tuvo).
+  if (current.sessions === 0) {
+    return (
+      <Card title={`${t('Este mes', 'This month')} (${month})`} icon={Calendar}>
+        <span className="muted">{t('Aún sin entrenos este mes.', 'No workouts yet this month.')}</span>
+        {previous.sessions > 0 && <span className="small muted">{t(`El mes pasado, a estas alturas, llevabas ${previous.sessions}.`, `Last month by now you had ${previous.sessions}.`)}</span>}
+      </Card>
+    )
+  }
   return (
     <Card title={`${t('Este mes', 'This month')} (${month})`} icon={Calendar}>
       <div className="month-grid">

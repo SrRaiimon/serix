@@ -406,17 +406,16 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
         ))}
       </div>
     </div>
-    {/* Fibra, azúcares y sal fuera del cartel: allí solo van las calorías, la barra y los macros. */}
+    {/* Fibra, azúcares y sal fuera del cartel y en una sola línea (antes, una tarjeta casi vacía con una nota larga). */}
       {totals.kcal > 0 && (() => {
         const sugar = dayOptional(entries, 'sugar'), salt = dayOptional(entries, 'salt')
         const missing = Math.max(fiber.missing, sugar.missing, salt.missing)
         return (
-          <div className="card day-extras small">
+          <div className="day-extras small">
             <span><span className="muted">{t('Fibra', 'Fibre')}</span> <strong>{g(fiber.g)}</strong><span className="muted"> / {FIBER_GOAL} g</span></span>
-            <span><span className="muted">{t('Azúcares', 'Sugars')}</span> <strong>{g(sugar.g)} g</strong></span>
+            <span title={t('Los azúcares incluyen los de la fruta y la leche.', 'Sugars include those in fruit and milk.')}><span className="muted">{t('Azúcares', 'Sugars')}</span> <strong>{g(sugar.g)} g</strong></span>
             <span className={salt.g > SALT_MAX ? 'over' : ''}><span className="muted">{t('Sal', 'Salt')}</span> <strong>{editable(Math.round(salt.g * 10) / 10)}</strong><span className="muted"> / {SALT_MAX} g {t('máx.', 'max')}</span></span>
             {missing > 0 && <span className="tiny muted day-extras-note">{t(`Sin contar los alimentos sin el dato (${missing}). Los azúcares incluyen los de la fruta y la leche.`, `Not counting foods without the data (${missing}). Sugars include those in fruit and milk.`)}</span>}
-            {missing === 0 && <span className="tiny muted day-extras-note">{t('Los azúcares incluyen los de la fruta y la leche.', 'Sugars include those in fruit and milk.')}</span>}
           </div>
         )
       })()}

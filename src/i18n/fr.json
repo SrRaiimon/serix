@@ -2455,5 +2455,11 @@
 "Quitar entreno de mañana": "Retirer la séance de demain",
 "Revisa la fecha: tiene que ser de 2000 en adelante y no futura.": "Vérifiez la date : elle doit être de 2000 ou après et pas dans le futur.",
 "Zonas de toque de 44 px en «Editar rutina» y en los tipos de reto; el botón «−» ya no aparece con peso 0 o en tu barra (y en el modo foco queda desactivado); en Comidas, «Quitar entreno de hoy» y «Marcar entreno de hoy» dicen lo que hacen.": "Zones de toucher de 44 px sur « Modifier la routine » et sur les types de défi ; le bouton « − » n'apparaît plus à 0 ou sur votre barre (et est désactivé en mode focus) ; dans Repas, « Retirer la séance d'aujourd'hui » et « Marquer la séance d'aujourd'hui » disent ce qu'ils font.",
-"Tu primera rutina": "Votre première routine"
+"Tu primera rutina": "Votre première routine",
+"Aún sin entrenos este mes.": "Pas encore de séances ce mois-ci.",
+"El mes pasado, a estas alturas, llevabas {0}.": "Le mois dernier, à ce stade, vous en aviez {0}.",
+"En el entreno, el nombre se lee entero (hasta 2 líneas) y se edita tocándolo, el cuerpo marca el músculo del ejercicio que toca y el ejercicio actual lleva un filo naranja.": "Pendant la séance, le nom se lit en entier (jusqu'à 2 lignes) et se modifie en le touchant, le corps met en évidence le muscle de l'exercice en cours et l'exercice actuel a un liseré orange.",
+"Inicio: el aviso de iPhone pasa debajo del entreno de hoy y «Esta semana» tiene la cifra grande y los días hechos en naranja. Comidas: fibra, azúcares y sal en una línea.": "Accueil : l'avis iPhone passe sous la séance du jour et « Cette semaine » a le grand chiffre et les jours faits en orange. Repas : fibres, sucres et sel sur une ligne.",
+"Nuevo aspecto: el siguiente entreno, el entreno en curso, las calorías del día y tus mejores marcas son carteles oscuros con cifras grandes y el naranja de Serix; en Rutinas, cada rutina lleva el cuerpo con los músculos que trabaja.": "Nouvel aspect : votre prochaine séance, la séance en cours, les calories du jour et vos meilleurs records sont des affiches sombres avec de grands chiffres et l'orange de Serix ; dans Routines, chaque routine montre le corps avec les muscles qu'elle travaille.",
+"Progreso: sin entrenos este mes sale una línea en vez de cuatro ceros, y los nombres largos de tus marcas caben en tres líneas.": "Progrès : sans séance ce mois-ci, une ligne au lieu de quatre zéros, et les noms longs de vos records tiennent sur trois lignes."
 }
