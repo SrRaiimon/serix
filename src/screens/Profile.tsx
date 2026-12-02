@@ -1,6 +1,7 @@
 import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
+import { newsDue } from '../lib/newsDue'
 import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast } from '../components/ui'
 import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
@@ -356,7 +357,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       <div className="list">
         <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
         <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
-        <Row icon={Sparkles} label={t('Novedades', "What's new")} onClick={() => setNews(true)} />
+        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? t('NUEVO', 'NEW') : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
         <Row icon={ShieldCheck} label={t('Legal y privacidad', 'Legal and privacy')} onClick={() => navigate('profile', 'legal')} />
       </div>
       {feedback && <FeedbackSheet kind={feedback} onClose={() => setFeedback(undefined)} />}

@@ -434,8 +434,10 @@ function hours(ms: number): string {
 /** Las tres mejores marcas (1RM estimado), en grande: lo primero que se quiere ver en Progreso. */
 /** Mini gráfica de la evolución de una marca (las últimas 8 veces): solo la forma, sin ejes. */
 function Spark({ values }: { values: number[] }) {
-  if (values.length < 2) return null
-  const min = Math.min(...values), max = Math.max(...values), span = max - min || 1
+  // Con menos de 3 puntos o plana (máximo = mínimo) solo sería una raya: ruido, no se pinta.
+  if (values.length < 3) return null
+  const min = Math.min(...values), max = Math.max(...values), span = max - min
+  if (span < 1e-6) return null
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${26 - ((v - min) / span) * 22}`)
   return (
     <svg className="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
@@ -467,9 +469,9 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             <span className="clamp-2">{r.name}{r.added !== undefined && <span className="muted"> · {r.added > 0
               ? t(`con tu peso, +${int(fromKg(r.added, unit))} ${unit}`, `incl. bodyweight, +${int(fromKg(r.added, unit))} ${unit}`)
               : t('con tu peso', 'incl. bodyweight')}</span>}</span>
-            {(r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)) >= 0.5 && (
+            {(r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)) >= 0.5 ? (
               <em title={t('Mejora en los últimos 30 días', 'Gain in the last 30 days')}>+{int(fromKg(r.e1rm - before.get(r.exerciseId)!, unit))} {unit} · 30 d</em>
-            )}
+            ) : <em aria-hidden="true">{'\u00a0'}</em>}
             <Spark values={exerciseHistory(r.exerciseId, sessions).slice(-8).map((p) => p.e1rm)} />
           </button>
         ))}
@@ -676,7 +678,7 @@ function Stalls({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           <Thumb exerciseId={x.exerciseId} size={36} />
           <span className="grow">
             <span className="bold clamp-2" style={{ fontSize: 15 }}>{x.name}</span>
-            <span className="small muted">{t(`Igual en las últimas ${STALL_SESSIONS} veces · máx. estimado: ${int(fromKg(x.best, unit))} ${unit}`, `Same over the last ${STALL_SESSIONS} times · est. max: ${int(fromKg(x.best, unit))} ${unit}`)}</span>
+            <span className="small muted">{t(`Igual ${STALL_SESSIONS} veces · máx. est. ${int(fromKg(x.best, unit))} ${unit}`, `Same ${STALL_SESSIONS} times · est. max ${int(fromKg(x.best, unit))} ${unit}`)}</span>
           </span>
         </button>
       ))}

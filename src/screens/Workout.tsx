@@ -148,8 +148,8 @@ export function WorkoutScreen({ session }: { session: Session }) {
         previous={lastSets(e.exerciseId, history)}
         upcoming={session.exercises.slice(i + 1).find((x) => x.sets.some((s) => !s.done))}
         currentSet={currentSet}
-        // Los ejercicios ya terminados se pliegan en una línea, salvo el último que acabaste (se ven su esfuerzo y su descanso).
-        folded={e.sets.length > 0 && e.sets.every((x) => x.done) && i < currentIdx - 1}
+        // Los ejercicios ya terminados se pliegan en una línea, salvo el último que acabaste hasta que empiezas el siguiente (así se ven su esfuerzo y su descanso).
+        folded={e.sets.length > 0 && e.sets.every((x) => x.done) && (i < currentIdx - 1 || (i === currentIdx - 1 && session.exercises[currentIdx].sets.some((x) => x.done)))}
         stalled={i === stalledAt ? stall(e.exerciseId, history) : undefined}
         lastPain={lastPain(e.exerciseId, history)}
         startedAt={session.start}
@@ -226,6 +226,13 @@ export function WorkoutScreen({ session }: { session: Session }) {
                 {/* La cuenta debajo del nombre y no a su lado: con «Día 1 · Cuerpo completo A» el nombre salía cortado («Cuerpo com…»). */}
                 {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
                 {total > 0 && <Progress value={done} total={total} />}
+                {/* Qué toca ahora (antes solo «7 de 12 series»): el ejercicio y su serie. */}
+                {currentIdx >= 0 && (() => {
+                  const ce = session.exercises[currentIdx]
+                  const work = ce.sets.filter((x) => !x.warmup && x.kind !== 'drop')
+                  const k = Math.max(1, work.findIndex((x) => x.id === currentSet) + 1)
+                  return <span className="small workout-now">{t(`Ahora: ${ce.name} · serie ${k} de ${work.length}`, `Now: ${ce.name} · set ${k} of ${work.length}`)}</span>
+                })()}
               </div>
               {session.exercises.length > 0 && (
                 <div className="poster-figure">
