@@ -2455,5 +2455,11 @@
 "Quitar entreno de mañana": "Remover o treino de amanhã",
 "Revisa la fecha: tiene que ser de 2000 en adelante y no futura.": "Verifica a data: tem de ser de 2000 em diante e não futura.",
 "Zonas de toque de 44 px en «Editar rutina» y en los tipos de reto; el botón «−» ya no aparece con peso 0 o en tu barra (y en el modo foco queda desactivado); en Comidas, «Quitar entreno de hoy» y «Marcar entreno de hoy» dicen lo que hacen.": "Zonas de toque de 44 px em «Editar rotina» e nos tipos de desafio; o botão «−» já não aparece com peso 0 ou na tua barra (e fica desativado no modo foco); em Refeições, «Remover o treino de hoje» e «Marcar treino de hoje» dizem o que fazem.",
-"Tu primera rutina": "A tua primeira rotina"
+"Tu primera rutina": "A tua primeira rotina",
+"Aún sin entrenos este mes.": "Ainda sem treinos este mês.",
+"El mes pasado, a estas alturas, llevabas {0}.": "No mês passado, por esta altura, tinhas {0}.",
+"En el entreno, el nombre se lee entero (hasta 2 líneas) y se edita tocándolo, el cuerpo marca el músculo del ejercicio que toca y el ejercicio actual lleva un filo naranja.": "No treino, o nome lê-se por inteiro (até 2 linhas) e edita-se tocando nele, o corpo destaca o músculo do exercício atual e o exercício atual tem um filete laranja.",
+"Inicio: el aviso de iPhone pasa debajo del entreno de hoy y «Esta semana» tiene la cifra grande y los días hechos en naranja. Comidas: fibra, azúcares y sal en una línea.": "Início: o aviso do iPhone passa para baixo do treino de hoje e «Esta semana» tem o número grande e os dias feitos a laranja. Refeições: fibra, açúcares e sal numa linha.",
+"Nuevo aspecto: el siguiente entreno, el entreno en curso, las calorías del día y tus mejores marcas son carteles oscuros con cifras grandes y el naranja de Serix; en Rutinas, cada rutina lleva el cuerpo con los músculos que trabaja.": "Novo aspeto: o próximo treino, o treino em curso, as calorias do dia e os teus melhores registos são cartazes escuros com números grandes e o laranja do Serix; em Rotinas, cada rotina mostra o corpo com os músculos que trabalha.",
+"Progreso: sin entrenos este mes sale una línea en vez de cuatro ceros, y los nombres largos de tus marcas caben en tres líneas.": "Progresso: sem treinos este mês, uma linha em vez de quatro zeros, e os nomes longos dos teus registos cabem em três linhas."
 }

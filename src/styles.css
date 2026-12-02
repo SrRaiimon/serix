@@ -3160,3 +3160,17 @@ a.list-row { color: var(--text); text-decoration: none; }
 .workout-poster .poster-text { gap: 10px; align-self: center; }
 .workout-poster .workout-count { font-size: 22px; }
 .card.ex-current { box-shadow: inset 5px 0 0 var(--accent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* Segunda ronda de la revisión de diseño */
+/* Fibra, azúcares y sal: una línea, sin tarjeta. */
+.day-extras { padding: 0 4px; margin-top: 0; }
+/* Entreno: con un nombre largo el cartel no empuja el primer ejercicio fuera de pantalla: 2 líneas al leer y entero al tocarlo. */
+.workout-poster .workout-name:not(:focus) { max-height: calc(2 * 1.08em + 8px); }
+/* Rutinas: los datos separados por un hueco (sin puntos que queden colgando al partir la línea). */
+.routine-meta { display: flex; flex-wrap: wrap; gap: 0 12px; }
+/* Progreso: los nombres largos de las marcas, hasta 3 líneas. */
+.stat-poster .best-lifts span.clamp-2 { -webkit-line-clamp: 3; line-clamp: 3; min-height: 3.9em; }
+/* Inicio: «Esta semana» con la voz de los carteles (cifra grande, en el naranja del texto) y los días hechos en naranja. */
+.week-count strong { font-size: 40px; color: var(--accent-text); }
+.week .dot.done { background: var(--accent); color: var(--on-accent); }
+.week .dot.today.done { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }

@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.66',
+    items: [
+      ['Nuevo aspecto: el siguiente entreno, el entreno en curso, las calorías del día y tus mejores marcas son carteles oscuros con cifras grandes y el naranja de Serix; en Rutinas, cada rutina lleva el cuerpo con los músculos que trabaja.', 'New look: your next workout, the workout in progress, the day’s calories and your best lifts are dark posters with big numbers and the Serix orange; in Routines, each routine shows the body with the muscles it works.'],
+      ['En el entreno, el nombre se lee entero (hasta 2 líneas) y se edita tocándolo, el cuerpo marca el músculo del ejercicio que toca y el ejercicio actual lleva un filo naranja.', 'In the workout, the name reads in full (up to 2 lines) and you edit it by tapping it, the body highlights the muscle of the current exercise and the current exercise has an orange edge.'],
+      ['Inicio: el aviso de iPhone pasa debajo del entreno de hoy y «Esta semana» tiene la cifra grande y los días hechos en naranja. Comidas: fibra, azúcares y sal en una línea.', 'Home: the iPhone notice moves below today’s workout and «This week» has the big number and the days done in orange. Food: fibre, sugars and salt on one line.'],
+      ['Progreso: sin entrenos este mes sale una línea en vez de cuatro ceros, y los nombres largos de tus marcas caben en tres líneas.', 'Progress: with no workouts this month you get one line instead of four zeros, and long names of your lifts fit on three lines.'],
+    ],
+  },
+  {
     version: '0.1.65',
     items: [
       ['Con dos pestañas abiertas, un entreno que terminas en una ya no vuelve a «en curso» porque marques una serie en la otra; el nombre y las notas también se conservan.', 'With two tabs open, a workout you finish in one no longer goes back to «in progress» because you tick a set in the other; the name and notes are kept too.'],

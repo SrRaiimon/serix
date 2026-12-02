@@ -213,7 +213,7 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
         <span className="bold" style={{ display: 'block' }}>{routine.name}</span>
         <span className="small muted clamp-2">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
         <span className="small routine-meta">
-          <span className="nowrap">{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span> · <span className="nowrap">{plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}</span> · <span className="nowrap">~{facts.minutes} min</span>
+          <span className="nowrap">{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span><span className="nowrap">{plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}</span><span className="nowrap">~{facts.minutes} min</span>
         </span>
         <span className="small muted">{last ? t(`Última vez: ${relative(last).toLowerCase()}`, `Last done: ${relative(last).toLowerCase()}`) : t('Sin estrenar', 'Not done yet')}</span>
       </button>

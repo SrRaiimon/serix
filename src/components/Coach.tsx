@@ -95,7 +95,7 @@ export function CoachCard() {
         )
       })}
       {more > 0 && (
-        <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(true)}>
+        <button className="btn small secondary" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(true)}>
           {more === 1 ? t('Ver 1 consejo más', 'See 1 more tip') : t(`Ver ${more} consejos más`, `See ${more} more tips`)}
         </button>
       )}
