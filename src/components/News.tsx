@@ -18,7 +18,7 @@ export function NewsCard() {
   const [es, en] = line
   const seen = () => updateSettings({ seenVersion: __APP_VERSION__ })
   return (
-    <div className="card news-line">
+    <div className="card news-line tier2">
       <Sparkles size={20} color="var(--accent-text)" aria-hidden="true" style={{ flexShrink: 0 }} />
       <span className="grow small">
         <strong style={{ display: 'block' }}>{list.length > 1

@@ -65,7 +65,7 @@ export function CoachCard() {
   const shown = all ? tips : tips.slice(0, easy ? 0 : 1)
   const more = tips.length - shown.length
   return (
-    <Card title={t('Tu entrenador', 'Your coach')} icon={BadgeCheck}>
+    <Card title={t('Tu entrenador', 'Your coach')} icon={BadgeCheck} className="tier2">
       {easy && (
         <div className="coach-tip">
           <Feather size={18} className="coach-icon" aria-hidden="true" />

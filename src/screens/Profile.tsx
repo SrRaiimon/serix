@@ -308,19 +308,19 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
     <div className={section ? 'screen with-nav' : 'screen'}>
       {section ? sectionBody : <>
       <LargeTitle title={t('Perfil', 'Profile')} />
-      <Card>
+      {/* Cartel como el de Inicio: el nombre grande, el avatar en naranja y tus tres cifras. */}
+      <section className="card profile-poster" aria-label={t('Tu perfil', 'Your profile')}>
         <div className="row">
           <div className="avatar">{initials}</div>
           {/* min-width 0 y partir palabras: un nombre largo sin espacios ensanchaba toda la pantalla. */}
-          <div className="grow" style={{ minWidth: 0 }}>
-            <strong style={{ fontSize: 20, display: 'block', overflowWrap: 'anywhere' }}>{settings.name || t('Tu perfil', 'Your profile')}</strong>
-            <span className="small muted" style={{ display: 'block' }}>
-              {plural(sessions.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])} · {duration(sessions.reduce((t, s) => t + sessionDuration(s), 0))}
-            </span>
-            <span className="small muted">{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)} {t('movidos', 'moved')}</span>
-          </div>
+          <h2 className="profile-name grow">{settings.name || t('Tu perfil', 'Your profile')}</h2>
         </div>
-      </Card>
+        <div className="hero-facts">
+          <span className="hero-fact"><strong>{sessions.length}</strong>{sessions.length === 1 ? t('entrenamiento', 'workout') : t('entrenamientos', 'workouts')}</span>
+          <span className="hero-fact"><strong>{duration(sessions.reduce((t, s) => t + sessionDuration(s), 0))}</strong>{t('en total', 'in total')}</span>
+          <span className="hero-fact"><strong>{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)}</strong>{t('movidos', 'moved')}</span>
+        </div>
+      </section>
 
       <div className="list-header">{t('Cuerpo y actividad', 'Body and activity')}</div>
       <div className="list">
