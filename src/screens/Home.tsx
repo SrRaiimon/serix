@@ -58,6 +58,21 @@ export function HomeScreen() {
     ['friend', shareReminderDue(data)],
   ] as const).find(([, due]) => due)?.[0]
 
+  // Las cifras de la semana (racha, mes, peso movido) en una línea.
+  const weekFacts: string[] | undefined = sessions.length > 0 ? [
+        t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
+        t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`),
+        // Lo de esta semana con dos entrenos o más. Con uno solo, su volumen ya sale en «Últimos entrenamientos», y sin
+        // ninguno, el de la pasada sale en su resumen de arriba: en esos casos, lo movido este mes (la misma cifra dos
+        // veces, si no). Sin resumen y sin entrenos, la semana pasada.
+        thisWeek.length > 1
+          ? t(`${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} esta semana`, `${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this week`)
+          : thisWeek.length === 1 || notice === 'recap'
+            ? t(`${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} este mes`, `${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this month`)
+            : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
+      ] : undefined
+  const weekProps: WeekProps = { sessions: thisWeek, goal: weeklyGoal, weekStart, planned: data.settings.trainingDays }
+
   return (
     <div className="screen">
       <header className="large-title">
@@ -68,7 +83,7 @@ export function HomeScreen() {
       </header>
 
       {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo (también el de iPhone: antes ocupaba la primera pantalla). */}
-      {active ? <ContinueCard session={active} /> : next ? <NextCard routine={next} sessions={sessions} /> : guideVisible(data, sessions.length) ? null : (
+      {active ? <ContinueCard session={active} week={weekProps} /> : next ? <NextCard routine={next} sessions={sessions} week={weekProps} /> : guideVisible(data, sessions.length) ? null : (
         <Card title={data.routines.length ? t('Prepara tu próxima rutina', 'Set up your next routine') : t('Crea tu primer programa', 'Create your first program')} icon={WandSparkles}>
           <span className="muted small">{t('Responde unas preguntas y te preparamos una rutina adaptada a tu objetivo y material.', 'Answer a few questions and we will build a routine for your goal and equipment.')}</span>
           <button className="btn primary" onClick={() => navigate('routines')}>{t('Ir a Rutinas', 'Go to Routines')}</button>
@@ -102,19 +117,10 @@ export function HomeScreen() {
       {/* La guía va debajo del siguiente entreno: «Empezar» queda siempre a la vista. */}
       {!active && guideVisible(data, sessions.length) && <GuideCard next={next} />}
 
-      {/* Las cifras (racha, mes, peso movido), en una línea al pie de la semana: antes eran otra banda de tarjetas. */}
-      <WeekCard sessions={thisWeek} goal={weeklyGoal} weekStart={weekStart} planned={data.settings.trainingDays} facts={sessions.length > 0 ? [
-        t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
-        t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`),
-        // Lo de esta semana con dos entrenos o más. Con uno solo, su volumen ya sale en «Últimos entrenamientos», y sin
-        // ninguno, el de la pasada sale en su resumen de arriba: en esos casos, lo movido este mes (la misma cifra dos
-        // veces, si no). Sin resumen y sin entrenos, la semana pasada.
-        thisWeek.length > 1
-          ? t(`${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} esta semana`, `${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this week`)
-          : thisWeek.length === 1 || notice === 'recap'
-            ? t(`${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} este mes`, `${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this month`)
-            : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
-      ] : undefined} />
+      {/* Con cartel (siguiente entreno o entreno en curso), la semana va dentro de él y las cifras (racha, mes, peso movido) en una línea debajo;
+          sin cartel (usuario nuevo), la tarjeta de siempre. */}
+      {(active || next) ? (weekFacts && <span className="small muted home-facts">{weekFacts.join(' · ')}</span>)
+        : <WeekCard {...weekProps} facts={weekFacts} />}
 
       {/* El entrenador tira del generador y de las alternativas: se carga después de pintar Inicio. */}
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
@@ -197,7 +203,9 @@ function FoodTodayCard() {
   )
 }
 
-function NextCard({ routine, sessions }: { routine: Routine; sessions: Session[] }) {
+type WeekProps = { sessions: Session[]; goal: number; weekStart: number; planned?: number[] }
+
+function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Session[]; week: WeekProps }) {
   const data = useData()
   const duration = routineFacts(data, routine)
   // Grupos de la rutina (por su músculo principal) que todavía se están recuperando.
@@ -262,6 +270,8 @@ function NextCard({ routine, sessions }: { routine: Routine; sessions: Session[]
           </span>
         </span>
       )}
+      {/* «Esta semana» dentro del cartel de hoy: antes era otra tarjeta que competía con él. */}
+      <div className="poster-week"><WeekStrip {...week} /></div>
       <button className={`btn ${optional ? 'secondary' : 'primary'} start`} onClick={() => startRoutine(routine)}><Play size={19} fill="currentColor" /> {optional ? t('Empezar igualmente', 'Start anyway') : t('Empezar', 'Start')}</button>
     </section>
   )
@@ -333,7 +343,7 @@ function PhotoReminderCard() {
   )
 }
 
-function ContinueCard({ session }: { session: Session }) {
+function ContinueCard({ session, week }: { session: Session; week: WeekProps }) {
   const now = useTick()
   // Un cartel como el del siguiente entreno: antes, al empezar a entrenar, Inicio volvía a una tarjeta blanca cualquiera.
   return (
@@ -342,18 +352,18 @@ function ContinueCard({ session }: { session: Session }) {
       <span className="small hero-meta">{t('Entrenamiento en curso', 'Workout in progress')}</span>
       <h2 id="in-progress" className={session.name.length > 11 ? 'long' : undefined}>{session.name}</h2>
       <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{t('Llevas', 'Elapsed')} {clock((now - session.start) / 1000)}</span>
+      <div className="poster-week"><WeekStrip {...week} /></div>
       <button className="btn primary start" onClick={openWorkout}>{t('Continuar', 'Resume')}</button>
     </section>
   )
 }
 
-function WeekCard({ sessions, goal, weekStart, planned, facts }: { sessions: Session[]; goal: number; weekStart: number; planned?: number[]; facts?: string[] }) {
+function WeekStrip({ sessions, goal, weekStart, planned }: { sessions: Session[]; goal: number; weekStart: number; planned?: number[] }) {
   const trained = new Set(sessions.map((s) => startOfDay(s.start).getTime()))
   const today = startOfDay(Date.now()).getTime()
   const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(weekStart), i))
-  const reached = sessions.length >= goal
   return (
-    <Card>
+    <>
       <div className="row between" style={{ alignItems: 'flex-end' }}>
         <h2 className="card-title">{t('Esta semana', 'This week')}</h2>
         {/* Para el lector de pantalla, en una frase: «3 / 3 entrenos» suelto no decía de qué. */}
@@ -376,6 +386,15 @@ function WeekCard({ sessions, goal, weekStart, planned, facts }: { sessions: Ses
         })}
       </div>
 
+    </>
+  )
+}
+
+function WeekCard({ sessions, goal, weekStart, planned, facts }: { sessions: Session[]; goal: number; weekStart: number; planned?: number[]; facts?: string[] }) {
+  const reached = sessions.length >= goal
+  return (
+    <Card>
+      <WeekStrip sessions={sessions} goal={goal} weekStart={weekStart} planned={planned} />
       {reached && <span className="small bold row" style={{ color: 'var(--green-text)', gap: 6 }}><Star size={15} fill="currentColor" /> {t('¡Objetivo semanal cumplido!', 'Weekly goal reached!')}</span>}
       {facts && <span className="small muted">{facts.join(' · ')}</span>}
     </Card>

@@ -171,6 +171,8 @@ export interface Settings {
   weeklyGoal: number
   /** Días de entreno: sumar las calorías estimadas de cada entreno en vez de una cantidad fija. */
   nutritionBurned?: boolean
+  /** El entreno se abre en modo foco (una serie a la vez, en grande). Sin valor = sí; `false` = abrir la lista. */
+  focusStart?: boolean
   /** Lunes (ms) de la semana en la que se cerró el resumen de la semana anterior. */
   recapSeen?: number
   /** Comidas del día activas (por defecto las 4 de siempre) y nombres propios. */

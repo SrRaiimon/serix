@@ -3271,3 +3271,14 @@ a.list-row { color: var(--text); text-decoration: none; }
 .ex-refold { align-self: flex-end; gap: 6px; color: var(--text-2); }
 /* El podio: nombres a 2 líneas (en francés el catálogo viene en inglés y ocupaba 3). */
 .stat-poster .best-lifts span.clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.6em; }
+
+/* Inicio: «Esta semana» dentro del cartel de hoy (dibujo claro sobre fondo oscuro) y las cifras en una línea debajo. */
+.poster-week { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--separator); }
+.poster-week .card-title { font-size: 15px; }
+.poster-week .week-count { color: var(--text-2); }
+.poster-week .week-count strong { font-size: 28px; color: var(--accent); }
+.poster-week .week .dot.today { box-shadow: 0 0 0 2px var(--accent); background: transparent; color: var(--text); }
+.poster-week .week .dot.today.done { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--text); }
+.poster-week .week .dot.past { color: var(--text-2); }
+.home-facts { padding: 0 4px; margin-top: -4px; }
+.poster-week .card-title { text-transform: none; letter-spacing: 0; font-size: 16px; padding: 0; }

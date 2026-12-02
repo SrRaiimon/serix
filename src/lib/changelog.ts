@@ -15,6 +15,8 @@ export const CHANGELOG: Release[] = [
       ['Progreso: cada mejor marca con una mini gráfica de cómo ha subido, y las metas en una línea si aún no tienes.', 'Progress: each best lift with a mini chart of how it has gone up, and goals on one line if you have none yet.'],
       ['Comidas: las calorías en un anillo con el porcentaje dentro (y las kcal de más en rojo), y menos texto debajo.', 'Food: calories in a ring with the percentage inside (and the extra kcal in red), and less text below.'],
       ['Entreno: los ejercicios que ya has hecho se pliegan en una línea. Inicio muestra un solo consejo a la vez.', 'Workout: exercises you have already done fold into one line. Home shows one tip at a time.'],
+      ['Entreno: se abre en modo foco (una serie a la vez, en grande); con «Salir del foco» ves la lista, y puedes desactivarlo en Perfil › Entrenamiento.', 'Workout: it opens in focus mode (one set at a time, big); «Exit focus» shows the list, and you can turn it off in Profile › Training.'],
+      ['Inicio: «Esta semana» va dentro del cartel de hoy. Perfil: tres secciones, con la ayuda y las novedades en una sola pantalla.', 'Home: «This week» is inside today’s poster. Profile: three sections, with help and news on a single screen.'],
       ['Las novedades de cada versión ya no tapan Inicio: las encuentras en Perfil › Novedades, con una etiqueta NUEVO.', 'What is new in each version no longer covers Home: find it in Profile › What’s new, with a NEW tag.'],
       ['Perfil más compacto, con tus tres cifras en una fila; en Rutinas, dos líneas de datos limpias por rutina.', 'A more compact Profile with your three figures in a row; in Routines, two clean lines of data per routine.'],
     ],
