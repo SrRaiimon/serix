@@ -133,11 +133,16 @@ export function RoutineMuscleMap({ exercises, label }: { exercises: Muscles[]; l
   )
 }
 
-/** Solo el dibujo (frente y espalda) de lo que trabaja una rutina, sin marco ni leyenda: para el cartel de Inicio. */
-export function RoutineMuscleFigure({ exercises, label }: { exercises: Muscles[]; label: string }) {
+/** Solo el dibujo (frente y espalda) de lo que trabaja una rutina, sin marco ni leyenda: para los carteles de Inicio y de Entreno.
+ *  Con `active` (el músculo del ejercicio que toca ahora), ese va a pleno color y el resto del entreno, más suave. */
+export function RoutineMuscleFigure({ exercises, label, active }: { exercises: Muscles[]; label: string; active?: string }) {
   const primary = new Set(exercises.map((e) => e.muscle))
   const secondary = new Set(exercises.flatMap((e) => e.secondaryMuscles).filter((m) => !primary.has(m)))
-  const paint = (name: string): Paint => (primary.has(alias(name)) ? 'p' : secondary.has(alias(name)) ? 's' : 'm')
+  const paint = (name: string): Paint => {
+    const key = alias(name)
+    if (active !== undefined && primary.has(active)) return key === active ? 'p' : primary.has(key) ? 's' : secondary.has(key) ? 'l' : 'm'
+    return primary.has(key) ? 'p' : secondary.has(key) ? 's' : 'm'
+  }
   return <Views paint={paint} label={label} />
 }
 
