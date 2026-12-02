@@ -146,7 +146,7 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
         {!blockOn && !data.settings.simpleMode && <BlockCard />}
         </>
       )}
-      <div className="list">
+      <div className="list tier2">
         <button className="list-row" onClick={() => navigate('exercises')}>
           <Dumbbell size={20} aria-hidden="true" />
           <span className="grow">

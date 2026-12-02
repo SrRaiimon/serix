@@ -1,7 +1,7 @@
 import { GoalsSheet } from './FoodGoals'
 import { weekDone } from '../lib/schedule'
 import { Bell, CalendarDays, Star, Check, ChevronLeft, ChevronRight, Ellipsis, Shuffle, Sparkles, Plus, RotateCcw, Target, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { locale, t } from '../lib/i18n'
@@ -386,9 +386,8 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           ? t(`${int(goals.carried)} kcal menos: hoy llevas más de tu objetivo.`, `${int(goals.carried)} kcal less: you are over your goal today.`)
           : t(`${int(goals.carried)} kcal menos: el día anterior te pasaste.`, `${int(goals.carried)} kcal less: you went over the day before.`)}</span>}
       </div>
-      <div className={`food-bar ${left < 0 ? 'over' : ''}`} role="progressbar" aria-label={t('Calorías del día', 'Calories today')} aria-valuemin={0} aria-valuemax={goals.kcal} aria-valuenow={Math.round(totals.kcal)}>
-        <div style={{ transform: `scaleX(${pct(totals.kcal, goals.kcal) / 100})` }} />
-      </div>
+      {/* La barra del día, en un anillo a la derecha de la cifra: otra composición que las demás pantallas. */}
+      <div className={`food-ring ${left < 0 ? 'over' : ''}`} role="progressbar" aria-label={t('Calorías del día', 'Calories today')} aria-valuemin={0} aria-valuemax={goals.kcal} aria-valuenow={Math.round(totals.kcal)} style={{ '--p': `${pct(totals.kcal, goals.kcal)}%` } as CSSProperties} />
       <span className={`small food-left ${left < 0 ? 'over' : 'muted'}`}>
         {/* Sin nada apuntado, «Te quedan 2340 kcal» repetía la cifra de arriba (y la proteína ya sale en su columna). */}
         {totals.kcal === 0 ? null : <>

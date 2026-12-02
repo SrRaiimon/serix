@@ -67,7 +67,7 @@ export function BlockCard() {
     // Es opcional: plegado, una línea; al abrirlo, la explicación y las semanas.
     if (!open) {
       return (
-        <button className="card block-offer" onClick={() => setOpen(true)} aria-expanded={false}>
+        <button className="card block-offer tier2" onClick={() => setOpen(true)} aria-expanded={false}>
           <span className="grow">
             <strong style={{ display: 'block' }}>{t('Bloque de entrenamiento', 'Training block')}</strong>
             <span className="small muted">{t('Opcional · semanas cada vez más duras y una de descarga al final', 'Optional · harder weeks and a deload week at the end')}</span>
