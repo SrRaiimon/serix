@@ -3014,7 +3014,7 @@ a.list-row { color: var(--text); text-decoration: none; }
    Un bloque de tinta con el nombre de la rutina enorme y el cuerpo con lo que se trabaja hoy: lo primero que se ve y lo que
    da cara a la app. Es oscuro en los dos temas (las variables de texto se redefinen dentro), con el naranja solo en la
    cinta, el botón y el músculo. */
-.hero-poster, .workout-poster {
+.hero-poster, .workout-poster, .food-poster {
   --text: #f3f4f6;
   --text-2: #a9adb5;
   --separator: rgba(255, 255, 255, 0.14);
@@ -3082,3 +3082,23 @@ a.list-row { color: var(--text); text-decoration: none; }
 .workout-poster .progress > div { background: var(--accent); }
 /* El ejercicio en el que estás: un filo naranja a la izquierda de su tarjeta. */
 .card.ex-current { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Resumen de Comidas: el mismo cartel oscuro, con las calorías enormes, el naranja en la barra del día y las barras de macros claras. */
+.food-poster {
+  --red-text: #ff6b60;
+  color: var(--text);
+  color-scheme: dark;
+  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 14px;
+}
+.food-poster .food-big { font-size: 56px; letter-spacing: -0.02em; }
+.food-poster .food-label { color: var(--accent); font-weight: 700; letter-spacing: 0.02em; }
+.food-poster .food-bar { background: rgba(255, 255, 255, 0.16); height: 10px; }
+.food-poster .food-bar > div { background: var(--accent); }
+.food-poster .food-bar.over > div { background: var(--red-text); }
+.food-poster .food-bar.thin { height: 4px; }
+.food-poster .food-bar.thin > div { background: #f3f4f6; }
+.food-poster .food-macro-value strong { font-size: 22px; }
+.food-poster .btn.secondary { background: var(--fill); color: var(--text); border-color: var(--separator); }
+.food-poster .day-extras { border-top-color: var(--separator); }
