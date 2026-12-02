@@ -3014,7 +3014,7 @@ a.list-row { color: var(--text); text-decoration: none; }
    Un bloque de tinta con el nombre de la rutina enorme y el cuerpo con lo que se trabaja hoy: lo primero que se ve y lo que
    da cara a la app. Es oscuro en los dos temas (las variables de texto se redefinen dentro), con el naranja solo en la
    cinta, el botón y el músculo. */
-.hero-poster, .workout-poster, .food-poster {
+.hero-poster, .workout-poster, .food-poster, .stat-poster {
   --text: #f3f4f6;
   --text-2: #a9adb5;
   --separator: rgba(255, 255, 255, 0.14);
@@ -3102,3 +3102,19 @@ a.list-row { color: var(--text); text-decoration: none; }
 .food-poster .food-macro-value strong { font-size: 22px; }
 .food-poster .btn.secondary { background: var(--fill); color: var(--text); border-color: var(--separator); }
 .food-poster .day-extras { border-top-color: var(--separator); }
+
+/* Progreso: «Tus mejores marcas» como cartel oscuro, con las cifras grandes y la mejora de 30 días en naranja. */
+.stat-poster {
+  color: var(--text);
+  color-scheme: dark;
+  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 14px;
+}
+.poster-label { color: var(--accent); font-weight: 700; letter-spacing: 0.02em; gap: 6px; align-items: center; }
+.stat-poster .best-lifts button { border-top-color: var(--accent); color: var(--text); }
+.stat-poster .best-lifts strong { font-size: 34px; font-stretch: 108%; letter-spacing: -0.03em; }
+.stat-poster .best-lifts span { color: var(--text-2); }
+.stat-poster .best-lifts em { color: var(--accent); }
+/* Las cifras del mes, más grandes también en la tarjeta clara. */
+.month-stat .bold { font-size: 28px; }

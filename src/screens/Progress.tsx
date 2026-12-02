@@ -432,7 +432,9 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   }, [sessions])
   if (!top.length) return null
   return (
-    <Card title={t('Tus mejores marcas', 'Your best lifts')} icon={Trophy}>
+    // Cartel oscuro, como el siguiente entreno de Inicio: lo primero de Progreso son tus números, grandes.
+    <div className="card stat-poster">
+      <span className="small poster-label row"><Trophy size={15} aria-hidden="true" /> {t('Tus mejores marcas', 'Your best lifts')}</span>
       <div className="best-lifts">
         {top.map((r) => (
           <button key={r.exerciseId} onClick={() => navigate('progress', 'exercise', r.exerciseId)}>
@@ -449,7 +451,7 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
         ))}
       </div>
       <span className="small muted">{t('El peso que podrías levantar una sola vez, calculado con tu mejor serie, y cuánto ha subido en 30 días. Toca uno para ver su evolución.', 'The weight you could lift once, worked out from your best set, and how much it rose in 30 days. Tap one to see its progress.')}</span>
-    </Card>
+    </div>
   )
 }
 
