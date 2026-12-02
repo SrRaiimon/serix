@@ -353,6 +353,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
     { label: t('Grasa', 'Fat'), value: totals.f, goal: goals.fat },
   ]
   return (
+    <>
     <div className="card food-summary food-poster">
       <div className="food-kcal-row">
         <span>
@@ -404,11 +405,13 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           </div>
         ))}
       </div>
+    </div>
+    {/* Fibra, azúcares y sal fuera del cartel: allí solo van las calorías, la barra y los macros. */}
       {totals.kcal > 0 && (() => {
         const sugar = dayOptional(entries, 'sugar'), salt = dayOptional(entries, 'salt')
         const missing = Math.max(fiber.missing, sugar.missing, salt.missing)
         return (
-          <div className="day-extras small">
+          <div className="card day-extras small">
             <span><span className="muted">{t('Fibra', 'Fibre')}</span> <strong>{g(fiber.g)}</strong><span className="muted"> / {FIBER_GOAL} g</span></span>
             <span><span className="muted">{t('Azúcares', 'Sugars')}</span> <strong>{g(sugar.g)} g</strong></span>
             <span className={salt.g > SALT_MAX ? 'over' : ''}><span className="muted">{t('Sal', 'Salt')}</span> <strong>{editable(Math.round(salt.g * 10) / 10)}</strong><span className="muted"> / {SALT_MAX} g {t('máx.', 'max')}</span></span>
@@ -417,7 +420,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           </div>
         )
       })()}
-    </div>
+    </>
   )
 }
 
