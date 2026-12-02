@@ -259,7 +259,8 @@ const PERIODS: { value: Period; label: () => string }[] = [
 
 /** Resumen del mes o del año como imagen para compartir (lib/periodCard.ts). */
 function ShareSummaryCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
-  const [period, setPeriod] = useState<Period>('month')
+  // Sin entrenos este mes, se empieza por el mes pasado (antes: dos tarjetas seguidas diciendo que no hay nada).
+  const [period, setPeriod] = useState<Period>(() => (summarize(sessions, 'month').sessions > 0 ? 'month' : 'lastMonth'))
   const [image, setImage] = useState<{ file: File; url: string }>()
   const [toast, showToast] = useToast()
   const summary = useMemo(() => summarize(sessions, period), [sessions, period])
@@ -444,7 +445,7 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     // Cartel oscuro, como el siguiente entreno de Inicio: lo primero de Progreso son tus números, grandes.
     <div className="card stat-poster">
       <span className="small poster-label row"><Trophy size={15} aria-hidden="true" /> {t('Tus mejores marcas', 'Your best lifts')}</span>
-      <div className="best-lifts">
+      <div className={`best-lifts n${top.length}`}>
         {top.map((r) => (
           <button key={r.exerciseId} onClick={() => navigate('progress', 'exercise', r.exerciseId)}>
             <strong>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, unit))}<small> {unit}</small></strong>

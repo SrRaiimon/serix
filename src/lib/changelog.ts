@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.67',
+    items: [
+      ['Perfil: la cabecera es un cartel con tu nombre grande (a 2 líneas como mucho) y tus tres cifras sin partirse. «Tus mejores marcas» es un podio que se adapta a si tienes una, dos o tres.', 'Profile: the header is a poster with your name big (2 lines at most) and your three figures kept on one line. «Your best lifts» is a podium that adapts to whether you have one, two or three.'],
+      ['Comidas: la barra de calorías es un anillo con el porcentaje dentro y, si te pasas, las kcal de más en rojo.', 'Food: the calorie bar is a ring with the percentage inside and, if you go over, the extra kcal in red.'],
+      ['Consejos, novedades y el bloque de entrenamiento llevan un filo naranja arriba; los títulos de las tarjetas, en la fuente de Serix. Sin entrenos este mes, Progreso te enseña el mes pasado en vez de repetir que no hay nada.', 'Tips, news and the training block have an orange edge on top; card titles use the Serix font. With no workouts this month, Progress shows last month instead of repeating that there is nothing.'],
+    ],
+  },
+  {
     version: '0.1.66',
     items: [
       ['Nuevo aspecto: el siguiente entreno, el entreno en curso, las calorías del día y tus mejores marcas son carteles oscuros con cifras grandes y el naranja de Serix; en Rutinas, cada rutina lleva el cuerpo con los músculos que trabaja.', 'New look: your next workout, the workout in progress, the day’s calories and your best lifts are dark posters with big numbers and the Serix orange; in Routines, each routine shows the body with the muscles it works.'],

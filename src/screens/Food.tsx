@@ -387,7 +387,10 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           : t(`${int(goals.carried)} kcal menos: el día anterior te pasaste.`, `${int(goals.carried)} kcal less: you went over the day before.`)}</span>}
       </div>
       {/* La barra del día, en un anillo a la derecha de la cifra: otra composición que las demás pantallas. */}
-      <div className={`food-ring ${left < 0 ? 'over' : ''}`} role="progressbar" aria-label={t('Calorías del día', 'Calories today')} aria-valuemin={0} aria-valuemax={goals.kcal} aria-valuenow={Math.round(totals.kcal)} style={{ '--p': `${pct(totals.kcal, goals.kcal)}%` } as CSSProperties} />
+      <div className={`food-ring ${left < 0 ? 'over' : ''}`} role="progressbar" aria-label={t('Calorías del día', 'Calories today')} aria-valuemin={0} aria-valuemax={goals.kcal} aria-valuenow={Math.round(totals.kcal)} style={{ '--p': `${pct(totals.kcal, goals.kcal)}%` } as CSSProperties}>
+        {/* Dentro del anillo: el porcentaje y, si te pasas, las kcal de más (el color solo no distinguía el exceso). */}
+        <span aria-hidden="true">{left < 0 ? `+${int(-left)}` : `${Math.round(pct(totals.kcal, goals.kcal))}%`}</span>
+      </div>
       <span className={`small food-left ${left < 0 ? 'over' : 'muted'}`}>
         {/* Sin nada apuntado, «Te quedan 2340 kcal» repetía la cifra de arriba (y la proteína ya sale en su columna). */}
         {totals.kcal === 0 ? null : <>
