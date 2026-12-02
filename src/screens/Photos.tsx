@@ -2,8 +2,8 @@ import { Camera, Download, ImagePlus, Lock, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useScrollLock, useToast } from '../components/ui'
 import { day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
-import { t } from '../lib/i18n'
-import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose } from '../lib/photos'
+import { plural, t } from '../lib/i18n'
+import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose, StorageError } from '../lib/photos'
 import { useData, type Measurement } from '../lib/store'
 
 // Fotos de progreso: galería, comparación antes/después con deslizador y exportación (lib/photos.ts).
@@ -126,6 +126,7 @@ function Compare({ before, after, unit, measurements }: { before: Photo; after: 
   const b = useObjectUrl(after.image)
   const [pos, setPos] = useState(50)
   const days = Math.round((startOfDay(after.date).getTime() - startOfDay(before.date).getTime()) / 86400000)
+  const dayWord = plural(days, ['día', 'días'], ['day', 'days'])
   const wa = weightNear(measurements, before.date)
   const wb = weightNear(measurements, after.date)
   return (
@@ -139,7 +140,7 @@ function Compare({ before, after, unit, measurements }: { before: Photo; after: 
         <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-label={t('Deslizar entre antes y después', 'Slide between before and after')} />
       </div>
       <span className="small muted">
-        {t(`${days} días entre las dos fotos`, `${days} days between the two photos`)}
+        {t(`${days} ${dayWord} entre las dos fotos`, `${days} ${dayWord} between the two photos`)}
         {wa !== undefined && wb !== undefined && ` · ${weight(wa, unit)} → ${weight(wb, unit)} (${wb - wa >= 0 ? '+' : ''}${weight(wb - wa, unit)})`}
       </span>
     </>
@@ -179,6 +180,7 @@ function Viewer({ photo, unit, measurements, onClose }: { photo: Photo; unit: Un
   useScrollLock()
   const url = useObjectUrl(photo.image)
   const [confirm, setConfirm] = useState(false)
+  const [toast, showToast] = useToast()
   const w = weightNear(measurements, photo.date)
   return (
     <Overlay>
@@ -193,8 +195,9 @@ function Viewer({ photo, unit, measurements, onClose }: { photo: Photo; unit: Un
       </div>
       {confirm && (
         <ActionSheet title={t('¿Borrar esta foto?', 'Delete this photo?')} message={t('No se puede deshacer.', 'This cannot be undone.')} onClose={() => setConfirm(false)}
-          options={[{ label: t('Borrar foto', 'Delete photo'), destructive: true, onSelect: () => { void deletePhoto(photo.id); onClose() } }]} />
+          options={[{ label: t('Borrar foto', 'Delete photo'), destructive: true, onSelect: () => { deletePhoto(photo.id).then(onClose, () => showToast(t('No se ha podido borrar la foto', 'The photo could not be deleted'))) } }]} />
       )}
+      {toast}
     </Overlay>
   )
 }
@@ -217,11 +220,20 @@ function AddSheet({ file, initialPose, onClose }: { file: File; initialPose?: Po
     setSaving(true)
     try {
       const [y, m, d] = date.split('-').map(Number)
-      await addPhoto(file, new Date(y, m - 1, d, 12).getTime(), pose)
+      const at = new Date(y, m - 1, d, 12).getTime()
+      // Un año de 1-2 cifras se guardaba como 19xx y una fecha futura retrasaba el aviso de fotos sin límite.
+      if (!Number.isFinite(at) || y < 2000 || at > Date.now()) {
+        setSaving(false)
+        setError(t('Revisa la fecha: tiene que ser de 2000 en adelante y no futura.', 'Check the date: it must be from 2000 onwards and not in the future.'))
+        return
+      }
+      await addPhoto(file, at, pose)
       onClose()
-    } catch {
+    } catch (e) {
       setSaving(false)
-      setError(t('No se ha podido leer la imagen. Prueba con una foto JPEG o PNG.', 'The image could not be read. Try a JPEG or PNG photo.'))
+      setError(e instanceof StorageError
+        ? t('No se ha podido guardar la foto (¿falta espacio?). Reinténtalo.', 'The photo could not be saved (out of space?). Try again.')
+        : t('No se ha podido leer la imagen. Prueba con una foto JPEG o PNG.', 'The image could not be read. Try a JPEG or PNG photo.'))
     }
   }
   return (
@@ -279,8 +291,10 @@ export function PhotosScreen() {
     try {
       const added = await importPhotos(f)
       showToast(added ? t(`${added} fotos importadas`, `${added} photos imported`) : t('No había fotos nuevas', 'There were no new photos'))
-    } catch {
-      showToast(t('No es un archivo de fotos de Serix', 'This is not a Serix photo file'))
+    } catch (e) {
+      showToast(e instanceof StorageError
+        ? t(`No se han podido guardar todas las fotos (¿falta espacio?). Entraron ${e.added}`, `Not all the photos could be saved (out of space?). ${e.added} were imported`)
+        : t('No es un archivo de fotos de Serix', 'This is not a Serix photo file'))
     } finally {
       setBusy(false)
     }
@@ -324,7 +338,7 @@ export function PhotosScreen() {
       {current && <Viewer photo={current} unit={unit} measurements={data.measurements} onClose={() => setOpen(undefined)} />}
       {confirmAll && (
         <ActionSheet title={t('¿Borrar todas las fotos?', 'Delete all photos?')} message={t('Se borran de este móvil y no se puede deshacer. Si quieres conservarlas, expórtalas antes.', 'They are deleted from this phone and this cannot be undone. Export them first if you want to keep them.')}
-          onClose={() => setConfirmAll(false)} options={[{ label: t('Borrar todas', 'Delete all'), destructive: true, onSelect: () => void deleteAllPhotos() }]} />
+          onClose={() => setConfirmAll(false)} options={[{ label: t('Borrar todas', 'Delete all'), destructive: true, onSelect: () => { deleteAllPhotos().catch(() => showToast(t('No se han podido borrar las fotos', 'The photos could not be deleted'))) } }]} />
       )}
       {toast}
     </>

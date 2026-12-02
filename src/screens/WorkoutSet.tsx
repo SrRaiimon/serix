@@ -276,8 +276,10 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
           // Al peso que existe justo por debajo o por encima (escalera de pesos): con mancuernas, de 22 a 24, no a 24,5.
           const next = sign > 0 ? stepUp(set.weight, context.load) : stepDown(set.weight, context.load)
           const diff = Math.round(Math.abs(fromKg(next, unit) - fromKg(set.weight, unit)) * 100) / 100
+          // Sin sitio donde bajar (0 o tu barra) el «−» no se enseña: un «−0 kg» deshabilitado era ruido (y para el lector de pantalla).
+          if (sign < 0 && (set.weight <= 0 || next >= set.weight)) return null
           return (
-            <button key={sign} className="btn secondary btn-sm" disabled={sign < 0 ? set.weight <= 0 || next >= set.weight : next <= set.weight}
+            <button key={sign} className="btn secondary btn-sm" disabled={sign > 0 && next <= set.weight}
               onClick={() => change({ weight: next })}
               aria-label={sign > 0 ? t(`Subir ${editable(diff)} ${unit}`, `Add ${editable(diff)} ${unit}`) : t(`Bajar ${editable(diff)} ${unit}`, `Remove ${editable(diff)} ${unit}`)}>
               {sign > 0 ? '+' : '−'}{editable(diff)} {unit}

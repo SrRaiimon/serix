@@ -966,6 +966,17 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     }
     if (!done) break
   }
+  // Ningún ejercicio a una sola serie (los «Escaladores 1×15-20» de relleno no aportan nada): a dos si cabe y, si no, fuera (menos el acondicionamiento).
+  // Un día se queda con 2 ejercicios como mínimo, y sin tocar el volumen de un grupo que ya iba justo.
+  for (const day of days) {
+    for (const p of [...day].filter((q) => q.ex.sets === 1)) {
+      p.ex.sets = 2
+      if (fits(day)) continue
+      p.ex.sets = 1
+      // El acondicionamiento de «Perder grasa» se queda aunque sea a una serie: es lo que promete el objetivo.
+      if (p.kind !== 'conditioning' && day.length > 2) day.splice(day.indexOf(p), 1)
+    }
+  }
   // Bíceps y tríceps del mismo día, como mucho a una serie de diferencia (Torso B salía con curl 4× y francés 2×):
   // una serie pasa del que más tiene al otro si cabe.
   for (const day of days) {

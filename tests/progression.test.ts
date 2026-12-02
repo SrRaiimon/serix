@@ -106,6 +106,15 @@ test('doble: tras 3 sesiones sin mejorar con el mismo peso, un 10 % menos desde 
   assert.equal(plan(press, [set(60, 10), set(60, 9), set(60, 9)], stalled.slice(1), 'kg')?.auto?.kind, 'hold')
 })
 
+test('doble progresión con escalón grande: quien está en el máximo del rango espera para subir, no «se estanca»', () => {
+  // Polea de 5 kg (5 → 7,5 es +50 %): hace falta máximo + 2 para subir. 3×15 cuatro sesiones seguidas no baja a 2,5 kg.
+  const cable = { exerciseId: 'Triceps_Pushdown', muscle: 'triceps', sets: 3, repsMin: 10, repsMax: 15, progression: 'double' as const }
+  const at = (day: number) => session(day, [exercise('Triceps_Pushdown', [set(5, 15), set(5, 15), set(5, 15)], { muscle: 'triceps' })])
+  const p = plan(cable, [set(5, 15), set(5, 15), set(5, 15)], [at(0), at(3), at(6), at(9)], 'kg')
+  assert.equal(p?.auto?.kind, 'hold')
+  assert.ok(p?.sets.every((x) => x.weight === 5))
+})
+
 test('la bajada de la doble progresión siempre baja, también con pesos pequeños y mancuernas', () => {
   rememberEquipment([{ id: 'Hammer_Curls', equipment: 'dumbbell' }])
   // Curl de barra de 12,5 y de 10 kg: antes 11,25 → 12,5 y 9 → 10 (no bajaban nunca).

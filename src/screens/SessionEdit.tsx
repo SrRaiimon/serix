@@ -1,5 +1,5 @@
 import { Plus, Trash2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Sheet } from '../components/ui'
 import { fillBodyweights } from '../lib/bodyweight'
 import type { Exercise } from '../lib/catalog'
@@ -34,6 +34,14 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   const [clock, setClock] = useState(timeText(session.start))
   const [minutes, setMinutes] = useState(String(Math.max(1, Math.round(((session.end ?? session.start) - session.start) / 60000))))
   const [picking, setPicking] = useState(false)
+  // Campos con un valor que no se puede guardar (pasa del tope, pegado raro): cada uno avisa al montarse y al cambiar.
+  const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set())
+  const markBad = useCallback((id: string, bad: boolean) => setBadFields((prev) => {
+    if (prev.has(id) === bad) return prev
+    const next = new Set(prev)
+    if (bad) next.add(id); else next.delete(id)
+    return next
+  }), [])
   const edit = (fn: (s: Session) => void) => setDraft((d) => { const next = structuredClone(d); fn(next); return next })
   const editSet = (ei: number, si: number, patch: Partial<SetEntry>) => edit((s) => { Object.assign(s.exercises[ei].sets[si], patch) })
 
@@ -46,7 +54,8 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       // 01/01/1900 se guardaba y descolocaba el historial y las gráficas.
       : start < Date.UTC(2000, 0, 1) ? t('Revisa el año de la fecha.', 'Check the year of the date.')
       : mins === null || mins < 1 || mins > 600 ? t('La duración tiene que estar entre 1 y 600 minutos.', 'Duration must be between 1 and 600 minutes.')
-        : !cleaned.some((e) => e.sets.length) ? t('Añade al menos un ejercicio con una serie.', 'Add at least one exercise with a set.') : undefined
+        : badFields.size ? t('Hay un valor de una serie que no se puede guardar (en rojo).', 'A set has a value that cannot be saved (in red).')
+          : !cleaned.some((e) => e.sets.length) ? t('Añade al menos un ejercicio con una serie.', 'Add at least one exercise with a set.') : undefined
 
   const save = () => {
     if (problem) return
@@ -126,16 +135,16 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
               <div key={x.id} className="edit-set-grid">
                 <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup).length}</span>
                 {tracking === 'weight_reps' && <>
-                  <NumField label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
-                  <NumField label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
+                  <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
+                  <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
                 </>}
                 {tracking === 'time' && <>
-                  <NumField label={t('Segundos', 'Seconds')} integer max={4 * 3600} value={x.duration ?? 0} onChange={(v) => editSet(ei, si, { duration: Math.round(v) })} />
+                  <NumField onBad={markBad} label={t('Segundos', 'Seconds')} integer max={4 * 3600} value={x.duration ?? 0} onChange={(v) => editSet(ei, si, { duration: Math.round(v) })} />
                   <span />
                 </>}
                 {tracking === 'distance_time' && <>
-                  <NumField label={t('Kilómetros', 'Kilometres')} max={SET_LIMITS.km} value={x.distance ?? 0} onChange={(v) => editSet(ei, si, { distance: v })} />
-                  <NumField label={t('Minutos', 'Minutes')} max={600} value={(x.duration ?? 0) / 60} onChange={(v) => editSet(ei, si, { duration: Math.round(v * 60) })} />
+                  <NumField onBad={markBad} label={t('Kilómetros', 'Kilometres')} max={SET_LIMITS.km} value={x.distance ?? 0} onChange={(v) => editSet(ei, si, { distance: v })} />
+                  <NumField onBad={markBad} label={t('Minutos', 'Minutes')} max={600} value={(x.duration ?? 0) / 60} onChange={(v) => editSet(ei, si, { duration: Math.round(v * 60) })} />
                 </>}
                 <button className="icon-btn" onClick={() => edit((s) => { s.exercises[ei].sets.splice(si, 1) })} aria-label={t('Quitar serie', 'Remove set')}><X size={16} /></button>
               </div>
@@ -153,12 +162,15 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
 }
 
 /** Número editable que respeta lo que se escribe (comas, campo vacío) y avisa solo con valores válidos. */
-function NumField({ label, value, integer, max, onChange }: { label: string; value: number; integer?: boolean; max: number; onChange: (v: number) => void }) {
+function NumField({ label, value, integer, max, onChange, onBad }: { label: string; value: number; integer?: boolean; max: number; onChange: (v: number) => void; onBad: (id: string, bad: boolean) => void }) {
+  const id = useId()
   const [text, setText] = useState(value ? editable(Math.round(value * 100) / 100) : '')
   // Lo pegado se lee hasta el primer signo que no es un número («12.5» repeticiones son 12, no 125), y lo
   // que pasa del tope (1e9 kg, 99999999 s) se marca y no se guarda.
   const n = text === '' ? 0 : parseDecimal(text)
   const bad = n === null || n < 0 || n > max
+  // «Guardar» se desactiva mientras haya uno en rojo (antes guardaba el valor anterior sin avisar).
+  useEffect(() => { onBad(id, bad); return () => onBad(id, false) }, [id, bad, onBad])
   return (
     <input className={`set-input ${bad ? 'invalid' : ''}`} inputMode={integer ? 'numeric' : 'decimal'} placeholder="0" aria-label={label} aria-invalid={bad || undefined} value={text}
       onChange={(e) => {

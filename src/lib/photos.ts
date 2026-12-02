@@ -130,8 +130,13 @@ export async function addPhoto(file: Blob, date: number, pose: Pose): Promise<vo
   const image = await shrink(file, MAX_SIDE, 0.85)
   const thumb = await shrink(image, THUMB_SIDE, 0.75)
   const photo: Photo = { id: newId(), date, pose, image, thumb }
-  await run('readwrite', (s) => s.put(photo))
-  await reload()
+  try {
+    await run('readwrite', (s) => s.put(photo))
+  } catch (e) {
+    throw new StorageError(0, e) // al guardar, no al leer la imagen: así el aviso no dice «no se ha podido leer»
+  }
+  // Si falla solo releer la galería la foto ya está guardada: volver a intentarlo la duplicaría.
+  await reload().catch(() => undefined)
 }
 
 export async function updatePhoto(id: string, changes: Partial<Pick<Photo, 'date' | 'pose'>>): Promise<void> {
@@ -173,6 +178,11 @@ export async function exportPhotos(list: Photo[]): Promise<Blob> {
   return new Blob([writeZip(entries) as Uint8Array<ArrayBuffer>], { type: 'application/zip' })
 }
 
+/** Fallo al guardar una foto importada; `added` son las que sí entraron antes. */
+export class StorageError extends Error {
+  constructor(readonly added: number, readonly cause: unknown) { super('storage') }
+}
+
 /** Importa un .zip exportado por Serix. Devuelve cuántas fotos se añadieron (las repetidas no). */
 export async function importPhotos(file: Blob): Promise<number> {
   const entries = readZip(new Uint8Array(await file.arrayBuffer()))
@@ -205,7 +215,14 @@ export async function importPhotos(file: Blob): Promise<number> {
     } catch {
       continue
     }
-    await run('readwrite', (s) => s.put({ id: newId(), date, pose, image, thumb } satisfies Photo))
+    try {
+      await run('readwrite', (s) => s.put({ id: newId(), date, pose, image, thumb } satisfies Photo))
+    } catch (e) {
+      // Sin sitio o base de datos cerrada: lo ya importado se ve (la galería se relee abajo) y el error sube con su causa,
+      // no como «No es un archivo de fotos de Serix».
+      await reload().catch(() => undefined)
+      throw new StorageError(added, e)
+    }
     added++
   }
   await reload()

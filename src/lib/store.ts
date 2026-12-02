@@ -464,6 +464,7 @@ function mergeList<T extends Keyed>(theirs: T[], ours: T[], common: T[] | undefi
   return out
 }
 
+const withoutExercises = ({ exercises: _x, ...rest }: Session) => rest
 const withoutLists = ({ entries: _e, foods: _f, meals: _m, ...rest }: NutritionData) => rest
 
 /** Un objeto clave a clave (ajustes, notas…), a tres bandas. */
@@ -500,8 +501,10 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
     routines: list((d) => d.routines),
     // Un entreno cambiado en las dos pestañas se junta ejercicio a ejercicio y serie a serie: antes, una serie marcada en
     // cada pestaña dejaba solo la de esta.
+    // Los campos del propio entreno (fin, nombre, notas, cómo estabas) también a tres bandas: antes solo quedaban los de
+    // esta pestaña y un entreno terminado en la otra volvía a estar «en curso».
     sessions: mergeList(theirs.sessions, ours.sessions, common?.sessions, (t, o, b) => ({
-      ...o,
+      ...mergeRecord(withoutExercises(t), withoutExercises(o), b && withoutExercises(b)),
       exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({ ...oe, sets: mergeList(te.sets, oe.sets, be?.sets) })),
     })),
     measurements: list((d) => d.measurements),
