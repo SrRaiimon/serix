@@ -357,7 +357,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       <div className="list">
         <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
         <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
-        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? t('NUEVO', 'NEW') : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
+        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
         <Row icon={ShieldCheck} label={t('Legal y privacidad', 'Legal and privacy')} onClick={() => navigate('profile', 'legal')} />
       </div>
       {feedback && <FeedbackSheet kind={feedback} onClose={() => setFeedback(undefined)} />}

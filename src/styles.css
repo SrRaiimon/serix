@@ -3266,3 +3266,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 .day-extras[open] summary { flex-basis: 100%; }
 /* Francés: las pestañas de Progreso («Historique») no se parten en dos líneas. */
 .segmented button { white-space: nowrap; }
+
+/* Séptima ronda (6.ª revisión): «Plegar» al pie del ejercicio desplegado, no en su cabecera */
+.ex-refold { align-self: flex-end; gap: 6px; color: var(--text-2); }
+/* El podio: nombres a 2 líneas (en francés el catálogo viene en inglés y ocupaba 3). */
+.stat-poster .best-lifts span.clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.6em; }

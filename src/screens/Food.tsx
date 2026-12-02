@@ -252,7 +252,6 @@ export function FoodScreen() {
         <div className="day-actions">
           {day < today && <button className="btn secondary btn-sm" onClick={() => copyDay(today)}>{t('Copiar a hoy', 'Copy to today')}</button>}
           {day === today && <button className="btn secondary btn-sm" onClick={() => copyDay(tomorrow)}>{t('Copiar a mañana', 'Copy to tomorrow')}</button>}
-          <button className="btn secondary btn-sm" onClick={() => void shareDay()}>{t('Compartir el día', 'Share the day')}</button>
           <button className="btn secondary btn-sm" onClick={() => setDayMenu(true)}>{t('Más', 'More')}</button>
         </div>
       )}

@@ -70,7 +70,7 @@ export function BlockCard() {
         <button className="card block-offer tier2" onClick={() => setOpen(true)} aria-expanded={false}>
           <span className="grow">
             <strong style={{ display: 'block' }}>{t('Bloque de entrenamiento', 'Training block')}</strong>
-            <span className="small muted">{t('Opcional · semanas cada vez más duras y una de descarga al final', 'Optional · harder weeks and a deload week at the end')}</span>
+            <span className="small muted clamp-1">{t('Opcional · semanas cada vez más duras y una de descarga al final', 'Optional · harder weeks and a deload week at the end')}</span>
           </span>
           <ChevronDown size={18} className="chevron" />
         </button>
