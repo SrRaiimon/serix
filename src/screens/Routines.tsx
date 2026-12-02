@@ -3,7 +3,7 @@ import { trainingMaxFrom } from '../lib/progression'
 import { todayWhy } from '../lib/exerciseHints'
 import { dueToday } from '../lib/schedule'
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown, ChevronRight, ClipboardList, Library, Clock, Dumbbell, Ellipsis, FilePlus2, Flame, Link2, Minus, Pencil, Play, Plus, Timer, Trash2, Unlink, WandSparkles, Link as LinkIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ActionSheet, Card, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
 import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
@@ -23,6 +23,9 @@ import { ExercisePicker, ExerciseSheet } from './Exercises'
 import { QrSheet } from '../components/Qr'
 import { RoutineMuscleMap } from '../components/MuscleMap'
 import { plural, t } from '../lib/i18n'
+
+// El dibujo del cuerpo (frente y espalda) de cada rutina: se carga después de pintar la lista.
+const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
 /** Comparte rutinas por enlace (hoja del sistema en el móvil; si no hay, copia al portapapeles). */
 async function sharePlan(routines: Routine[], title: string, programName: string | undefined, showToast: (t: string) => void) {
@@ -109,12 +112,21 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
         <button className="btn secondary btn-sm" onClick={() => setMenu(true)}><Plus size={17} aria-hidden="true" /> {t('Nueva', 'New')}</button>
       </>} />
       {data.routines.length === 0 ? (
-        <Empty icon={ClipboardList} title={t('Aún no tienes rutinas', 'No routines yet')}
-          message={t('Genera un programa según tu objetivo o crea tu propia rutina desde cero.', 'Generate a program for your goal or build your own routine from scratch.')}
-          action={<div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        // Sin rutinas: el mismo cartel oscuro que Inicio, con el cuerpo en blanco por rellenar.
+        <section className="hero hero-poster routines-empty">
+          <span className="small hero-meta">{t('Aún no tienes rutinas', 'No routines yet')}</span>
+          <div className="poster-body">
+            <div className="poster-text">
+              <h2>{t('Tu primera rutina', 'Your first routine')}</h2>
+              <span className="muted">{t('Genera un programa según tu objetivo o crea tu propia rutina desde cero.', 'Generate a program for your goal or build your own routine from scratch.')}</span>
+            </div>
+            <div className="poster-figure"><Suspense fallback={null}><PosterFigure exercises={[]} name={t('Rutinas', 'Routines')} /></Suspense></div>
+          </div>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button className="btn primary" onClick={() => setShowGenerator(true)}><WandSparkles size={19} /> {t('Generar programa', 'Generate program')}</button>
             <button className="btn secondary" onClick={() => setLibrary(true)}><Library size={19} /> {t('Biblioteca', 'Library')}</button>
-          </div>} />
+          </div>
+        </section>
       ) : (
         <>
         {/* En modo sencillo no se ofrece, pero si ya hay un bloque se muestra para poder verlo y terminarlo. */}
@@ -192,6 +204,10 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
   const facts = routineFacts(data, routine)
   return (
     <div className={`list-row routine-row ${next ? 'next' : ''}`}>
+      {/* El cuerpo con lo que trabaja la rutina: se reconoce de un vistazo antes de leer el nombre. */}
+      {routine.exercises.length > 0 && (
+        <span className="routine-tile" aria-hidden="true"><Suspense fallback={null}><PosterFigure exercises={routine.exercises} name={routine.name} /></Suspense></span>
+      )}
       <button className="routine-main" onClick={() => navigate('routines', routine.id)}>
         {next && <span className="routine-next">{dueToday(data) ? t('Te toca hoy', 'Up next') : t('La siguiente', 'Next one')}</span>}
         <span className="bold" style={{ display: 'block' }}>{routine.name}</span>

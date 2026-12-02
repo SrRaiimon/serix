@@ -3044,7 +3044,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Dibujo en el cartel: sin marco ni fondo, con la paleta oscura del mapa muscular (el cartel lo es siempre). */
 .poster-figure { min-height: 116px; }
 .poster-figure svg { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
-.hero-poster, .workout-poster {
+.hero-poster, .workout-poster, .routine-tile {
   --mm-body: #121418; --mm-muscle-1: #464b56; --mm-muscle-2: #33373f; --mm-shadow: rgba(0, 0, 0, 0.45);
   --mm-p1: #ff9a73; --mm-p2: #ff6a33; --mm-p3: #e2501c;
   --mm-s1: rgba(255, 138, 92, 0.55); --mm-s2: rgba(226, 80, 28, 0.4);
@@ -3118,3 +3118,10 @@ a.list-row { color: var(--text); text-decoration: none; }
 .stat-poster .best-lifts em { color: var(--accent); }
 /* Las cifras del mes, más grandes también en la tarjeta clara. */
 .month-stat .bold { font-size: 28px; }
+
+/* Rutinas: cada fila con el cuerpo de lo que trabaja en una baldosa oscura, el nombre en Archivo y la siguiente marcada con un filo naranja. */
+.routine-tile { flex: 0 0 64px; height: 64px; border-radius: 12px; background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 70%); display: grid; place-items: center; padding: 6px; overflow: hidden; }
+.routine-tile svg { width: 100%; height: auto; display: block; }
+.routine-main .bold { font-family: var(--font-display); font-size: 17px; font-weight: 800; font-stretch: 104%; letter-spacing: -0.01em; }
+.routine-row.next { box-shadow: inset 3px 0 0 var(--accent); }
+.routines-empty .btn.primary { background: var(--accent); color: var(--on-accent); }
