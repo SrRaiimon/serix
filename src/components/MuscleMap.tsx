@@ -133,6 +133,14 @@ export function RoutineMuscleMap({ exercises, label }: { exercises: Muscles[]; l
   )
 }
 
+/** Solo el dibujo (frente y espalda) de lo que trabaja una rutina, sin marco ni leyenda: para el cartel de Inicio. */
+export function RoutineMuscleFigure({ exercises, label }: { exercises: Muscles[]; label: string }) {
+  const primary = new Set(exercises.map((e) => e.muscle))
+  const secondary = new Set(exercises.flatMap((e) => e.secondaryMuscles).filter((m) => !primary.has(m)))
+  const paint = (name: string): Paint => (primary.has(alias(name)) ? 'p' : secondary.has(alias(name)) ? 's' : 'm')
+  return <Views paint={paint} label={label} />
+}
+
 export const HEAT_LEVELS = { high: 10, medium: 4 }
 
 export function heatPaint(load: Record<string, number>): (name: string) => Paint {

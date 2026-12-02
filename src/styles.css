@@ -3009,3 +3009,48 @@ a.list-row { color: var(--text); text-decoration: none; }
 .field-plain { min-height: 44px; }
 /* Al tabular dentro del entreno, el anillo de foco no queda cortado por el borde. */
 .fullscreen :focus-visible { scroll-margin: 12px; }
+
+/* MARK: Cartel de Inicio (siguiente entreno)
+   Un bloque de tinta con el nombre de la rutina enorme y el cuerpo con lo que se trabaja hoy: lo primero que se ve y lo que
+   da cara a la app. Es oscuro en los dos temas (las variables de texto se redefinen dentro), con el naranja solo en la
+   cinta, el botón y el músculo. */
+.hero-poster {
+  --text: #f3f4f6;
+  --text-2: #a9adb5;
+  --separator: rgba(255, 255, 255, 0.14);
+  --fill: rgba(255, 255, 255, 0.09);
+  --card: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.3);
+  color-scheme: dark;
+  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  border-color: rgba(255, 255, 255, 0.14);
+  padding: 18px 18px 18px;
+  gap: 12px;
+}
+.hero-poster .hero-meta { color: var(--accent); font-weight: 700; letter-spacing: 0.02em; }
+.poster-body { display: grid; grid-template-columns: minmax(0, 1fr) 108px; gap: 6px; align-items: center; }
+.poster-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hero-poster h2 {
+  padding-right: 0;
+  font-size: clamp(26px, 9vw, 34px);
+  font-stretch: 112%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+/* Nombres largos («Empuje y hombros pesado»): más pequeño, para que no partan una palabra por la mitad. */
+.hero-poster h2.long { font-size: clamp(20px, 6.4vw, 24px); line-height: 1.05; }
+/* Dibujo en el cartel: sin marco ni fondo, con la paleta oscura del mapa muscular (el cartel lo es siempre). */
+.poster-figure { min-height: 116px; }
+.poster-figure svg { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
+.hero-poster {
+  --mm-body: #121418; --mm-muscle-1: #464b56; --mm-muscle-2: #33373f; --mm-shadow: rgba(0, 0, 0, 0.45);
+  --mm-p1: #ff9a73; --mm-p2: #ff6a33; --mm-p3: #e2501c;
+  --mm-s1: rgba(255, 138, 92, 0.55); --mm-s2: rgba(226, 80, 28, 0.4);
+  --mm-l1: rgba(255, 138, 92, 0.3); --mm-l2: rgba(226, 80, 28, 0.22);
+}
+.hero-poster .hero-facts { border-top-color: var(--separator); }
+.hero-poster .hero-fact strong { font-size: 26px; }
+.hero-poster .btn.primary { background: var(--accent); color: var(--on-accent); }
+.hero-poster .btn.secondary { background: var(--fill); color: var(--text); border-color: var(--separator); }
