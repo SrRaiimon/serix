@@ -182,7 +182,10 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   // Doble: tras 3 sesiones sin mejorar con el mismo peso, un 10 % menos y de nuevo desde el mínimo del rango.
   // Con esfuerzo bajo (RPE 7 o menos en todas) no es un estancamiento: sobra fuerza, se mantiene.
   const sparing = allRated && Math.max(...rpes) <= 7
-  if (ex.progression === 'double' && !completed && !easy && !sparing && stalledDouble(ex, history, weight)) {
+  // Con escalón grande y todas las series ya en el máximo del rango (pero sin llegar al «máximo + 2»), no es estancamiento:
+  // es esperar a poder subir. Sin esto, 3×15 en una polea de 5 kg bajaba a 2,5 kg tras 4 sesiones.
+  const waitingToJump = bigJump && main.length >= count && main.every((s) => s.reps >= ex.repsMax)
+  if (ex.progression === 'double' && !completed && !easy && !sparing && !waitingToJump && stalledDouble(ex, history, weight)) {
     const used = usedWeights(ex.exerciseId, history)
     const lower = easier(weight, load(ex, unit, used))
     if (lower > 0 && lower < weight) return { sets: Array.from({ length: count }, () => blank(lower, ex.repsMin)), auto: { kind: 'down', from: weight, to: lower, mode: 'double' } }

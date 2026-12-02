@@ -42,6 +42,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.55 | 9,6 | 9,3 | 9,4 | 9,8 | 9,5 (9,525) |
 | 0.1.60 | 9,6 | 9,4 | 9,6 | 9,7 | 9,6 (9,575) |
 | 0.1.63 | 9,5 | 9,4 | 9,6 | 9,6 | 9,5 (9,525) |
+| 0.1.64 | 9,6 | 9,4 | 9,6 | 9,6 | 9,6 (9,55) |
 
 ## Rotación de zonas (serix-code)
 
@@ -230,9 +231,39 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 - Además del modo foco: hoja de resumen al terminar sin nombre (`Session.tsx:257`, `title=""`); `.active-bar` y `.rest-bar` fuera de landmarks; buscador de «Añadir a…» sin nombre accesible (`FoodAdd.tsx:206`); nombre de rutina 309×26 sin `.field`; icono «Editar rutina» 42×44; chips de tipo de reto 42 de alto; contornos de foco recortados 4 px en `.fullscreen` (falta `scroll-margin`); SVG del botón de marcar serie sin `aria-hidden`. LCP 1,9 s (entrada 313 kB).
 
 ## Hecho en la 0.1.64 (tras el panel de la 0.1.63)
+- Generador: pasada final de mínimos en `balanceWeek` (sube series del grupo corto o añade un ejercicio de 2 series en un día de su zona, quitando a donantes por encima de su mínimo); programas de ≥ 3 días y ≥ 45 min con algún grupo bajo mínimo: 101 → 88 de 1152; pecho en «perder grasa» 4 d/45 ya llega. Queda: isquios en casa 45 min (no cabe). Test de barrido nuevo.
+- LCP: `<link rel=preload>` de la fuente Archivo en index.html (misma URL con hash que el CSS, una sola descarga).
 - Escalera: modelo único de puntos (mancuernas en kg, kettlebells) o rejilla (paso de Ajustes; poleas y máquinas con mínimo de 2,5 kg / 5 lb); `easier` usa el propio peso como pista del juego; `loadOf` único (historial de trabajo + lo de hoy) en lista, foco, drop set, molestia, cansancio, RPE y descarga; suelo de barra en `stepDown`, `stepUp` desde 0 a la barra y redondeado a la unidad; `nearest` con el material (5/3/1 y porcentaje); kettlebell a mano por encima de 48 coherente; `rememberEquipment` en el `useMemo` del catálogo; calculadora de 1RM con `atMost`; tests más estrictos (`exists` por serie de mancuernas, drop set en el barrido, barra, kettlebell, `nearest`) y el de logros que ahora falla con el código viejo.
 - Doble progresión con escalón > 15 %: hacen falta máximo + 2 repeticiones (`AutoProgress.hold.reps`).
 - Modo foco y barra de descanso dentro del diálogo del entreno (sin portal), `.fullscreen-inner` inerte, foco al nombre, Escape cierra y devuelve el foco a «Foco» (comprobado en el navegador), etiquetas con el salto real y «de ayuda».
 - Textos (Coach con `num`, informe con `plural`, día de descanso en la tarjeta de comidas, leyenda del naranja y lista completa en Músculos, mapa «alguna serie»), entrenador que propone en una rutina de su zona (test), hoja de resumen con nombre, `.active-bar` en una región, buscador con `aria-label`, nombre de rutina a 44 px, `scroll-margin` en el entreno, SVG de marcar serie oculto al lector.
 - Guardado entre pestañas: agua/suplementos/semana tipo por día y entrenos serie a serie (test); `sets` no lista se carga vacío. `repRecords` ordenado; logros de comida sin el día en curso.
 - Sin hacer: generador (pecho/bíceps en perder grasa 4d/45, isquios en casa, pierna en principiante con mancuernas), bienvenida que no avanza sola en el material (a propósito: debajo va la pregunta de la barra de dominadas), cintura con decimales (dato sembrado), LCP de 1,9 s (React).
+
+## Pendientes tras 0.1.64 (global 9,6; ux 9,6, code 9,4, coach 9,6, perf 9,6)
+
+### serix-code (9,4)
+- **Media (mío, 0.1.64):** `store.ts` `combine` de entrenos hace `{...o, exercises}` y pierde `end`, nombre, notas y `readiness` de la otra pestaña: un entreno terminado vuelve a «en curso» si la otra pestaña marca una serie. Mezclar los campos de sesión con `mergeRecord` y test.
+- **Zona Pantallas de edición (leída entera en 0.1.64):**
+  - Media: `photos.ts` `importPhotos` sin `finally` con `reload` si un `put` falla a mitad (galería desactualizada y aviso falso «No es un archivo de fotos de Serix»).
+  - Media: `SessionEdit.tsx` `NumField` inválido solo marca rojo; «Guardar» sigue activo y guarda el valor anterior (`problem` no mira los inválidos).
+  - Bajos: `Photos.tsx:219` año de 1-2 cifras (19xx) y fecha futura sin validar en `addPhoto`; errores de `addPhoto` siempre «No se ha podido leer la imagen» (y reintentar duplica); `void deletePhoto/deleteAllPhotos` sin `catch`; «1 días entre las dos fotos» sin `plural` (`Photos.tsx:142`); `doneAt` después de `end` al acortar la duración; cancelar la hoja de edición descarta sin preguntar y guardar sobre un entreno borrado en otra pestaña lo reinserta; medidas sin edición y con dos registros el mismo día; `GuidedCamera` abre «Nueva foto» tras cancelar.
+- Bajos: `loadOf(..., finishedSessions(getData()))` en cada pintado de `WorkoutFocus` (subir a `useMemo`/una vez por entreno); `Workout.tsx` el foco no vuelve a ningún sitio si «Foco» desaparece al terminar las series; `generator.ts` `tryRaise`/`withinAll` densas, 24 iteraciones sin comentario; sin test de la unión de entrenos con campos de sesión distintos. Siguen: `slice(0, 60)` puede partir un emoji, `writeError` si `migrateData` lanza con datos de la otra pestaña, sin test de `vite:preloadError` ni del `try` de lockScreen. `generator.ts` (1.211 líneas) y `store.ts` (885) grandes.
+
+### serix-coach (9,6)
+- **Fallo nuevo (mío):** `progression.ts:57` y `:165`: con escalón > 15 % el objetivo es máximo + 2 (17 en rango 10-15); quien se queda en 15 nunca «completa» y `stalledDouble` lo toma por estancamiento: polea de 5 kg, 3×15, 4 sesiones iguales → baja a 2,5 kg. Arreglo: que `stalledDouble`/`failedStreak` usen `goal` y no cuenten estar en el máximo del rango como estancado, o limitar el objetivo a máximo + 1; test con 4 sesiones al máximo y escalón grande.
+- Generador: principiante en casa y con mancuernas sin bisagra de cadera y con cuádriceps 6,5; sin variante más fácil de flexión; mancuernas 4d/60: cuádriceps 16 < isquios 19 y glúteos 18, pecho 10 y abdomen 4,5, peso muerto rígido pesado dos días seguidos; perder grasa 4d/45: bíceps 7,5 < 8, empuje > tirón, «Escaladores 1×15-20» una sola serie de relleno (garantizar ≥ 2 series por ejercicio); isquios en casa 45 min. Nutrición coherente.
+
+### serix-ux (9,6)
+- Bajos: botón «−0 kg» deshabilitado con peso 0 o con la barra (ocultarlo); tarjeta de comidas «Día de entreno: +250 kcal» junto a «Hoy no entreno» mientras Rutinas dice «TE TOCA HOY» (aclarar de dónde sale); Músculos ~2.000 px y casi todo naranja con pocos datos; el modo foco no enseña la «última vez»; textos de ayuda largos (Músculos, pie de Comidas). Arrastrados: cintura con decimales, material de la bienvenida (por diseño), LCP.
+
+### serix-perf-a11y (9,6)
+- Zonas táctiles de 42 px: `button.icon-btn` «Editar rutina» (42×44) y chips «Entrenos» y «Peso» de la hoja Nuevo reto (94×42, 64×42). «−0 kg» deshabilitado visible (62×36, ruido para lectores). Algún salto de tabulación hacia arriba en entreno en curso, Perfil/general y resumen; en Retos la tabulación pasa por `body`; hoja «Opciones del reto» sin encabezado. LCP sin verificar (sin Lighthouse real; arnés propio da 3,2-4,5 s por TTFB inflado); posible mejora: diferir `exercises_index.json` y el chunk del generador.
+
+## Hecho en la 0.1.65 (tras el panel de la 0.1.64)
+- `combine` de entrenos mezcla también los campos de sesión (fin, nombre, notas, readiness) con `mergeRecord` (test que falla con el código viejo).
+- `waitingToJump` en `plan`: escalón > 15 % y todas las series en el máximo del rango no cuentan como estancamiento (test: polea 5 kg, 3×15, 4 sesiones → hold).
+- SessionEdit: `NumField` avisa con `useId`/`onBad` y «Guardar» se desactiva con un valor en rojo (comprobado en el navegador). Fotos: `StorageError`, `reload` tras fallo en `importPhotos`, `addPhoto` distingue guardar de leer, fecha ≥ 2000 y no futura, `plural` de días, `deletePhoto` con aviso.
+- Zonas de 44 px: separación de 6 px en `.nav-bar .left/.right` y `row-gap` en `.chip-row.wrap`. «−» oculto en la lista con peso 0/barra y desactivado en el foco. Comidas: «Quitar/Marcar entreno de hoy».
+- Generador: sin ejercicios a 1 serie salvo acondicionamiento (quedan 20 programas de ≥3 días y ≥45 min con acondicionamiento a 1 serie).
+- No hecho (siguen en pendientes): bisagra y cuádriceps en casa/mancuernas, Músculos más corto, «última vez» en el foco, `loadOf` en `useMemo` del foco (depende de las series de hoy), foco al cerrar si «Foco» desaparece, medidas sin editar, `GuidedCamera`, LCP sin medir con Lighthouse real.

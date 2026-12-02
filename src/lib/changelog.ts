@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.65',
+    items: [
+      ['Con dos pestañas abiertas, un entreno que terminas en una ya no vuelve a «en curso» porque marques una serie en la otra; el nombre y las notas también se conservan.', 'With two tabs open, a workout you finish in one no longer goes back to «in progress» because you tick a set in the other; the name and notes are kept too.'],
+      ['Poleas ligeras: si estás en el máximo de repeticiones y el siguiente escalón es muy grande, la app espera a que llegues a máximo + 2 en vez de bajarte el peso por «estancamiento».', 'Light cables: if you are at the top of the rep range and the next step is very big, the app waits until you reach top + 2 instead of lowering the weight as «stalled».'],
+      ['Editar un entreno: si un valor de una serie no se puede guardar (en rojo), «Guardar» se desactiva y lo dice, en vez de guardar el valor anterior sin avisar.', 'Editing a workout: if a set value cannot be saved (in red), «Save» is disabled and says so, instead of saving the previous value without warning.'],
+      ['Fotos: si falla guardar o importar (por ejemplo, sin espacio) lo dice con claridad y la galería enseña lo que sí entró; la fecha de una foto tiene que ser de 2000 en adelante y no futura; «1 día» en singular y aviso si no se puede borrar.', 'Photos: if saving or importing fails (for example, out of space) it says so clearly and the gallery shows what did get in; a photo date must be from 2000 onwards and not in the future; «1 day» in the singular and a notice if it cannot be deleted.'],
+      ['Zonas de toque de 44 px en «Editar rutina» y en los tipos de reto; el botón «−» ya no aparece con peso 0 o en tu barra (y en el modo foco queda desactivado); en Comidas, «Quitar entreno de hoy» y «Marcar entreno de hoy» dicen lo que hacen.', '44 px touch areas on «Edit routine» and on the challenge types; the «−» button no longer shows at weight 0 or at your bar (and is disabled in focus mode); in Food, «Remove today’s workout» and «Mark today as a workout» say what they do.'],
+      ['Programas generados: ya no salen ejercicios sueltos a una sola serie salvo el acondicionamiento de «Perder grasa».', 'Generated programs: no more single-set exercises except the conditioning of «Lose fat».'],
+    ],
+  },
+  {
     version: '0.1.64',
     items: [
       ['Escalera de pesos más fina: con mancuernas de 2,5 en 2,5, bajar (descarga, molestia, cansancio, drop set) se queda en tu juego (de 22,5 a 17,5, no a 18); todas las pantallas deducen tu juego igual; el botón «−» ya no baja de tu barra y, desde 0, «+» va directo a ella; el 5/3/1 y el «% de tu máximo» usan los pesos reales de mancuernas y kettlebells.', 'Finer weight ladder: with 2.5 kg dumbbells, going down (deload, discomfort, tiredness, drop set) stays in your set (from 22.5 to 17.5, not 18); every screen works out your set the same way; the «−» button no longer goes below your bar and, from 0, «+» goes straight to it; 5/3/1 and «% of your max» use real dumbbell and kettlebell weights.'],

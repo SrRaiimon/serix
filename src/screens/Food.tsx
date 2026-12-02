@@ -369,8 +369,9 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
                   : t(`Sin entreno aún hoy: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}. Si vas a entrenar, márcalo.`, `No workout yet today: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}. If you are training, mark it.`))
                 : t(`Día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)}</span>
             {canMark && <button className="btn secondary btn-sm" onClick={() => mark(!goals.training)}>{day === dayKey()
-              ? (goals.training ? t('Hoy no entreno', 'Not training today') : t('Hoy entreno', 'Training today'))
-              : (goals.training ? t('Mañana no entreno', 'Not training tomorrow') : t('Mañana entreno', 'Training tomorrow'))}</button>}
+              // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
+              ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
+              : (goals.training ? t('Quitar entreno de mañana', 'Remove tomorrow’s workout') : t('Marcar entreno de mañana', 'Mark tomorrow as a workout'))}</button>}
           </span>
         )}
         {!!goals.carried && <span className="small muted">{day > dayKey()

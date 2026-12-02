@@ -138,14 +138,16 @@ export function FocusMode({ session, unit, onClose }: { session: Session; unit: 
                 label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit,
                 value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0',
                 // Como en la lista: el botón dice cuánto sube o baja (con mancuernas, +2 kg; con kettlebell, +4 kg).
-                minusLabel: t(`Bajar ${editable(jump(stepDown(set.weight, load)))} ${unit}`, `Remove ${editable(jump(stepDown(set.weight, load)))} ${unit}`),
+                // En el peso mínimo (0 o la barra) no baja más: el botón queda desactivado y no anuncia «Bajar 0 kg».
+                minusOff: stepDown(set.weight, load) >= set.weight,
+                minusLabel: stepDown(set.weight, load) >= set.weight ? t('No baja más', 'Cannot go lower') : t(`Bajar ${editable(jump(stepDown(set.weight, load)))} ${unit}`, `Remove ${editable(jump(stepDown(set.weight, load)))} ${unit}`),
                 plusLabel: t(`Subir ${editable(jump(stepUp(set.weight, load)))} ${unit}`, `Add ${editable(jump(stepUp(set.weight, load)))} ${unit}`),
                 minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }),
               },
               { label: 'reps', value: String(set.reps || 0), minusLabel: t('Una repetición menos', 'One rep less'), plusLabel: t('Una repetición más', 'One more rep'), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), plus: () => edit({ reps: set.reps + 1 }) },
             ].map((f) => (
               <div key={f.label} className="focus-field">
-                <button className="focus-step" onClick={f.minus} aria-label={f.minusLabel}>−</button>
+                <button className="focus-step" onClick={f.minus} disabled={'minusOff' in f && f.minusOff} aria-label={f.minusLabel}>−</button>
                 <span className="focus-value"><strong>{f.value}</strong><small>{f.label}</small></span>
                 <button className="focus-step" onClick={f.plus} aria-label={f.plusLabel}>+</button>
               </div>

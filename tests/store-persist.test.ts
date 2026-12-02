@@ -101,6 +101,20 @@ test('varias pestañas: rutinas y notas también a tres bandas', () => {
   assert.deepEqual(merged.exerciseNotes, { bench: 'agarre medio', squat: 'barra baja' })
 })
 
+test('varias pestañas: un entreno terminado en una pestaña no vuelve a «en curso» porque la otra marque una serie', () => {
+  const ex = (done: boolean) => ({ id: 'e1', exerciseId: 'Bench', sets: [{ id: 's1', weight: 80, reps: 5, done }] })
+  const ses = (over: object, done: boolean) => ({ id: 'x', start: 1000, name: 'Torso', exercises: [ex(done)], ...over }) as never
+  const base = migrateData({ version: 1, sessions: [ses({}, false)], routines: [], settings: {} })
+  assert.ok(base && base !== 'newer')
+  const theirs = { ...base, sessions: [ses({ end: 99, name: 'Torso A', notes: 'bien' }, false)] } // allí termina y renombra
+  const ours = { ...base, sessions: [ses({}, true)] } // aquí marca la serie
+  const merged = mergeData(theirs, ours, base).sessions[0]
+  assert.equal(merged.end, 99, 'sigue terminado')
+  assert.equal(merged.name, 'Torso A')
+  assert.equal(merged.notes, 'bien')
+  assert.equal(merged.exercises[0].sets[0].done, true, 'y la serie marcada aquí se conserva')
+})
+
 test('varias pestañas: si otra pestaña guardó con una versión más nueva, no se escribe encima', serial(async () => {
   const stored = fakeIndexedDB()
   stored.set('data', { version: 1, sessions: [], routines: [], settings: {} })

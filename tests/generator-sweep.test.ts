@@ -154,3 +154,7 @@ test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan alg
   const chest = all.find(({ c }) => c.goal === 'fatLoss' && c.level === 'intermediate' && c.equipment === 'gym' && c.days === 4 && c.minutes === 45)!
   assert.ok(weekly(chest.p)[0] >= groupRange('fatLoss', 'intermediate', 0)[0], `pecho ${weekly(chest.p)[0]}`)
 })
+
+test('barrido: ningún ejercicio a una sola serie salvo el acondicionamiento de «Perder grasa» (que es lo que promete el objetivo)', () => {
+  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Jump|Burpee|Swing|Rope/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
+})
