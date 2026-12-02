@@ -2,7 +2,7 @@
 import { EffortSuggestion, PainWarning } from '../components/Coaching'
 import { DiscomfortAdvice, DiscomfortSheet } from '../components/Discomfort'
 import { navigate } from '../lib/router'
-import { ArrowUpRight, BatteryLow, Check, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, BatteryLow, Check, ChevronDown, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
@@ -59,7 +59,7 @@ interface ExerciseEvents {
   effort: (setId: string, rpe: number | undefined, base: number) => void
 }
 
-export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextName, unit, kit, barKg, previous, upcoming, currentSet, stalled, rpeFor, on, lastPain: painBefore, startedAt }: {
+export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextName, unit, kit, barKg, previous, upcoming, currentSet, stalled, rpeFor, on, lastPain: painBefore, startedAt, folded }: {
   sessionId: string
   exercise: SessionExercise
   index: number
@@ -82,11 +82,14 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   /** Molestia apuntada la última vez que se hizo este ejercicio. */
   lastPain?: { pain: number; date: number; note?: string }
   startedAt: number
+  /** Ejercicio ya hecho y no el último: se enseña en una línea (se despliega al tocarlo). */
+  folded?: boolean
 }) {
   const { barbell, needsWeight } = kit
   // En la máquina asistida el peso es la ayuda: ni «+», ni «deja el peso en 0», ni lastre.
   const bodyweight = kit.bodyweight && !exercise.assisted
   const [menu, setMenu] = useState<false | 'main' | 'order' | 'settings'>(false)
+  const [unfolded, setUnfolded] = useState(false)
   const [restMenu, setRestMenu] = useState(false)
   const [trackingMenu, setTrackingMenu] = useState(false)
   const [replacing, setReplacing] = useState(false)
@@ -195,6 +198,19 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
     load: ladder,
   }
 
+  if (folded && !unfolded) {
+    const n = exercise.sets.filter((x) => !x.warmup).length
+    return (
+      <button className="card ex-folded" id={`ex-${exercise.id}`} onClick={() => setUnfolded(true)} aria-expanded={false}>
+        <Check size={18} aria-hidden="true" className="ex-folded-check" />
+        <span className="grow">
+          <span className="bold clamp-1">{exercise.name}</span>
+          <span className="small muted">{n === 1 ? t('1 serie hecha', '1 set done') : t(`${n} series hechas`, `${n} sets done`)}</span>
+        </span>
+        <ChevronDown size={18} aria-hidden="true" className="muted" />
+      </button>
+    )
+  }
   return (
     <section className={`card ${currentSet && exercise.sets.some((x) => x.id === currentSet) ? 'ex-current' : ''}`} id={`ex-${exercise.id}`}>
       <div className="row">

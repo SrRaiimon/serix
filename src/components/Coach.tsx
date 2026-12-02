@@ -1,5 +1,5 @@
+import { useMemo } from 'react'
 import { BadgeCheck, Feather, Minus, Plus, Repeat, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
 import { applyTip, coachTips, hideTip, type CoachTip } from '../lib/coach'
 import { num, startOfWeek } from '../lib/format'
 import { t } from '../lib/i18n'
@@ -58,12 +58,10 @@ export function CoachCard() {
   const sessions = useMemo(() => finishedSessions(data), [data])
   const tips = useMemo(() => coachTips({ routines: data.routines, sessions, settings: data.settings, catalog }), [data.routines, sessions, data.settings, catalog])
   const [toast, showToast] = useToast()
-  // El consejo principal a la vista; el resto, a un toque (tres tarjetas seguidas alargaban Inicio).
-  const [all, setAll] = useState(false)
   const easy = data.settings.easyWeek === startOfWeek(Date.now()).getTime()
   if (!tips.length && !easy) return toast
-  const shown = all ? tips : tips.slice(0, easy ? 0 : 1)
-  const more = tips.length - shown.length
+  // Un solo consejo a la vez (al descartarlo sale el siguiente): antes, tarjeta + botón «Ver N más» alargaban Inicio.
+  const shown = tips.slice(0, easy ? 0 : 1)
   return (
     <Card title={t('Tu entrenador', 'Your coach')} icon={BadgeCheck} className="tier2">
       {easy && (
@@ -94,11 +92,6 @@ export function CoachCard() {
           </div>
         )
       })}
-      {more > 0 && (
-        <button className="btn small secondary" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(true)}>
-          {more === 1 ? t('Ver 1 consejo más', 'See 1 more tip') : t(`Ver ${more} consejos más`, `See ${more} more tips`)}
-        </button>
-      )}
       {toast}
     </Card>
   )
