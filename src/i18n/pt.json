@@ -399,7 +399,6 @@
 "Cena": "Jantar",
 "Cerrar": "Fechar",
 "Ciclos de 4 semanas sobre tu máximo de entrenamiento, que sube al acabar cada ciclo.": "Ciclos de 4 semanas sobre o teu máximo de treino, que sobe no fim de cada ciclo.",
-"Cierra el modo foco y pulsa «Terminar» para guardar el entreno.": "Fecha o modo foco e toca em «Terminar» para guardar o treino.",
 "Cifras más claras: duración de las rutinas más realista, «con tu peso» en dominadas y fondos, toneladas levantadas en Perfil y cuánto suman o restan las calorías de cada día.": "Números mais claros: duração das rotinas mais realista, «com o teu peso» nas elevações e nos dips, toneladas levantadas no Perfil e quanto cada dia soma ou tira em calorias.",
 "Cinco preguntas rápidas: menos de un minuto. Sin cuenta: todo se queda en tu móvil.": "Cinco perguntas rápidas: menos de um minuto. Sem conta: fica tudo no teu telemóvel.",
 "Cintas de suspensión con un anclaje seguro, en casa o en el gimnasio.": "Fitas de suspensão com uma fixação segura, em casa ou no ginásio.",
@@ -2471,5 +2470,14 @@
 "Empezar en modo foco": "Começar em modo foco",
 "Entreno: se abre en modo foco (una serie a la vez, en grande); con «Salir del foco» ves la lista, y puedes desactivarlo en Perfil › Entrenamiento.": "Treino: abre em modo foco (uma série de cada vez, em grande); com «Sair do foco» vês a lista, e podes desativá-lo em Perfil › Treino.",
 "Herramientas y programa": "Ferramentas e programa",
-"Inicio: «Esta semana» va dentro del cartel de hoy. Perfil: tres secciones, con la ayuda y las novedades en una sola pantalla.": "Início: «Esta semana» vai dentro do cartaz de hoje. Perfil: três secções, com a ajuda e as novidades num só ecrã."
+"Inicio: «Esta semana» va dentro del cartel de hoy. Perfil: tres secciones, con la ayuda y las novedades en una sola pantalla.": "Início: «Esta semana» vai dentro do cartaz de hoje. Perfil: três secções, com a ajuda e as novidades num só ecrã.",
+"5 segundos más": "5 segundos a mais",
+"5 segundos menos": "5 segundos a menos",
+"Has hecho todas las series. Guarda el entreno o vuelve a la lista para añadir algo.": "Fizeste todas as séries. Guarda o treino ou volta à lista para acrescentar algo.",
+"segundos": "segundos",
+"Siguiente: {0}": "Seguinte: {0}",
+"Sube las repeticiones con + para poder marcarla": "Sobe as repetições com + para a poderes marcar",
+"Última vez: {0} × {1}": "Última vez: {0} × {1}",
+"Volver a la lista": "Voltar à lista",
+"Modo foco con más contexto: la última vez, lo que viene después y las series que llevas; sirve también para ejercicios por tiempo y alterna las superseries (A1, A2…). Tu primer entreno se abre en la lista, y «Terminar y guardar» sale al acabar.": "Modo foco com mais contexto: a última vez, o que vem a seguir e as séries feitas; serve também para exercícios por tempo e alterna as superséries (A1, A2…). O teu primeiro treino abre na lista, e «Terminar e guardar» aparece no fim."
 }

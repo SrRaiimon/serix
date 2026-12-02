@@ -39,6 +39,9 @@ function WorkoutName({ session }: { session: Session }) {
   )
 }
 
+/** Entrenos en los que ya cerraste el foco a propósito (en memoria): al reanudarlos no se reabre solo. */
+const focusClosed = new Set<string>()
+
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
 export function WorkoutScreen({ session }: { session: Session }) {
@@ -133,7 +136,9 @@ export function WorkoutScreen({ session }: { session: Session }) {
   const [focus, setFocus] = useState(false)
   // Se abre después de montar (no como valor inicial): así su capa de «Atrás» se apila encima de la del entreno y Atrás cierra primero el foco.
   useEffect(() => {
-    if (data.settings.focusStart === false || !currentSet) return
+    // Sin foco por defecto: si lo desactivaste, si es tu primer entreno (necesita el calentamiento y «¿Cómo estás hoy?» a la vista) o si ya lo
+    // cerraste en este entreno (al reanudar no se vuelve a abrir).
+    if (data.settings.focusStart === false || !currentSet || focusClosed.has(session.id) || !history.length) return
     const id = window.setTimeout(() => setFocus(true), 350)
     return () => window.clearTimeout(id)
   }, [])  // eslint-disable-line react-hooks/exhaustive-deps
@@ -207,7 +212,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
     <div className="fullscreen" role="dialog" aria-modal="true" aria-labelledby="workout-title">
       {/* Su título para el lector (el nombre se edita en un campo), y el foco al abrir: el entreno es lo que hay. */}
       <h1 id="workout-title" className="sr-only" tabIndex={-1} ref={heading}>{t(`Entrenamiento: ${session.name}`, `Workout: ${session.name}`)}</h1>
-      {focus && <FocusMode session={session} unit={unit} onClose={() => { setFocus(false); requestAnimationFrame(() => focusButton.current?.focus()) }} />}
+      {focus && <FocusMode session={session} unit={unit} onClose={() => { focusClosed.add(session.id); setFocus(false); requestAnimationFrame(() => focusButton.current?.focus()) }} onFinish={() => { focusClosed.add(session.id); setFocus(false); setConfirm('finish') }} />}
       {/* Con el modo foco abierto, lo de debajo no se alcanza con el teclado ni con el lector (antes, 100 tabulaciones tapadas). */}
       <div className="fullscreen-inner" inert={focus || undefined}>
         <div className="nav-bar">

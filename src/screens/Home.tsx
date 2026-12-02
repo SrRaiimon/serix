@@ -61,13 +61,14 @@ export function HomeScreen() {
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
   const weekFacts: string[] | undefined = sessions.length > 0 ? [
         t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
-        t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`),
+        // Sin ningún entreno este mes (a principios de mes) «0 este mes» no dice nada: se omite.
+        ...(thisMonth.length ? [t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`)] : []),
         // Lo de esta semana con dos entrenos o más. Con uno solo, su volumen ya sale en «Últimos entrenamientos», y sin
         // ninguno, el de la pasada sale en su resumen de arriba: en esos casos, lo movido este mes (la misma cifra dos
         // veces, si no). Sin resumen y sin entrenos, la semana pasada.
         thisWeek.length > 1
           ? t(`${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} esta semana`, `${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this week`)
-          : thisWeek.length === 1 || notice === 'recap'
+          : (thisWeek.length === 1 || notice === 'recap') && thisMonth.length
             ? t(`${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} este mes`, `${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this month`)
             : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
       ] : undefined

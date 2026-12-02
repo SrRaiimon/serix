@@ -53,7 +53,7 @@ test('idiomas: textos fijos, plantillas, plurales y tablas', () => {
   inLang('fr', () => {
     assert.equal(t('Hoy', 'Today'), "Aujourd'hui")
     assert.equal(t(`Día ${3}`, `Day ${3}`), 'Jour 3')
-    assert.equal(t(`${4} de ${5} entrenos.`, `${4} of ${5} workouts.`), '4 entraînements sur 5.')
+    assert.equal(t(`${4} de ${5} entrenos.`, `${4} of ${5} workouts.`), 'Séances : 4 sur 5.')
     assert.equal(plural(2, ['serie', 'series'], ['set', 'sets']), '2 séries')
     assert.equal(muscleLabel('pectorals'), 'Pectoraux')
     assert.equal(locale(), 'fr-FR')

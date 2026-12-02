@@ -352,7 +352,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Calculator} label={t('Calculadora de 1RM', '1RM calculator')} onClick={() => navigate('profile', '1rm')} />
         <Row icon={Disc} label={t('Calculadora de discos', 'Plate calculator')} onClick={() => navigate('profile', 'plates')} />
         {/* Uno solo: «Generar» y «Repetir el cuestionario» acababan en lo mismo (las mismas preguntas y un programa). */}
-        <Row icon={WandSparkles} label={t('Generar un programa nuevo', 'Generate a new program')} className="accent" onClick={() => navigate('routines', 'generate')} chevron={false} />
+        <Row icon={WandSparkles} label={t('Generar un programa nuevo', 'Generate a new program')} onClick={() => navigate('routines', 'generate')} />
       </div>
 
       <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>

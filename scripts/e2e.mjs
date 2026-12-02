@@ -284,13 +284,11 @@ async function main() {
   await run(() => document.querySelector('.set-row.current button.set-check').click())
   await wait(500)
   // Atrás respeta las capas: primero la hoja, luego Foco y después minimiza sin perder las series.
-  // El entreno se abre con el foco ya puesto (dos capas): el índice del entreno solo es el de antes de esa capa.
-  const workoutIndex = (await historyIndex()) - 1
+  const workoutIndex = await historyIndex()
   await click('^Terminar$')
   await browserBack()
   check(await run(() => !!document.querySelector('.fullscreen') && !document.querySelector('.dialog-backdrop')), 'Atrás no cerró solo la hoja del entreno')
-  // El entreno se abre ya en modo foco (por defecto): solo se abre a mano si no lo estaba.
-  check(await run(() => !!document.querySelector('.focus-mode')), 'El entreno no se abrió en modo foco por defecto')
+  await click('Foco')
   await browserBack()
   check(await run(() => !document.querySelector('.focus-mode') && !!document.querySelector('.fullscreen')), 'Atrás no cerró solo Foco')
   check(await historyIndex() === workoutIndex, 'Foco dejó una entrada muerta')
@@ -299,10 +297,11 @@ async function main() {
   check(await historyIndex() === workoutIndex - 1, 'Minimizar dejó una entrada muerta')
   const activeBefore = (await data()).sessions.find((s) => !s.end)
   check(activeBefore?.exercises[0].sets.some((s) => s.done && s.weight === 40 && s.reps === 8), 'Minimizar perdió la serie')
-  await run(() => document.querySelector('.active-bar').click())
+  // En Inicio la mini-barra no se muestra (el cartel de «Entrenamiento en curso» ya tiene su «Continuar»).
+  await click('^Continuar$')
   await wait(600)
   check(await run(() => !!document.querySelector('.fullscreen')), 'No se pudo reabrir el entreno')
-  check(await historyIndex() === workoutIndex + 1, 'Reabrir no creó una entrada para el entreno y otra para el foco')
+  check(await historyIndex() === workoutIndex, 'Reabrir no creó una sola entrada')
   console.log('e2e entreno: Atrás cierra hoja y Foco, minimiza y conserva la serie al reabrir')
   // La segunda serie, con un solo toque y sin escribir nada: se apuntan las repeticiones del objetivo.
   await run(() => document.querySelector('.set-row.current button.set-check')?.click())
