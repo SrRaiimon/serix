@@ -380,10 +380,6 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
                   // Rutinas puede decir «te toca hoy»: aquí se explica que cuenta como descanso hasta entrenar o marcarlo.
                   : t(`Sin entreno aún hoy: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}. Si vas a entrenar, márcalo.`, `No workout yet today: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}. If you are training, mark it.`))
                 : t(`Día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)}</span>
-            {canMark && <button className="btn secondary btn-sm" onClick={() => mark(!goals.training)}>{day === dayKey()
-              // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
-              ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
-              : (goals.training ? t('Quitar entreno de mañana', 'Remove tomorrow’s workout') : t('Marcar entreno de mañana', 'Mark tomorrow as a workout'))}</button>}
           </span>
         )}
         {!!goals.carried && <span className="small muted">{day > dayKey()
@@ -412,17 +408,23 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
         ))}
       </div>
     </div>
+    {/* El botón del entreno de hoy, fuera del cartel (allí solo van las calorías, la barra y los macros). */}
+    {canMark && goals.training !== undefined && <button className="btn secondary btn-sm" onClick={() => mark(!goals.training)}>{day === dayKey()
+              // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
+              ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
+              : (goals.training ? t('Quitar entreno de mañana', 'Remove tomorrow’s workout') : t('Marcar entreno de mañana', 'Mark tomorrow as a workout'))}</button>}
     {/* Fibra, azúcares y sal fuera del cartel y en una sola línea (antes, una tarjeta casi vacía con una nota larga). */}
       {totals.kcal > 0 && (() => {
         const sugar = dayOptional(entries, 'sugar'), salt = dayOptional(entries, 'salt')
         const missing = Math.max(fiber.missing, sugar.missing, salt.missing)
         return (
-          <div className="day-extras small">
+          <details className="day-extras small">
+            <summary>{t('Fibra, azúcares y sal', 'Fibre, sugars and salt')}</summary>
             <span><span className="muted">{t('Fibra', 'Fibre')}</span> <strong>{g(fiber.g)}</strong><span className="muted"> / {FIBER_GOAL} g</span></span>
             <span title={t('Los azúcares incluyen los de la fruta y la leche.', 'Sugars include those in fruit and milk.')}><span className="muted">{t('Azúcares', 'Sugars')}</span> <strong>{g(sugar.g)} g</strong></span>
             <span className={salt.g > SALT_MAX ? 'over' : ''}><span className="muted">{t('Sal', 'Salt')}</span> <strong>{editable(Math.round(salt.g * 10) / 10)}</strong><span className="muted"> / {SALT_MAX} g {t('máx.', 'max')}</span></span>
             {missing > 0 && <span className="tiny muted day-extras-note">{t(`Sin contar los alimentos sin el dato (${missing}). Los azúcares incluyen los de la fruta y la leche.`, `Not counting foods without the data (${missing}). Sugars include those in fruit and milk.`)}</span>}
-          </div>
+          </details>
         )
       })()}
     </>

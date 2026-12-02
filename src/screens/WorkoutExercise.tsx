@@ -2,7 +2,7 @@
 import { EffortSuggestion, PainWarning } from '../components/Coaching'
 import { DiscomfortAdvice, DiscomfortSheet } from '../components/Discomfort'
 import { navigate } from '../lib/router'
-import { ArrowUpRight, BatteryLow, Check, ChevronDown, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
@@ -204,7 +204,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       <button className="card ex-folded" id={`ex-${exercise.id}`} onClick={() => setUnfolded(true)} aria-expanded={false}>
         <Check size={18} aria-hidden="true" className="ex-folded-check" />
         <span className="grow">
-          <span className="bold clamp-1">{exercise.name}</span>
+          <span className="bold clamp-2">{exercise.name}</span>
           <span className="small muted">{n === 1 ? t('1 serie hecha', '1 set done') : t(`${n} series hechas`, `${n} sets done`)}</span>
         </span>
         <ChevronDown size={18} aria-hidden="true" className="muted" />
@@ -227,6 +227,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
             </span>
           </span>
         </button>
+        {folded && <button className="icon-btn" onClick={() => setUnfolded(false)} aria-label={t('Plegar', 'Fold')}><ChevronUp size={20} /></button>}
         <button className="icon-btn" onClick={() => setMenu('main')} aria-label={t('Opciones del ejercicio', 'Exercise options')}><Ellipsis size={20} /></button>
       </div>
 

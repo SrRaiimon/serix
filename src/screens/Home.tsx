@@ -3,7 +3,6 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { Card, Progress, useTick, useToast } from '../components/ui'
 import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
 import { weekRecap } from '../lib/recap'
-import { newsDue } from '../lib/newsDue'
 import { photoDue, streakAtRisk, weighDue } from '../lib/reminders'
 import { fillBodyweights } from '../lib/bodyweight'
 import { addDays, clock, day, int, parseDecimal, relative, startOfDay, startOfWeek, toKg, tons, uid, weight } from '../lib/format'
@@ -29,7 +28,6 @@ import { shareReminderDue } from '../lib/friendReminder'
 // después de pintar Inicio.
 const CoachCard = lazy(() => import('../components/Coach').then((m) => ({ default: m.CoachCard })))
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
-const NewsCard = lazy(() => import('../components/News').then((m) => ({ default: m.NewsCard })))
 
 
 export function HomeScreen() {
@@ -54,7 +52,6 @@ export function HomeScreen() {
   const notice = ([
     ['risk', !!risk],
     ['backup', backupNotice(data, sessions.length, { recoveryHint, trainedToday: trainedTodayHome })], // el día que entrenas la copia espera al siguiente
-    ['news', newsDue(data.settings.seenVersion)],
     ['recap', recapDue],
     ['weigh', weighDue(data)],
     ['photo', photoDue(data)],
@@ -91,7 +88,6 @@ export function HomeScreen() {
             </Card>
           )
           case 'backup': return <BackupCard lastBackupAt={data.settings.lastBackupAt} />
-          case 'news': return <Suspense fallback={null}><NewsCard /></Suspense>
           case 'recap': return <WeekRecapCard weekStart={weekStart} />
           case 'weigh': return <WeighInCard />
           case 'photo': return <PhotoReminderCard />
