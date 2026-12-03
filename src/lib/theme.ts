@@ -3,7 +3,7 @@
 
 export type Theme = 'light' | 'dark'
 
-const BAR = { light: '#F2F2F7', dark: '#000000' }
+const BAR = { light: '#F5F2EE', dark: '#0E0B09' }
 
 export function applyTheme(theme: Theme | undefined) {
   if (typeof document === 'undefined' || !document.documentElement) return

@@ -199,7 +199,7 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
         <span className="interval-phase" style={{ color }}>{prep ? t('PREPÁRATE', 'GET READY') : wod.format === 'emom' ? t(`MINUTO ${pos.segment.round} DE ${wod.minutes}`, `MINUTE ${pos.segment.round} OF ${wod.minutes}`) : formatTitle(wod).toUpperCase()}</span>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r={r} stroke="#1f2126" strokeWidth="4" fill="none" />
+            <circle cx="50" cy="50" r={r} className="rest-full-track" strokeWidth="4" fill="none" />
             <circle cx="50" cy="50" r={r} stroke={color} strokeWidth="4" fill="none" strokeLinecap="round"
               strokeDasharray={c} strokeDashoffset={c * (1 - progress)} transform="rotate(-90 50 50)" />
           </svg>

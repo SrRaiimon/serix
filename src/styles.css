@@ -11,38 +11,47 @@
 /* Instrumento neutro y preciso: grises finos, líneas de 1 px en vez de sombras y un solo naranja,
    reservado a la acción principal y a la cinta que marca «aquí vas». */
 :root {
-  --accent: #ff5a1f;
+  --accent: #f4540f;
   --accent-2: #ff7a45;
-  --bg: #f1f2f4;
+  --bg: #f5f2ee;
   --card: #ffffff;
-  --card-2: #f6f7f8;
-  --fill: rgba(14, 16, 19, 0.055);
-  --text: #0e1013;
-  --text-2: #50545c;
-  --text-3: rgba(14, 16, 19, 0.3);
-  --separator: rgba(14, 16, 19, 0.09);
-  --line-strong: rgba(14, 16, 19, 0.2);
-  --ink: #0e1013;
+  --card-2: #f9f6f3;
+  --fill: rgba(38,24,12,0.06);
+  --text: #1a1410;
+  --text-2: #5a5048;
+  --text-3: rgba(26,20,16,0.3);
+  --separator: rgba(38,24,12,0.1);
+  --line-strong: rgba(38,24,12,0.22);
+  --ink: #1a1410;
   --on-ink: #ffffff;
-  --green: #1fb655;
-  --green-soft: rgba(31, 182, 85, 0.13);
-  --red: #ff3b30;
-  --gold: #f5b400;
-  --blue: #0a84ff;
+  --green: #1fa35b;
+  --green-soft: rgba(31,163,91,0.13);
+  --red: #e5383b;
+  --gold: #f2ae1c;
+  --blue: #2478d4;
   /* Colores para TEXTO e iconos (contraste AA, ≥ 4,5:1 sobre el fondo). Los de arriba son para
      rellenos. Sobre un relleno naranja o verde el texto va oscuro (--on-accent). */
-  --accent-text: #b4380a;
-  --green-text: #15803d;
-  --red-text: #c4001a;
-  --blue-text: #0062cc;
-  --amber-text: #a35400;
-  --on-accent: #111114;
+  --accent-text: #a63a06;
+  --green-text: #116b39;
+  --red-text: #b3101f;
+  --blue-text: #1a5da8;
+  --amber-text: #8a4b00;
+  --on-accent: #1a1410;
   --bar: #ffffff;
   --shadow: 0 10px 30px rgba(14, 16, 19, 0.12);
   --radius: 14px;
   --chart-bar: color-mix(in srgb, var(--text) 32%, transparent);
   --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Pantallas siempre oscuras (descanso, temporizador) y carteles: iguales en los dos temas. */
+  --night: #0e0b09;
+  --night-card: #231d19;
+  --night-line: #2a231f;
+  --night-text: #f7f2ee;
+  --night-text-2: #b3a89f;
+  --poster-accent: #ff7c42;
+  --poster-on-accent: #1a1410;
+  --glow: 255, 107, 44;
   --safe-top: env(safe-area-inset-top);
   --safe-bottom: env(safe-area-inset-bottom);
   color-scheme: light dark;
@@ -58,52 +67,58 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --accent: #ff6a33;
-    --bg: #08090b;
-    --card: #131417;
-    --card-2: #1b1d21;
-    --fill: rgba(255, 255, 255, 0.07);
-    --text: #f3f4f6;
-    --text-2: #a3a7af;
-    --text-3: rgba(255, 255, 255, 0.3);
-    --separator: rgba(255, 255, 255, 0.085);
-    --line-strong: rgba(255, 255, 255, 0.2);
-    --ink: #f3f4f6;
-    --on-ink: #08090b;
-    --green: #30d158;
-    --green-soft: rgba(48, 209, 88, 0.15);
-    --accent-text: #ff8a5c;
-    --green-text: #30d158;
-    --red-text: #ff453a;
-    --blue-text: #0a84ff;
-    --amber-text: #f08c00;
-    --bar: #101114;
+    --accent: #ff6b2c;
+    --bg: #0e0b09;
+    --card: #1a1512;
+    --card-2: #231d19;
+    --fill: rgba(255,236,224,0.08);
+    --text: #f7f2ee;
+    --text-2: #b3a89f;
+    --text-3: rgba(255,240,230,0.3);
+    --separator: rgba(255,236,224,0.1);
+    --line-strong: rgba(255,236,224,0.22);
+    --ink: #f7f2ee;
+    --on-ink: #0e0b09;
+    --green: #3ccf7e;
+    --green-soft: rgba(60,207,126,0.15);
+    --red: #ff5c57;
+    --gold: #ffbe33;
+    --blue: #4ea1ff;
+    --accent-text: #ff9466;
+    --green-text: #4ade8a;
+    --red-text: #ff7a72;
+    --blue-text: #6cb2ff;
+    --amber-text: #ffab3d;
+    --bar: #130f0d;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   }
 }
 
 /* Tema oscuro elegido a mano en Perfil (aunque el móvil esté en claro). */
 :root[data-theme="dark"] {
-  --accent: #ff6a33;
-  --bg: #08090b;
-  --card: #131417;
-  --card-2: #1b1d21;
-  --fill: rgba(255, 255, 255, 0.07);
-  --text: #f3f4f6;
-  --text-2: #a3a7af;
-  --text-3: rgba(255, 255, 255, 0.3);
-  --separator: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.2);
-  --ink: #f3f4f6;
-  --on-ink: #08090b;
-  --green: #30d158;
-  --green-soft: rgba(48, 209, 88, 0.15);
-  --accent-text: #ff8a5c;
-  --green-text: #30d158;
-  --red-text: #ff453a;
-  --blue-text: #0a84ff;
-  --amber-text: #f08c00;
-  --bar: #101114;
+  --accent: #ff6b2c;
+  --bg: #0e0b09;
+  --card: #1a1512;
+  --card-2: #231d19;
+  --fill: rgba(255,236,224,0.08);
+  --text: #f7f2ee;
+  --text-2: #b3a89f;
+  --text-3: rgba(255,240,230,0.3);
+  --separator: rgba(255,236,224,0.1);
+  --line-strong: rgba(255,236,224,0.22);
+  --ink: #f7f2ee;
+  --on-ink: #0e0b09;
+  --green: #3ccf7e;
+  --green-soft: rgba(60,207,126,0.15);
+  --red: #ff5c57;
+  --gold: #ffbe33;
+  --blue: #4ea1ff;
+  --accent-text: #ff9466;
+  --green-text: #4ade8a;
+  --red-text: #ff7a72;
+  --blue-text: #6cb2ff;
+  --amber-text: #ffab3d;
+  --bar: #130f0d;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 
@@ -632,7 +647,7 @@ a.list-row:active {
 }
 
 .btn.danger {
-  background: rgba(255, 59, 48, 0.12);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
   color: var(--red-text);
 }
 
@@ -1869,65 +1884,65 @@ html.scroll-locked body {
 
 /* Mapa muscular (MuscleMap): dibujo propio, músculo principal y secundarios resaltados */
 :root {
-  --mm-bg-1: #f7f7fa;
-  --mm-bg-2: #eceef3;
-  --mm-body: #c9cdd6;
+  --mm-bg-1: #faf8f5;
+  --mm-bg-2: #f0ece7;
+  --mm-body: #d3ccc5;
   --mm-muscle-1: #ffffff;
-  --mm-muscle-2: #e6e8ee;
+  --mm-muscle-2: #ece7e2;
   --mm-shadow: rgba(0, 0, 0, 0.08);
-  --mm-text: #6b7280;
+  --mm-text: #6e635b;
   /* Músculos: un naranja apagado, para que el naranja vivo quede solo para la acción principal. */
-  --mm-p1: #f2b79c;
-  --mm-p2: #e38d69;
-  --mm-p3: #cf7150;
-  --mm-s1: rgba(240, 190, 166, 0.85);
-  --mm-s2: rgba(226, 150, 118, 0.6);
+  --mm-p1: #f4b497;
+  --mm-p2: #e68a63;
+  --mm-p3: #d06c47;
+  --mm-s1: rgba(240,190,166,0.55);
+  --mm-s2: rgba(226,150,118,0.4);
   /* El nivel 1-3, el más suave de los tres (de menos a más trabajado); lo distingue su contorno (.mm-light). */
-  --mm-l1: rgba(240, 196, 176, 0.6);
-  --mm-l2: rgba(228, 162, 133, 0.45);
-  --mm-fs1: #f3c1aa;
-  --mm-fs2: #e39a7a;
+  --mm-l1: rgba(240,190,166,0.3);
+  --mm-l2: rgba(226,150,118,0.22);
+  --mm-fs1: #f4b497;
+  --mm-fs2: #e68a63;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --mm-bg-1: #23262d;
-    --mm-bg-2: #16181d;
-    --mm-body: #121418;
-    --mm-muscle-1: #464b56;
-    --mm-muscle-2: #33373f;
+    --mm-bg-1: #2c2521;
+    --mm-bg-2: #1c1714;
+    --mm-body: #171310;
+    --mm-muscle-1: #4f4742;
+    --mm-muscle-2: #39332f;
     --mm-shadow: rgba(0, 0, 0, 0.45);
-    --mm-text: #9aa0ab;
-    --mm-p1: #d79a80;
-    --mm-p2: #bd7558;
-    --mm-p3: #a35d43;
-    --mm-s1: rgba(201, 145, 121, 0.5);
-    --mm-s2: rgba(168, 108, 84, 0.38);
-    --mm-l1: rgba(201, 150, 128, 0.3);
-    --mm-l2: rgba(168, 112, 90, 0.22);
-    --mm-fs1: #cf9a83;
-    --mm-fs2: #b07560;
+    --mm-text: #aea39b;
+    --mm-p1: #e09b7e;
+    --mm-p2: #c4765a;
+    --mm-p3: #a85d44;
+    --mm-s1: rgba(201,145,121,0.55);
+    --mm-s2: rgba(168,108,84,0.4);
+    --mm-l1: rgba(201,145,121,0.3);
+    --mm-l2: rgba(168,108,84,0.22);
+    --mm-fs1: #e09b7e;
+    --mm-fs2: #c4765a;
   }
 }
 
 /* Tema oscuro elegido a mano en Perfil (aunque el móvil esté en claro). */
 :root[data-theme="dark"] {
-  --mm-bg-1: #23262d;
-  --mm-bg-2: #16181d;
-  --mm-body: #121418;
-  --mm-muscle-1: #464b56;
-  --mm-muscle-2: #33373f;
+  --mm-bg-1: #2c2521;
+  --mm-bg-2: #1c1714;
+  --mm-body: #171310;
+  --mm-muscle-1: #4f4742;
+  --mm-muscle-2: #39332f;
   --mm-shadow: rgba(0, 0, 0, 0.45);
-    --mm-text: #9aa0ab;
-  --mm-p1: #d79a80;
-  --mm-p2: #bd7558;
-  --mm-p3: #a35d43;
-  --mm-s1: rgba(201, 145, 121, 0.5);
-  --mm-s2: rgba(168, 108, 84, 0.38);
-  --mm-l1: rgba(201, 150, 128, 0.3);
-  --mm-l2: rgba(168, 112, 90, 0.22);
-  --mm-fs1: #cf9a83;
-  --mm-fs2: #b07560;
+    --mm-text: #aea39b;
+  --mm-p1: #e09b7e;
+  --mm-p2: #c4765a;
+  --mm-p3: #a85d44;
+  --mm-s1: rgba(201,145,121,0.55);
+  --mm-s2: rgba(168,108,84,0.4);
+  --mm-l1: rgba(201,145,121,0.3);
+  --mm-l2: rgba(168,108,84,0.22);
+  --mm-fs1: #e09b7e;
+  --mm-fs2: #c4765a;
 }
 
 .muscle-map {
@@ -2147,11 +2162,15 @@ html.scroll-locked body {
   justify-content: center;
   gap: 28px;
   padding: calc(var(--safe-top, 0px) + 16px) 16px calc(var(--safe-bottom) + 24px);
-  background: #000;
-  color: #f5f5f7;
+  background: var(--night);
+  color: var(--night-text);
   border: 0;
   font: inherit;
+  --accent: var(--poster-accent);
+  --on-accent: var(--poster-on-accent);
 }
+
+.rest-full-track { stroke: var(--night-line); }
 
 .rest-full-min {
   position: absolute;
@@ -2161,8 +2180,8 @@ html.scroll-locked body {
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: #1c1c1e;
-  color: #f5f5f7;
+  background: var(--night-card);
+  color: var(--night-text);
   display: grid;
   place-items: center;
 }
@@ -2195,7 +2214,7 @@ html.scroll-locked body {
   font-size: min(18px, 7cqmin);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8e8e93;
+  color: var(--night-text-2);
 }
 
 .rest-full-time {
@@ -2210,7 +2229,7 @@ html.scroll-locked body {
 
 .rest-full-time.last {
   /* La cuenta atrás grande siempre va sobre negro: naranja claro aunque el móvil esté en modo claro. */
-  color: #ff7345;
+  color: var(--poster-accent);
 }
 
 /* Los secundarios arriba y el principal a todo el ancho: en una sola fila de tres «Pausa» se salía en móviles de 375 px. */
@@ -2233,8 +2252,8 @@ html.scroll-locked body {
 }
 
 .rest-full-actions .btn.plain {
-  background: #1c1c1e;
-  color: #f5f5f7;
+  background: var(--night-card);
+  color: var(--night-text);
 }
 
 .rest-full-done {
@@ -2411,9 +2430,9 @@ html.scroll-locked body {
 .compare-photos input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 /* El visor es siempre oscuro (la foto luce más sobre negro): usa los colores del tema oscuro. */
 .photo-viewer {
-  position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; color-scheme: dark;
-  --accent: #ff7345; --bg: #000000; --card: #1c1c1e; --fill: rgba(118, 118, 128, 0.24); --text: #f5f5f7; --text-2: rgba(235, 235, 245, 0.6);
-  --accent-text: #ff8a5c; --red-text: #ff453a; --bar: rgba(22, 22, 24, 0.86); --separator: rgba(84, 84, 88, 0.6); --ink: #f3f4f6; --on-ink: #08090b;
+  position: fixed; inset: 0; z-index: 60; background: var(--night); display: flex; flex-direction: column; color-scheme: dark;
+  --accent: var(--poster-accent); --bg: var(--night); --card: #1a1512; --fill: rgba(255, 236, 224, 0.14); --text: var(--night-text); --text-2: var(--night-text-2);
+  --accent-text: #ff9466; --red-text: #ff7a72; --bar: rgba(19, 15, 13, 0.86); --separator: rgba(255, 236, 224, 0.2); --ink: var(--night-text); --on-ink: var(--night);
   color: var(--text);
 }
 .photo-viewer-img { flex: 1; min-height: 0; display: grid; place-items: center; }
@@ -2829,7 +2848,7 @@ textarea { resize: none; }
 .rescue { gap: 12px; padding-top: 48px; }
 .rescue h1 { margin: 0; font-size: 26px; }
 .rescue p { margin: 0 0 8px; }
-.ios-warning { gap: 6px; border-color: var(--amber-text); background: color-mix(in srgb, #f08c00 10%, var(--card)); }
+.ios-warning { gap: 6px; border-color: var(--amber-text); background: color-mix(in srgb, var(--gold) 10%, var(--card)); }
 .chip-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
 /* Metas de fuerza (Progreso → Resumen). */
@@ -3038,14 +3057,18 @@ a.list-row { color: var(--text); text-decoration: none; }
    da cara a la app. Es oscuro en los dos temas (las variables de texto se redefinen dentro), con el naranja solo en la
    cinta, el botón y el músculo. */
 .hero-poster, .workout-poster, .food-poster, .stat-poster, .profile-poster {
-  --text: #f3f4f6;
-  --text-2: #a9adb5;
+  --text: var(--night-text);
+  --text-2: #bfb3aa;
+  --accent: var(--poster-accent);
+  --on-accent: var(--poster-on-accent);
+  --accent-text: var(--poster-accent);
+  --red-text: #ff8078;
   --separator: rgba(255, 255, 255, 0.14);
   --fill: rgba(255, 255, 255, 0.09);
   --card: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.3);
   color-scheme: dark;
-  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
   border-color: rgba(255, 255, 255, 0.14);
   padding: 18px 18px 18px;
   gap: 12px;
@@ -3068,8 +3091,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 .poster-figure { min-height: 116px; }
 .poster-figure svg { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
 .hero-poster, .workout-poster, .routine-tile {
-  --mm-body: #121418; --mm-muscle-1: #464b56; --mm-muscle-2: #33373f; --mm-shadow: rgba(0, 0, 0, 0.45);
-  --mm-p1: #ff9a73; --mm-p2: #ff6a33; --mm-p3: #e2501c;
+  --mm-body: #171310; --mm-muscle-1: #4f4742; --mm-muscle-2: #39332f; --mm-shadow: rgba(0, 0, 0, 0.45);
+  --mm-p1: #ff9a73; --mm-p2: #ff6b2c; --mm-p3: #e2501c;
   --mm-s1: rgba(255, 138, 92, 0.55); --mm-s2: rgba(226, 80, 28, 0.4);
   --mm-l1: rgba(255, 138, 92, 0.3); --mm-l2: rgba(226, 80, 28, 0.22);
 }
@@ -3083,7 +3106,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .workout-poster {
   color: var(--text);
   color-scheme: dark;
-  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius);
   padding: 14px 16px 16px;
@@ -3108,10 +3131,9 @@ a.list-row { color: var(--text); text-decoration: none; }
 
 /* Resumen de Comidas: el mismo cartel oscuro, con las calorías enormes, el naranja en la barra del día y las barras de macros claras. */
 .food-poster {
-  --red-text: #ff6b60;
   color: var(--text);
   color-scheme: dark;
-  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   gap: 14px;
 }
@@ -3121,7 +3143,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .food-poster .food-bar > div { background: var(--accent); }
 .food-poster .food-bar.over > div { background: var(--red-text); }
 .food-poster .food-bar.thin { height: 4px; }
-.food-poster .food-bar.thin > div { background: #f3f4f6; }
+.food-poster .food-bar.thin > div { background: var(--night-text); }
 .food-poster .food-macro-value strong { font-size: 22px; }
 .food-poster .btn.secondary { background: var(--fill); color: var(--text); border-color: var(--separator); }
 .food-poster .day-extras { border-top-color: var(--separator); }
@@ -3130,7 +3152,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .stat-poster {
   color: var(--text);
   color-scheme: dark;
-  background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 62%);
+  background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   gap: 14px;
 }
@@ -3143,7 +3165,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .month-stat .bold { font-size: 28px; }
 
 /* Rutinas: cada fila con el cuerpo de lo que trabaja en una baldosa oscura, el nombre en Archivo y la siguiente marcada con un filo naranja. */
-.routine-tile { flex: 0 0 64px; height: 64px; border-radius: 12px; background: radial-gradient(120% 90% at 100% 0%, #262a31 0%, #0e1013 70%); display: grid; place-items: center; padding: 6px; overflow: hidden; }
+.routine-tile { flex: 0 0 64px; height: 64px; border-radius: 12px; background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 70%); display: grid; place-items: center; padding: 6px; overflow: hidden; }
 .routine-tile svg { width: 100%; height: auto; display: block; }
 .routine-main .bold { font-family: var(--font-display); font-size: 17px; font-weight: 800; font-stretch: 104%; letter-spacing: -0.01em; }
 .routine-row.next { box-shadow: inset 3px 0 0 var(--accent); }
@@ -3154,18 +3176,18 @@ a.list-row { color: var(--text); text-decoration: none; }
 
 /* Los carteles: tono y borde propios en cada tema, y un brillo distinto en cada pantalla (mismo sistema, no cinco rectángulos iguales).
    En claro, tinta con borde tenue; en oscuro, un tono más claro (se distingue del fondo casi negro) y un borde naranja suave. */
-:root { --poster-a: #262a31; --poster-b: #0e1013; --poster-edge: rgba(255, 255, 255, 0.14); }
+:root { --poster-a: #2b1f18; --poster-b: #17100c; --poster-edge: rgba(255, 255, 255, 0.14); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --poster-a: #353a44; --poster-b: #171a1f; --poster-edge: rgba(255, 106, 51, 0.42); }
+  :root:not([data-theme="light"]) { --poster-a: #2f211a; --poster-b: #14100d; --poster-edge: rgba(255, 124, 66, 0.4); }
 }
-:root[data-theme="dark"] { --poster-a: #353a44; --poster-b: #171a1f; --poster-edge: rgba(255, 106, 51, 0.42); }
+:root[data-theme="dark"] { --poster-a: #2f211a; --poster-b: #14100d; --poster-edge: rgba(255, 124, 66, 0.4); }
 .hero-poster, .workout-poster, .food-poster, .stat-poster, .profile-poster {
   background: var(--poster-glow, none), radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 62%);
   border-color: var(--poster-edge);
 }
-.food-poster { --poster-glow: radial-gradient(70% 80% at 0% 0%, rgba(255, 106, 51, 0.2) 0%, transparent 65%); }
-.stat-poster { --poster-glow: radial-gradient(60% 70% at 100% 100%, rgba(255, 106, 51, 0.16) 0%, transparent 65%); }
-.workout-poster { --poster-glow: radial-gradient(70% 90% at 0% 100%, rgba(255, 106, 51, 0.16) 0%, transparent 65%); }
+.food-poster { --poster-glow: radial-gradient(70% 80% at 0% 0%, rgba(var(--glow), 0.2) 0%, transparent 65%); }
+.stat-poster { --poster-glow: radial-gradient(60% 70% at 100% 100%, rgba(var(--glow), 0.16) 0%, transparent 65%); }
+.workout-poster { --poster-glow: radial-gradient(70% 90% at 0% 100%, rgba(var(--glow), 0.16) 0%, transparent 65%); }
 .routine-tile { background: radial-gradient(120% 90% at 100% 0%, var(--poster-a) 0%, var(--poster-b) 70%); box-shadow: inset 0 0 0 1px var(--poster-edge); }
 
 /* Inicio: el cuerpo, más grande y saliéndose por el borde derecho del cartel. */
@@ -3220,8 +3242,8 @@ a.list-row { color: var(--text); text-decoration: none; }
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
 }
-.food-ring.over { color: #ff7a8a; }
-.food-ring.over::before { background: conic-gradient(#ff3b5c 100%, transparent 0); }
+.food-ring.over { color: var(--red-text); }
+.food-ring.over::before { background: conic-gradient(#ff5c57 100%, transparent 0); }
 
 /* Progreso: tus mejores marcas como un podio: la primera, enorme, a la izquierda y las otras dos a su lado. */
 .stat-poster .best-lifts { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-auto-flow: row; gap: 10px 14px; }
@@ -3229,7 +3251,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .stat-poster .best-lifts button:first-child strong { font-size: 58px; }
 
 /* Perfil: la cabecera como cartel (avatar naranja, nombre en Archivo y tres cifras). */
-.profile-poster { --poster-glow: radial-gradient(60% 80% at 0% 100%, rgba(255, 106, 51, 0.18) 0%, transparent 65%); color: var(--text); color-scheme: dark; border: 1px solid var(--poster-edge); gap: 16px; }
+.profile-poster { --poster-glow: radial-gradient(60% 80% at 0% 100%, rgba(var(--glow), 0.18) 0%, transparent 65%); color: var(--text); color-scheme: dark; border: 1px solid var(--poster-edge); gap: 16px; }
 .profile-poster .avatar { background: var(--accent); color: var(--on-accent); }
 .profile-name { margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-weight: 800; font-stretch: 110%; font-size: clamp(24px, 8vw, 30px); line-height: 1.02; letter-spacing: -0.02em; text-transform: uppercase; }
 .profile-poster .hero-facts { border-top: 1px solid var(--separator); padding-top: 12px; gap: 22px; }
@@ -3373,7 +3395,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* 17 */
 .focus-mode .row .btn.small { white-space: nowrap; }
 /* 18 */
-.food-poster .food-bar.thin.over > div { background: #ff3b5c; }
+.food-poster .food-bar.thin.over > div { background: #ff5c57; }
 /* 19 */
 @media (max-width: 399px) { .large-title .head-text { display: none; } }
 /* 22: la etiqueta «bajo», con contraste suficiente en claro. */

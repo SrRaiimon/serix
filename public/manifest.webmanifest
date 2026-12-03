@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F2F7",
-  "theme_color": "#FF6133",
+  "background_color": "#F5F2EE",
+  "theme_color": "#FF6B2C",
   "icons": [
     {
       "src": "icons/serix-192.png",
