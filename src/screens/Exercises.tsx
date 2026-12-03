@@ -337,7 +337,7 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
         <span className="muted">{exercise.custom ? `${t('Ejercicio propio', 'Custom exercise')} · ` : ''}{meta}</span>
         {actions}
       </header>
-      <Suspense fallback={<div className="move-figure"><div className="move-figure-placeholder" /></div>}>
+      <Suspense fallback={<div className="move-figure on-stage"><div className="move-figure-placeholder" /></div>}>
         <MoveFigure exercise={exercise} />
       </Suspense>
       {points.length > 0 && tracking === 'weight_reps' && (

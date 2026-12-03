@@ -3595,7 +3595,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .mday-d { font-size: min(10px, 27cqw); }
 /* Cifras de la ficha de ejercicio: «114 kg» entero. */
 .stat-band.three > div { container-type: inline-size; padding-inline: 10px; }
-.stat-band.three strong, .card .stat-band.three strong { font-size: min(24px, 30cqw); }
+.stat-band.three strong, .card .stat-band.three strong { font-size: min(22px, 24cqw); }
 /* Bienvenida: «entrenador» entero también con poco ancho. */
 :has(> .onb-title) { container-type: inline-size; }
 .onb-title { font-size: min(40px, 13.5cqw); }
@@ -3683,4 +3683,20 @@ a.list-row { color: var(--text); text-decoration: none; }
 .muscles-box summary > svg { flex-shrink: 0; transition: transform 0.2s ease; }
 .muscles-box[open] summary > svg { transform: rotate(180deg); }
 .muscles-box[open] summary { margin-bottom: 12px; }
+
+/* MARK: Figura de movimiento en escenario oscuro (igual en claro y en oscuro, como los carteles) */
+.move-figure.on-stage {
+  --mm-bg-1: #2a2320; --mm-bg-2: #171311;
+  --fig-b1: #b9b3ae; --fig-b2: #7d7671; --fig-bf1: #6f6863; --fig-bf2: #504a46;
+  --fig-line: #171311; --fig-line-far: #171311; --fig-hair: #4a4441;
+  --fig-metal-1: #5a524d; --fig-metal-2: #3a3430; --fig-dark-1: #b5aca6; --fig-dark-2: #7a716b;
+  --fig-gear-ring: rgba(255, 255, 255, 0.14);
+  --mm-shadow: rgba(0, 0, 0, 0.5);
+  --mm-p1: #ff9a52; --mm-p2: #ff6a2b; --mm-p3: #e8430c; --mm-fs1: #ffbf8f; --mm-fs2: #e88a55;
+  padding: 34px 6px 8px;
+}
+.move-figure-muscle { position: absolute; left: 14px; right: 14px; top: 12px; color: #ffb089; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.move-figure.on-stage .move-figure-speed:not(.active) { background: rgba(255, 255, 255, 0.12); color: #f5efea; }
+.move-figure.on-stage .move-figure-speed.active { background: #f5efea; color: #171311; }
+.move-figure.on-stage button:focus-visible { outline-color: #ffb089; }
 
