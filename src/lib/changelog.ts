@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.68',
     items: [
+      ['En el temporizador, el entreno del día y el descanso a pantalla completa, los botones y el aro ya no se salen de la pantalla.', 'In the timer, the workout of the day and the full-screen rest, the buttons and the ring no longer go off the screen.'],
       ['Con letra grande, las ventanas ya no se salen por arriba de la pantalla.', 'With large text, panels no longer go off the top of the screen.'],
       ['Idioma, tema y tamaño de letra se guardan al momento, aunque recargues enseguida; las pestañas de Progreso no se cortan con letra grande.', 'Language, theme and text size are saved right away, even if you reload at once; Progress tabs are no longer cut off with large text.'],
       ['Los alimentos básicos que apuntaste salen en el idioma actual (diario, editar, Recientes y comidas guardadas); «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.', 'The basic foods you logged show in the current language (diary, edit, Recent and saved meals); «1 week» in the singular; the exercise search has a name for screen readers.'],
