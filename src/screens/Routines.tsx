@@ -57,6 +57,9 @@ function useQr(showToast: (t: string) => void) {
 const timeTargets = [15, 20, 30, 45, 60, 90, 120, 180, 300, 600, 900, 1200, 1800]
 
 
+/** Nombre por lo que trabaja la rutina («Pecho, Tríceps»); vacío si no tiene ejercicios. */
+const nameByMuscles = (r: Routine) => [...new Set(r.exercises.map((e) => e.muscle))].slice(0, 2).map(muscleLabel).join(', ')
+
 export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
   const data = useData()
   const [showGenerator, setShowGenerator] = useState(generate)
@@ -91,6 +94,14 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
   // El bloque arriba solo si ya está en marcha o programado; si no, es una oferta y va al final.
   const blockOn = !!data.settings.block
   const keys = [...groups.keys()].sort((a, b) => (a === active ? -1 : b === active ? 1 : a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
+
+  // Si la app se cerró con el editor abierto, la rutina nueva se quedó sin su nombre automático: se le pone al volver.
+  useEffect(() => {
+    const unnamed = t('Nueva rutina', 'New routine')
+    if (data.routines.some((r) => r.name === unnamed && r.exercises.length)) update((d) => {
+      for (const r of d.routines) if (r.name === unnamed && r.exercises.length) r.name = nameByMuscles(r)
+    })
+  }, [])
 
   const createRoutine = () => {
     const id = uid()
@@ -434,7 +445,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
   const done = () => {
     // Sin nombre propio, se llama por lo que trabaja («Pecho, Tríceps»): mejor que varias «Nueva rutina».
     const name = routine.name.trim()
-    if (!name || (isNew && name === unnamed)) edit((r) => { r.name = [...new Set(r.exercises.map((e) => e.muscle))].slice(0, 2).map(muscleLabel).join(', ') || (name || t('Rutina', 'Routine')) })
+    if (!name || (isNew && name === unnamed)) edit((r) => { r.name = nameByMuscles(r) || name || t('Rutina', 'Routine') })
     onClose()
   }
   const setTracking = (i: number, t: Tracking) => edit((r) => {

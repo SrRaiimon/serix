@@ -10,6 +10,7 @@ import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets } from '../lib/stats'
 import { SetCountdown } from './WorkoutSet'
+import { ExerciseSheet } from './Exercises'
 import { countdownElapsed, stopCountdown } from '../lib/countdowns'
 import { groupSlots } from '../lib/groups'
 import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
@@ -107,6 +108,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
   const resting = timer.endAt && timer.endAt > now
   // Con la cuenta atrás en marcha no se cambian los segundos (el reloj no se movía) y «Hecha» apunta lo hecho, no el objetivo.
   const [counting, setCounting] = useState(false)
+  const [detail, setDetail] = useState(false)
   // Al abrir, el foco al nombre del ejercicio (antes se quedaba en el título del entreno, tapado), y Escape cierra.
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [])
@@ -154,6 +156,8 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
+        <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
+        {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
         <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
