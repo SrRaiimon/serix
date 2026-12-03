@@ -128,7 +128,8 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
           </select>
         </label>
         <label className="list-row">
-          <span className="grow">{t('Objetivo semanal', 'Weekly goal')}</span>
+          <span className="grow">{t('Objetivo semanal', 'Weekly goal')}
+            {!!settings.trainingDays?.length && <span className="small muted" style={{ display: 'block' }}>{t('Lo marcan tus días de entreno', 'Set by your training days')}</span>}</span>
           <select className="select" value={settings.weeklyGoal} disabled={!!settings.trainingDays?.length} onChange={(e) => updateSettings({ weeklyGoal: Number(e.target.value) })}>
             {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{plural(n, ['entreno', 'entrenos'], ['workout', 'workouts'])}</option>)}
           </select>
@@ -288,7 +289,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   ) : section === 'data' ? (
     <>
       <div className="list">
-        <Row icon={Download} label={t('Guardar copia de seguridad', 'Save backup')} detail={settings.lastBackupAt ? `${t('Última', 'Last')}: ${relative(settings.lastBackupAt).toLowerCase()}` : t('Nunca', 'Never')} onClick={() => void exportBackup()} chevron={false} />
+        <Row icon={Download} label={t('Guardar copia de seguridad', 'Save backup')} detail={settings.lastBackupAt ? t(`Última: ${relative(settings.lastBackupAt).toLowerCase()}`, `Last: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Nunca', 'Never')} onClick={() => void exportBackup()} chevron={false} />
         <Row icon={Upload} label={t('Importar copia de seguridad', 'Import backup')} onClick={() => fileInput.current?.click()} chevron={false} />
         <Row icon={FileUp} label={t('Importar desde Strong o Hevy', 'Import from Strong or Hevy')} onClick={() => csvInput.current?.click()} chevron={false} />
         <Row icon={Table} label={t('Exportar a hoja de cálculo (CSV)', 'Export to spreadsheet (CSV)')} chevron={false}
@@ -362,7 +363,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={SlidersHorizontal} label={t('General', 'General')} onClick={() => navigate('profile', 'general')} />
         <Row icon={Dumbbell} label={t('Entrenamiento', 'Training')} onClick={() => navigate('profile', 'training')} />
         <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} onClick={() => navigate('profile', 'alerts')} />
-        <Row icon={Database} label={t('Tus datos', 'Your data')} detail={settings.lastBackupAt ? `${t('Copia', 'Backup')}: ${relative(settings.lastBackupAt).toLowerCase()}` : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
+        <Row icon={Database} label={t('Tus datos', 'Your data')} detail={settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
         {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
         <Row icon={Lightbulb} label={t('Ayuda y novedades', 'Help and news')} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => navigate('profile', 'help')} />
       </div>
@@ -472,7 +473,7 @@ function MeasureChart({ list, unit }: { list: Measurement[]; unit: Unit }) {
         </div>
       )}
       <LineChart points={points} trend={trend} />
-      <span className="small muted bold">{`${change >= 0 ? '+' : ''}${num(change)} ${u} ${t('desde el', 'since')} ${shortDay(points[0].x)}`}</span>
+      <span className="small muted bold">{`${change >= 0 ? '+' : '−'}${num(Math.abs(change))} ${u} ${t('desde el', 'since')} ${shortDay(points[0].x)}`}</span>
       {trend && (
         <span className="small muted">
           {t('La línea naranja es la media de 7 días: el peso sube y baja cada día por el agua y la sal, la tendencia es lo que cuenta.', 'The orange line is the 7-day average: weight goes up and down daily with water and salt; the trend is what matters.')}

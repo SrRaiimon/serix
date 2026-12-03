@@ -168,7 +168,7 @@ function SessionFood({ session, today }: { session: Session; today?: boolean }) 
     <button className="card session-food" onClick={() => navigate('food')}>
       <span className="row" style={{ gap: 8 }}>
         <Utensils size={17} aria-hidden="true" />
-        <strong className="grow">{today ? t('Comida de hoy', 'Food today') : t('Comida de ese día', 'Food that day')}</strong>
+        <strong className="grow">{today ? t('Comidas de hoy', 'Food today') : t('Comida de ese día', 'Food that day')}</strong>
         <ChevronRight size={18} className="chevron" aria-hidden="true" />
       </span>
       {entries.length ? (
@@ -233,7 +233,7 @@ function ComparisonCard({ session, history, unit }: { session: Session; history:
         <div key={x.exerciseId} className="row between small">
           <span className="clamp-1">{x.name}</span>
           <strong className={x.delta > 0 ? 'up-text' : x.delta < 0 ? 'down-text' : 'muted'} style={{ whiteSpace: 'nowrap' }}>
-            {x.delta > 0 ? '↑ ' : x.delta < 0 ? '↓ ' : ''}{text(x)}
+            {text(x)}
           </strong>
         </div>
       ))}
