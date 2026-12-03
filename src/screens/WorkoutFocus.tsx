@@ -258,14 +258,16 @@ export function RestBar() {
     <>
     <div className="rest-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45 }}>
       <span className="rest-line" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-      <div style={{ maxWidth: 528, margin: '0 auto', width: '100%', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className="rest-row">
         <button className="rest-expand" onClick={() => setRestBig(true)} aria-label={t('Ver la cuenta atrás en grande', 'Show the countdown full screen')}>
           <span className="rest-label">{t('Descanso', 'Rest')}</span>
           <span className="rest-time">{clock(Math.ceil(remaining))}</span>
         </button>
-        <button className="btn small plain" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
-        <button className="btn small plain" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
-        <button className="btn small primary" onClick={stopRest} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
+        <div className="rest-actions">
+          <button className="btn small plain" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
+          <button className="btn small plain" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
+          <button className="btn small primary" onClick={stopRest} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
+        </div>
       </div>
     </div>
     </>

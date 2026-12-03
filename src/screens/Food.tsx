@@ -170,9 +170,11 @@ export function FoodScreen() {
         <div className="plan-bar">
           <Sparkles size={17} aria-hidden="true" />
           <span className="grow small bold">{pending.length ? (day === today ? t('Menú propuesto para hoy', "Today's suggested menu") : t('Menú propuesto para mañana', "Tomorrow's suggested menu")) : t('Menú apuntado', 'Menu logged')}</span>
-          {pending.length > 0 && <button className="nav-btn small" onClick={() => setShopping(true)}>{t('Compra', 'Shopping')}</button>}
-          <button className="nav-btn small" onClick={newPlan}>{t('Rehacer', 'Redo')}</button>
-          <button className="nav-btn small" onClick={() => setPlan()}>{t('Quitar', 'Remove')}</button>
+          <div className="plan-actions">
+            {pending.length > 0 && <button className="nav-btn small" onClick={() => setShopping(true)}>{t('Compra', 'Shopping')}</button>}
+            <button className="nav-btn small" onClick={newPlan}>{t('Rehacer', 'Redo')}</button>
+            <button className="nav-btn small" onClick={() => setPlan()}>{t('Quitar', 'Remove')}</button>
+          </div>
         </div>
       ) : (
         <button className="list-row card-row plan-start" onClick={newPlan}>

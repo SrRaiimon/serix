@@ -212,7 +212,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
     )
   }
   return (
-    <section className={`card ${currentSet && exercise.sets.some((x) => x.id === currentSet) ? 'ex-current' : ''}`} id={`ex-${exercise.id}`}>
+    <section className={`card ex-card ${currentSet && exercise.sets.some((x) => x.id === currentSet) ? 'ex-current' : ''}`} id={`ex-${exercise.id}`}>
       <div className="row">
         <button className="row grow" style={{ textAlign: 'left' }} onClick={on.info}>
           <Thumb exerciseId={exercise.exerciseId} size={44} />

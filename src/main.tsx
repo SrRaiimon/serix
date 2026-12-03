@@ -17,7 +17,7 @@ document.addEventListener('visibilitychange', () => {
   else void refreshFromDisk()
 })
 
-// Al recargar o cerrar, lo que aún no se haya escrito.
+// Al recargar o cerrar se intenta escribir lo pendiente; no está garantizado si se cierra en el mismo instante.
 window.addEventListener('pagehide', () => void flushPending())
 
 createRoot(document.getElementById('root')!).render(

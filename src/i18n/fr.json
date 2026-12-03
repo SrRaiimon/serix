@@ -2499,5 +2499,6 @@
 "Racha de 1 semana": "Série d'une semaine",
 "Tu racha de 1 semana está en juego": "Ta série d'une semaine est en jeu",
 "Idioma, tema y tamaño de letra se guardan al momento, aunque recargues enseguida; las pestañas de Progreso no se cortan con letra grande.": "La langue, le thème et la taille du texte sont enregistrés tout de suite, même si tu recharges aussitôt ; les onglets de Progrès ne sont plus coupés en grand texte.",
-"Los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.": "Les aliments de base que tu as notés s'affichent dans la langue actuelle ; « 1 semaine » au singulier ; la recherche d'exercices a un nom pour les lecteurs d'écran."
+  "En el diario y en «Repetir lo de ayer», los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.": "Dans le journal et dans « Répéter hier », les aliments de base que tu as notés s'affichent dans la langue actuelle ; « 1 semaine » au singulier ; la recherche d'exercices a un nom pour le lecteur d'écran.",
+  "Letra «Muy grande»: la tabla de series y la barra de descanso ya no se solapan; los botones del menú propuesto ya no tapan su título.": "Texte « Très grand » : le tableau des séries et la barre de repos ne se chevauchent plus ; les boutons du menu proposé ne cachent plus son titre."
 }

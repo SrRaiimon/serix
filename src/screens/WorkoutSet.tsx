@@ -180,7 +180,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
         {label}{!set.warmup && (set.kind === 'amrap' || set.kind === 'failure') && <sup>{set.kind === 'amrap' ? 'A' : 'F'}</sup>}
       </button>
       {/* Con lastre (dominadas, fondos), «+12,5×10»: es lo añadido a tu peso, como en el resto de la app. */}
-      {!fresh && <span className="set-prev">{previous ? `${setShortText(simple ? { ...previous, rpe: undefined } : previous, tracking, unit, bodyweight).replace(' × ', '×')}` : '—'}</span>}
+      {!fresh && <span className="set-prev" data-label={t('Última vez', 'Last time')}>{previous ? `${setShortText(simple ? { ...previous, rpe: undefined } : previous, tracking, unit, bodyweight).replace(' × ', '×')}` : '—'}</span>}
       {/* Con la serie: el lector de pantalla oía «Peso, Repeticiones, Marcar serie» en cada fila, iguales. */}
       {tracking === 'weight_reps' && (
         <>
