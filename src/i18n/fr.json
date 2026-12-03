@@ -2509,5 +2509,7 @@
 "En el temporizador, el entreno del día y el descanso a pantalla completa, los botones y el aro ya no se salen de la pantalla.": "Dans le minuteur, la séance du jour et le repos en plein écran, les boutons et l’anneau ne sortent plus de l’écran.",
 "Quitar el menú": "Retirer le menu",
 "Rehacer el menú": "Refaire le menu",
-"Ver y cambiar": "Voir et modifier"
+"Ver y cambiar": "Voir et modifier",
+  "Comidas ordenada: las comidas se ven antes; el agua, el ayuno y los suplementos están debajo.": "Écran Repas réorganisé : les repas apparaissent plus tôt ; l’eau, le jeûne et les compléments sont en dessous.",
+  "Las propuestas del menú ocupan menos («Ver y cambiar» enseña las cantidades) y Compra, Rehacer y Quitar están en «Opciones».": "Les propositions de menu prennent moins de place (« Voir et modifier » montre les quantités) et les courses, refaire et retirer sont dans « Options »."
 }

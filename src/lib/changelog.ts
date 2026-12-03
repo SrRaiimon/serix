@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.69',
+    items: [
+      ['Comidas ordenada: las comidas se ven antes; el agua, el ayuno y los suplementos están debajo.', 'Tidier Food screen: meals show sooner; water, fasting and supplements are below them.'],
+      ['Las propuestas del menú ocupan menos («Ver y cambiar» enseña las cantidades) y Compra, Rehacer y Quitar están en «Opciones».', 'Menu suggestions take less room ("View and edit" shows the amounts) and Shopping, Redo and Remove are under "Options".'],
+    ],
+  },
+  {
     version: '0.1.68',
     items: [
       ['En el temporizador, el entreno del día y el descanso a pantalla completa, los botones y el aro ya no se salen de la pantalla.', 'In the timer, the workout of the day and the full-screen rest, the buttons and the ring no longer go off the screen.'],
