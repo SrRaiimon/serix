@@ -59,7 +59,7 @@ export interface Prop {
   attach?: 'rope' | 'vbar'
   /** Mancuerna vista de punta: con la palma al frente, su eje apunta al que mira (de perfil). */
   end?: boolean
-  /** Cable sin torre: cuerdas, trineos y arneses que no salen de una máquina. */
+  /** Cable sin torre: cuerdas, trineos y arneses que no salen de una máquina. Banda: sin poste (cuelga de algo ya dibujado). */
   bare?: boolean
   /** Bicicleta de aire: ventilador grande y brazos que empujan. */
   fan?: boolean
@@ -95,6 +95,8 @@ export interface Figure {
   /** Altura extra a mitad del movimiento (trayectoria en arco de los saltos). */
   arc?: number
   period?: number
+  /** La primera postura es arriba y la ida es la bajada: se anima lenta, con pausa abajo y subida rápida. */
+  lowers?: boolean
   shadow?: number
   /**
    * Ángulos que recorren el camino largo (más de 180°) entre las dos posturas, como los brazos que
@@ -112,35 +114,37 @@ export interface Figure {
 const FLOOR = 222
 
 // ---------------------------------------------------------------- piernas
-const STAND = { torso: 3, thigh: 180, shin: 180, foot: 90 }
+const STAND_TORSO = 3
+const STAND = { torso: STAND_TORSO, thigh: 180, shin: 180, foot: 90 }
 const SQUAT = { torso: 40, head: 20, thigh: 95, shin: 205, foot: 90 }
 
-const backBar: Prop = { type: 'plate', at: 'shoulder', rel: 'torso', angle: -90, offset: 10, size: 25 }
-const armsOnBar = { upper: -150, fore: -20 }
-const armsOnBarLow = { upper: -115, fore: -25 }
+const backBar: Prop = { type: 'plate', at: 'shoulder', rel: 'torso', angle: -90, offset: 10, size: 18 }
+// Manos agarrando la barra, apoyada detrás del cuello: los brazos giran con el tronco para no soltarla.
+const onBar = (torso: number) => ({ upper: torso - 151, fore: torso + 10 })
+const armsOnBar = onBar(STAND_TORSO)
 
 const squatBarbell: Figure = {
-  view: 'side', work: ['legs', 'glutes'], props: [backBar],
-  frames: [{ ...STAND, ...armsOnBar }, { ...SQUAT, ...armsOnBarLow }],
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [backBar],
+  frames: [{ ...STAND, ...armsOnBar }, { ...SQUAT, ...onBar(SQUAT.torso) }],
 }
 const squatFront: Figure = {
-  view: 'side', work: ['legs', 'glutes'], props: [{ type: 'plate', at: 'shoulder', rel: 'torso', angle: 90, offset: 12, front: true, size: 21 }],
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [{ type: 'plate', at: 'shoulder', rel: 'torso', angle: 90, offset: 12, front: true, size: 21 }],
   frames: [{ ...STAND, upper: 95, fore: -40 }, { ...SQUAT, torso: 25, upper: 110, fore: -25 }],
 }
 const squatDumbbells: Figure = {
-  view: 'side', work: ['legs', 'glutes'], props: [{ type: 'dumbbell', at: 'wrist', front: true }],
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [{ type: 'dumbbell', at: 'wrist', front: true }],
   frames: [{ ...STAND, upper: 178, fore: 178 }, { ...SQUAT, upper: 185, fore: 180 }],
 }
 const squatGoblet: Figure = {
-  view: 'side', work: ['legs', 'glutes'], props: [{ type: 'kettlebell', at: 'wrist', front: true }],
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [{ type: 'kettlebell', at: 'wrist', front: true }],
   frames: [{ ...STAND, upper: 165, fore: 20 }, { ...SQUAT, torso: 30, upper: 150, fore: 20 }],
 }
 const squatBodyweight: Figure = {
-  view: 'side', work: ['legs', 'glutes'], props: [],
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [],
   frames: [{ ...STAND, upper: 175, fore: 175 }, { ...SQUAT, upper: 90, fore: 90 }],
 }
 const squatBand: Figure = {
-  ...squatBodyweight, props: [{ type: 'band', at: 'wrist', to: 'ankle' }],
+  lowers: true, ...squatBodyweight, props: [{ type: 'band', at: 'wrist', to: 'ankle' }],
   frames: [{ ...STAND, upper: 165, fore: 15 }, { ...SQUAT, upper: 150, fore: 10 }],
 }
 const jumpSquat: Figure = {
@@ -159,7 +163,7 @@ const rdl: Figure = { ...deadlift, work: ['legs', 'glutes'], frames: [{ ...STAND
 const rdlDumbbell: Figure = { ...rdl, props: [{ type: 'dumbbell', at: 'wrist', front: true }] }
 const goodMorningBand: Figure = {
   view: 'side', work: ['legs', 'glutes'], props: [{ type: 'band', at: 'shoulder', to: 'ankle' }],
-  frames: [{ ...STAND, ...armsOnBar }, { ...RDL_LOW, torso: 78, ...armsOnBar }],
+  frames: [{ ...STAND, ...armsOnBar }, { ...RDL_LOW, torso: 78, ...onBar(78) }],
 }
 const swing: Figure = {
   view: 'side', work: ['glutes', 'legs'], props: [{ type: 'kettlebell', at: 'wrist', front: true }], period: 1800,
@@ -200,14 +204,14 @@ const legPress: Figure = {
 const LUNGE_TOP = { torso: 2, thigh: 165, shin: 180, thigh2: -162, shin2: -160, foot: 90, foot2: 150 }
 const LUNGE_LOW = { torso: 4, thigh: 98, shin: 182, thigh2: 182, shin2: -98, foot: 90, foot2: 170 }
 const lungeDumbbells: Figure = { pinBack: true,
-  view: 'side', work: ['legs', 'glutes'], props: [{ type: 'dumbbell', at: 'wrist', front: true }], x: 160,
+  lowers: true, view: 'side', work: ['legs', 'glutes'], props: [{ type: 'dumbbell', at: 'wrist', front: true }], x: 160,
   frames: [{ ...LUNGE_TOP, upper: 180, fore: 180 }, { ...LUNGE_LOW, upper: 180, fore: 180 }],
 }
 const lungeBarbell: Figure = { pinBack: true, ...lungeDumbbells, props: [backBar], frames: [{ ...LUNGE_TOP, ...armsOnBar }, { ...LUNGE_LOW, ...armsOnBar }] }
 const lungeBodyweight: Figure = { pinBack: true, ...lungeDumbbells, props: [], frames: [{ ...LUNGE_TOP, upper: 200, fore: 60 }, { ...LUNGE_LOW, upper: 200, fore: 60 }] }
 const lungePass: Figure = { pinBack: true, ...lungeDumbbells, props: [{ type: 'kettlebell', at: 'wrist', front: true }], frames: [{ ...LUNGE_TOP, upper: 180, fore: 180 }, { ...LUNGE_LOW, torso: 20, upper: 165, fore: 165 }] }
 const bulgarian: Figure = { pinBack: true,
-  view: 'side', work: ['legs', 'glutes'], anchor: { joint: 'ankle', at: [170, 217] },
+  lowers: true, view: 'side', work: ['legs', 'glutes'], anchor: { joint: 'ankle', at: [170, 217] },
   props: [{ type: 'bench', span: [30, 94], y: 190 }, { type: 'dumbbell', at: 'wrist', front: true }],
   frames: [
     { torso: 4, thigh: 158, shin: 185, thigh2: -152.6, shin2: -111.5, foot: 90, foot2: -100, upper: 180, fore: 180 },
@@ -984,7 +988,7 @@ const quadStretch: Figure = {
   ],
 }
 const quadStretchElevated: Figure = {
-  ...bulgarian, work: ['legs'], props: [{ type: 'bench', span: [30, 94], y: 190 }], period: HOLD,
+  ...bulgarian, lowers: false, work: ['legs'], props: [{ type: 'bench', span: [30, 94], y: 190 }], period: HOLD,
   frames: [
     { ...bulgarian.frames[0], upper: 180, fore: 170 },
     { ...bulgarian.frames[0], torso: -4, thigh: 164, thigh2: -146, upper: 180, fore: 170 },
@@ -1014,7 +1018,7 @@ const kneelingLungeReach: Figure = {
   ],
 }
 const standingHipFlexor: Figure = {
-  ...lungeBodyweight, work: ['legs'], period: HOLD,
+  ...lungeBodyweight, lowers: false, work: ['legs'], period: HOLD,
   frames: [{ ...LUNGE_TOP, upper: 175, fore: 150 }, { ...LUNGE_TOP, torso: -6, thigh: 150, shin: 185, upper: 175, fore: 150 }],
 }
 const runnersStretch: Figure = {
@@ -2021,7 +2025,7 @@ const kneelingSquat: Figure = {
   view: 'side', work: ['glutes'], anchor: { joint: 'knee', at: [110, 214] }, props: [backBar],
   frames: [
     { torso: 2, head: 0, thigh: 180, shin: -90, foot: -100, ...armsOnBar },
-    { torso: 40, head: 45, thigh: 112, shin: -90, foot: -100, ...armsOnBar },
+    { torso: 40, head: 45, thigh: 112, shin: -90, foot: -100, ...onBar(40) },
   ],
 }
 const kneelingJump: Figure = {
@@ -2079,7 +2083,7 @@ const pullThroughBand: Figure = { ...pullThrough, props: [{ type: 'band', at: 'w
 const goodMorningPins: Figure = { ...goodMorningBar, props: [{ type: 'bar', span: [160, 215], y: 97 }, backBar], frames: [goodMorningBar.frames[1], goodMorningBar.frames[0]] }
 const goodMorningSeated: Figure = {
   view: 'side', work: ['back', 'glutes'], anchor: { joint: 'hip', at: [100, 172] }, props: [{ type: 'seat', span: [70, 130], y: 184 }, backBar],
-  frames: [{ torso: 0, thigh: 90, shin: 180, foot: 90, ...armsOnBar }, { torso: 75, head: 80, thigh: 90, shin: 180, foot: 90, ...armsOnBar }],
+  frames: [{ torso: 0, thigh: 90, shin: 180, foot: 90, ...armsOnBar }, { torso: 75, head: 80, thigh: 90, shin: 180, foot: 90, ...onBar(75) }],
 }
 const reverseHyper: Figure = {
   view: 'side', work: ['glutes', 'back'], anchor: { joint: 'hip', at: [120, 110] }, props: [{ type: 'bench', span: [110, 220], y: 120 }],
@@ -5026,3 +5030,117 @@ for (const [id, figure] of Object.entries(FIGURES)) users.set(figure, [...(users
 for (const [figure, ids] of users) if (ids.every((id) => GAIT.test(id))) figure.gait = true
 
 export { FLOOR }
+
+// Las sentadillas rápidas van igual de deprisa en los dos sentidos.
+for (const id of ['Speed_Squats', 'Speed_Box_Squat']) solo(id, (f) => ({ ...f, lowers: false }))
+
+// Con la barra a la espalda, los brazos giran con el tronco en cada postura (también las intermedias):
+// con un ángulo fijo, las manos soltaban la barra al inclinarse.
+for (const f of new Set(Object.values(FIGURES))) {
+  // También la barra guiada, cuando los brazos son los de barra a la espalda (la sentadilla frontal los lleva delante).
+  if (!f.props.includes(backBar) && !(f.props.some((p) => p.type === 'smith' && p.at === 'shoulder') && f.frames[0].upper === armsOnBar.upper)) continue
+  const held = (p: Pose): Pose => ({ ...p, ...onBar(p.torso) })
+  f.frames = [held(f.frames[0]), held(f.frames[1])]
+  if (f.via) f.via = f.via.map(held)
+}
+
+// Face pull: los codos van altos todo el recorrido. De perfil, al abrirse hacia fuera el brazo se ve más corto
+// (antes la postura intermedia bajaba las manos a la cintura).
+solo('Face_Pull', (f) => ({ ...f, via: [
+  { ...f.frames[0], upper: 90, fore: 90, armLen: 0.6 },
+  { ...f.frames[1], upper: -88, fore: 75, armLen: 0.5 },
+] }))
+
+// Mancuerna cruzada sobre la cadera: de perfil se ve de punta (tumbada a lo largo no se distinguía del cuerpo).
+for (const id of ['Dumbbell_Hip_Thrust', 'Dumbbell_Glute_Bridge']) {
+  solo(id, (f) => ({ ...f, props: f.props.map((p) => (p.type === 'dumbbell' ? { ...p, end: true } : p)) }))
+}
+// Sentadilla sissy: el cuerpo se echa atrás en línea con los muslos mientras las rodillas avanzan.
+solo('Weighted_Sissy_Squat', (f) => ({ ...f, frames: [f.frames[0], { ...f.frames[1], torso: -36, head: -26, thigh: 132, shin: 244, foot: 132 }] }))
+
+// Sprawl: en la plancha los pies llegan al suelo (con las piernas en horizontal quedaban en el aire).
+solo('Sprawl', (f) => ({ ...f, via: f.via!.map((p, i) => (i === 1 ? { ...p, torso: 70, head: 72, thigh: -113, shin: -113 } : p)) }))
+// Estiramientos de cuádriceps tumbado: el talón va hacia el glúteo y la mano llega a sujetar el pie
+// (antes la pierna se quedaba vertical y nadie la sujetaba).
+solo('Lying_Prone_Quadriceps', (f) => ({ ...f, frames: [
+  { ...f.frames[0], torso: 80, head: 80, shin: 45, foot: 100, upper: -66, fore: -66 },
+  { ...f.frames[1], torso: 80, head: 80, shin: 72, foot: 112, upper: -82, fore: -82 },
+] }))
+solo('On_Your_Side_Quad_Stretch', (f) => ({ ...f, frames: [
+  { ...f.frames[0], shin2: 45, foot2: 100, upper2: -66, fore2: -66 },
+  { ...f.frames[1], thigh2: -88, shin2: 70, foot2: 112, upper2: -80, fore2: -80 },
+] }))
+// Estiramiento de pecho con fitball: el brazo descansa encima del balón (antes quedaba estirado en el aire,
+// muy por encima).
+solo('Chest_Stretch_on_Stability_Ball', (f) => ({ ...f, props: [{ type: 'ball', point: [201, 188], size: 28 }], frames: [
+  { ...f.frames[0], upper: 120, fore: 120 },
+  { ...f.frames[1], upper: 101, fore: 101 },
+] }))
+// Aperturas con el peso corporal: las manos se separan hacia los lados con los codos casi estirados; de
+// perfil el brazo se ve cada vez más corto (antes era una flexión, con los codos doblando hacia atrás).
+solo('Bodyweight_Flyes', (f) => ({ ...f, frames: [
+  { ...f.frames[0], armLen: 1 },
+  { ...f.frames[1], upper: 180, fore: 180, armLen: 0.4 },
+] }))
+// Pirámide con fitball: de rodillas con los antebrazos en el balón y luego piernas estiradas y cadera arriba,
+// con el balón rodando bajo los codos (antes el balón quedaba bajo el tronco y la cadera no subía).
+solo('Pyramid', (f) => ({ ...f, anchor: { joint: 'ankle', at: [71, 214] }, props: [{ type: 'ball', at: 'elbow', angle: 160, offset: 28, size: 24 }], frames: [
+  { ...f.frames[0], upper: 145, fore: 90 },
+  { ...f.frames[1], torso: 120, head: 125, thigh: -160, shin: -160, upper: 130, fore: 90 },
+] }))
+// Rodillo para el dorsal: va bajo la axila con el brazo estirado por encima de la cabeza (antes estaba bajo
+// la cadera y el cuerpo se apoyaba en el antebrazo).
+solo('Latissimus_Dorsi-SMR', (f) => ({ ...f, work: ['back'], anchor: { joint: 'hip', at: [150, 210] }, props: [{ type: 'ball', point: [96, 212], size: 10 }], frames: [
+  { ...f.frames[0], upper: -94, fore: -96 },
+  { ...f.frames[1], upper: -94, fore: -96, shift: 16 },
+] }))
+// Dominada asistida: la banda cuelga de la barra junto a las manos, no del poste.
+solo('Band_Assisted_Pull-Up', (f) => ({ ...f, props: f.props.map((p) => (p.type === 'band' ? { ...p, point: [140, -64], bare: true, front: true } : p)) }))
+// Remo a una mano en multipower: la mano libre se apoya en un banco (antes quedaba en el aire).
+solo('Smith_One_Arm_Row', (f) => ({ ...f, props: [{ type: 'bench', span: [198, 244], y: 147 }, ...f.props] }))
+// Elevación posterior con la frente apoyada: se hace de pie e inclinado, como los pájaros, con el banco bajo
+// la cabeza (antes se dibujaba tumbado visto desde arriba).
+solo('Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench', () => ({ ...FIGURES.Reverse_Flyes, props: [{ type: 'box', span: [106, 154], y: 80 }, ...FIGURES.Reverse_Flyes.props] }))
+// Isométricos de cuello: la mano llega a la frente y al lado de la cabeza (antes empujaba el aire).
+solo('Isometric_Neck_Exercise_-_Front_And_Back', (f) => ({ ...f, frames: [
+  { ...f.frames[0], upper: 91, fore: -40 },
+  { ...f.frames[1], upper: 90, fore: -35 },
+] }))
+solo('Isometric_Neck_Exercise_-_Sides', (f) => ({ ...f, frames: [
+  { ...f.frames[0], upper: 48, fore: -86 },
+  { ...f.frames[1], upper: 48, fore: -82 },
+] }))
+// Rodillo para el braquial: tumbado de lado, con el brazo justo por encima del codo sobre el rodillo (antes
+// estaba a cuatro patas).
+solo('Brachialis-SMR', () => ({ ...FIGURES['Latissimus_Dorsi-SMR'], work: ['arms'], props: [{ type: 'ball', point: [62, 212], size: 10 }] }))
+// El banco GHD no tiene pesas: sin la torre de discos que se dibujaba detrás.
+solo('GHD_Sit_Up', (f) => ({ ...f, machine: false }))
+// SkiErg: columna con el volante arriba, sin torre de discos, y el tirón acaba flexionando cadera y rodillas.
+solo('Ski_Erg', (f) => ({
+  ...f, machine: false,
+  props: [{ type: 'box', span: [222, 232], y: 34 }, { type: 'ball', point: [227, 40], size: 17 }, { type: 'cable', at: 'wrist', point: [218, 36], bare: true, front: true }],
+  frames: [
+    { torso: 6, head: 8, thigh: 176, shin: 182, foot: 90, upper: 32, fore: 38 },
+    { torso: 46, head: 52, thigh: 124, shin: 204, foot: 90, upper: -166, fore: -170 },
+  ],
+}))
+// Plancha con saltos: se ve desde arriba, que es donde se aprecia que las piernas abren y cierran (de perfil
+// parecía que solo subía la cadera).
+solo('Plank_Jacks', aboveLoad([], { thigh: 178, shin: 180, upper: 96, fore: 12 }, { thigh: 150, shin: 152, upper: 96, fore: 12 }, false))
+// Press de banca con bandas: la banda pasa por debajo del banco y se ve delante (antes se escondía tras el brazo).
+solo('Bench_Press_-_With_Bands', (f) => ({ ...f, props: [flatBench, { type: 'band', at: 'wrist', point: [66, 178], bare: true, front: true }] }))
+// Cruce con bandas: las manos se juntan abajo, con los brazos casi estirados (juntas ante el pecho no se entendía).
+solo('Cross_Over_-_With_Bands', (f) => ({ ...f, frames: [f.frames[0], { ...f.frames[1], upper: 162, fore: -150 }] }))
+// Curl de muñeca por detrás: el disco queda detrás para que se vean las manos.
+solo('Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl', (f) => ({ ...f, props: [{ type: 'plate', at: 'wrist', size: 18 }] }))
+// Banco GHD con su forma: rodillo bajo la cadera, tobillos sujetos y base en el suelo.
+solo('GHD_Sit_Up', (f) => ({ ...f, props: [
+  { type: 'box', span: [84, 238], y: 214 }, { type: 'bench', span: [118, 142], y: 148 }, { type: 'box', span: [224, 235], y: 146 },
+  { type: 'pad', at: 'ankle', angle: 0, offset: 9, size: 9, front: true },
+] }))
+// Frente apoyada: de perfil, inclinado con la cabeza sobre el banco; las mancuernas se abren hacia quien mira,
+// así que el brazo se acorta (de frente, el apoyo parecía una columna detrás del cuerpo).
+solo('Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench', () => ({
+  view: 'side', work: ['shoulders', 'back'], props: [{ type: 'bench', span: [182, 244], y: 96 }, { type: 'dumbbell', at: 'wrist', front: true }],
+  frames: [{ ...REAR_FLY_SIDE, upper: 180, fore: 176, armLen: 1 }, { ...REAR_FLY_SIDE, upper: 180, fore: 176, armLen: 0.2 }],
+}))

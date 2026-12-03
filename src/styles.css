@@ -3699,4 +3699,9 @@ a.list-row { color: var(--text); text-decoration: none; }
 .move-figure.on-stage .move-figure-speed:not(.active) { background: rgba(255, 255, 255, 0.12); color: #f5efea; }
 .move-figure.on-stage .move-figure-speed.active { background: #f5efea; color: #171311; }
 .move-figure.on-stage button:focus-visible { outline-color: #ffb089; }
-
+/* En el escenario oscuro el disco se perdía: más claro, con canto y el centro marcado donde agarran las manos. */
+.move-figure.on-stage .fig-plate { fill: #7f756e; stroke: #d3cbc5; stroke-width: 2; }
+.move-figure.on-stage .fig-hub { fill: #f5efea; }
+/* Errores comunes en la ficha, y el aviso de que desde el entreno se puede ver la técnica. */
+.ex-mistakes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; }
+.technique-link { color: var(--accent-text); font-weight: 600; }

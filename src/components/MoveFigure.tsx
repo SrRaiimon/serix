@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useCatalog } from './ui'
 import { muscleLabel } from '../lib/labels'
 import { FIGURES, FLOOR, type Figure, type Part, type Pose, type Prop } from '../lib/figures'
-import { barFrontEnds, cableTower, crankCenter, fitViewBox, machineTower, place, poseAt, propAnchor, rigidPivot, shadowX, step, thumbViewBox, trapBarCenter, type Joints, type Pt } from '../lib/figureEngine'
+import { barFrontEnds, cableTower, crankCenter, fitViewBox, machineTower, place, poseAt, progressAt, propAnchor, rigidPivot, shadowX, step, thumbViewBox, trapBarCenter, type Joints, type Pt } from '../lib/figureEngine'
 import { armPath, headPaths, legPath, neckPath, seenFromBehind, spots, torsoEnds, torsoPath, type Segment } from '../lib/figureShapes'
 import { t as tr } from '../lib/i18n'
 
@@ -35,9 +35,9 @@ function PropShape({ prop, j, pose, ids, figure }: { prop: Prop; j: Joints; pose
     case 'plate':
       return (
         <g>
-          <circle cx={x} cy={y} r={prop.size ?? 27} fill={metal} />
+          <circle cx={x} cy={y} r={prop.size ?? 27} fill={metal} className="fig-plate" />
           <circle cx={x} cy={y} r={(prop.size ?? 27) * 0.55} className="fig-gear-ring" />
-          <circle cx={x} cy={y} r={4.5} fill={dark} />
+          <circle cx={x} cy={y} r={4.5} fill={dark} className="fig-hub" />
         </g>
       )
     case 'dumbbell': {
@@ -222,7 +222,7 @@ function PropShape({ prop, j, pose, ids, figure }: { prop: Prop; j: Joints; pose
       return (
         <g>
           {/* El anclaje de la banda: un poste si está en alto, para que no acabe en el aire. */}
-          {!prop.to && ay < FLOOR - 14 && <line x1={ax} y1={ay} x2={ax} y2={FLOOR} stroke="var(--fig-dark-2)" strokeWidth={4} />}
+          {!prop.to && !prop.bare && ay < FLOOR - 14 && <line x1={ax} y1={ay} x2={ax} y2={FLOOR} stroke="var(--fig-dark-2)" strokeWidth={4} />}
           {!prop.to && <circle cx={ax} cy={ay} r={4.5} fill={dark} />}
           <line x1={ax} y1={ay} x2={x} y2={y} className="fig-band" />
         </g>
@@ -613,8 +613,6 @@ export function FigureThumb({ exercise, size }: { exercise: Muscles & { id: stri
   )
 }
 
-const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
-
 export function hasFigure(exerciseId: string) {
   return exerciseId in FIGURES
 }
@@ -639,15 +637,13 @@ export function MoveFigure({ exercise }: { exercise: Muscles & { id: string; nam
     let frame = 0
     let last = performance.now()
     let phase = 0
-    const period = figure.period ?? 2600
+    const period = figure.period ?? (figure.lowers ? 3400 : 2600)
     const tick = (now: number) => {
       const { paused, slow } = control.current
       if (!paused) phase = (phase + (now - last) / (period * (slow ? 2.5 : 1))) % 1
       last = now
       if (figure.loop) { setT(phase); frame = requestAnimationFrame(tick); return }
-      // Ida y vuelta con una breve pausa en cada extremo.
-      const raw = phase < 0.5 ? phase * 2 : 2 - phase * 2
-      setT(ease(Math.min(1, Math.max(0, (raw - 0.08) / 0.84))))
+      setT(progressAt(phase, figure.lowers))
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)

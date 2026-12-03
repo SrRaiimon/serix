@@ -5,7 +5,8 @@ import { MuscleMap, MusclePicker } from '../components/MuscleMap'
 import { ExerciseNoteField } from '../components/ExerciseNote'
 import { CustomExerciseSheet } from '../components/CustomExerciseSheet'
 import { RepRecordsCard } from '../components/RepRecords'
-import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Sheet, StatBand, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
+import { COMMON_MISTAKES } from '../lib/commonMistakes'
+import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Segmented, Sheet, StatBand, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
 import { emptyFilter, loadSteps, type Catalog, type Exercise, type ExerciseFilter, type ExerciseTag } from '../lib/catalog'
 import { clock, fromKg, int, num, relative, type Unit } from '../lib/format'
 import { bodyPartLabel, bodyPartOrder, categoryKeys, categoryLabel, equipmentLabel, levelLabel, muscleLabel } from '../lib/labels'
@@ -39,6 +40,11 @@ function FilterBar({ filter, setFilter }: { filter: ExerciseFilter; setFilter: (
   const { settings } = useData()
   const myGear = equipmentInfo(settings.equipment)
   const [open, setOpen] = useState(false)
+  // El filtro guarda una copia de la lista de material: si «Mi material» cambia (aquí, en otra pantalla o en
+  // Perfil), se pone al día para que la lista coincida con lo que dice el chip.
+  useEffect(() => {
+    if (filter.allowedEquipment && filter.allowedEquipment.join() !== myGear.allowed.join()) setFilter({ ...filter, allowedEquipment: myGear.allowed })
+  })
   const active = [filter.muscle, filter.equipment, filter.category, filter.allowedEquipment].filter(Boolean).length + (filter.favoritesOnly ? 1 : 0)
   return (
     <>
@@ -96,12 +102,11 @@ function FilterBar({ filter, setFilter }: { filter: ExerciseFilter; setFilter: (
                 onChange={(e) => setFilter({ ...filter, allowedEquipment: e.target.checked ? myGear.allowed : undefined })} />
             </label>
             <label className="list-row">
-              <span className="grow">{t('Mi material', 'My equipment')}</span>
-              <select className="select" value={settings.equipment} onChange={(e) => {
-                const equipment = e.target.value as EquipmentProfile
-                updateSettings({ equipment })
-                if (filter.allowedEquipment) setFilter({ ...filter, allowedEquipment: equipmentInfo(equipment).allowed })
-              }}>
+              <span className="grow">
+                {t('Mi material', 'My equipment')}
+                <small className="muted" style={{ display: 'block' }}>{t('Cambia tu perfil y las sugerencias', 'Changes your profile and suggestions')}</small>
+              </span>
+              <select className="select" value={settings.equipment} onChange={(e) => updateSettings({ equipment: e.target.value as EquipmentProfile })}>
                 {equipmentProfiles.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             </label>
@@ -194,13 +199,20 @@ export function ExercisesScreen() {
     setFilterState(f)
   }
   const usage = useUsage()
-  const results = useMemo(() => rank(catalog, catalog.filter(filter, settings.favorites), filter.query, usage), [catalog, filter, settings.favorites, usage])
+  // Sin buscar, los básicos de gimnasio antes que el resto por orden alfabético (lo tuyo ya va aparte, arriba).
+  const results = useMemo(() => {
+    const list = rank(catalog, catalog.filter(filter, settings.favorites), filter.query, usage)
+    return filter.query.trim() ? list : orderPickerExercises(list, new Map())
+  }, [catalog, filter, settings.favorites, usage])
   const { shown, sentinel } = useProgressive(results, JSON.stringify(filter))
   const [creating, setCreating] = useState(false)
   // Sin buscar ni filtrar: arriba, los que ya haces (el más reciente primero).
   const mine = useMemo(() => filtering(filter) ? [] : [...usage.entries()].sort((a, b) => b[1].last - a[1].last).slice(0, 8)
     .map(([id, u]) => ({ exercise: catalog.get(id), usage: u }))
     .filter((x): x is { exercise: Exercise; usage: ExerciseUsage } => Boolean(x.exercise) && (!filter.allowedEquipment || filter.allowedEquipment.includes(x.exercise!.equipment))), [filter, usage, catalog])
+
+  // Lo que ya está en «Tus ejercicios» no se repite justo debajo, al principio de la lista.
+  const above = new Set(mine.map((x) => x.exercise.id))
 
   return (
     <>
@@ -230,7 +242,7 @@ export function ExercisesScreen() {
           action={<button className="btn primary" onClick={() => setCreating(true)}><Plus size={18} /> {t('Crear ejercicio', 'Create exercise')}</button>} />
       ) : (
         <div className="list">
-          {shown.map((e) => (
+          {shown.filter((e) => !above.has(e.id)).map((e) => (
             <button key={e.id} className="list-row" onClick={() => navigate('exercises', e.id)}>
               <ExerciseRowContent exercise={e} favorite={settings.favorites.includes(e.id)} usage={usage.get(e.id)} unit={settings.unit} />
             </button>
@@ -330,6 +342,10 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
   const steps = instructions.filter((_, i) => i !== tipIndex)
   const tip = tipIndex >= 0 ? instructions[tipIndex].replace(/^(consejo|tip)\s*:\s*/i, '') : undefined
   const meta = [muscleLabel(exercise.muscle), equipmentLabel(exercise.equipment), !exercise.custom && levelLabel(exercise.level)].filter(Boolean).join(' · ')
+  // Técnica e historial por separado: juntas, «Cómo se hace» quedaba debajo de la gráfica y las marcas.
+  // Cada ejercicio se abre por la técnica (también al saltar a una alternativa).
+  const [chosen, setChosen] = useState<{ id: string; tab: 'how' | 'history' }>()
+  const tab = points.length > 0 && chosen?.id === exercise.id ? chosen.tab : 'how'
   return (
     <>
       <header className="ex-head">
@@ -337,10 +353,14 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
         <span className="muted">{exercise.custom ? `${t('Ejercicio propio', 'Custom exercise')} · ` : ''}{meta}</span>
         {actions}
       </header>
-      <Suspense fallback={<div className="move-figure on-stage"><div className="move-figure-placeholder" /></div>}>
+      {points.length > 0 && (
+        <Segmented value={tab} onChange={(v) => setChosen({ id: exercise.id, tab: v })}
+          options={[{ value: 'how', label: t('Técnica', 'Technique') }, { value: 'history', label: t('Historial', 'History') }]} />
+      )}
+      {tab === 'how' && <Suspense fallback={<div className="move-figure on-stage"><div className="move-figure-placeholder" /></div>}>
         <MoveFigure exercise={exercise} />
-      </Suspense>
-      {points.length > 0 && tracking === 'weight_reps' && (
+      </Suspense>}
+      {tab === 'history' && tracking === 'weight_reps' && (
         <Card title={t('Tu historial', 'Your history')}>
           <StatBand items={[
             { value: usage ? setShortText(usage.top, 'weight_reps', unit, addsLoad(usage.exercise)).replace(' × ', '×').replace(/ @[\d,.]+$/, '') : '—', label: usage ? t(`Última vez · ${relative(usage.last).toLowerCase()}`, `Last time · ${relative(usage.last).toLowerCase()}`) : t('Última vez', 'Last time') },
@@ -358,7 +378,7 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
           </button>
         </Card>
       )}
-      {points.length > 0 && tracking !== 'weight_reps' && (
+      {tab === 'history' && tracking !== 'weight_reps' && (
         <Card title={t('Tu historial', 'Your history')}>
           <StatBand items={[
             { value: clock(Math.max(...points.map((p) => p.maxDuration))), label: t('Mejor tiempo', 'Best time') },
@@ -373,8 +393,8 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
           )}
         </Card>
       )}
-      {/* Junto al historial: son tus marcas (antes quedaban al final, tras la nota). */}
-      {points.length > 0 && tracking === 'weight_reps' && <RepRecordsCard exerciseId={exercise.id} sessions={sessions} unit={unit} />}
+      {tab === 'history' && tracking === 'weight_reps' && <RepRecordsCard exerciseId={exercise.id} sessions={sessions} unit={unit} />}
+      {tab === 'how' && <>
       {steps.length > 0 && (
         <Card title={t('Cómo se hace', 'How to do it')}>
           <ol className="ex-steps">
@@ -384,6 +404,13 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
           {needsSpotter(exercise) && !/topes|ayud|segurid|spot|safety/i.test(tip ?? '') && (
             <p className="ex-tip"><strong>{t('Seguridad:', 'Safety:')}</strong> {t('con peso alto, usa los topes de seguridad del rack o pide a alguien que te ayude. Si entrenas solo, no pongas los cierres para poder soltar los discos.', 'with heavy weight, use the rack safety bars or ask someone to spot you. If you train alone, leave the collars off so you can tip the plates off.')}</p>
           )}
+        </Card>
+      )}
+      {COMMON_MISTAKES[exercise.id] && (
+        <Card title={t('Errores comunes', 'Common mistakes')}>
+          <ul className="ex-mistakes">
+            {COMMON_MISTAKES[exercise.id]().map((x) => <li key={x}>{x}</li>)}
+          </ul>
         </Card>
       )}
       <Card title={t('Músculos', 'Muscles')}>
@@ -397,6 +424,7 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
       <Card title={t('Tu nota', 'Your note')}>
         <ExerciseNoteField exerciseId={exercise.id} />
       </Card>
+      </>}
     </>
   )
 }

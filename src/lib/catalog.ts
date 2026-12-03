@@ -116,8 +116,9 @@ export class Catalog {
     })
     if (!terms.length) return base
     let list = base.filter((e) => exerciseSearch.matchesTerms(this.keys.get(e.id) ?? '', terms))
-    // Solo si no sale nada: así una búsqueda bien escrita no se llena de parecidos.
-    if (!list.length) list = base.filter((e) => exerciseSearch.matchesTypos(this.keys.get(e.id) ?? '', terms))
+    // Solo si no sale nada ni quitando los filtros: así una búsqueda bien escrita no se llena de parecidos
+    // por el mero hecho de que los filtros la dejen vacía.
+    if (!list.length && !this.exercises.some((e) => exerciseSearch.matchesTerms(this.keys.get(e.id) ?? '', terms))) list = base.filter((e) => exerciseSearch.matchesTypos(this.keys.get(e.id) ?? '', terms))
     const rank = this.relevance(f.query)
     const score = new Map(list.map((e) => [e.id, rank(e)]))
     return list.sort((a, b) => score.get(a.id)! - score.get(b.id)! || a.name.length - b.name.length)

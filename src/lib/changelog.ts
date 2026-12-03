@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.71',
+    items: [
+      ['Más de cien animaciones corregidas para que se parezcan al ejercicio real: postura, apoyos y material.', 'Over a hundred animations fixed to match the real exercise: posture, supports and equipment.'],
+      ['La ficha de cada ejercicio separa «Técnica» e «Historial», y los básicos incluyen «Errores comunes».', 'Each exercise page splits "Technique" and "History", and the basic lifts include "Common mistakes".'],
+      ['«Ver técnica» también durante el entreno y en el modo foco.', '"View technique" during your workout and in focus mode too.'],
+      ['En Ejercicios salen primero los básicos, los filtros respetan siempre tu material y el buscador acierta mejor.', 'Exercises shows the basics first, filters always follow your equipment and search is more accurate.'],
+      ['Si la app se cierra mientras creas una rutina, recibe su nombre automático al volver a Rutinas.', 'If the app closes while you are creating a routine, it gets its automatic name when you return to Routines.'],
+    ],
+  },
+  {
     version: '0.1.70',
     items: [
       ['Colores nuevos en claro y oscuro: el naranja de siempre con fondos y carteles en tonos cálidos, también en el descanso y en las imágenes para compartir.', 'New colors in light and dark: the same orange with warmer backgrounds and posters, on the rest screen and share images too.'],

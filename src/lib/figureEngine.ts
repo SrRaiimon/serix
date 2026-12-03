@@ -96,6 +96,19 @@ function turned(j: Joints, [cx, cy]: Pt, degrees: number): Joints {
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+const ease = (t: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2
+
+/**
+ * Cuánto lleva recorrido el movimiento (0 la primera postura, 1 la segunda) en cada instante del ciclo (0-1).
+ * Normalmente es ida y vuelta iguales, con una breve pausa en cada extremo. Si la ida es la bajada con el peso
+ * (`lowers`), se baja despacio, se aguanta abajo y se sube más rápido, como se hace de verdad.
+ */
+export function progressAt(phase: number, lowers = false): number {
+  if (lowers) return phase < 0.62 ? ease((phase - 0.04) / 0.44) : 1 - ease((phase - 0.62) / 0.3)
+  const raw = phase < 0.5 ? phase * 2 : 2 - phase * 2
+  return ease((raw - 0.08) / 0.84)
+}
+
 /** Valor que se da por hecho si una postura no indica el campo (para poder interpolar). */
 const POSE_DEFAULTS: Partial<Record<keyof Pose, number>> = { lift: 0, shift: 0, shrug: 0, thighLen: 1, torsoLen: 1, shinLen: 1, foot: 90, spin: 0, bend: 0, foreLen: 1, armLen: 1 }
 
@@ -280,7 +293,7 @@ export function fitViewBox(figure: Figure): string {
           if (!prop.bare) { const tower = cableTower(prop, j); add(tower.x - 15, tower.top); add(tower.x + 15, FLOOR) }
           break
         }
-        case 'band': { const [ax, ay] = prop.to ? j[prop.to] : prop.point!; add(ax, ay, prop.to ? 0 : 5); add(x, y); if (!prop.to && ay < FLOOR - 14) add(ax, FLOOR); break }
+        case 'band': { const [ax, ay] = prop.to ? j[prop.to] : prop.point!; add(ax, ay, prop.to ? 0 : 5); add(x, y); if (!prop.to && !prop.bare && ay < FLOOR - 14) add(ax, FLOOR); break }
         case 'barFront': { if (figure.above) { add(j.wrist[0], j.wrist[1], 44); add(j.wrist2[0], j.wrist2[1], 44); break } const e = barFrontEnds(j); add(e.x0, e.y - 24); add(e.x1, e.y + 24); if (prop.bare) add((e.x0 + e.x1) / 2, -30); break }
         case 'bench': case 'box': case 'bar': case 'seat':
           add(prop.span![0], prop.y! - 6); add(prop.span![1], FLOOR)
