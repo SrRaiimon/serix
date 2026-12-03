@@ -2169,8 +2169,12 @@ html.scroll-locked body {
 
 .rest-full-ring {
   position: relative;
-  width: min(86vw, 58vh);
-  aspect-ratio: 1;
+  /* Ocupa el alto que dejan el texto y los botones: con vw/vh no encogía con la letra grande (zoom) y los empujaba fuera. */
+  flex: 1 1 0;
+  width: min(100%, 480px);
+  min-height: 96px;
+  max-height: 420px;
+  container-type: size;
 }
 
 .rest-full-ring svg {
@@ -2188,7 +2192,7 @@ html.scroll-locked body {
 }
 
 .rest-full-label {
-  font-size: 18px;
+  font-size: min(18px, 7cqmin);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #8e8e93;
@@ -2197,7 +2201,7 @@ html.scroll-locked body {
 .rest-full-time {
   font-family: var(--font-display);
   font-stretch: 112%;
-  font-size: min(22vw, 15vh);
+  font-size: 25cqmin;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2209,13 +2213,19 @@ html.scroll-locked body {
   color: #ff7345;
 }
 
+/* Los secundarios arriba y el principal a todo el ancho: en una sola fila de tres «Pausa» se salía en móviles de 375 px. */
 .rest-full-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr;
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 10px;
   width: 100%;
   max-width: 480px;
 }
+
+.rest-full-actions > span:empty { display: none; }
+.rest-full-actions > .btn { flex: 1 1 40%; min-width: 0; }
+.rest-full-actions > .btn.primary { flex-basis: 100%; }
 
 .rest-full-actions .btn {
   min-height: 56px;
@@ -2339,6 +2349,16 @@ html.scroll-locked body {
 
 /* Temporizador de intervalos (usa la pantalla grande del descanso) */
 .interval-run { justify-content: center; gap: 22px; }
+/* Pantallas bajas (o letra grande): menos aire para que quepa todo sin desplazar. */
+.rest-full { overflow-y: auto; justify-content: safe center; }
+@media (max-height: 700px) {
+  .rest-full { gap: 12px; padding-bottom: calc(var(--safe-bottom) + 12px); }
+  .interval-phase { font-size: 20px; }
+  .interval-cue { font-size: 15px; }
+  .rest-full-actions { gap: 8px; }
+  .rest-full-actions .btn { min-height: 48px; }
+  .rest-full-message { font-size: 28px; }
+}
 .interval-phase { font-size: 28px; font-weight: 900; letter-spacing: 0.08em; }
 
 /* Retos con amigos */
@@ -2451,7 +2471,7 @@ html.scroll-locked body {
 .balance-bar span.short { background: var(--accent-text); }
 .warn-text { color: var(--amber-text); }
 .interval-phase { text-align: center; overflow-wrap: anywhere; padding: 0 16px; }
-.interval-cue { margin: 0; padding: 0 24px; text-align: center; font-size: 17px; color: rgba(235, 235, 245, 0.8); max-width: 420px; }
+.interval-cue { flex: 0 1 auto; min-height: 3em; overflow-y: auto; margin: 0; padding: 0 24px; text-align: center; font-size: 17px; color: rgba(235, 235, 245, 0.8); max-width: 420px; }
 
 /* MARK: Consejos durante el entrenamiento */
 
@@ -2537,7 +2557,7 @@ html.scroll-locked body {
 .week .dot.today.done { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
 .segmented { gap: 4px; }
 .share-preview.story { aspect-ratio: 9 / 16; width: 52%; }
-.session-row, .session-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, auto) 64px 50px; align-items: baseline; gap: 6px; }
+.session-row, .session-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, auto) 64px 58px; align-items: baseline; gap: 6px; }
 .session-row > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .session-head > span { white-space: nowrap; }
 .session-row > :not(:first-child), .session-head > :not(:first-child) { text-align: right; }
@@ -3585,6 +3605,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .list-row.meal-row { flex-wrap: nowrap; }
 .list-row.meal-row > .grow { flex: 1 1 0; min-width: 0; }
 .session-row span { overflow-wrap: normal; }
+.session-row > span:last-child { white-space: nowrap; }
 /* Historial de un ejercicio con muy poco ancho: la fecha en su línea y «24 × 11» entero. */
 @media (max-width: 449px) {
   :root[style*="zoom: 1.25"] .session-row, :root[style*="zoom: 1.25"] .session-head { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
