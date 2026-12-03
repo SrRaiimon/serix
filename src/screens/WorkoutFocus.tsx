@@ -9,7 +9,7 @@ import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '..
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets } from '../lib/stats'
-import { SetCountdown } from './WorkoutSet'
+import { countdownElapsed, SetCountdown, stopCountdown } from './WorkoutSet'
 import { groupSlots } from '../lib/groups'
 import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 
@@ -104,6 +104,8 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
     if (x) Object.assign(x, patch)
   })
   const resting = timer.endAt && timer.endAt > now
+  // Con la cuenta atrás en marcha no se cambian los segundos (el reloj no se movía) y «Hecha» apunta lo hecho, no el objetivo.
+  const [counting, setCounting] = useState(false)
   // Al abrir, el foco al nombre del ejercicio (antes se quedaba en el título del entreno, tapado), y Escape cierra.
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [])
@@ -166,12 +168,12 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         ) : trackingOf(exercise) === 'time' ? (
           <div className="focus-fields">
             <div className="focus-field">
-              <button className="focus-step" onClick={() => edit({ duration: Math.max(0, seconds - 5) })} aria-label={t('5 segundos menos', '5 seconds less')}>−</button>
+              <button className="focus-step" disabled={counting} onClick={() => edit({ duration: Math.max(0, seconds - 5) })} aria-label={t('5 segundos menos', '5 seconds less')}>−</button>
               <span className="focus-value"><strong>{seconds}</strong><small>{t('segundos', 'seconds')}</small></span>
-              <button className="focus-step" onClick={() => edit({ duration: seconds + 5 })} aria-label={t('5 segundos más', '5 seconds more')}>+</button>
+              <button className="focus-step" disabled={counting} onClick={() => edit({ duration: seconds + 5 })} aria-label={t('5 segundos más', '5 seconds more')}>+</button>
             </div>
             {/* La cuenta atrás de la lista, también aquí: al acabar suena y la serie se marca sola. */}
-            <SetCountdown key={set.id} seconds={seconds}
+            <SetCountdown key={set.id} persistKey={set.id} onRunning={setCounting} seconds={seconds}
               onStop={(done) => edit({ duration: done })}
               onFinish={(total) => { edit({ duration: total }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }} />
           </div>
@@ -204,7 +206,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         {!resting && !timed && set.weight > 0 && stepDown(set.weight, load) >= set.weight && <span className="tiny muted focus-floor">{t('No baja de tu barra (o del peso más ligero).', 'It does not go below your bar (or the lightest weight).')}</span>}
         {!resting && trackingOf(exercise) === 'time' && (
           <button className="btn primary focus-done" disabled={seconds <= 0}
-            onClick={() => { if (!set.duration) edit({ duration: seconds }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }}>
+            onClick={() => { const done = countdownElapsed(set.id); stopCountdown(set.id); setCounting(false); if (done !== undefined) edit({ duration: done }); else if (!set.duration) edit({ duration: seconds }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }}>
             <Check size={28} /> {t('Hecha', 'Done')}
           </button>
         )}

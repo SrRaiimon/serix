@@ -410,13 +410,29 @@ function TempoPlayer({ tempo }: { tempo: string }) {
  * Cuenta atrás de una serie por tiempo (plancha, isométricos…): al acabar suena, vibra y la serie se
  * marca sola. Si se para antes, se apunta el tiempo hecho.
  */
-export function SetCountdown({ seconds, onStop, onFinish }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void }) {
-  const [endAt, setEndAt] = useState<number>()
+/** Cuentas atrás en marcha por serie, fuera del componente: salir del modo foco y volver no la pierde. */
+const running = new Map<string, { endAt: number; total: number }>()
+/** Segundos ya hechos de una cuenta atrás en marcha (`undefined` si no hay ninguna). */
+export const countdownElapsed = (key: string) => {
+  const r = running.get(key)
+  return r ? Math.min(r.total, Math.max(1, r.total - Math.ceil((r.endAt - Date.now()) / 1000))) : undefined
+}
+export const stopCountdown = (key: string) => { running.delete(key) }
+
+export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, onRunning }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void; persistKey?: string; onRunning?: (on: boolean) => void }) {
+  const saved = persistKey ? running.get(persistKey) : undefined
+  const [endAt, setEndAt] = useState<number | undefined>(saved?.endAt)
+  // En marcha, el total es el de cuando se empezó.
+  const [started, setStarted] = useState(saved?.total)
+  const seconds = endAt && started ? started : wanted
+  useEffect(() => { onRunning?.(endAt !== undefined) }, [endAt])
+  const forget = () => { if (persistKey) running.delete(persistKey) }
   const now = useTick(endAt ? 200 : 60000)
   const left = endAt ? Math.max(0, Math.ceil((endAt - now) / 1000)) : seconds
   useEffect(() => {
     if (!endAt || now < endAt) return
     setEndAt(undefined)
+    forget()
     playTone('end')
     navigator.vibrate?.([200, 100, 200])
     onFinish(seconds)
@@ -429,10 +445,10 @@ export function SetCountdown({ seconds, onStop, onFinish }: { seconds: number; o
       {endAt ? (
         <>
           <strong className="set-countdown-time" aria-live="polite">{clock(left)}</strong>
-          <button className="btn secondary btn-sm" onClick={() => { setEndAt(undefined); onStop(seconds - left) }}>{t('Parar', 'Stop')}</button>
+          <button className="btn secondary btn-sm" onClick={() => { setEndAt(undefined); forget(); onStop(seconds - left) }}>{t('Parar', 'Stop')}</button>
         </>
       ) : (
-        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); setEndAt(Date.now() + seconds * 1000) }}>
+        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); const end = Date.now() + seconds * 1000; if (persistKey) running.set(persistKey, { endAt: end, total: seconds }); setStarted(seconds); setEndAt(end) }}>
           <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Empezar ${clock(seconds)}`, `Start ${clock(seconds)}`)}
         </button>
       )}

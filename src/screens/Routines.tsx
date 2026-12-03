@@ -210,7 +210,7 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
       )}
       <button className="routine-main" onClick={() => navigate('routines', routine.id)}>
         {next && <span className="routine-next">{dueToday(data) ? t('Te toca hoy', 'Up next') : t('La siguiente', 'Next one')}</span>}
-        <span className="bold" style={{ display: 'block' }}>{routine.name}</span>
+        <span className="bold">{routine.name}</span>
         <span className="small muted clamp-2">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
         <span className="small routine-meta">
           {plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])} · {plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}
@@ -310,7 +310,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
           // La unidad va en la etiqueta: «~62 min» con la cifra a 26 px no cabe en un tercio de la fila a 375 px y salía «~62 …».
           { value: `~${duration.minutes}`, label: duration.measured ? t('Min · tu media', 'Min · your avg') : t('Minutos', 'Minutes') },
         ]} />
-        {routine.notes && <p className="small muted" style={{ margin: 0 }}>{routine.notes}</p>}
+        {routine.notes && <p className="small muted user-note" style={{ margin: 0 }}>{routine.notes}</p>}
         <div className="list-header"><span className="grow">{t('Ejercicios', 'Exercises')}</span>{routine.exercises.length > 0 && <span>{t('Objetivo', 'Target')}</span>}</div>
         {duration.deload ? (
           <p className="list-footer" style={{ margin: '-6px 4px 0' }}>{t('Semana de descarga: menos series y un 10 % menos de peso para recuperar. La semana que viene vuelves a tus pesos.', 'Deload week: fewer sets and 10% less weight to recover. Next week you go back to your usual weights.')}</p>

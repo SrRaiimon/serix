@@ -454,7 +454,8 @@ function AmountSheet({ food, title, initialGrams, onBack, onClose, onSave, onDel
         </div>
       )}
       <SugarSalt per100={food.per100} grams={valid ? grams : 0} drink={!!portion && /lata|vaso|botell|brik|caña|copa|taza|tercio/i.test(portion.label)} />
-      {after && before && goals && (
+      {/* Sin cambios no hay deltas que enseñar («+303» al abrir un alimento sin tocarlo). */}
+      {after && before && goals && !unchanged && (
         <div className={`after-bars ${doubtful ? 'unsure' : ''}`} aria-label={unchanged ? t('Hoy', 'Today') : onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}>
           <span className="tiny muted">{doubtful ? t('Si lo añades así (datos dudosos)', 'If you add it as is (doubtful values)') : unchanged ? t('Hoy', 'Today') : onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}</span>
           {!proteinOnly && <AfterBar label="kcal" before={before.kcal} after={after.kcal} goal={goals.kcal} format={int} />}

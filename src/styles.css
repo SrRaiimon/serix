@@ -3300,7 +3300,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* MARK: Pantallas estrechas y nombres largos (10.ª revisión) */
 /* Título de los carteles: se achica según su palabra más larga (--w letras) para no partirla; si aun así no cabe, con guion. */
 .hero-poster .poster-text { container-type: inline-size; }
-.hero-poster h2[style], .hero-poster h2.long[style] { font-size: clamp(17px, calc(100cqw / (var(--w, 8) * 0.84)), 34px); hyphens: auto; }
+.hero-poster h2[style], .hero-poster h2.long[style] { font-size: clamp(17px, calc(100cqw / (var(--w, 8) * 0.96)), 34px); hyphens: auto; }
 /* Cartel del Entreno: dos líneas enteras (la tercera asomaba cortada por la mitad). */
 .workout-poster .workout-name:not(:focus) { padding-bottom: 0; max-height: calc(2 * 1.08em + 4px); }
 /* Calendario de Perfil y «Esta semana»: columnas que encogen (a 320 px se cortaba el domingo). Días de 44 px de toque. */
@@ -3363,8 +3363,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* 29: nombres muy largos, a 2-3 líneas. */
 .large-title h1 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .routine-main .bold { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-/* 30: una palabra larguísima en una nota no ensancha la página. */
-.screen, .sheet-body { overflow-wrap: break-word; }
+/* 30: una palabra larguísima en una nota no ensancha la página. Solo en las notas: en toda la pantalla partía «SERI/E» y «Cantid/ad». */
+.user-note, .exercise-note span, .set-note { overflow-wrap: anywhere; min-width: 0; }
 /* 34: las líneas de la tabla, seguidas (el hueco entre columnas las partía). */
 .rep-table { column-gap: 0; }
 .rep-table > :not(:nth-child(3n)) { padding-right: 14px; }
@@ -3380,3 +3380,32 @@ a.list-row { color: var(--text); text-decoration: none; }
   .install-banner { flex-wrap: wrap; }
   .install-banner > .grow { flex-basis: 100%; }
 }
+
+/* MARK: Segundo barrido (11.ª revisión) */
+/* 1: las cifras nunca se cortan. */
+.stat-band strong { text-overflow: clip; }
+@media (max-width: 359px) {
+  .stat-band.three > div, .card .stat-band.three > div { padding: 10px 6px; }
+  .stat-band.three strong, .card .stat-band.three strong { font-size: 18px; letter-spacing: -0.03em; }
+  .stat-band.food-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 3: la ficha de progreso con asistidas no parte palabras letra a letra. */
+  .session-row, .session-head { grid-template-columns: minmax(74px, 1fr) minmax(0, auto) 52px 38px; gap: 4px; font-size: 13px; }
+  .session-head { font-size: 10px; padding: 0 12px; }
+  .list-row.session-row { padding-left: 10px; padding-right: 10px; }
+}
+/* 4: hasta 360 px, el cuerpo del cartel más estrecho para que el nombre no se parta. */
+@media (max-width: 360px) {
+  .hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr) 64px; }
+  .hero-poster:not(.routines-empty) .poster-figure { margin-right: -8px; min-height: 64px; }
+  .routines-empty .poster-body { grid-template-columns: 1fr; }
+  .routines-empty .poster-figure { display: none; }
+}
+/* 7 */
+.set-grid { overflow-wrap: normal; }
+/* 12: «Mes» y «Objetivo» solo con icono también entre 400 y 429 px. */
+@media (max-width: 429px) { .large-title .head-text { display: none; } }
+/* 13: zonas táctiles. */
+.chips .chip, .chip-row .chip, .weekday-picker .chip, .move-figure-speed { min-height: 44px; }
+.move-figure-speed { min-width: 57px; }
+.calendar button.day { min-height: 44px; max-width: 44px; }
+.food-month-grid button { min-height: 48px; }

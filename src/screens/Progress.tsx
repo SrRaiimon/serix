@@ -821,7 +821,8 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
                 <span className="small muted">{t('desde el', 'since')} {shortDay(first.date)}</span>
               </span>
               {metric === 'e1rm' && <span className="small muted">{t('Máximo estimado (1RM): el peso que podrías levantar una sola vez, calculado a partir de tus series.', 'Estimated max (1RM): the weight you could lift once, worked out from your sets.')}{weighted ? ` ${t('Incluye tu peso corporal.', 'Includes your bodyweight.')}` : ''}</span>}
-              {metric === 'weight' && weighted && <span className="small muted">{t('El peso que añades con cinturón o chaleco en tu mejor serie de cada sesión.', 'The weight you add with a belt or vest in your best set of each session.')}</span>}
+              {metric === 'weight' && assisted && <span className="small muted">{t('La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.', 'The machine assistance in your best set of each session: the less, the better.')}</span>}
+              {metric === 'weight' && weighted && !assisted && <span className="small muted">{t('El peso que añades con cinturón o chaleco en tu mejor serie de cada sesión.', 'The weight you add with a belt or vest in your best set of each session.')}</span>}
             </>
           ) : (
             <span className="muted">{t('Necesitas al menos dos sesiones de este ejercicio para ver la gráfica.', 'You need at least two sessions of this exercise to see the chart.')}</span>
