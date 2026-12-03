@@ -9,7 +9,7 @@ import type { Exercise } from '../lib/catalog'
 import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
 import { BARBELL_EQUIPMENT } from '../lib/warmup'
 import { GeneratorSheet, LibrarySheet, Program531Sheet } from './RoutinesPrograms'
-import { muscleSummary } from '../lib/labels'
+import { muscleLabel, muscleSummary } from '../lib/labels'
 import { back, navigate } from '../lib/router'
 import { finishedSessions, lastPerformed, update, updateSettings, useData, withUndo, type AppData, type Progression, type Routine, type SessionExercise, type SetEntry } from '../lib/store'
 import { e1rm, records, sessionDuration, sessionSets, sessionVolume, workingSets } from '../lib/stats'
@@ -159,10 +159,10 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
 
       {menu && (
         <ActionSheet onClose={() => setMenu(false)} options={[
-          { section: t('Programas', 'Programs'), icon: Library, label: t('Biblioteca de programas', 'Program library'), hint: t('Programas probados, por nivel y material', 'Proven programs, by level and equipment'), onSelect: () => setLibrary(true) },
-          { section: t('Programas', 'Programs'), icon: WandSparkles, label: t('Generar programa', 'Generate program'), hint: t('A medida: objetivo, días y minutos', 'Tailored: goal, days and minutes'), onSelect: () => setShowGenerator(true) },
           { section: t('Rutina', 'Routine'), icon: FilePlus2, label: t('Nueva rutina vacía', 'New empty routine'), hint: t('Eliges tú los ejercicios', 'You pick the exercises'), onSelect: createRoutine },
           { section: t('Rutina', 'Routine'), icon: LinkIcon, label: t('Importar desde enlace', 'Import from link'), hint: t('La que te ha pasado un amigo', 'One a friend sent you'), onSelect: importFromLink },
+          { section: t('Programas', 'Programs'), icon: Library, label: t('Biblioteca de programas', 'Program library'), hint: t('Programas probados, por nivel y material', 'Proven programs, by level and equipment'), onSelect: () => setLibrary(true) },
+          { section: t('Programas', 'Programs'), icon: WandSparkles, label: t('Generar programa', 'Generate program'), hint: t('A medida: objetivo, días y minutos', 'Tailored: goal, days and minutes'), onSelect: () => setShowGenerator(true) },
           { section: t('Sin rutina', 'No routine'), icon: Timer, label: t('Entrenamiento libre', 'Free workout'), hint: t('Empiezas ya y añades ejercicios sobre la marcha', 'Start now and add exercises as you go'), onSelect: startEmpty },
         ]} />
       )}
@@ -191,7 +191,7 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
       {showGenerator && <GeneratorSheet onClose={() => { setShowGenerator(false); if (generate && location.hash === '#/routines/generate') navigate('routines') }} />}
       {show531 && <Program531Sheet onClose={() => setShow531(false)} />}
       {library && <LibrarySheet onClose={() => setLibrary(false)} on531={data.settings.simpleMode ? undefined : () => { setLibrary(false); setShow531(true) }} />}
-      {editing && <RoutineEditor id={editing} onClose={closeEditor} />}
+      {editing && <RoutineEditor id={editing} isNew={editing === created} onClose={closeEditor} />}
       {qrSheet}
       {toast}
     </div>
@@ -211,7 +211,8 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
       <button className="routine-main" onClick={() => navigate('routines', routine.id)}>
         {next && <span className="routine-next">{dueToday(data) ? t('Te toca hoy', 'Up next') : t('La siguiente', 'Next one')}</span>}
         <span className="bold">{routine.name}</span>
-        <span className="small muted clamp-1">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
+        {/* Si el nombre ya son sus músculos (rutina sin nombrar), no se repiten debajo. */}
+        {muscleSummary(routine) !== routine.name && <span className="small muted clamp-1">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>}
         {/* Una sola línea de datos; las series van en la ficha y «sin estrenar» no aportaba nada en cada fila. */}
         <span className="small routine-meta">
           <span>{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span>
@@ -400,10 +401,14 @@ export function RoutineDetailScreen({ id }: { id: string }) {
   )
 }
 
-export function RoutineEditor({ id, onClose }: { id: string; onClose: () => void }) {
+export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: boolean; onClose: () => void }) {
   const data = useData()
   const routine = data.routines.find((r) => r.id === id)
+  // Rutina recién creada: lo primero es elegir ejercicios, sin un toque de más.
   const [picker, setPicker] = useState(false)
+  // Ya montado el editor (si se abren a la vez, el buscador queda por debajo).
+  useEffect(() => { if (isNew) setPicker(true) }, [])
+  const [notes, setNotes] = useState(false)
   const [replacing, setReplacing] = useState<number>()
   const [expanded, setExpanded] = useState<number>()
   if (!routine) return null
@@ -425,7 +430,13 @@ export function RoutineEditor({ id, onClose }: { id: string; onClose: () => void
   const add = (list: Exercise[]) => edit((r) => {
     r.exercises.push(...list.map((e) => planned(e)))
   })
-  const done = () => { if (!routine.name.trim()) edit((r) => { r.name = t('Rutina', 'Routine') }); onClose() }
+  const unnamed = t('Nueva rutina', 'New routine')
+  const done = () => {
+    // Sin nombre propio, se llama por lo que trabaja («Pecho, Tríceps»): mejor que varias «Nueva rutina».
+    const name = routine.name.trim()
+    if (!name || (isNew && name === unnamed)) edit((r) => { r.name = [...new Set(r.exercises.map((e) => e.muscle))].slice(0, 2).map(muscleLabel).join(', ') || (name || t('Rutina', 'Routine')) })
+    onClose()
+  }
   const setTracking = (i: number, t: Tracking) => edit((r) => {
     r.exercises[i].tracking = t
     if (t === 'time') r.exercises[i].targetSeconds ??= defaultTargetSeconds
@@ -452,8 +463,10 @@ export function RoutineEditor({ id, onClose }: { id: string; onClose: () => void
     <Sheet title={t('Editar rutina', 'Edit routine')} onClose={done}
       footer={<button className="btn primary block" onClick={done}>{t('Listo', 'Done')}</button>}>
       <div className="list">
-        <div className="list-row"><input className="grow field-plain" style={{ fontSize: 17 }} value={routine.name} placeholder={t('Nombre de la rutina', 'Routine name')} onChange={(e) => edit((r) => { r.name = e.target.value })} /></div>
-        <div className="list-row"><textarea className="grow" rows={2} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
+        <div className="list-row"><input className="grow field-plain" style={{ fontSize: 17 }} value={routine.name} placeholder={t('Nombre de la rutina', 'Routine name')} onFocus={(e) => { if (e.target.value === unnamed) e.target.select() }} onChange={(e) => edit((r) => { r.name = e.target.value })} /></div>
+        {routine.notes || notes
+          ? <div className="list-row"><textarea autoFocus={notes && !routine.notes} onFocus={() => setNotes(true)} className="grow" rows={2} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
+          : <button className="list-row small muted" onClick={() => setNotes(true)}><Plus size={18} aria-hidden="true" /> {t('Añadir notas', 'Add notes')}</button>}
       </div>
       <div className="list-header">{t('Ejercicios', 'Exercises')}</div>
       <div className="list">
