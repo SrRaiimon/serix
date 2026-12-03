@@ -750,6 +750,16 @@ export interface BasicFood {
   more?: 1
 }
 
+/**
+ * Nombre de lo apuntado en el idioma de ahora: un alimento básico se guarda con el nombre del día en que se apuntó («Huevo») y al
+ * cambiar de idioma seguía igual. Solo si el nombre guardado es el del catálogo (uno escrito a mano se respeta).
+ */
+export function entryName(e: { name: string; ref?: FoodRef }, basics: readonly BasicFood[] | undefined, lang: 'es' | 'en'): string {
+  if (e.ref?.kind !== 'basic') return e.name
+  const f = basics?.find((x) => x.id === e.ref!.id)
+  return f && (e.name === f.es || e.name === f.en) ? f[lang] : e.name
+}
+
 let basic: Promise<BasicFood[]> | undefined
 export function loadBasicFoods(): Promise<BasicFood[]> {
   basic ??= fetch(`${import.meta.env.BASE_URL}foods.json`)

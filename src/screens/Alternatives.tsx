@@ -38,7 +38,7 @@ export function AlternativesSheet({ current, onPick, onClose }: {
       </p>
       <label className="search">
         <Search size={18} />
-        <input type="search" placeholder={t('Buscar otro ejercicio', 'Search another exercise')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" aria-label={t('Buscar otro ejercicio', 'Search another exercise')} placeholder={t('Buscar otro ejercicio', 'Search another exercise')} value={query} onChange={(e) => setQuery(e.target.value)} />
         {query && <button onClick={() => setQuery('')} aria-label={t('Borrar', 'Clear')}><X size={18} /></button>}
       </label>
       <div className="list">

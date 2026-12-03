@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sessionKcal } from '../src/lib/burn'
 import { buildSegments } from '../src/lib/intervals'
-import { dayGoalOptions, dayKey, goalsForDay } from '../src/lib/nutrition'
+import { dayGoalOptions, dayKey, entryName, goalsForDay } from '../src/lib/nutrition'
 import { lighten, readinessLevel } from '../src/lib/readiness'
 import { photoDue, weighDue } from '../src/lib/reminders'
 import { trainingCalendar } from '../src/lib/schedule'
@@ -82,4 +82,12 @@ test('recordatorio de peso: una medida con fecha futura no lo tapa', () => {
   assert.equal(weighDue({ measurements: [{ id: 'a', date: now + 300 * DAY, weight: 80 }], settings }, now), true)
   // Una de mañana (reloj adelantado un día) sí cuenta como reciente.
   assert.equal(weighDue({ measurements: [{ id: 'a', date: now + DAY / 2, weight: 80 }], settings }, now), false)
+})
+
+test('lo apuntado de un alimento básico sale en el idioma de ahora; lo escrito a mano se respeta', () => {
+  const basics = [{ id: 'egg', es: 'Huevo', en: 'Egg' }] as unknown as Parameters<typeof entryName>[1]
+  assert.equal(entryName({ name: 'Huevo', ref: { kind: 'basic', id: 'egg' } }, basics, 'en'), 'Egg')
+  assert.equal(entryName({ name: 'Egg', ref: { kind: 'basic', id: 'egg' } }, basics, 'es'), 'Huevo')
+  assert.equal(entryName({ name: 'Huevo de mi abuela', ref: { kind: 'basic', id: 'egg' } }, basics, 'en'), 'Huevo de mi abuela')
+  assert.equal(entryName({ name: 'Huevo', ref: { kind: 'mine', id: 'egg' } }, basics, 'en'), 'Huevo')
 })

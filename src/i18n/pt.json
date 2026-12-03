@@ -2495,5 +2495,9 @@
 "La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.": "A ajuda da máquina na tua melhor série de cada treino: quanto menos, melhor.",
 "La cuenta atrás de la plancha ya no se pierde al salir del modo foco y «Hecha» apunta el tiempo que llevas.": "A contagem decrescente da prancha já não se perde ao sair do modo foco, e «Feita» anota o tempo que levas.",
 "{0}{1} {2} de ayuda": "{0}{1} {2} de ajuda",
-"La cuenta atrás de un ejercicio por tiempo es la misma en la lista y en el modo foco, termina bien aunque salgas y sobrevive a recargar; y más arreglos de textos cortados.": "A contagem decrescente de um exercício por tempo é a mesma na lista e no modo foco, termina bem mesmo que saias e sobrevive a recarregar; e mais correções de textos cortados."
+"La cuenta atrás de un ejercicio por tiempo es la misma en la lista y en el modo foco, termina bien aunque salgas y sobrevive a recargar; y más arreglos de textos cortados.": "A contagem decrescente de um exercício por tempo é a mesma na lista e no modo foco, termina bem mesmo que saias e sobrevive a recarregar; e mais correções de textos cortados.",
+"Racha de 1 semana": "Sequência de 1 semana",
+"Tu racha de 1 semana está en juego": "A tua sequência de 1 semana está em jogo",
+"Idioma, tema y tamaño de letra se guardan al momento, aunque recargues enseguida; las pestañas de Progreso no se cortan con letra grande.": "O idioma, o tema e o tamanho da letra guardam-se logo, mesmo que recarregues de imediato; os separadores de Progresso já não se cortam com letra grande.",
+"Los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.": "Os alimentos básicos que anotaste aparecem no idioma atual; «1 semana» no singular; a pesquisa de exercícios tem nome para o leitor de ecrã."
 }

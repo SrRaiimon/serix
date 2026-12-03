@@ -60,7 +60,7 @@ export function HomeScreen() {
 
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
   const weekFacts: string[] | undefined = sessions.length > 0 ? [
-        t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
+        streakWeeks(sessions) === 1 ? t('Racha de 1 semana', '1-week streak') : t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
         // Sin ningún entreno este mes (a principios de mes) «0 este mes» no dice nada: se omite.
         ...(thisMonth.length ? [t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`)] : []),
         // Lo de esta semana con dos entrenos o más. Con uno solo, su volumen ya sale en «Últimos entrenamientos», y sin
@@ -97,7 +97,7 @@ export function HomeScreen() {
       {!active && (() => {
         switch (notice) {
           case 'risk': return (
-            <Card title={t(`Tu racha de ${risk!.streak} semanas está en juego`, `Your ${risk!.streak}-week streak is at stake`)} icon={Flame}>
+            <Card title={risk!.streak === 1 ? t('Tu racha de 1 semana está en juego', 'Your 1-week streak is at stake') : t(`Tu racha de ${risk!.streak} semanas está en juego`, `Your ${risk!.streak}-week streak is at stake`)} icon={Flame}>
               <span className="small muted">{risk!.daysLeft === 1
                 ? t('Esta semana aún no has entrenado: hoy es el último día para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: today is the last day to keep it. Even a short workout counts.')
                 : t('Esta semana aún no has entrenado: entrena hoy o mañana para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: train today or tomorrow to keep it. Even a short workout counts.')}</span>

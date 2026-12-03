@@ -60,6 +60,8 @@ export function ProgressScreen() {
         </>
       ) : (
         <>
+          {/* Con la pantalla estrecha o la letra grande, las pestañas se desplazan en vez de salir cortadas («Res…»). */}
+          <div className="tabs-scroll">
           <Segmented value={section} onChange={setSection} options={[
             { value: 'summary', label: t('Resumen', 'Summary') },
             { value: 'muscles', label: t('Músculos', 'Muscles') },
@@ -67,6 +69,7 @@ export function ProgressScreen() {
             { value: 'records', label: t('Récords', 'Records') },
             { value: 'achievements', label: t('Logros', 'Badges') },
           ]} />
+          </div>
           {section === 'summary' && <Summary sessions={sessions} unit={unit} />}
           {section === 'muscles' && <Muscles sessions={sessions} />}
           {section === 'history' && <History sessions={sessions} unit={unit} />}

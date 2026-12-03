@@ -17,6 +17,9 @@ document.addEventListener('visibilitychange', () => {
   else void refreshFromDisk()
 })
 
+// Al recargar o cerrar, lo que aún no se haya escrito.
+window.addEventListener('pagehide', () => void flushPending())
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

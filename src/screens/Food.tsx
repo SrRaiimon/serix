@@ -4,8 +4,8 @@ import { Bell, CalendarDays, Star, Check, ChevronLeft, ChevronRight, Ellipsis, S
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
-import { locale, t } from '../lib/i18n'
-import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100 } from '../lib/nutrition'
+import { dataLang, locale, t } from '../lib/i18n'
+import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100 } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
 import { dueMeals, takePendingAdd } from '../lib/foodReminders'
 import { useRoute } from '../lib/router'
@@ -45,7 +45,7 @@ export function FoodScreen() {
   const [month, setMonth] = useState(false)
   // Menú propuesto (hoy y mañana): platos base de la lista básica y platos tuyos.
   const [basic, setBasic] = useState<BasicFood[]>()
-  useEffect(() => { if (baseGoals) loadBasicFoods().then(setBasic, () => {}) }, [baseGoals])
+  useEffect(() => { loadBasicFoods().then(setBasic, () => {}) }, [])
   const dishes = useMemo(() => (basic ? buildDishes(basic, data.nutrition.entries, today) : []), [basic, data.nutrition.entries, today])
   const tomorrow = shiftDay(today, 1)
   const canPlan = day === today || day === tomorrow
@@ -215,7 +215,7 @@ export function FoodScreen() {
                 return (
                   <button key={e.id} className="list-row" onClick={() => setEditing(e)}>
                     <span className="grow" style={{ minWidth: 0 }}>
-                      <span className="bold clamp-2" style={{ display: 'block', fontSize: 15 }}>{e.name}</span>
+                      <span className="bold clamp-2" style={{ display: 'block', fontSize: 15 }}>{entryName(e, basic, dataLang())}</span>
                       <span className="small muted">{[...(e.ref?.kind === 'quick' ? [t('A mano', 'By hand')] : [nb(`${g(e.grams)} g`)]), ...(proteinOnly || (e.ref?.kind === 'quick' && !v.p) ? [] : [nb(`${g(v.p)} ${t('g prot.', 'g prot.')}`)])].join(' · ')}</span>
                     </span>
                     {proteinOnly ? <strong className="food-kcal">{g(v.p)}<small> {t('g prot.', 'g prot.')}</small></strong> : <strong className="food-kcal">{int(v.kcal)}<small> kcal</small></strong>}
@@ -227,7 +227,7 @@ export function FoodScreen() {
                   <RotateCcw size={18} />
                   <span className="grow food-row-text">
                     <span className="bold" style={{ display: 'block', fontSize: 15 }}>{t('Repetir lo de ayer', "Repeat yesterday's")}</span>
-                    <span className="small muted clamp-1" style={{ display: 'block' }}>{yesterdayItems.map((x) => x.name).join(', ')}</span>
+                    <span className="small muted clamp-1" style={{ display: 'block' }}>{yesterdayItems.map((x) => entryName(x, basic, dataLang())).join(', ')}</span>
                     <span className="small muted" style={{ display: 'block' }}>
                       {[yesterdayItems.length === 1 ? t('1 alimento', '1 food') : t(`${yesterdayItems.length} alimentos`, `${yesterdayItems.length} foods`),
                         ...(proteinOnly ? [] : [`${int(yesterdaySums.kcal)} kcal`]), `${g(yesterdaySums.p)} ${t('g prot.', 'g prot.')}`].map(nb).join(' · ')}
