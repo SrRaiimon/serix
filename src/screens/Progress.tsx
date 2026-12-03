@@ -753,7 +753,7 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     <>
       <div className="list">
         {list.map((r) => (
-          <button key={r.exerciseId} className="list-row" onClick={() => navigate('progress', 'exercise', r.exerciseId)}>
+          <button key={r.exerciseId} className="list-row record-row" onClick={() => navigate('progress', 'exercise', r.exerciseId)}>
             <Thumb exerciseId={r.exerciseId} size={44} />
             <span className="grow">
               <span className="bold clamp-2" style={{ fontSize: 15 }}>{r.name}</span>
