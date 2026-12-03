@@ -154,7 +154,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
-          <span>{t(`Hoy: ${all.done} de ${all.total} series hechas`, `Today: ${all.done} of ${all.total} sets done`)}</span>
+          <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
         </span>
         {resting ? (
           <div className="focus-rest">
