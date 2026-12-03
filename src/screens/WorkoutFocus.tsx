@@ -9,6 +9,7 @@ import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '..
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets } from '../lib/stats'
+import { SetCountdown } from './WorkoutSet'
 import { groupSlots } from '../lib/groups'
 import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 
@@ -150,7 +151,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
-        <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
+        <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
@@ -169,6 +170,10 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
               <span className="focus-value"><strong>{seconds}</strong><small>{t('segundos', 'seconds')}</small></span>
               <button className="focus-step" onClick={() => edit({ duration: seconds + 5 })} aria-label={t('5 segundos más', '5 seconds more')}>+</button>
             </div>
+            {/* La cuenta atrás de la lista, también aquí: al acabar suena y la serie se marca sola. */}
+            <SetCountdown key={set.id} seconds={seconds}
+              onStop={(done) => edit({ duration: done })}
+              onFinish={(total) => { edit({ duration: total }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }} />
           </div>
         ) : timed ? (
           <p className="muted">{t('Este ejercicio es por tiempo: apúntalo en la lista.', 'This exercise is timed: log it in the list.')}</p>

@@ -144,7 +144,9 @@ export function WeightAdviceCard({ advice, goals }: { advice: WeightAdvice; goal
     <Card title={t('Ajuste según tu peso', 'Adjust to your weight')}>
       <span className="small">{t(`En las últimas semanas ${trend}, y ${aim}.`, `Over the last few weeks ${trend}, and ${aim}.`)}</span>
       <span className="small">
-        {t(`Te propongo ${advice.change > 0 ? 'subir' : 'bajar'} ${int(Math.abs(advice.change))} kcal: de ${int(goals.kcal)} a ${int(next)} al día.`, `I suggest ${advice.change > 0 ? 'adding' : 'removing'} ${int(Math.abs(advice.change))} kcal: from ${int(goals.kcal)} to ${int(next)} a day.`)}
+        {advice.change > 0
+          ? t(`Te propongo subir ${int(Math.abs(advice.change))} kcal: de ${int(goals.kcal)} a ${int(next)} al día.`, `I suggest adding ${int(Math.abs(advice.change))} kcal: from ${int(goals.kcal)} to ${int(next)} a day.`)
+          : t(`Te propongo bajar ${int(Math.abs(advice.change))} kcal: de ${int(goals.kcal)} a ${int(next)} al día.`, `I suggest removing ${int(Math.abs(advice.change))} kcal: from ${int(goals.kcal)} to ${int(next)} a day.`)}
         {advice.eaten === undefined && t(' Cuenta con que comas lo que marca el objetivo.', ' This assumes you eat what your goal says.')}
       </span>
       <div className="row" style={{ gap: 8 }}>

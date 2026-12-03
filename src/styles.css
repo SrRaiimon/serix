@@ -3296,3 +3296,51 @@ a.list-row { color: var(--text); text-decoration: none; }
 .focus-name { padding-left: 0; padding-right: 0; margin-left: 0; text-indent: -0.04em; }
 /* Con más peso que la regla de los títulos enfocables (4 px de margen a los lados), que ganaba al arreglo anterior. */
 .focus-mode h2.focus-name { padding-inline: 0; text-indent: 0; }
+
+/* MARK: Pantallas estrechas y nombres largos (10.ª revisión) */
+/* Título de los carteles: se achica según su palabra más larga (--w letras) para no partirla; si aun así no cabe, con guion. */
+.hero-poster .poster-text { container-type: inline-size; }
+.hero-poster h2[style], .hero-poster h2.long[style] { font-size: clamp(17px, calc(100cqw / (var(--w, 8) * 0.84)), 34px); hyphens: auto; }
+/* Cartel del Entreno: dos líneas enteras (la tercera asomaba cortada por la mitad). */
+.workout-poster .workout-name:not(:focus) { padding-bottom: 0; max-height: calc(2 * 1.08em + 4px); }
+/* Calendario de Perfil y «Esta semana»: columnas que encogen (a 320 px se cortaba el domingo). Días de 44 px de toque. */
+.calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.calendar .day { width: 100%; max-width: 40px; height: auto; aspect-ratio: 1; }
+.week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* Zonas táctiles de los plegables. */
+.day-extras summary, .food-sources summary { min-height: 44px; display: flex; align-items: center; }
+.calendar button.day { min-height: 38px; }
+@media (max-width: 359px) {
+  /* 2: la columna «Última vez» no se queda en 10 px. */
+  .set-grid { grid-template-columns: 28px minmax(52px, 1fr) 54px 54px 36px; gap: 4px; }
+  .set-grid.weight_reps.fresh, .set-grid.distance_time.fresh { grid-template-columns: 28px 1fr 1fr 36px; }
+  .set-grid.time { grid-template-columns: 28px minmax(52px, 1fr) 80px 36px; }
+  .fullscreen .card { padding-left: 10px; padding-right: 10px; }
+  /* 4: arriba del entreno, «Foco» solo con su icono para que el reloj quepa. */
+  .focus-btn-text { display: none; }
+  /* 7: menos separación en la semana. */
+  .week { gap: 1px; }
+  .week .dot { width: 30px; height: 30px; }
+  /* 8: los macros de Comidas, la meta en su línea. */
+  .food-macros { gap: 8px; }
+  .food-macro-value { white-space: normal; }
+  .food-macro-value .muted { display: block; }
+  .food-ring { width: 60px; height: 60px; font-size: 13px; }
+  /* 11: la duración del resumen cabe entera. */
+  .stat-band strong, .month-stat .bold { font-size: 20px; }
+  /* 12: el selector de idioma de la bienvenida, en dos filas. */
+  .onb-langs { flex-wrap: wrap; }
+}
+/* 9: en la ficha de progreso, la fecha o el rango en dos líneas en vez de cortarse. */
+.session-row > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+@media (max-width: 359px) {
+  /* El cuerpo del cartel, más estrecho: el nombre de la rutina necesita el ancho. */
+  .hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr) 84px; }
+  .hero-poster:not(.routines-empty) .poster-figure { margin-right: -12px; min-height: 80px; }
+  .routines-empty .poster-body { grid-template-columns: 1fr; }
+  .routines-empty .poster-figure { display: none; }
+}
+/* La cuenta atrás en el modo foco, grande y centrada. */
+.focus-mode .set-countdown { justify-content: center; width: 100%; }
+.focus-mode .set-countdown .btn { min-height: 52px; font-size: 18px; padding-left: 24px; padding-right: 24px; }
+.focus-mode .set-countdown-time { font-size: 48px; }

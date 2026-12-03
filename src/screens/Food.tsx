@@ -88,7 +88,7 @@ export function FoodScreen() {
     const n = Object.keys(days).length
     if (!n) return showToast(t('Esta semana aún no tiene nada apuntado', 'Nothing logged this week yet'))
     update((d) => { d.nutrition.week = { saved: Date.now(), days } })
-    showToast(t(`Semana tipo guardada: ${n} ${n === 1 ? 'día' : 'días'}`, `Usual week saved: ${n} ${n === 1 ? 'day' : 'days'}`))
+    showToast(n === 1 ? t('Semana tipo guardada: 1 día', 'Usual week saved: 1 day') : t(`Semana tipo guardada: ${n} días`, `Usual week saved: ${n} days`))
   }
   // Se guardan los menús de hoy y mañana; los de días pasados se tiran.
   const setPlan = (next?: DayPlan) => update((d) => {
@@ -229,7 +229,7 @@ export function FoodScreen() {
                     <span className="bold" style={{ display: 'block', fontSize: 15 }}>{t('Repetir lo de ayer', "Repeat yesterday's")}</span>
                     <span className="small muted clamp-1" style={{ display: 'block' }}>{yesterdayItems.map((x) => x.name).join(', ')}</span>
                     <span className="small muted" style={{ display: 'block' }}>
-                      {[t(`${yesterdayItems.length} ${yesterdayItems.length === 1 ? 'alimento' : 'alimentos'}`, `${yesterdayItems.length} ${yesterdayItems.length === 1 ? 'food' : 'foods'}`),
+                      {[yesterdayItems.length === 1 ? t('1 alimento', '1 food') : t(`${yesterdayItems.length} alimentos`, `${yesterdayItems.length} foods`),
                         ...(proteinOnly ? [] : [`${int(yesterdaySums.kcal)} kcal`]), `${g(yesterdaySums.p)} ${t('g prot.', 'g prot.')}`].map(nb).join(' · ')}
                     </span>
                   </span>

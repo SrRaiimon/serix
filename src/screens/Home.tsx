@@ -1,5 +1,5 @@
 import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { Card, Progress, useTick, useToast } from '../components/ui'
 import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
 import { weekRecap } from '../lib/recap'
@@ -204,6 +204,9 @@ function FoodTodayCard() {
   )
 }
 
+/** Letras de la palabra más larga: el CSS achica el título del cartel para que ninguna se parta («Hipertrof/ia»). */
+const fitWords = (text: string) => ({ '--w': Math.max(6, ...text.split(/\s+/).map((w) => w.length)) }) as CSSProperties
+
 type WeekProps = { sessions: Session[]; goal: number; weekStart: number; planned?: number[] }
 
 function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Session[]; week: WeekProps }) {
@@ -238,7 +241,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       {/* Cartel: el nombre enorme a la izquierda y, a la derecha, el cuerpo con lo que se trabaja hoy. */}
       <div className="poster-body">
         <div className="poster-text">
-          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined}>{routine.name}</h2>
+          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined} style={fitWords(routine.name)}>{routine.name}</h2>
           <span className="muted">{muscleSummary(routine)}</span>
         </div>
         {/* Sitio reservado (alto fijo) mientras carga el dibujo: la tarjeta no salta. */}
@@ -351,7 +354,7 @@ function ContinueCard({ session, week }: { session: Session; week: WeekProps }) 
     <section className="hero hero-poster" aria-labelledby="in-progress">
       <span className="hero-ribbon" aria-hidden="true" />
       <span className="small hero-meta">{t('Entrenamiento en curso', 'Workout in progress')}</span>
-      <h2 id="in-progress" className={session.name.length > 11 ? 'long' : undefined}>{session.name}</h2>
+      <div className="poster-text"><h2 id="in-progress" className={session.name.length > 11 ? 'long' : undefined} style={fitWords(session.name)}>{session.name}</h2></div>
       <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{t('Llevas', 'Elapsed')} {clock((now - session.start) / 1000)}</span>
       <div className="poster-week"><WeekStrip {...week} /></div>
       <button className="btn primary start" onClick={openWorkout}>{t('Continuar', 'Resume')}</button>

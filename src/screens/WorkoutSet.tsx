@@ -410,7 +410,7 @@ function TempoPlayer({ tempo }: { tempo: string }) {
  * Cuenta atrás de una serie por tiempo (plancha, isométricos…): al acabar suena, vibra y la serie se
  * marca sola. Si se para antes, se apunta el tiempo hecho.
  */
-function SetCountdown({ seconds, onStop, onFinish }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void }) {
+export function SetCountdown({ seconds, onStop, onFinish }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void }) {
   const [endAt, setEndAt] = useState<number>()
   const now = useTick(endAt ? 200 : 60000)
   const left = endAt ? Math.max(0, Math.ceil((endAt - now) / 1000)) : seconds
