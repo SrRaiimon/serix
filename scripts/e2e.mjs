@@ -220,7 +220,11 @@ async function main() {
   const menuIndex = await historyIndex()
   await click('^Nueva rutina vacía')
   check(await run(() => !!document.querySelector('[aria-label="Editar rutina"]')), 'No se abrió el editor')
-  check(await historyIndex() === menuIndex, 'El editor añadió una entrada en vez de sustituir la ActionSheet')
+  // Con la rutina recién creada se abre encima el buscador de ejercicios: Atrás lo cierra primero.
+  check(await historyIndex() === menuIndex + 1, 'El editor añadió una entrada en vez de sustituir la ActionSheet')
+  check(await run(() => document.querySelectorAll('[role="dialog"]').length === 2), 'No se abrió el buscador de ejercicios')
+  await browserBack()
+  check(await run(() => document.querySelectorAll('[role="dialog"]').length === 1 && !!document.querySelector('[aria-label="Editar rutina"]')), 'Atrás no cerró solo el buscador')
   await browserBack()
   check(await run(() => !document.querySelector('[role="dialog"]') && location.hash === '#/routines'), 'Atrás no cerró solo el editor')
   check(await historyIndex() === menuIndex - 1, 'Cerrar el editor dejó una entrada muerta')
