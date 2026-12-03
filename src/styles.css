@@ -3289,3 +3289,6 @@ a.list-row { color: var(--text); text-decoration: none; }
 .focus-context { display: block; }
 .focus-next { text-align: center; }
 .focus-name .group-badge { margin-right: 8px; }
+.focus-context { display: flex; flex-direction: column; gap: 2px; }
+/* El título del foco, alineado con el resto del texto (el contorno de enfoque no debe desplazarlo). */
+.focus-name { padding-left: 0; padding-right: 0; margin-left: 0; text-indent: -0.04em; }

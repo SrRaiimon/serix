@@ -408,7 +408,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
       </div>
     </div>
     {/* El botón del entreno de hoy, fuera del cartel (allí solo van las calorías, la barra y los macros). */}
-    {canMark && goals.training !== undefined && <button className="btn secondary btn-sm" onClick={() => mark(!goals.training)}>{day === dayKey()
+    {canMark && goals.training !== undefined && <button className="link-btn small muted" onClick={() => mark(!goals.training)}>{day === dayKey()
               // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
               ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
               : (goals.training ? t('Quitar entreno de mañana', 'Remove tomorrow’s workout') : t('Marcar entreno de mañana', 'Mark tomorrow as a workout'))}</button>}

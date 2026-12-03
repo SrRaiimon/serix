@@ -1361,7 +1361,6 @@
 "Ojo: más de un 1 % de tu peso por semana es demasiado rápido para mantener el músculo; mejor más tiempo.": "Atenção: mais de 1 % do teu peso por semana é demasiado rápido para manter o músculo; é melhor dar mais tempo.",
 "Omitir": "Saltar",
 "Opcional": "Opcional",
-"Opcional · semanas cada vez más duras y una de descarga al final": "Opcional · semanas cada vez mais duras e uma de descarga no fim",
 "Opcional. Inicio te dirá si hoy toca entrenar o descansar.": "Opcional. O Início dir-te-á se hoje é dia de treinar ou de descansar.",
 "Opcional: pésalo en la olla para ajustar el agua": "Opcional: pesa a panela para ajustar a água",
 "Opciones": "Opções",
@@ -1860,7 +1859,6 @@
 "Todo": "Tudo",
 "Todo descargado": "Tudo descarregado",
 "Todos": "Todos",
-"Todos los ejercicios, con cómo se hacen y qué músculos trabajan": "Todos os exercícios, com como se fazem e que músculos trabalham",
 "Todos · {0}": "Todos · {0}",
 "Torso": "Tronco",
 "Torso / Pierna": "Tronco / Pernas",
@@ -2479,5 +2477,8 @@
 "Sube las repeticiones con + para poder marcarla": "Sobe as repetições com + para a poderes marcar",
 "Última vez: {0} × {1}": "Última vez: {0} × {1}",
 "Volver a la lista": "Voltar à lista",
-"Modo foco con más contexto: la última vez, lo que viene después y las series que llevas; sirve también para ejercicios por tiempo y alterna las superseries (A1, A2…). Tu primer entreno se abre en la lista, y «Terminar y guardar» sale al acabar.": "Modo foco com mais contexto: a última vez, o que vem a seguir e as séries feitas; serve também para exercícios por tempo e alterna as superséries (A1, A2…). O teu primeiro treino abre na lista, e «Terminar e guardar» aparece no fim."
+"Modo foco con más contexto: la última vez, lo que viene después y las series que llevas; sirve también para ejercicios por tiempo y alterna las superseries (A1, A2…). Tu primer entreno se abre en la lista, y «Terminar y guardar» sale al acabar.": "Modo foco com mais contexto: a última vez, o que vem a seguir e as séries feitas; serve também para exercícios por tempo e alterna as superséries (A1, A2…). O teu primeiro treino abre na lista, e «Terminar e guardar» aparece no fim.",
+"Cómo se hacen y qué trabajan": "Como fazer e o que trabalham",
+"Hoy: {0} de {1} series hechas": "Hoje: {0} de {1} séries feitas",
+"Opcional · cargas y una descarga": "Opcional · cargas e uma descarga"
 }
