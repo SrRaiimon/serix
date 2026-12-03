@@ -63,6 +63,7 @@ export function FoodScreen() {
   const [habits, setHabits] = useState(false)
   const [weekMenu, setWeekMenu] = useState(false)
   const [dayMenu, setDayMenu] = useState(false)
+  const [planMenu, setPlanMenu] = useState(false)
   // Semana tipo: el día de la semana que toca, si el día está vacío.
   const weekday = weekdayOf(day)
   const weekdayName = fromDayKey(day).toLocaleDateString(locale(), { weekday: 'long' })
@@ -162,19 +163,12 @@ export function FoodScreen() {
           </button>
         )
       })()}
-      {day <= today && <WaterCard day={day} goal={waterGoal(baseGoals?.sex)} />}
-      {day === today && data.settings.fasting && <FastCard />}
-      {day <= today && !!data.settings.supplements?.length && <SupplementsCard day={day} onEdit={() => setHabits(true)} />}
 
       {target && canPlan && dishes.length > 0 && (plan ? (
         <div className="plan-bar">
           <Sparkles size={17} aria-hidden="true" />
           <span className="grow small bold">{pending.length ? (day === today ? t('Menú propuesto para hoy', "Today's suggested menu") : t('Menú propuesto para mañana', "Tomorrow's suggested menu")) : t('Menú apuntado', 'Menu logged')}</span>
-          <div className="plan-actions">
-            {pending.length > 0 && <button className="nav-btn small" onClick={() => setShopping(true)}>{t('Compra', 'Shopping')}</button>}
-            <button className="nav-btn small" onClick={newPlan}>{t('Rehacer', 'Redo')}</button>
-            <button className="nav-btn small" onClick={() => setPlan()}>{t('Quitar', 'Remove')}</button>
-          </div>
+          <button className="nav-btn small plan-options" onClick={() => setPlanMenu(true)}>{t('Opciones', 'Options')}</button>
         </div>
       ) : (
         <button className="list-row card-row plan-start" onClick={newPlan}>
@@ -250,6 +244,11 @@ export function FoodScreen() {
         )
       })}
 
+      {/* Agua, ayuno y suplementos, debajo: arriba empujaban las comidas fuera de la primera pantalla. */}
+      {day <= today && <WaterCard day={day} goal={waterGoal(baseGoals?.sex)} />}
+      {day === today && data.settings.fasting && <FastCard />}
+      {day <= today && !!data.settings.supplements?.length && <SupplementsCard day={day} onEdit={() => setHabits(true)} />}
+
       {entries.length > 0 && (
         <div className="day-actions">
           {day < today && <button className="btn secondary btn-sm" onClick={() => copyDay(today)}>{t('Copiar a hoy', 'Copy to today')}</button>}
@@ -277,6 +276,13 @@ export function FoodScreen() {
           { label: t('Suplementos y ayuno', 'Supplements and fasting'), onSelect: () => setHabits(true) },
           { label: t('Guardar esta semana como semana tipo', 'Save this week as my usual week'), onSelect: saveWeek },
           ...(data.nutrition.week ? [{ label: t('Borrar la semana tipo', 'Delete my usual week'), destructive: true, onSelect: () => withUndo(t('Semana tipo borrada', 'Usual week deleted'), () => update((d) => { delete d.nutrition.week })) }] : []),
+        ]} />
+      )}
+      {planMenu && (
+        <ActionSheet title={day === today ? t('Menú propuesto para hoy', "Today's suggested menu") : t('Menú propuesto para mañana', "Tomorrow's suggested menu")} onClose={() => setPlanMenu(false)} options={[
+          ...(pending.length ? [{ label: t('Lista de la compra', 'Shopping list'), onSelect: () => setShopping(true) }] : []),
+          { label: t('Rehacer el menú', 'Redo the menu'), onSelect: newPlan },
+          { label: t('Quitar el menú', 'Remove the menu'), destructive: true, onSelect: () => setPlan() },
         ]} />
       )}
       {mealMenu && (() => {
@@ -410,7 +416,8 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
         ))}
       </div>
     </div>
-    {/* El botón del entreno de hoy, fuera del cartel (allí solo van las calorías, la barra y los macros). */}
+    {/* El botón del entreno de hoy y la fibra, fuera del cartel y en la misma fila para no gastar dos. */}
+    <div className="food-under">
     {canMark && goals.training !== undefined && <button className="link-btn small muted" onClick={() => mark(!goals.training)}>{day === dayKey()
               // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
               ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
@@ -429,6 +436,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           </details>
         )
       })()}
+    </div>
     </>
   )
 }
@@ -531,15 +539,22 @@ function Proposal({ dish, meal, day, target, items, proteinOnly, others, dishes,
         </span>
         <strong className="food-kcal">{proteinOnly ? <>{g(v.p)}<small> {t('g prot.', 'g prot.')}</small></> : <>{int(v.kcal)}<small> kcal</small></>}</strong>
       </div>
-      <ul className="proposal-items">
-        {items.map((i) => (
-          <li key={i.key}>
-            <span className="grow" style={{ minWidth: 0 }}>{i.name} <span className="muted">{nb(`${g(i.grams)} g`)}</span></span>
-            <button className="icon-btn proposal-remove" onClick={() => remove(i.key)} aria-label={t(`Quitar ${i.name}`, `Remove ${i.name}`)}><X size={16} /></button>
-          </li>
-        ))}
-      </ul>
-      {!proteinOnly && <span className="small muted">{[`${g(v.p)} ${t('g prot.', 'g prot.')}`, `${g(v.c)} g ${t('hidratos', 'carbs')}`, `${g(v.f)} g ${t('grasa', 'fat')}`].map(nb).join(' · ')}</span>}
+      {/* Plegado: una línea con los alimentos; al abrir, sus gramos, quitarlos y los macros. */}
+      <details className="proposal-more">
+        <summary>
+          <span className="clamp-1 small muted">{items.map((i) => i.name).join(', ')}</span>
+          <span className="small bold">{t('Ver y cambiar', 'View and edit')}</span>
+        </summary>
+        <ul className="proposal-items">
+          {items.map((i) => (
+            <li key={i.key}>
+              <span className="grow" style={{ minWidth: 0 }}>{i.name} <span className="muted">{nb(`${g(i.grams)} g`)}</span></span>
+              <button className="icon-btn proposal-remove" onClick={() => remove(i.key)} aria-label={t(`Quitar ${i.name}`, `Remove ${i.name}`)}><X size={16} /></button>
+            </li>
+          ))}
+        </ul>
+        {!proteinOnly && <span className="small muted">{[`${g(v.p)} ${t('g prot.', 'g prot.')}`, `${g(v.c)} g ${t('hidratos', 'carbs')}`, `${g(v.f)} g ${t('grasa', 'fat')}`].map(nb).join(' · ')}</span>}
+      </details>
       <div className="proposal-actions">
         <button className="btn primary btn-sm" onClick={accept}><Check size={17} /> {t('Apuntar', 'Log it')}</button>
         <button className="btn secondary btn-sm" onClick={other}><Shuffle size={16} /> {t('Otra opción', 'Another option')}</button>
