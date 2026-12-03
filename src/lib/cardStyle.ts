@@ -4,12 +4,12 @@ import { t } from './i18n'
 // en oscuro. Fondo liso, líneas de 1 px, cifras en Archivo y un solo naranja: la cinta de la esquina.
 
 export const C = {
-  bg: '#08090b',
-  text: '#f3f4f6',
-  text2: '#a3a7af',
-  text3: '#6b7078',
-  line: 'rgba(255,255,255,0.13)',
-  accent: '#ff6a33',
+  bg: '#0e0b09',
+  text: '#f7f2ee',
+  text2: '#b3a89f',
+  text3: '#7d726a',
+  line: 'rgba(255,236,224,0.13)',
+  accent: '#ff6b2c',
 }
 
 export const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`

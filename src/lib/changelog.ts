@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.70',
+    items: [
+      ['Colores nuevos en claro y oscuro: el naranja de siempre con fondos y carteles en tonos cálidos, también en el descanso y en las imágenes para compartir.', 'New colors in light and dark: the same orange with warmer backgrounds and posters, on the rest screen and share images too.'],
+    ],
+  },
+  {
     version: '0.1.69',
     items: [
       ['Comidas ordenada: las comidas se ven antes; el agua, el ayuno y los suplementos están debajo.', 'Tidier Food screen: meals show sooner; water, fasting and supplements are below them.'],

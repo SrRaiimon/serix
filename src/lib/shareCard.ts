@@ -28,9 +28,9 @@ function muscleMap(paint: (name: string) => Paint): string {
   const half = (view: 'front' | 'back') => {
     const regions = Object.entries(REGIONS[view]).map(([name, d]) => [d, DECOR.has(name) ? 'm' : paint(name === 'obliques' ? 'abs' : name)] as const)
     return [
-      `<path d="${SILHOUETTE}" fill="#16181c"/>`,
+      `<path d="${SILHOUETTE}" fill="#171310"/>`,
       // Halo suave bajo los músculos principales (sustituye al filtro de brillo).
-      ...regions.filter(([, p]) => p === 'p').map(([d]) => `<path d="${d}" fill="none" stroke="#ff6a3d" stroke-opacity="0.28" stroke-width="7" stroke-linejoin="round"/>`),
+      ...regions.filter(([, p]) => p === 'p').map(([d]) => `<path d="${d}" fill="none" stroke="#ff6b2c" stroke-opacity="0.28" stroke-width="7" stroke-linejoin="round"/>`),
       ...regions.map(([d, p]) => `<path d="${d}" fill="url(#c${p})"/>`),
     ].join('')
   }
@@ -106,8 +106,8 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SANS}">
   <defs>
-    <linearGradient id="cm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#474c57"/><stop offset="1" stop-color="#32363e"/></linearGradient>
-    <linearGradient id="cp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa06b"/><stop offset="0.55" stop-color="#ff6a3d"/><stop offset="1" stop-color="#e8481f"/></linearGradient>
+    <linearGradient id="cm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f4742"/><stop offset="1" stop-color="#39332f"/></linearGradient>
+    <linearGradient id="cp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa06b"/><stop offset="0.55" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e8481f"/></linearGradient>
     <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb48f" stop-opacity="0.8"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0.6"/></linearGradient>
   </defs>
   ${cardChrome(W, H, day(session.start))}

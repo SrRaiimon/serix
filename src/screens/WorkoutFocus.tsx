@@ -288,7 +288,7 @@ function RestFullScreen({ remaining, progress }: { remaining: number; progress: 
         <button className="rest-full-min" onClick={() => setRestBig(false)} aria-label={t('Reducir', 'Shrink')}><Minimize2 size={22} /></button>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r={r} stroke="#1f2126" strokeWidth="4" fill="none" />
+            <circle cx="50" cy="50" r={r} className="rest-full-track" strokeWidth="4" fill="none" />
             {/* Halo suave (anillo ancho y translúcido) bajo el progreso */}
             <circle cx="50" cy="50" r={r} stroke="var(--accent)" strokeOpacity="0.18" strokeWidth="9" fill="none" strokeLinecap="round"
               strokeDasharray={c} strokeDashoffset={c * (1 - progress)} transform="rotate(-90 50 50)" />
