@@ -12,8 +12,9 @@ import { rememberEquipment } from './lib/weightLadder'
 import { clock } from './lib/format'
 import { currentTab, navigate, useRoute, type Tab } from './lib/router'
 import { activeSession, flush, getData, loadData, update, useData, useStorageProblem } from './lib/store'
-import { takeFinishedCountdowns } from './lib/countdowns'
-import { playTone } from './lib/timer'
+import { askRpeLater, takeFinishedCountdowns } from './lib/countdowns'
+import { restAfter } from './lib/groups'
+import { playTone, startRest } from './lib/timer'
 import { closeSummary, nextRoutine, openWorkout, startEmpty, startRoutine, useWorkoutUI } from './lib/workout'
 import { HomeScreen } from './screens/Home'
 import { UndoToast } from './components/UndoToast'
@@ -78,12 +79,23 @@ function useCountdownWatcher() {
       if (!activeSession(getData())) return
       const done = takeFinishedCountdowns()
       if (!done.length) return
+      // Una cuenta de un entreno ya terminado o descartado no marca nada: tampoco suena.
+      const hits = done.filter(([key]) => activeSession(getData())!.exercises.some((e) => e.sets.some((s) => s.id === key && !s.done)))
+      if (!hits.length) return
       update((d) => {
         for (const e of activeSession(d)?.exercises ?? []) for (const set of e.sets) {
-          const hit = done.find(([key]) => key === set.id)
-          if (hit && !set.done) Object.assign(set, { done: true, doneAt: Date.now(), duration: hit[1] })
+          const hit = hits.find(([key]) => key === set.id)
+          if (hit) Object.assign(set, { done: true, doneAt: Date.now(), duration: hit[1] })
         }
       })
+      // Como al marcarla en la lista: descanso si toca y, al volver al entreno, la pregunta del esfuerzo.
+      const session = activeSession(getData())!
+      for (const [key] of hits) {
+        const seconds = restAfter(session.exercises, key)
+        if (seconds) startRest(seconds, undefined, key)
+        const set = session.exercises.flatMap((e) => e.sets).find((s) => s.id === key)
+        if (set && !set.warmup && set.kind !== 'failure') askRpeLater(key)
+      }
       playTone('end')
       navigator.vibrate?.([200, 100, 200])
     }, 500)

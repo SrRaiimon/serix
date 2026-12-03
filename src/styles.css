@@ -3556,3 +3556,29 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Bienvenida: «entrenador» entero también con poco ancho. */
 :has(> .onb-title) { container-type: inline-size; }
 .onb-title { font-size: min(40px, 13.5cqw); }
+
+/* MARK: Sexto barrido */
+/* Modo foco: el peso se achica según el hueco entre − y + (con «102,5» los tapaba). */
+.focus-value { container-type: inline-size; min-width: 0; }
+.focus-value strong { font-size: min(64px, 33cqw); }
+/* Cabecera del entreno: el reloj entero; sin sitio, «Foco» se queda con su icono. */
+.nav-bar { container: nav / inline-size; }
+.nav-bar .workout-clock { overflow: visible; min-width: max-content; }
+@container nav (max-width: 340px) { .focus-btn-text { display: none; } }
+@container nav (max-width: 300px) { .alt-text { display: none; } }
+/* Accesos de Inicio: dos columnas iguales. */
+.home-tools { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+.home-tool { min-width: 0; }
+.food-today-head > .chevron { margin-left: auto; }
+/* Rutinas con muy poco ancho: sin la figura, el nombre se lee. */
+.routine-row { container: routine / inline-size; }
+@container routine (max-width: 230px) { .routine-tile { display: none; } }
+.day-switch { container: day / inline-size; }
+@container day (max-width: 260px) { .day-switch strong { font-size: 14px; } .day-switch .icon-btn { width: 34px; } }
+/* `vw` no cuenta el zoom de la letra grande: con % el aviso no se sale por los lados. */
+.toast { box-sizing: border-box; max-width: calc(100% - 32px); }
+/* Cifra y unidad juntas («76 kg», «24 × 11»); en la comida guardada, la fila entera. */
+.list-row > .grow ~ .muted:has(+ .chevron) { overflow-wrap: normal; }
+.meal-row { flex-wrap: nowrap; }
+.meal-row > .grow { flex: 1 1 0; min-width: 0; }
+.session-row span { overflow-wrap: normal; }

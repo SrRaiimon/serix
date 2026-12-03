@@ -209,7 +209,7 @@ export function OnboardingScreen() {
           <h1 className="sr-only onb-screen-title" tabIndex={-1}>{t('Vista previa', 'Preview')}</h1>
           <div />
           <div className="right">
-            <button className="nav-btn onb-nav-alt" onClick={() => { if (!catalog) return; setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> {t('Otra propuesta', 'Another one')}</button>
+            <button aria-label={t('Otra propuesta', 'Another one')} className="nav-btn onb-nav-alt" onClick={() => { if (!catalog) return; setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> <span className="alt-text">{t('Otra propuesta', 'Another one')}</span></button>
           </div>
         </div>
         <div className="screen with-nav" style={{ paddingBottom: 120 }}>

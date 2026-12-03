@@ -313,7 +313,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       <div className="list">
         <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
         <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
-        <Row icon={Sparkles} label={t('Novedades', "What's new")} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
+        <Row icon={Sparkles} label={<>{t('Novedades', "What's new")}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
         <Row icon={ShieldCheck} label={t('Legal y privacidad', 'Legal and privacy')} onClick={() => navigate('profile', 'legal')} />
       </div>
     </>
@@ -365,7 +365,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} onClick={() => navigate('profile', 'alerts')} />
         <Row icon={Database} label={t('Tus datos', 'Your data')} detail={settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
         {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
-        <Row icon={Lightbulb} label={t('Ayuda y novedades', 'Help and news')} detail={newsDue(settings.seenVersion) ? <span className="tag accent">{t('NUEVO', 'NEW')}</span> : undefined} onClick={() => navigate('profile', 'help')} />
+        <Row icon={Lightbulb} label={<>{t('Ayuda y novedades', 'Help and news')}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => navigate('profile', 'help')} />
       </div>
       {/* Lo que no se puede deshacer, aparte y al final: lejos de los ajustes que se tocan a menudo. */}
       <div className="list" style={{ marginTop: 8 }}>

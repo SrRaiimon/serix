@@ -65,7 +65,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
     return (
       <Sheet title={t('Vista previa', 'Preview')} onClose={onClose}
         left={<button className="nav-btn" onClick={() => setProgram(undefined)}>{t('Atrás', 'Back')}</button>}
-        right={<button className="nav-btn" onClick={() => { setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> {t('Otra propuesta', 'Another one')}</button>}
+        right={<button aria-label={t('Otra propuesta', 'Another one')} className="nav-btn" onClick={() => { setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> <span className="alt-text">{t('Otra propuesta', 'Another one')}</span></button>}
         footer={<button className="btn primary block" onClick={() => { saveProgram(program); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
         <ProgramPreview program={program} />
       </Sheet>

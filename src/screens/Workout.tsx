@@ -12,6 +12,7 @@ import { e1rm, lastSets, loadSets, records, repRecordBeaten, repRecords, setLoad
 import { finishedSessions, rpeOn, useData, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { adjustRestForEffort, prepareAudio } from '../lib/timer'
 import { trackingOf } from '../lib/tracking'
+import { takeRpeLater } from '../lib/countdowns'
 import { addExercises, deloadWeek, setProgress, discardSession, editSession, finishSession, keepScreenOn, minimizeWorkout } from '../lib/workout'
 import { ExercisePicker, ExerciseSheet } from './Exercises'
 import { BARS } from '../lib/plates'
@@ -56,7 +57,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
   const [detail, setDetail] = useState<string>()
   const [toast, showToast] = useToast()
   // Serie cuyo RPE se está preguntando (la última marcada).
-  const [rpeFor, setRpeFor] = useState<string>()
+  const [rpeFor, setRpeFor] = useState<string | undefined>(takeRpeLater)
   const askRpe = (setId?: string) => setRpeFor(rpeOn(data.settings) ? setId : undefined)
   const slots = groupSlots(session.exercises)
   const catalog = useCatalog()
