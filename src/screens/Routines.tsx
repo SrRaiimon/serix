@@ -151,7 +151,7 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
           <Dumbbell size={20} aria-hidden="true" />
           <span className="grow">
             <span className="bold" style={{ display: 'block', fontSize: 15 }}>{t('Ejercicios', 'Exercises')}</span>
-            <span className="small muted clamp-1">{t('Todos los ejercicios, con cómo se hacen y qué músculos trabajan', 'Every exercise, how to do it and the muscles it works')}</span>
+            <span className="small muted clamp-1">{t('Cómo se hacen y qué trabajan', 'How to do them and what they work')}</span>
           </span>
           <ChevronRight size={18} className="muted" aria-hidden="true" />
         </button>

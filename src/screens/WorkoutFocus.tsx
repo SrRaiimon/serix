@@ -133,7 +133,12 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
   // Lo que ayuda a decidir la carga: lo de la última vez, qué viene después y cuánto llevas.
   const prev = lastSets(exercise.exerciseId, finishedSessions(getData())).filter((x) => x.kind !== 'drop')
   const prevSet = !timed ? (prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)) : undefined
-  const nextEx = session.exercises.find((e, i) => i > exIndex && e.sets.some((x) => !x.done) && !(slot.letter && e.groupId === exercise.groupId))
+  // «Siguiente»: en una superserie, el compañero que toca después (el del grupo con menos series hechas, empezando tras este); si el
+  // grupo se acaba con esta serie, o fuera de grupo, el siguiente ejercicio con series pendientes.
+  const doneSets = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop').length
+  const partners = slot.letter ? session.exercises.map((e, i) => ({ e, i })).filter(({ e, i }) => i !== exIndex && e.groupId === exercise.groupId && e.sets.some((x) => !x.done)) : []
+  partners.sort((a, b) => doneSets(a.e) - doneSets(b.e) || ((a.i - exIndex + 100) % 100) - ((b.i - exIndex + 100) % 100))
+  const nextEx = partners[0]?.e ?? session.exercises.find((e, i) => i > exIndex && e.sets.some((x) => !x.done) && !(slot.letter && e.groupId === exercise.groupId))
   const all = setProgress(session.exercises.flatMap((e) => e.sets))
   // Para ejercicios por tiempo: segundos de la serie (o el objetivo si aún no hay) y pasos de 5 s.
   const seconds = set.duration || exercise.targetSeconds || 0
@@ -148,8 +153,8 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
-          {prevSet ? <>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)} · </> : null}
-          {t(`${all.done} de ${all.total} series`, `${all.done} of ${all.total} sets`)}
+          {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
+          <span>{t(`Hoy: ${all.done} de ${all.total} series hechas`, `Today: ${all.done} of ${all.total} sets done`)}</span>
         </span>
         {resting ? (
           <div className="focus-rest">
