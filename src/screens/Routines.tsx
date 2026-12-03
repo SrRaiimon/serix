@@ -22,7 +22,7 @@ import { AlternativesSheet } from './Alternatives'
 import { ExercisePicker, ExerciseSheet } from './Exercises'
 import { QrSheet } from '../components/Qr'
 import { RoutineMuscleMap } from '../components/MuscleMap'
-import { plural, t } from '../lib/i18n'
+import { plural, t, colon } from '../lib/i18n'
 
 // El dibujo del cuerpo (frente y espalda) de cada rutina: se carga después de pintar la lista.
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
@@ -356,7 +356,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
                 <span className="grow">
                   <span className="bold" style={{ display: 'block' }}>{day(last.start)}</span>
                   <span className="small muted">{durationText(sessionDuration(last))} · {tons(sessionVolume(last), unit)} {t('movidos', 'moved')} · {plural(sessionSets(last), ['serie', 'series'], ['set', 'sets'])}</span>
-                  {bestSet && <span className="small" style={{ display: 'block' }}>{t('Mejor serie', 'Best set')}: <strong>{bestSet.name} <span style={{ whiteSpace: 'nowrap' }}>{bestSet.text} × {bestSet.reps}</span></strong></span>}
+                  {bestSet && <span className="small" style={{ display: 'block' }}>{t('Mejor serie', 'Best set')}{colon()}<strong>{bestSet.name} <span style={{ whiteSpace: 'nowrap' }}>{bestSet.text} × {bestSet.reps}</span></strong></span>}
                 </span>
                 <ChevronRight size={18} className="chevron" />
               </button>

@@ -449,7 +449,7 @@ const MEASURE_RANGE: Record<(typeof measureFields)[number]['key'], [number, numb
 function measurementSummary(m: Measurement, unit: Unit) {
   return measureFields
     .filter((f) => m[f.key] !== undefined)
-    .map((f) => `${f.label} ${f.key === 'weight' ? weight(m.weight!, unit) : `${num(m[f.key]!)} ${f.unit}`}`)
+    .map((f) => `${f.label} ${f.key === 'weight' ? weight(m.weight!, unit) : `${num(Math.round(m[f.key]! * 10) / 10)} ${f.unit}`}`)
     .join(' · ')
 }
 

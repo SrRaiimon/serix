@@ -817,7 +817,10 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
             <>
               <LineChart points={points.map((p) => ({ x: p.date, y: value(p) }))} />
               <span className="row" style={{ gap: 8, alignItems: 'baseline' }}>
-                <strong className="delta-big" style={{ color: change >= 0 ? 'var(--text)' : 'var(--red-text)' }}>{change >= 0 ? '+' : ''}{num(Math.round(change * 2) / 2)} {unit}</strong>
+                {/* En asistidas el valor es la ayuda en negativo: subir es necesitar menos ayuda («−10 kg de ayuda»), no «+10 kg». */}
+                <strong className="delta-big" style={{ color: change >= 0 ? 'var(--text)' : 'var(--red-text)' }}>{assisted && metric === 'weight'
+                  ? t(`${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} de ayuda`, `${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} of help`)
+                  : `${change >= 0 ? '+' : '−'}${num(Math.abs(Math.round(change * 2) / 2))} ${unit}`}</strong>
                 <span className="small muted">{t('desde el', 'since')} {shortDay(first.date)}</span>
               </span>
               {metric === 'e1rm' && <span className="small muted">{t('Máximo estimado (1RM): el peso que podrías levantar una sola vez, calculado a partir de tus series.', 'Estimated max (1RM): the weight you could lift once, worked out from your sets.')}{weighted ? ` ${t('Incluye tu peso corporal.', 'Includes your bodyweight.')}` : ''}</span>}

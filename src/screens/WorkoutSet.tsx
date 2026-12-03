@@ -1,9 +1,9 @@
 import { Play, StickyNote } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ActionSheet, useTick } from '../components/ui'
 import { clock, editable, fromKg, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
 import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
-import { t } from '../lib/i18n'
+import { t, colon } from '../lib/i18n'
 import { getData, useData, withUndo, type SetEntry, type SetKind } from '../lib/store'
 import { playTone, stopRestFor, unlockAudio } from '../lib/timer'
 import { digitsToSeconds, formatDigits, isSetFilled, rpeMeaning, rpeValues, secondsToDigits, setShortText, type Tracking } from '../lib/tracking'
@@ -88,6 +88,8 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
   const [kindMenu, setKindMenu] = useState(false)
   const [plates, setPlates] = useState(false)
 
+  // Serie marcada: su cuenta atrás ya no vale.
+  useEffect(() => { if (set.done) stopCountdown(set.id) }, [set.done])
   useEffect(() => {
     setWeightText(set.weight > 0 ? editable(fromKg(set.weight, unit)) : '')
     // Solo al cambiar de unidad; mientras se escribe manda el texto.
@@ -224,7 +226,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
         <ActionSheet onClose={() => setMenu(false)} options={[
           ...(barbell && tracking === 'weight_reps' && set.weight > 0 ? [{ label: t(`Discos para ${weight(set.weight, unit)}`, `Plates for ${weight(set.weight, unit)}`), onSelect: () => setPlates(true) }] : []),
           ...(tracking === 'weight_reps'
-            ? (simple ? [] : [{ label: `${t('Tipo', 'Type')}: ${setKindLabel(set).toLowerCase()}`, onSelect: () => setKindMenu(true) }])
+            ? (simple ? [] : [{ label: `${t('Tipo', 'Type')}${colon()}${setKindLabel(set).toLowerCase()}`, onSelect: () => setKindMenu(true) }])
             : [{ label: set.warmup ? t('Marcar como serie efectiva', 'Mark as working set') : t('Marcar como calentamiento', 'Mark as warm-up'), onSelect: () => onChange({ warmup: !set.warmup }) }]),
           { label: set.note ? t('Editar la nota', 'Edit the note') : t('Añadir una nota', 'Add a note'), onSelect: editNote },
           { label: t('Eliminar serie', 'Delete set'), destructive: true, onSelect: onDelete },
@@ -264,8 +266,8 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
       </p>
     )}
     {current && !set.done && tracking === 'weight_reps' && tempo && <TempoPlayer tempo={tempo} />}
-    {current && !set.done && tracking === 'time' && (
-      <SetCountdown seconds={set.duration || targetSeconds}
+    {!set.done && tracking === 'time' && (current || countdownElapsed(set.id) !== undefined) && (
+      <SetCountdown persistKey={set.id} seconds={set.duration || targetSeconds}
         onStop={(done) => change({ duration: done })}
         onFinish={(total) => { change({ duration: total }); complete() }} />
     )}
@@ -407,48 +409,58 @@ function TempoPlayer({ tempo }: { tempo: string }) {
 }
 
 /**
- * Cuenta atrás de una serie por tiempo (plancha, isométricos…): al acabar suena, vibra y la serie se
- * marca sola. Si se para antes, se apunta el tiempo hecho.
+ * Cuentas atrás de series por tiempo, una por serie y fuera de los componentes: la lista y el modo foco enseñan el mismo reloj, salir
+ * del foco no la pierde y sobrevive a recargar (como el descanso).
  */
-/** Cuentas atrás en marcha por serie, fuera del componente: salir del modo foco y volver no la pierde. */
-const running = new Map<string, { endAt: number; total: number }>()
+type Run = { endAt: number; total: number }
+const STORE = 'serix-countdowns'
+const running = new Map<string, Run>((() => {
+  try { return Object.entries(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, Run>).filter(([, r]) => Number.isFinite(r?.endAt) && Date.now() - r.endAt < 3600000) } catch { return [] }
+})())
+const listeners = new Set<() => void>()
+const emit = () => {
+  try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(running))) } catch { /* sin almacenamiento: solo en memoria */ }
+  listeners.forEach((f) => f())
+}
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 /** Segundos ya hechos de una cuenta atrás en marcha (`undefined` si no hay ninguna). */
 export const countdownElapsed = (key: string) => {
   const r = running.get(key)
   return r ? Math.min(r.total, Math.max(1, r.total - Math.ceil((r.endAt - Date.now()) / 1000))) : undefined
 }
-export const stopCountdown = (key: string) => { running.delete(key) }
+/** Se llama al marcar la serie: una cuenta vieja no vuelve a marcarla sola al desmarcarla. */
+export const stopCountdown = (key: string) => { if (running.delete(key)) emit() }
 
-export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, onRunning }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void; persistKey?: string; onRunning?: (on: boolean) => void }) {
-  const saved = persistKey ? running.get(persistKey) : undefined
-  const [endAt, setEndAt] = useState<number | undefined>(saved?.endAt)
-  // En marcha, el total es el de cuando se empezó.
-  const [started, setStarted] = useState(saved?.total)
-  const seconds = endAt && started ? started : wanted
-  useEffect(() => { onRunning?.(endAt !== undefined) }, [endAt])
-  const forget = () => { if (persistKey) running.delete(persistKey) }
-  const now = useTick(endAt ? 200 : 60000)
-  const left = endAt ? Math.max(0, Math.ceil((endAt - now) / 1000)) : seconds
+/**
+ * Cuenta atrás de una serie por tiempo (plancha, isométricos…): al acabar suena, vibra y la serie se
+ * marca sola. Si se para antes, se apunta el tiempo hecho.
+ */
+export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, onRunning }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void; persistKey: string; onRunning?: (on: boolean) => void }) {
+  const run = useSyncExternalStore(subscribe, () => running.get(persistKey))
+  const now = useTick(run ? 200 : 60000)
+  const seconds = run ? run.total : wanted
+  const left = run ? Math.max(0, Math.ceil((run.endAt - Math.max(now, Date.now())) / 1000)) : seconds
+  useEffect(() => { onRunning?.(!!run) }, [run])
   useEffect(() => {
-    if (!endAt || now < endAt) return
-    setEndAt(undefined)
-    forget()
+    // Puede haber dos a la vista (lista y foco): solo la primera que la retira del registro marca la serie.
+    if (!run || Date.now() < run.endAt || running.get(persistKey) !== run) return
+    stopCountdown(persistKey)
     playTone('end')
     navigator.vibrate?.([200, 100, 200])
-    onFinish(seconds)
-  }, [now, endAt])
+    onFinish(run.total)
+  }, [now, run])
   // Últimos 3 segundos: un pitido corto cada segundo.
-  useEffect(() => { if (endAt && left > 0 && left <= 3) playTone('tick') }, [left])
+  useEffect(() => { if (run && left > 0 && left <= 3) playTone('tick') }, [left])
   if (seconds <= 0) return null
   return (
     <div className="set-countdown">
-      {endAt ? (
+      {run ? (
         <>
           <strong className="set-countdown-time" aria-live="polite">{clock(left)}</strong>
-          <button className="btn secondary btn-sm" onClick={() => { setEndAt(undefined); forget(); onStop(seconds - left) }}>{t('Parar', 'Stop')}</button>
+          <button className="btn secondary btn-sm" onClick={() => { const done = countdownElapsed(persistKey) ?? 0; stopCountdown(persistKey); onStop(done) }}>{t('Parar', 'Stop')}</button>
         </>
       ) : (
-        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); const end = Date.now() + seconds * 1000; if (persistKey) running.set(persistKey, { endAt: end, total: seconds }); setStarted(seconds); setEndAt(end) }}>
+        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); running.set(persistKey, { endAt: Date.now() + seconds * 1000, total: seconds }); emit() }}>
           <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Empezar ${clock(seconds)}`, `Start ${clock(seconds)}`)}
         </button>
       )}

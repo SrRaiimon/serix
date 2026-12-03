@@ -114,6 +114,9 @@ export function t(es: string, en: string): string {
 }
 
 /** Locale para fechas y números ('en-GB': día antes que mes y semanas de lunes, como en la app). */
+/** Los dos puntos tras una etiqueta: en francés llevan espacio delante («Total : 4:00»). */
+export const colon = () => (current === 'fr' ? ' : ' : ': ')
+
 export const locale = () => ({ es: 'es-ES', en: 'en-GB', fr: 'fr-FR', pt: 'pt-PT' })[current]
 
 /** Plural sencillo: n + forma singular o plural en el idioma actual. */

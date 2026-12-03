@@ -21,7 +21,7 @@ import { blockWeek } from '../lib/block'
 import { SessionRow } from '../components/SessionRow'
 import { forgottenGroups } from '../lib/forgotten'
 import { MAIN_GROUPS } from '../lib/labels'
-import { locale, plural, t } from '../lib/i18n'
+import { locale, plural, t, colon } from '../lib/i18n'
 import { shareReminderDue } from '../lib/friendReminder'
 
 // El entrenador tira del generador y de las alternativas; las novedades, de la lista entera: se cargan
@@ -269,7 +269,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
         <span className="small row hero-warning">
           <HeartPulse size={15} style={{ flexShrink: 0 }} />
           <span>
-            {t('Aún recuperándose', 'Still recovering')}: {tired.map((g) => `${g.label} (~${g.hoursLeft} h)`).join(', ')}.{' '}
+            {t('Aún recuperándose', 'Still recovering')}{colon()}{tired.map((g) => `${g.label} (~${g.hoursLeft} h)`).join(', ')}.{' '}
             <span style={{ fontWeight: 400 }}>{t('Si entrenas, algo menos de peso en esos ejercicios.', 'If you train, go a little lighter on those exercises.')}</span>
           </span>
         </span>

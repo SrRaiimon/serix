@@ -2,7 +2,7 @@ import { Pause, Play, Plus, Square, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Card, NavBar, Overlay, Segmented, useScrollLock, useTick } from '../components/ui'
 import { clock, rest } from '../lib/format'
-import { plural, t } from '../lib/i18n'
+import { plural, t, colon } from '../lib/i18n'
 import { buildSegments, DEFAULTS, guided, positionAt, totalSeconds, type IntervalConfig, type IntervalMode, type Segment } from '../lib/intervals'
 import { playTone, unlockAudio } from '../lib/timer'
 import { speak } from '../lib/voice'
@@ -90,7 +90,7 @@ export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; coo
           {!guided(mode) && <Select label={t('Preparación', 'Get ready')} value={config.prep} options={range(0, 30, 5)} format={(v) => (v ? `${v} s` : t('Ninguna', 'None'))} onChange={(prep) => setConfig({ ...config, prep })} />}
         </div>
         <Card>
-          <span className="row" style={{ gap: 8 }}><Timer size={18} /> {t('Total', 'Total')}: <strong>{clock(totalSeconds(segments))}</strong></span>
+          <span className="row" style={{ gap: 8 }}><Timer size={18} /> {t('Total', 'Total')}{colon()}<strong>{clock(totalSeconds(segments))}</strong></span>
         </Card>
         <button className="btn primary block" onClick={() => {
           unlockAudio()

@@ -365,7 +365,7 @@
 "Calendario": "Calendrier",
 "Calentamiento": "Échauffement",
 "Calentamiento ({0})": "Échauffement ({0})",
-"Calentar": "S'échauffer",
+"Calentar": "Échauff.",
 "Calorías": "Calories",
 "Calorías al día (media de los días apuntados).": "Calories par jour (moyenne des jours notés).",
 "Calorías al día (media de los días apuntados). La línea discontinua es tu objetivo, {0} kcal.": "Calories par jour (moyenne des jours notés). La ligne pointillée est ton objectif, {0} kcal.",
@@ -2195,7 +2195,7 @@
 "{0} de {1} entrenos.": "Séances : {0} sur {1}.",
 "{0} de {1} entrenos: objetivo cumplido.": "Séances : {0} sur {1} : objectif atteint.",
 "{0} de {1} minutos": "{0} minutes sur {1}",
-"{0} de {1} series": "{0} séries sur {1}",
+"{0} de {1} series": "Séries : {0} sur {1}",
 "{0} de {1} vasos ({2} l)": "{0} verres sur {1} ({2} l)",
 "{0} días apuntando la comida": "{0} jours à noter tes repas",
 "{0} días con las calorías dentro de tu objetivo (±10 %).": "{0} jours avec les calories dans ton objectif (±10 %).",
@@ -2493,5 +2493,7 @@
 "Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Détails : le dépassement en glucides ou lipides se voit, des textes qui se coupaient sur petit écran, les noms très longs et plusieurs petites corrections.",
 "↓ {0} de ayuda": "↓ {0} d'aide",
 "La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.": "L'aide de la machine sur ta meilleure série de chaque séance : moins il y en a, mieux c'est.",
-"La cuenta atrás de la plancha ya no se pierde al salir del modo foco y «Hecha» apunta el tiempo que llevas.": "Le compte à rebours de la planche ne se perd plus en quittant le mode focus, et « Faite » note le temps réellement fait."
+"La cuenta atrás de la plancha ya no se pierde al salir del modo foco y «Hecha» apunta el tiempo que llevas.": "Le compte à rebours de la planche ne se perd plus en quittant le mode focus, et « Faite » note le temps réellement fait.",
+"{0}{1} {2} de ayuda": "{0}{1} {2} d'aide",
+"La cuenta atrás de un ejercicio por tiempo es la misma en la lista y en el modo foco, termina bien aunque salgas y sobrevive a recargar; y más arreglos de textos cortados.": "Le compte à rebours d'un exercice chronométré est le même dans la liste et en mode focus, se termine bien même si tu en sors et survit à un rechargement ; et d'autres corrections de textes coupés."
 }
