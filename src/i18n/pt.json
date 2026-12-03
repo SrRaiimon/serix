@@ -2371,7 +2371,6 @@
 "Comida: el aviso de ajustar calorías según tu peso compara tus últimas 3 semanas con las 3 anteriores y solo cuenta pesos posteriores al último ajuste; las copias antiguas ya no se rellenan con el peso del objetivo de Comidas.": "Comida: o aviso para ajustar calorias pelo teu peso compara as tuas últimas 3 semanas com as 3 anteriores e só conta pesos posteriores ao último ajuste; os treinos antigos já não são preenchidos com o peso do teu objetivo de Comida.",
 "Programas: el curl nórdico en el suelo (Glute-Ham Raise) a 3-6 repeticiones ya solo sale en nivel avanzado, no en intermedio.": "Programas: o Glute-Ham Raise no chão a 3-6 repetições já só aparece no nível avançado, não no intermédio.",
 "Calculadora de discos: con discos poco habituales (por ejemplo solo 20 y 15), si el reparto de mayor a menor se queda corto busca la combinación que llega (15 + 15 en vez de 20 y falta).": "Calculadora de discos: com discos pouco habituais (por exemplo só 20 e 15), se a distribuição do maior para o menor fica curta, procura a combinação que chega à carga (15 + 15 em vez de 20 e falta).",
-"↓ −{0} de ayuda": "↓ −{0} de ajuda",
 "4 semanas": "4 semanas",
 "7 días": "7 dias",
 "Menos ayuda: baja a {0} (la última vez completaste todas las repeticiones con {1} de ayuda).": "Menos ajuda: baixa para {0} (da última vez completaste todas as repetições com {1} de ajuda).",
@@ -2491,5 +2490,8 @@
 "Última: {0}": "Última: {0}",
 "Lo marcan tus días de entreno": "Definido pelos teus dias de treino",
 "No baja de tu barra (o del peso más ligero).": "Não desce abaixo da tua barra (ou do peso mais leve).",
-"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Detalhes: o excesso de hidratos ou gordura distingue-se, textos que se cortavam em ecrãs pequenos, nomes muito longos e várias pequenas correções."
+"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Detalhes: o excesso de hidratos ou gordura distingue-se, textos que se cortavam em ecrãs pequenos, nomes muito longos e várias pequenas correções.",
+"↓ {0} de ayuda": "↓ {0} de ajuda",
+"La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.": "A ajuda da máquina na tua melhor série de cada treino: quanto menos, melhor.",
+"La cuenta atrás de la plancha ya no se pierde al salir del modo foco y «Hecha» apunta el tiempo que llevas.": "A contagem decrescente da prancha já não se perde ao sair do modo foco, e «Feita» anota o tempo que levas."
 }

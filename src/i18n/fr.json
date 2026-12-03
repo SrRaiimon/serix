@@ -2371,7 +2371,6 @@
 "Comida: el aviso de ajustar calorías según tu peso compara tus últimas 3 semanas con las 3 anteriores y solo cuenta pesos posteriores al último ajuste; las copias antiguas ya no se rellenan con el peso del objetivo de Comidas.": "Repas : l'avis d'ajuster les calories selon ton poids compare tes 3 dernières semaines aux 3 précédentes et ne compte que les poids postérieurs au dernier ajustement ; les anciens entraînements ne sont plus remplis avec le poids de ton objectif de Repas.",
 "Programas: el curl nórdico en el suelo (Glute-Ham Raise) a 3-6 repeticiones ya solo sale en nivel avanzado, no en intermedio.": "Programmes : le Glute-Ham Raise au sol à 3-6 répétitions n'apparaît plus qu'au niveau avancé, pas en intermédiaire.",
 "Calculadora de discos: con discos poco habituales (por ejemplo solo 20 y 15), si el reparto de mayor a menor se queda corto busca la combinación que llega (15 + 15 en vez de 20 y falta).": "Calculateur de disques : avec des disques peu courants (par exemple seulement 20 et 15), si la répartition du plus grand au plus petit reste courte, il cherche la combinaison qui atteint la charge (15 + 15 au lieu de 20 et un manque).",
-"↓ −{0} de ayuda": "↓ −{0} d'aide",
 "4 semanas": "4 semaines",
 "7 días": "7 jours",
 "Menos ayuda: baja a {0} (la última vez completaste todas las repeticiones con {1} de ayuda).": "Moins d'aide : descends à {0} (la dernière fois tu as fait toutes les répétitions avec {1} d'aide).",
@@ -2491,5 +2490,8 @@
 "Última: {0}": "Dernière : {0}",
 "Lo marcan tus días de entreno": "Fixé par tes jours d'entraînement",
 "No baja de tu barra (o del peso más ligero).": "Pas en dessous de ta barre (ou du poids le plus léger).",
-"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Détails : le dépassement en glucides ou lipides se voit, des textes qui se coupaient sur petit écran, les noms très longs et plusieurs petites corrections."
+"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Détails : le dépassement en glucides ou lipides se voit, des textes qui se coupaient sur petit écran, les noms très longs et plusieurs petites corrections.",
+"↓ {0} de ayuda": "↓ {0} d'aide",
+"La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.": "L'aide de la machine sur ta meilleure série de chaque séance : moins il y en a, mieux c'est.",
+"La cuenta atrás de la plancha ya no se pierde al salir del modo foco y «Hecha» apunta el tiempo que llevas.": "Le compte à rebours de la planche ne se perd plus en quittant le mode focus, et « Faite » note le temps réellement fait."
 }
