@@ -4,7 +4,7 @@ import { todayWhy } from '../lib/exerciseHints'
 import { dueToday } from '../lib/schedule'
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown, ChevronRight, ClipboardList, Library, Clock, Dumbbell, Ellipsis, FilePlus2, Flame, Link2, Minus, Pencil, Play, Plus, Timer, Trash2, Unlink, WandSparkles, Link as LinkIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { ActionSheet, Card, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
+import { ActionSheet, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
 import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
 import { BARBELL_EQUIPMENT } from '../lib/warmup'
@@ -211,12 +211,13 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
       <button className="routine-main" onClick={() => navigate('routines', routine.id)}>
         {next && <span className="routine-next">{dueToday(data) ? t('Te toca hoy', 'Up next') : t('La siguiente', 'Next one')}</span>}
         <span className="bold">{routine.name}</span>
-        <span className="small muted clamp-2">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
+        <span className="small muted clamp-1">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>
+        {/* Una sola línea de datos; las series van en la ficha y «sin estrenar» no aportaba nada en cada fila. */}
         <span className="small routine-meta">
-          {plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])} · {plural(facts.sets, ['serie', 'series'], ['set', 'sets'])}
+          <span>{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span>
+          <span>~{facts.minutes} min</span>
+          {last && <span className="muted">{relative(last).toLowerCase()}</span>}
         </span>
-        {/* El tiempo con lo último que hiciste, en la misma línea: así los datos son siempre dos líneas limpias. */}
-        <span className="small muted routine-last">~{facts.minutes} min · {last ? relative(last).toLowerCase() : t('Sin estrenar', 'Not done yet')}</span>
       </button>
       {routine.exercises.length > 0 && (
         <button className={`icon-btn routine-play ${next ? 'go' : ''}`} onClick={() => startRoutine(routine)} aria-label={t(`Empezar ${routine.name}`, `Start ${routine.name}`)}>
@@ -344,9 +345,17 @@ export function RoutineDetailScreen({ id }: { id: string }) {
           })}
         </div>
         {routine.exercises.length > 0 && (
-          <Card title={t('Músculos que trabaja', 'Muscles worked')}>
+          // Plegado: el dibujo ocupaba más que los ejercicios.
+          <details className="card muscles-box">
+            <summary>
+              <span className="grow">
+                <span className="card-title">{t('Músculos que trabaja', 'Muscles worked')}</span>
+                <span className="small muted clamp-1">{muscleSummary(routine)}</span>
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
             <RoutineMuscleMap exercises={muscles} label={`${t('Músculos que trabaja', 'Muscles worked')}: ${routine.name}`} />
-          </Card>
+          </details>
         )}
         {last && (
           <>
