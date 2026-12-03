@@ -1,6 +1,7 @@
 import { Play, Snail } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCatalog } from './ui'
+import { muscleLabel } from '../lib/labels'
 import { FIGURES, FLOOR, type Figure, type Part, type Pose, type Prop } from '../lib/figures'
 import { barFrontEnds, cableTower, crankCenter, fitViewBox, machineTower, place, poseAt, propAnchor, rigidPivot, shadowX, step, thumbViewBox, trapBarCenter, type Joints, type Pt } from '../lib/figureEngine'
 import { armPath, headPaths, legPath, neckPath, seenFromBehind, spots, torsoEnds, torsoPath, type Segment } from '../lib/figureShapes'
@@ -654,7 +655,8 @@ export function MoveFigure({ exercise }: { exercise: Muscles & { id: string; nam
   }, [figure])
   if (!figure) return null
   return (
-    <div className="move-figure">
+    <div className="move-figure on-stage">
+      <span className="move-figure-muscle">{muscleLabel(exercise.muscle)}</span>
       <button className="move-figure-stage" onClick={() => setPaused((p) => !p)}
         aria-label={paused ? tr('Reanudar la animación', 'Resume the animation') : tr('Pausar la animación', 'Pause the animation')} aria-pressed={paused}>
         <svg viewBox={fitViewBox(figure)} role="img" aria-label={`Movimiento: ${exercise.name}`}>
