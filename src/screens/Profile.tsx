@@ -289,14 +289,14 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   ) : section === 'data' ? (
     <>
       <div className="list">
-        <Row icon={Download} label={t('Guardar copia de seguridad', 'Save backup')} detail={settings.lastBackupAt ? t(`Última: ${relative(settings.lastBackupAt).toLowerCase()}`, `Last: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Nunca', 'Never')} onClick={() => void exportBackup()} chevron={false} />
+        <Row icon={Download} label={t('Guardar copia de seguridad', 'Save backup')} stacked detail={settings.lastBackupAt ? t(`Última: ${relative(settings.lastBackupAt).toLowerCase()}`, `Last: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Nunca', 'Never')} onClick={() => void exportBackup()} chevron={false} />
         <Row icon={Upload} label={t('Importar copia de seguridad', 'Import backup')} onClick={() => fileInput.current?.click()} chevron={false} />
         <Row icon={FileUp} label={t('Importar desde Strong o Hevy', 'Import from Strong or Hevy')} onClick={() => csvInput.current?.click()} chevron={false} />
         <Row icon={Table} label={t('Exportar a hoja de cálculo (CSV)', 'Export to spreadsheet (CSV)')} chevron={false}
           onClick={sessions.length ? () => downloadCsv(sessions, settings.unit) : () => showToast(t('Aún no hay entrenamientos que exportar', 'There are no workouts to export yet'))} />
         <Row icon={ArrowRightLeft} label={t('Pasar a otro móvil', 'Move to another phone')} onClick={() => navigate('transfer')} />
         {storage && storage !== 'unsupported' && (
-          <Row icon={HardDrive} label={t('Protección contra borrado', 'Protection against deletion')} detail={storage === 'protected' ? t('Activada', 'On') : t('Activar', 'Turn on')}
+          <Row icon={HardDrive} label={t('Protección contra borrado', 'Protection against deletion')} stacked detail={storage === 'protected' ? t('Activada', 'On') : t('Activar', 'Turn on')}
             onClick={storage === 'protected' ? undefined : () => void protect()} chevron={false} />
         )}
         <OfflineRow />
@@ -363,7 +363,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={SlidersHorizontal} label={t('General', 'General')} onClick={() => navigate('profile', 'general')} />
         <Row icon={Dumbbell} label={t('Entrenamiento', 'Training')} onClick={() => navigate('profile', 'training')} />
         <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} onClick={() => navigate('profile', 'alerts')} />
-        <Row icon={Database} label={<>{t('Tus datos', 'Your data')}<span className="row-sub small muted">{settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')}</span></>} onClick={() => navigate('profile', 'data')} />
+        <Row icon={Database} label={t('Tus datos', 'Your data')} stacked detail={settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
         {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
         <Row icon={Lightbulb} label={<>{t('Ayuda y novedades', 'Help and news')}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => navigate('profile', 'help')} />
       </div>
@@ -791,7 +791,7 @@ function OfflineRow() {
   }
   return (
     <>
-      <Row icon={CloudOff} label={t('Usar sin conexión', 'Use offline')} chevron={false}
+      <Row icon={CloudOff} label={t('Usar sin conexión', 'Use offline')} stacked chevron={false}
         detail={ready ? t('Todo descargado', 'All downloaded') : busy ? `${Math.round((state.done / state.total) * 100)} %` : t('Descargar (~17 MB)', 'Download (~17 MB)')}
         onClick={ready || busy ? undefined : () => void start()} />
       {toast}
