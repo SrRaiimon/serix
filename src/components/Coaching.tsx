@@ -29,8 +29,11 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
         <Gauge size={16} style={{ flexShrink: 0 }} />
         <span>
           {down
-            ? t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, settings.unit)} ${n === 1 ? 'la que queda' : `las ${n} que quedan`} para mantener la técnica.`,
-              `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, settings.unit)} for the ${n === 1 ? 'remaining set' : `${n} remaining sets`} to keep good form.`)
+            ? n === 1
+              ? t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, settings.unit)} la que queda para mantener la técnica.`,
+                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, settings.unit)} for the remaining set to keep good form.`)
+              : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, settings.unit)} las ${n} que quedan para mantener la técnica.`,
+                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, settings.unit)} for the ${n} remaining sets to keep good form.`)
             : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, settings.unit)}.`,
               `That set was RPE ${s.rpe} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, settings.unit)}.`)}
         </span>

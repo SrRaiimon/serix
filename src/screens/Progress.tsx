@@ -394,7 +394,9 @@ function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           <Card title={t('Peso movido cada semana', 'Weight moved each week')} icon={ChartColumn}>
             <BarChart data={weeks.map((w) => ({ label: shortDay(w.start), value: fromKg(w.volume, unit) }))} average currentLabel={t('esta sem.', 'this wk')}
               tick={(v) => (v >= 1000 ? (unit === 'kg' ? `${num(v / 1000)} t` : `${num(v / 1000)}k`) : num(v))} />
-            <span className="small muted">{t(`Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en ${unit === 'kg' ? 'toneladas' : 'miles de lb'}. La línea discontinua es tu media.`, `Last 12 weeks. It adds up weight × reps of all your sets, in ${unit === 'kg' ? 'tonnes' : 'thousands of lb'}. The dashed line is your average.`)}</span>
+            <span className="small muted">{unit === 'kg'
+              ? t('Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en toneladas. La línea discontinua es tu media.', 'Last 12 weeks. It adds up weight × reps of all your sets, in tonnes. The dashed line is your average.')
+              : t('Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en miles de lb. La línea discontinua es tu media.', 'Last 12 weeks. It adds up weight × reps of all your sets, in thousands of lb. The dashed line is your average.')}</span>
           </Card>
           <WeightFoodCard />
           <YearMap sessions={sessions} unit={unit} />
@@ -794,6 +796,8 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   // Dominadas, fondos…: el peso máximo es el lastre (con el peso corporal sumado, la gráfica sube o baja
   // con la báscula y no con lo que se mete en el cinturón).
   const weighted = points.some((p) => p.addedAtMax !== undefined)
+  // En la máquina asistida lo que se apunta es la ayuda: ni «lastre» ni «lo más que has levantado».
+  const assisted = sessions.some((s) => s.exercises.some((e) => e.exerciseId === id && e.assisted))
   const value = (p: (typeof points)[number]) => fromKg(metric === 'e1rm' ? p.e1rm : metric === 'weight' ? (weighted ? p.addedAtMax ?? 0 : p.maxWeight) : p.volume, unit)
   const first = points[0]
   const last = points[points.length - 1]
@@ -805,7 +809,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
       <div className="screen with-nav">
         <Segmented value={metric} onChange={setMetric} options={[
           { value: 'e1rm', label: t('Máx. estimado', 'Est. max') },
-          { value: 'weight', label: weighted ? t('Lastre máx.', 'Max added') : t('Peso máx.', 'Max weight') },
+          { value: 'weight', label: assisted ? t('Ayuda', 'Assist') : weighted ? t('Lastre máx.', 'Max added') : t('Peso máx.', 'Max weight') },
           { value: 'volume', label: t('Volumen', 'Volume') },
         ]} />
         <Card>
@@ -823,8 +827,9 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
             <span className="muted">{t('Necesitas al menos dos sesiones de este ejercicio para ver la gráfica.', 'You need at least two sessions of this exercise to see the chart.')}</span>
           )}
         </Card>
-        <RepRecordsCard exerciseId={id} sessions={sessions} unit={unit} />
-        <div className="list-header session-head"><span>{t('Sesiones', 'Sessions')}</span><span>{points.some((p) => p.addedAtMax !== undefined) ? t('Lastre', 'Added') : t('Serie', 'Set')}</span><span>{t('Máx. est.', 'Est. max')}</span><span>{t('Cambio', 'Change')}</span></div>
+        {/* Con ayuda de máquina, «lo más que has levantado» no tiene sentido. */}
+        {!assisted && <RepRecordsCard exerciseId={id} sessions={sessions} unit={unit} />}
+        <div className="list-header session-head"><span>{t('Sesiones', 'Sessions')}</span><span>{assisted ? t('Ayuda', 'Assist') : points.some((p) => p.addedAtMax !== undefined) ? t('Lastre', 'Added') : t('Serie', 'Set')}</span><span>{t('Máx. est.', 'Est. max')}</span><span>{t('Cambio', 'Change')}</span></div>
         <div className="list">
           {sessionRuns(points).map((run, i, runs) => {
             // Cambio del máximo estimado respecto al grupo anterior (el siguiente en la lista, que va de nuevo a viejo).

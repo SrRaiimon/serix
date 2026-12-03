@@ -3,7 +3,7 @@ import { trainingMaxFrom } from '../lib/progression'
 import { todayWhy } from '../lib/exerciseHints'
 import { dueToday } from '../lib/schedule'
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown, ChevronRight, ClipboardList, Library, Clock, Dumbbell, Ellipsis, FilePlus2, Flame, Link2, Minus, Pencil, Play, Plus, Timer, Trash2, Unlink, WandSparkles, Link as LinkIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ActionSheet, Card, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
 import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
@@ -117,7 +117,7 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
           <span className="small hero-meta">{t('Aún no tienes rutinas', 'No routines yet')}</span>
           <div className="poster-body">
             <div className="poster-text">
-              <h2>{t('Tu primera rutina', 'Your first routine')}</h2>
+              <h2 style={{ '--w': Math.max(...t('Tu primera rutina', 'Your first routine').split(' ').map((w) => w.length)) } as CSSProperties}>{t('Tu primera rutina', 'Your first routine')}</h2>
               <span className="muted">{t('Genera un programa según tu objetivo o crea tu propia rutina desde cero.', 'Generate a program for your goal or build your own routine from scratch.')}</span>
             </div>
             <div className="poster-figure"><Suspense fallback={null}><PosterFigure exercises={[]} name={t('Rutinas', 'Routines')} /></Suspense></div>

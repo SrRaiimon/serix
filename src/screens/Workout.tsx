@@ -218,7 +218,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
         <div className="nav-bar">
           <div className="left" style={{ gap: 6 }}>
             <button className="icon-btn" onClick={minimizeWorkout} aria-label={t('Minimizar', 'Minimize')}><ChevronDown size={22} /></button>
-            {currentSet && <button ref={focusButton} className="btn small secondary" onClick={() => setFocus(true)} aria-label={t('Modo foco: solo la serie que toca, en grande', 'Focus mode: just the current set, big')}><Maximize2 size={15} /> {t('Foco', 'Focus')}</button>}
+            {currentSet && <button ref={focusButton} className="btn small secondary" onClick={() => setFocus(true)} aria-label={t('Modo foco: solo la serie que toca, en grande', 'Focus mode: just the current set, big')}><Maximize2 size={15} /> <span className="focus-btn-text">{t('Foco', 'Focus')}</span></button>}
           </div>
           <div className="title workout-clock">{clock((now - session.start) / 1000)}</div>
           <div className="right">

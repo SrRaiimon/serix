@@ -588,10 +588,15 @@ function MeasurementEditor({ unit, onClose }: { unit: Unit; onClose: () => void 
       )}
       <p className="list-footer" style={{ margin: 0 }}>
         {estimate !== undefined
-          ? t(`Grasa corporal estimada: ${editable(estimate)} % (fórmula de la Marina de EE. UU., con cintura y cuello${nutrition?.sex === 'f' ? ' y cadera' : ''}). Se guardará si no escribes otra. Es orientativa: puede fallar 3-4 puntos.`,
-            `Estimated body fat: ${editable(estimate)}% (US Navy formula, from waist and neck${nutrition?.sex === 'f' ? ' and hip' : ''}). It will be saved unless you type your own. It is approximate: it can be 3-4 points off.`)
+          ? (nutrition?.sex === 'f'
+            ? t(`Grasa corporal estimada: ${editable(estimate)} % (fórmula de la Marina de EE. UU., con cintura, cuello y cadera). Se guardará si no escribes otra. Es orientativa: puede fallar 3-4 puntos.`,
+              `Estimated body fat: ${editable(estimate)}% (US Navy formula, from waist, neck and hip). It will be saved unless you type your own. It is approximate: it can be 3-4 points off.`)
+            : t(`Grasa corporal estimada: ${editable(estimate)} % (fórmula de la Marina de EE. UU., con cintura y cuello). Se guardará si no escribes otra. Es orientativa: puede fallar 3-4 puntos.`,
+              `Estimated body fat: ${editable(estimate)}% (US Navy formula, from waist and neck). It will be saved unless you type your own. It is approximate: it can be 3-4 points off.`))
           : nutrition?.sex && nutrition.heightCm
-            ? t(`Si no sabes tu grasa corporal, apunta cintura y cuello${nutrition.sex === 'f' ? ' y cadera' : ''} (en cm) y la estimamos.`, `If you do not know your body fat, enter waist and neck${nutrition.sex === 'f' ? ' and hip' : ''} (in cm) and we will estimate it.`)
+            ? (nutrition.sex === 'f'
+              ? t('Si no sabes tu grasa corporal, apunta cintura, cuello y cadera (en cm) y la estimamos.', 'If you do not know your body fat, enter waist, neck and hip (in cm) and we will estimate it.')
+              : t('Si no sabes tu grasa corporal, apunta cintura y cuello (en cm) y la estimamos.', 'If you do not know your body fat, enter waist and neck (in cm) and we will estimate it.'))
             : t('Para estimar la grasa corporal con cintura y cuello necesitamos tu altura y sexo: ponlos en Comidas → Objetivo.', 'To estimate body fat from waist and neck we need your height and sex: set them in Food → Goal.')}
       </p>
     </Sheet>
