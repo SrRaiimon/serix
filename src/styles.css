@@ -3448,3 +3448,15 @@ a.list-row { color: var(--text); text-decoration: none; }
   /* 13 */
   .profile-poster .hero-fact { font-size: 10px; letter-spacing: -0.02em; }
 }
+
+/* MARK: Cuarto barrido (13.ª revisión) */
+/* La tabla de repeticiones: el espacio de «20 kg» no se pierde (con display: flex se comía) y «1–10» va en una línea. */
+.rep-table { grid-template-columns: minmax(52px, max-content) auto 1fr; }
+.rep-table strong small { white-space: pre; }
+.rep-table .rep-target { white-space: nowrap; }
+@media (max-width: 359px) {
+  /* «Tes données»: el nombre de la fila no se encoge a cero; si no cabe con el detalle, el detalle baja. */
+  .list-row:has(> .muted) > .grow { flex: 1 1 auto; }
+}
+/* Perfil: dos líneas exactas, sin asomo de la tercera (ni su tilde). */
+.profile-poster h2.profile-name { line-height: 1.18; max-height: 2.36em; }
