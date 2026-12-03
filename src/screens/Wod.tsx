@@ -2,7 +2,7 @@ import { Flag, ListChecks, Pause, Play, Plus, RefreshCw, Square, Trophy } from '
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Card, NavBar, Overlay, Sheet, Thumb, useCatalog, useScrollLock, useTick } from '../components/ui'
 import { clock, day, fromKg, parseDecimal, relative, toKg } from '../lib/format'
-import { plural, t } from '../lib/i18n'
+import { plural, t, colon } from '../lib/i18n'
 import { positionAt, type Segment } from '../lib/intervals'
 import { navigate } from '../lib/router'
 import { finishedSessions, update, useData } from '../lib/store'
@@ -295,7 +295,7 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
           </label>
         )}
       </div>
-      {record && <span className="small muted">{t('Resultado', 'Result')}: <strong>{scoreText(record)}</strong>{loaded && load ? ` · ${fromKg(toKg(parseDecimal(load) ?? 0, unit), unit)} ${unit}` : ''}. {t('Queda en tu historial como un entrenamiento más (cuenta para la racha y los retos).', 'It is saved to your history as a workout (it counts towards your streak and challenges).')}</span>}
+      {record && <span className="small muted">{t('Resultado', 'Result')}{colon()}<strong>{scoreText(record)}</strong>{loaded && load ? ` · ${fromKg(toKg(parseDecimal(load) ?? 0, unit), unit)} ${unit}` : ''}. {t('Queda en tu historial como un entrenamiento más (cuenta para la racha y los retos).', 'It is saved to your history as a workout (it counts towards your streak and challenges).')}</span>}
     </Sheet>
   )
 }

@@ -8,7 +8,7 @@ import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
 import { clock, fromKg, int, num, rest, restOptions, weight, type Unit } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
-import { t } from '../lib/i18n'
+import { t, colon } from '../lib/i18n'
 import { muscleLabel } from '../lib/labels'
 import { stallOffered } from '../lib/exerciseHints'
 import { easier, harder, loadOf } from '../lib/weightLadder'
@@ -506,8 +506,8 @@ function SettingsMenu({ exercise, kit: { barbell, pairs }, simple, unit, edit, s
   const tracking = trackingOf(exercise)
   return (
     <ActionSheet title={exercise.name} onClose={onClose} options={[
-      { label: `${t('Descanso', 'Rest')}: ${rest(exercise.rest)}`, onSelect: onRest },
-      ...(!simple ? [{ label: `${t('Registrar por', 'Log by')}: ${trackingOptions().find((o) => o.id === tracking)!.label.toLowerCase()}`, onSelect: onTracking }] : []),
+      { label: `${t('Descanso', 'Rest')}${colon()}${rest(exercise.rest)}`, onSelect: onRest },
+      ...(!simple ? [{ label: `${t('Registrar por', 'Log by')}${colon()}${trackingOptions().find((o) => o.id === tracking)!.label.toLowerCase()}`, onSelect: onTracking }] : []),
       // Solo lo que aplica a este ejercicio: «por lados» no con barra ni en dominadas y fondos (se hacen con
       // los dos brazos), y «asistida» solo en máquinas y ejercicios con el cuerpo; siempre si ya está
       // activado, para poder quitarlo.

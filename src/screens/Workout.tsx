@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
-import { t } from '../lib/i18n'
+import { t, colon } from '../lib/i18n'
 import { e1rm, lastSets, loadSets, records, repRecordBeaten, repRecords, setLoad, setUnits, stall, workingSets } from '../lib/stats'
 import { finishedSessions, rpeOn, useData, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { adjustRestForEffort, prepareAudio } from '../lib/timer'
@@ -105,7 +105,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
   const goToNext = (from: number) => {
     const next = session.exercises[from + 1]
     const slot = slots[from + 1]
-    showToast(`${t('Ahora', 'Now')}: ${slot.letter}${slot.position} ${next.name}`)
+    showToast(`${t('Ahora', 'Now')}${colon()}${slot.letter}${slot.position} ${next.name}`)
     navigator.vibrate?.(30)
     const pending = next.sets.find((s) => !s.done)
     requestAnimationFrame(() => {

@@ -15,8 +15,9 @@ import { plural, t } from '../lib/i18n'
 export function TransferScreen({ mode }: { mode?: string }) {
   const onboarded = useData().settings.onboarded
   return (
-    <div className="screen with-nav">
+    <>
       <NavBar title={t('Pasar a otro móvil', 'Move to another phone')} showBack={onboarded || mode !== undefined} />
+    <div className="screen with-nav">
       {mode === 'send' ? <Sender /> : mode === 'receive' ? <Receiver /> : (
         <>
           <p className="muted" style={{ margin: 0 }}>
@@ -34,6 +35,7 @@ export function TransferScreen({ mode }: { mode?: string }) {
         </>
       )}
     </div>
+    </>
   )
 }
 

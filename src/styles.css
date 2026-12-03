@@ -3409,3 +3409,42 @@ a.list-row { color: var(--text); text-decoration: none; }
 .move-figure-speed { min-width: 57px; }
 .calendar button.day { min-height: 44px; max-width: 44px; }
 .food-month-grid button { min-height: 48px; }
+
+/* MARK: Tercer barrido (12.ª revisión) */
+/* 2: «Cantidad» no queda debajo del «−». */
+.amount-row > label { flex: none; }
+@media (max-width: 359px) { .amount-row { flex-wrap: wrap; justify-content: flex-end; } .amount-row > label { flex-basis: 100%; } }
+@media (max-width: 430px) {
+  /* 4: en móviles normales también hace falta ancho para el nombre del cartel. */
+  .hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr) 84px; }
+  .hero-poster:not(.routines-empty) .poster-figure { margin-right: -12px; min-height: 80px; }
+  .routines-empty .poster-body { grid-template-columns: 1fr; }
+  .routines-empty .poster-figure { display: none; }
+  /* 6: títulos largos de la barra a dos líneas en vez de cortados. */
+  .nav-bar .title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.15; max-width: none; }
+}
+@media (max-width: 360px) {
+  .hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr) 64px; }
+  .hero-poster:not(.routines-empty) .poster-figure { margin-right: -8px; min-height: 64px; }
+}
+/* 12: zonas táctiles de la bienvenida. */
+.onb-langs .chip { min-height: 44px; }
+.onb-block .segmented button { min-height: 44px; }
+[class^="onb"] .link-btn, .link-btn[class*="onb"] { min-height: 44px; }
+/* 16: las líneas de la tabla de repeticiones, a la misma altura. */
+.rep-table { align-items: stretch; }
+.rep-table > * { display: flex; align-items: baseline; }
+.rep-table > .rep-th:nth-child(3), .rep-table > span.small { justify-content: flex-end; }
+/* 22: sin asomo de una tercera línea bajo el nombre en Perfil. */
+.profile-poster h2.profile-name { padding: 0; max-height: 2.06em; }
+@media (max-width: 359px) {
+  /* 9: cabecera de la ficha de progreso. */
+  .session-row, .session-head { grid-template-columns: minmax(60px, 1fr) minmax(0, auto) 60px 44px; }
+  .session-head { font-size: 9.5px; letter-spacing: 0; }
+  /* 10: «hace 3 días» entero. */
+  .routine-last { white-space: normal; }
+  /* 11: la fila de «Tus datos», con el detalle debajo. */
+  .list-row:has(> .muted) { flex-wrap: wrap; }
+  /* 13 */
+  .profile-poster .hero-fact { font-size: 10px; letter-spacing: -0.02em; }
+}
