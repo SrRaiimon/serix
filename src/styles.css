@@ -896,7 +896,8 @@ a.list-row:active {
 .sheet {
   width: 100%;
   max-width: 560px;
-  height: calc(100dvh - var(--safe-top) - 12px);
+  /* % y no dvh: con la letra grande (zoom) dvh no encoge y la cabecera quedaba fuera de la pantalla. */
+  height: calc(100% - var(--safe-top) - 12px);
   background: var(--bg);
   border-radius: 18px 18px 0 0;
   display: flex;
@@ -974,7 +975,7 @@ a.list-row:active {
   width: 100%;
   max-width: 520px;
   /* Menús largos (opciones del ejercicio): nunca más altos que la pantalla, con desplazamiento. */
-  max-height: calc(100dvh - 24px - var(--safe-top, 0px));
+  max-height: calc(100% - var(--safe-top, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -3567,8 +3568,10 @@ a.list-row { color: var(--text); text-decoration: none; }
 @container nav (max-width: 340px) { .focus-btn-text { display: none; } }
 @container nav (max-width: 300px) { .alt-text { display: none; } }
 /* Accesos de Inicio: dos columnas iguales. */
-.home-tools { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
-.home-tool { min-width: 0; }
+/* Dos columnas como mucho (el 40 % lo impide en pantallas anchas) y una si no caben; los filetes, con el hueco. */
+.home-tools { grid-template-columns: repeat(auto-fit, minmax(min(max(130px, 40%), 100%), 1fr)); gap: 1px; background: var(--separator); }
+.home-tools > .home-tool { min-width: 0; background: var(--card); box-shadow: none; border: 0; }
+.home-tools > .home-tool:active { background: var(--fill); }
 .food-today-head > .chevron { margin-left: auto; }
 /* Rutinas con muy poco ancho: sin la figura, el nombre se lee. */
 .routine-row { container: routine / inline-size; }
@@ -3579,6 +3582,17 @@ a.list-row { color: var(--text); text-decoration: none; }
 .toast { box-sizing: border-box; max-width: calc(100% - 32px); }
 /* Cifra y unidad juntas («76 kg», «24 × 11»); en la comida guardada, la fila entera. */
 .list-row > .grow ~ .muted:has(+ .chevron) { overflow-wrap: normal; }
-.meal-row { flex-wrap: nowrap; }
-.meal-row > .grow { flex: 1 1 0; min-width: 0; }
+.list-row.meal-row { flex-wrap: nowrap; }
+.list-row.meal-row > .grow { flex: 1 1 0; min-width: 0; }
 .session-row span { overflow-wrap: normal; }
+/* Historial de un ejercicio con muy poco ancho: la fecha en su línea y «24 × 11» entero. */
+@media (max-width: 449px) {
+  :root[style*="zoom: 1.25"] .session-row, :root[style*="zoom: 1.25"] .session-head { grid-template-columns: minmax(0, 1fr) auto auto; }
+  :root[style*="zoom: 1.25"] .session-row > span:first-child, :root[style*="zoom: 1.25"] .session-head > span:first-child { grid-column: 1 / -1; text-align: left; }
+}
+.row-sub { display: block; }
+.food-today-total { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+@container nav (max-width: 300px) {
+  .nav-bar .title { white-space: normal; line-height: 1.15; font-size: 14px; }
+  .nav-bar > .left > .nav-btn:has(> svg:first-child) { font-size: 0; min-width: 44px; }
+}
