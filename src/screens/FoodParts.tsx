@@ -1,13 +1,20 @@
 import { Share2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Segmented } from '../components/ui'
 import { editable, int } from '../lib/format'
 import { dataLang, t } from '../lib/i18n'
-import { traffic, ALL_MEALS, activeMeals, fold, mealLabel, optionals, shownGrams, type BasicFood, type FoodRef, type MealKey, type MyFood, type Per100, type Portion } from '../lib/nutrition'
+import { entryName, loadBasicFoods, traffic, ALL_MEALS, activeMeals, fold, mealLabel, optionals, shownGrams, type BasicFood, type FoodRef, type MealKey, type MyFood, type Per100, type Portion } from '../lib/nutrition'
 import { encodeFood, foodLink } from '../lib/foodShare'
 import { shareLink } from '../lib/share'
 
 // Piezas de Comidas que usan tanto la pantalla del día (Food.tsx) como las hojas de añadir (FoodAdd.tsx).
+
+/** Nombre de lo apuntado en el idioma de ahora, para las hojas que no tienen ya la lista básica (ver `entryName`). */
+export function useFoodName() {
+  const [basic, setBasic] = useState<BasicFood[]>()
+  useEffect(() => { loadBasicFoods().then(setBasic, () => {}) }, [])
+  return (e: { name: string; ref?: FoodRef }) => entryName(e, basic, dataLang())
+}
 
 export const g = (v: number) => (v >= 10 ? int(v) : editable(shownGrams(v)))
 

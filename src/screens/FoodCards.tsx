@@ -7,7 +7,7 @@ import { locale, t } from '../lib/i18n'
 import { adjustGoals, lastWeek, dayKey, dayStatus, goalsForDay, type DayGoalOptions, type WeightAdvice, dayTotals, fromDayKey, MEALS, ALL_MEALS, activeMeals, defaultMealLabel, type FoodEntry, type MealKey, type NutritionGoals } from '../lib/nutrition'
 import { update, updateSettings, useData } from '../lib/store'
 import { FAST_PLANS, fastState, supplementStreak, toggleSupplement } from '../lib/habits'
-import { g, nb } from './FoodParts'
+import { g, nb, useFoodName } from './FoodParts'
 
 // Tarjetas y hojas de Comidas (suplementos, ayuno, hábitos, agua, aviso de ajuste, comidas, compra y mes). Salieron de Food.tsx para partirlo.
 
@@ -218,6 +218,7 @@ export function ShoppingSheet({ items, title, note, onClose, onCopied }: { items
 /** Calendario del mes: cada día en verde si cumpliste, rojo si te pasaste y ámbar si te quedaste corto. */
 export function MonthSheet({ goals, opts, onClose, onPick }: { goals: NutritionGoals; opts: DayGoalOptions; onClose: () => void; onPick: (day: string) => void }) {
   const data = useData()
+  const foodName = useFoodName()
   const today = dayKey()
   const [first, setFirst] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const byDay = useMemo(() => {
@@ -244,7 +245,7 @@ export function MonthSheet({ goals, opts, onClose, onPick }: { goals: NutritionG
   return (
     <Sheet title={t('Resumen del mes', 'Month overview')} onClose={onClose} right={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>}>
       {(() => {
-        const w = lastWeek(data.nutrition.entries, (d) => goalsForDay(goals, data.nutrition.entries, d, opts), today)
+        const w = lastWeek(data.nutrition.entries.map((e) => ({ ...e, name: foodName(e) })), (d) => goalsForDay(goals, data.nutrition.entries, d, opts), today)
         if (!w.logged) return null
         return (
           <div className="card week-card">

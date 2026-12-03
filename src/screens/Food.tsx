@@ -311,7 +311,7 @@ export function FoodScreen() {
           : data.nutrition.entries.filter((e) => e.day < today && e.day >= shiftDay(today, -7))
         return (
           <ShoppingSheet title={t('Compra de la semana', 'Shopping for the week')}
-            items={items.filter((x) => x.ref?.kind !== 'quick').map((x) => ({ key: x.name, name: x.name, grams: x.grams }))}
+            items={items.filter((x) => x.ref?.kind !== 'quick').map((x) => ({ key: x.name, name: entryName(x, basic, dataLang()), grams: x.grams }))}
             note={usual ? t('Cantidades de tu semana tipo (los 7 días). El peso es el del alimento tal como se llama: «cocido» o «hecho», ya cocinado; «crudo», sin cocinar.', 'Amounts from your usual week (all 7 days). Weights match the food name: "cooked" means after cooking, "raw" before.')
               : t('No tienes semana tipo: son las cantidades de lo que comiste los últimos 7 días. Puedes guardar una semana como semana tipo en este mismo menú.', 'You have no usual week: these are the amounts you ate over the last 7 days. You can save a week as your usual week from this same menu.')}
             onClose={() => setWeekShopping(false)} onCopied={() => showToast(t('Lista copiada', 'List copied'))} />
