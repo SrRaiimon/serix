@@ -380,7 +380,7 @@
 "Cambiar a {0} kcal": "Passer à {0} kcal",
 "Cambiar de ejercicio": "Changer d’exercice",
 "Cambiarlo": "Le remplacer",
-"Cambio": "Changement",
+"Cambio": "Écart",
 "Cambios guardados": "Modifications enregistrées",
 "Cancelar": "Annuler",
 "Cancelar bloque": "Annuler le bloc",
@@ -2479,6 +2479,6 @@
 "Volver a la lista": "Retour à la liste",
 "Modo foco con más contexto: la última vez, lo que viene después y las series que llevas; sirve también para ejercicios por tiempo y alterna las superseries (A1, A2…). Tu primer entreno se abre en la lista, y «Terminar y guardar» sale al acabar.": "Mode focus avec plus de contexte : la dernière fois, ce qui vient ensuite et les séries faites ; il marche aussi pour les exercices chronométrés et alterne les supersets (A1, A2…). Ta première séance s'ouvre sur la liste, et « Terminer et enregistrer » apparaît à la fin.",
 "Cómo se hacen y qué trabajan": "Technique et muscles travaillés",
-"Hoy: {0} de {1} series hechas": "Aujourd'hui : {0} séries faites sur {1}",
-"Opcional · cargas y una descarga": "Facultatif · charges et décharge"
+"Opcional · cargas y una descarga": "Facultatif · charges et décharge",
+"Series de hoy: {0} de {1}": "Séries faites aujourd'hui : {0} sur {1}"
 }

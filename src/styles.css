@@ -248,8 +248,9 @@ img {
   top: 0;
   z-index: 20;
   display: grid;
-  /* minmax(0, …): con un botón ancho a un lado (Cancelar, Importar) el título se descentraba. */
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Los lados nunca miden menos que su botón y el título es el que encoge (con puntos suspensivos): con minmax(0, …) un nombre
+     largo pisaba «Atrás». Mientras quepa, los dos lados miden lo mismo y el título queda centrado. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: 8px;
   padding: calc(var(--safe-top) + 8px) 12px 8px;
@@ -267,6 +268,7 @@ img {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 60vw;
+  min-width: 0;
 }
 
 .nav-bar .left {
@@ -3292,3 +3294,5 @@ a.list-row { color: var(--text); text-decoration: none; }
 .focus-context { display: flex; flex-direction: column; gap: 2px; }
 /* El título del foco, alineado con el resto del texto (el contorno de enfoque no debe desplazarlo). */
 .focus-name { padding-left: 0; padding-right: 0; margin-left: 0; text-indent: -0.04em; }
+/* Con más peso que la regla de los títulos enfocables (4 px de margen a los lados), que ganaba al arreglo anterior. */
+.focus-mode h2.focus-name { padding-inline: 0; text-indent: 0; }

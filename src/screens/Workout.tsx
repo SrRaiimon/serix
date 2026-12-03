@@ -212,7 +212,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
     <div className="fullscreen" role="dialog" aria-modal="true" aria-labelledby="workout-title">
       {/* Su título para el lector (el nombre se edita en un campo), y el foco al abrir: el entreno es lo que hay. */}
       <h1 id="workout-title" className="sr-only" tabIndex={-1} ref={heading}>{t(`Entrenamiento: ${session.name}`, `Workout: ${session.name}`)}</h1>
-      {focus && <FocusMode session={session} unit={unit} onClose={() => { focusClosed.add(session.id); setFocus(false); requestAnimationFrame(() => focusButton.current?.focus()) }} onFinish={() => { focusClosed.add(session.id); setFocus(false); setConfirm('finish') }} />}
+      {focus && <FocusMode session={session} unit={unit} onClose={() => { focusClosed.add(session.id); setFocus(false); requestAnimationFrame(() => focusButton.current?.focus()) }} onFinish={() => finishSession(session.id)} />}
       {/* Con el modo foco abierto, lo de debajo no se alcanza con el teclado ni con el lector (antes, 100 tabulaciones tapadas). */}
       <div className="fullscreen-inner" inert={focus || undefined}>
         <div className="nav-bar">
