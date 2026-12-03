@@ -12,7 +12,8 @@ export const CHANGELOG: Release[] = [
     version: '0.1.68',
     items: [
       ['Idioma, tema y tamaño de letra se guardan al momento, aunque recargues enseguida; las pestañas de Progreso no se cortan con letra grande.', 'Language, theme and text size are saved right away, even if you reload at once; Progress tabs are no longer cut off with large text.'],
-      ['Los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.', 'The basic foods you logged show in the current language; «1 week» in the singular; the exercise search has a name for screen readers.'],
+      ['En el diario y en «Repetir lo de ayer», los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.', 'In the diary and in «Repeat yesterday», the basic foods you logged show in the current language; «1 week» in the singular; the exercise search has a name for screen readers.'],
+      ['Letra «Muy grande»: la tabla de series y la barra de descanso ya no se solapan; los botones del menú propuesto ya no tapan su título.', 'Extra large text: the set table and the rest bar no longer overlap; the suggested menu buttons no longer cover its title.'],
     ],
   },
   {

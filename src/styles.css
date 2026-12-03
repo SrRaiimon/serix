@@ -3466,3 +3466,31 @@ a.list-row { color: var(--text); text-decoration: none; }
 .tabs-scroll .segmented.many button { flex: 1 0 auto; padding-left: 8px; padding-right: 8px; }
 .tabs-scroll .segmented.many .seg-label { white-space: nowrap; overflow: visible; }
 @media (max-width: 359px) { .tabbar button { font-size: 10px; letter-spacing: -0.02em; } }
+
+/* MARK: Letra «Muy grande» (zoom): las media queries no la notan, así que se mide el sitio que hay de verdad. */
+.ex-card { container: ex-card / inline-size; }
+@container ex-card (max-width: 270px) {
+  .set-grid { grid-template-columns: 28px minmax(44px, 1fr) 52px 48px 36px; gap: 4px; }
+  .set-grid.distance_time { grid-template-columns: 28px minmax(44px, 1fr) 48px 60px 36px; }
+  .set-grid.time { grid-template-columns: 28px minmax(44px, 1fr) 80px 36px; }
+  .set-grid.weight_reps.fresh, .set-grid.distance_time.fresh { grid-template-columns: 28px 1fr 1fr 36px; }
+  .set-grid.time.fresh { grid-template-columns: 28px 1fr 36px; }
+}
+/* Más estrecho todavía (320 px con letra grande): «Última vez» pasa debajo de su serie. */
+@container ex-card (max-width: 215px) {
+  .set-grid.weight_reps, .set-grid.distance_time { grid-template-columns: 28px 1fr 1fr 36px; }
+  .set-grid.time { grid-template-columns: 28px 1fr 36px; }
+  .set-head:not(.fresh) > span:nth-child(2) { display: none; }
+  .set-row .set-prev { grid-column: 1 / -1; order: 1; }
+  /* Sin la cabecera, cada cifra dice qué es. */
+  .set-row .set-prev::before { content: attr(data-label) " · "; }
+}
+/* Descanso: si el tiempo y los tres botones no caben en una fila, los botones bajan juntos. */
+.rest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 528px; margin: 0 auto; }
+.rest-row .rest-expand { flex: 1 0 auto; }
+.rest-actions { display: flex; gap: 8px; margin-left: auto; }
+.rest-actions .btn { white-space: nowrap; padding-inline: 12px; }
+/* Menú propuesto: sin sitio, los botones bajan a otra fila en vez de pisar el título. */
+.plan-bar { flex-wrap: wrap; row-gap: 0; }
+.plan-bar > .grow { flex: 1 0 auto; max-width: calc(100% - 32px); padding-block: 6px 2px; }
+.plan-actions { display: flex; margin-left: auto; }
