@@ -13,8 +13,8 @@ import { navigate } from '../lib/router'
 import { exerciseHistory, exerciseUsage, type ExerciseUsage } from '../lib/stats'
 import { alternatives } from '../lib/alternatives'
 import { orderPickerExercises } from '../lib/exercisePicker'
-import { equipmentInfo, STAPLES } from '../lib/generator'
-import { finishedSessions, update, useData } from '../lib/store'
+import { equipmentInfo, equipmentProfiles, STAPLES, type EquipmentProfile } from '../lib/generator'
+import { finishedSessions, update, updateSettings, useData } from '../lib/store'
 import { defaultTargetSeconds, defaultTracking, setShortText, trackingOf } from '../lib/tracking'
 import { addsLoad } from '../lib/bodyweight'
 import { dataLang, plural, t } from '../lib/i18n'
@@ -87,15 +87,23 @@ function FilterBar({ filter, setFilter }: { filter: ExerciseFilter; setFilter: (
         <Sheet title={t('Filtros', 'Filters')} onClose={() => setOpen(false)}
           left={<button className="nav-btn" onClick={() => setFilter({ ...emptyFilter, query: filter.query, bodyPart: filter.bodyPart })}>{t('Quitar', 'Clear')}</button>}
           right={<button className="nav-btn bold" onClick={() => setOpen(false)}>{t('Listo', 'Done')}</button>}>
-          <MusclePicker value={filter.muscle} onChange={(muscle) => setFilter({ ...filter, muscle })} />
           <div className="list">
             <label className="list-row">
               <span className="grow">
                 {t('Solo con mi material', 'Only with my equipment')}
-                <span className="small muted" style={{ display: 'block' }}>{myGear.label} · {t('se cambia en Perfil → Generar un programa nuevo', 'change it in Profile → Generate a new program')}</span>
               </span>
               <input type="checkbox" className="toggle" checked={Boolean(filter.allowedEquipment)}
                 onChange={(e) => setFilter({ ...filter, allowedEquipment: e.target.checked ? myGear.allowed : undefined })} />
+            </label>
+            <label className="list-row">
+              <span className="grow">{t('Mi material', 'My equipment')}</span>
+              <select className="select" value={settings.equipment} onChange={(e) => {
+                const equipment = e.target.value as EquipmentProfile
+                updateSettings({ equipment })
+                if (filter.allowedEquipment) setFilter({ ...filter, allowedEquipment: equipmentInfo(equipment).allowed })
+              }}>
+                {equipmentProfiles.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
             </label>
             <label className="list-row">
               <Star size={20} color="var(--gold)" />
@@ -125,6 +133,8 @@ function FilterBar({ filter, setFilter }: { filter: ExerciseFilter; setFilter: (
               </select>
             </label>
           </div>
+          {/* El dibujo, al final: arriba empujaba las opciones fuera de la primera pantalla. */}
+          <MusclePicker value={filter.muscle} onChange={(muscle) => setFilter({ ...filter, muscle })} />
         </Sheet>
       )}
     </>
@@ -363,6 +373,8 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
           )}
         </Card>
       )}
+      {/* Junto al historial: son tus marcas (antes quedaban al final, tras la nota). */}
+      {points.length > 0 && tracking === 'weight_reps' && <RepRecordsCard exerciseId={exercise.id} sessions={sessions} unit={unit} />}
       {steps.length > 0 && (
         <Card title={t('Cómo se hace', 'How to do it')}>
           <ol className="ex-steps">
@@ -385,7 +397,6 @@ export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercis
       <Card title={t('Tu nota', 'Your note')}>
         <ExerciseNoteField exerciseId={exercise.id} />
       </Card>
-      {points.length > 0 && tracking === 'weight_reps' && <RepRecordsCard exerciseId={exercise.id} sessions={sessions} unit={unit} />}
     </>
   )
 }

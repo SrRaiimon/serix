@@ -262,7 +262,8 @@ async function main() {
   await wait(700)
   await click('^Filtros$')
   await run(() => {
-    const select = [...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === 'suspension'))
+    // El de Equipamiento (con «barbell»): «Mi material» también tiene una opción «suspension».
+    const select = [...document.querySelectorAll('select')].find((s) => ['suspension', 'barbell'].every((v) => [...s.options].some((o) => o.value === v)))
     select.value = 'suspension'
     select.dispatchEvent(new Event('change', { bubbles: true }))
   })
