@@ -126,20 +126,22 @@ export function Empty({ icon: Icon, title, message, action }: { icon: LucideIcon
   )
 }
 
-export function Row({ icon: Icon, label, detail, onClick, chevron = true, className = '', children }: {
+export function Row({ icon: Icon, label, detail, onClick, chevron = true, className = '', stacked, children }: {
   icon?: LucideIcon
   label?: ReactNode
   detail?: ReactNode
   onClick?: () => void
   chevron?: boolean
   className?: string
+  /** El detalle siempre bajo el nombre (para valores largos, que si no caen descolocados). */
+  stacked?: boolean
   children?: ReactNode
 }) {
   const content = (
     <>
       {Icon && <Icon size={20} color={className.includes('danger') ? 'var(--red-text)' : className.includes('accent') ? 'var(--text)' : 'var(--text-2)'} />}
-      {children ?? <span className="grow">{label}</span>}
-      {detail !== undefined && <span className="muted">{detail}</span>}
+      {children ?? <span className="grow">{label}{stacked && detail !== undefined && <span className="row-sub small muted">{detail}</span>}</span>}
+      {!stacked && detail !== undefined && <span className="muted">{detail}</span>}
       {onClick && chevron && <ChevronRight size={18} className="chevron" />}
     </>
   )

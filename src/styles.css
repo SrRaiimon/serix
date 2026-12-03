@@ -3587,9 +3587,22 @@ a.list-row { color: var(--text); text-decoration: none; }
 .session-row span { overflow-wrap: normal; }
 /* Historial de un ejercicio con muy poco ancho: la fecha en su línea y «24 × 11» entero. */
 @media (max-width: 449px) {
-  :root[style*="zoom: 1.25"] .session-row, :root[style*="zoom: 1.25"] .session-head { grid-template-columns: minmax(0, 1fr) auto auto; }
+  :root[style*="zoom: 1.25"] .session-row, :root[style*="zoom: 1.25"] .session-head { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
   :root[style*="zoom: 1.25"] .session-row > span:first-child, :root[style*="zoom: 1.25"] .session-head > span:first-child { grid-column: 1 / -1; text-align: left; }
 }
+@media (max-width: 359px) {
+  :root[style*="zoom: 1.12"] .session-row, :root[style*="zoom: 1.12"] .session-head { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+  :root[style*="zoom: 1.12"] .session-row > span:first-child, :root[style*="zoom: 1.12"] .session-head > span:first-child { grid-column: 1 / -1; text-align: left; }
+}
+/* Comida guardada con muy poco ancho: el nombre entero en su línea y los gramos debajo. */
+.meal-list { container: meals / inline-size; }
+@container meals (max-width: 270px) {
+  .list-row.meal-row { flex-wrap: wrap; }
+  .list-row.meal-row > .grow { flex-basis: 100%; -webkit-line-clamp: 3; line-clamp: 3; }
+  .list-row.meal-row > input { margin-left: auto; }
+}
+/* Menús con muchas opciones en pantallas bajas: el grupo no se encoge y se desplaza el diálogo. */
+.dialog .group { flex-shrink: 0; }
 .row-sub { display: block; }
 .food-today-total { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 @container nav (max-width: 300px) {

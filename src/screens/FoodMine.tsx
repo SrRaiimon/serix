@@ -33,7 +33,7 @@ export function SavedMealSheet({ meal, onBack, onClose, onAdd }: { meal: SavedMe
       <div className="list">
         <label className="list-row"><input className="grow" style={{ fontSize: 17 }} value={name} onChange={(e) => setName(e.target.value)} aria-label={t('Nombre de la comida', 'Meal name')} /></label>
       </div>
-      <div className="list">
+      <div className="list meal-list">
         {items.map((i, n) => (
           <div key={n} className="list-row meal-row">
             <span className="grow clamp-2" style={{ minWidth: 0 }}>{foodName(i)}</span>
