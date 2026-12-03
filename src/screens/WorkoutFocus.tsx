@@ -179,7 +179,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
               onFinish={(total) => { edit({ duration: total }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }} />
           </div>
         ) : timed ? (
-          <p className="muted">{t('Este ejercicio es por tiempo: apúntalo en la lista.', 'This exercise is timed: log it in the list.')}</p>
+          <p className="muted">{trackingOf(exercise) === 'distance_time' ? t('Este ejercicio es de distancia y tiempo: apúntalo en la lista.', 'This exercise is distance and time: log it in the list.') : t('Este ejercicio es por tiempo: apúntalo en la lista.', 'This exercise is timed: log it in the list.')}</p>
         ) : (
           <div className="focus-fields">
             {[

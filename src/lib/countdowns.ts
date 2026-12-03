@@ -4,14 +4,24 @@
  */
 type Run = { endAt: number; total: number }
 const STORE = 'serix-countdowns'
-const running = new Map<string, Run>((() => {
+const read = (): [string, Run][] => {
   try { return Object.entries(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, Run>).filter(([, r]) => Number.isFinite(r?.endAt) && Date.now() - r.endAt < 3600000) } catch { return [] }
-})())
+}
+const running = new Map<string, Run>(read())
 const listeners = new Set<() => void>()
 const emit = () => {
   try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(running))) } catch { /* sin almacenamiento: solo en memoria */ }
   listeners.forEach((f) => f())
 }
+// Otra pestaña ha empezado o parado una cuenta: sin releerlas, una parada allí seguía aquí y marcaba la serie.
+if (typeof window !== 'undefined') window.addEventListener?.('storage', (e) => {
+  if (e.key !== STORE) return
+  const next = new Map(read())
+  for (const key of [...running.keys()]) if (!next.has(key)) running.delete(key)
+  // Las que no cambian conservan su objeto: quien la enseña la compara para completarla una sola vez.
+  for (const [key, r] of next) if (running.get(key)?.endAt !== r.endAt) running.set(key, r)
+  listeners.forEach((f) => f())
+})
 export const subscribeCountdowns = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 /** Segundos ya hechos de una cuenta atrás en marcha (`undefined` si no hay ninguna). */
 export const countdownElapsed = (key: string) => {
@@ -38,3 +48,8 @@ export const showCountdown = (key: string) => {
   shown.set(key, (shown.get(key) ?? 0) + 1)
   return () => { shown.set(key, shown.get(key)! - 1) }
 }
+
+/** Serie marcada desde fuera del entreno: al volver a él se le pregunta el esfuerzo. */
+let rpePending: string | undefined
+export const askRpeLater = (setId: string) => { rpePending = setId }
+export const takeRpeLater = () => { const id = rpePending; rpePending = undefined; return id }

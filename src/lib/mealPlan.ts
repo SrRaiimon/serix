@@ -1,5 +1,5 @@
 import { dataLang } from './i18n'
-import { activeMeals, ALL_MEALS, dayTotals, fold, MEALS, optionals, shiftDay, type BasicFood, type DayPlan, type FoodEntry, type FoodRef, type MealKey, type NutritionData, type Per100, type PlanPrefs } from './nutrition'
+import { entryName, activeMeals, ALL_MEALS, dayTotals, fold, MEALS, optionals, shiftDay, type BasicFood, type DayPlan, type FoodEntry, type FoodRef, type MealKey, type NutritionData, type Per100, type PlanPrefs } from './nutrition'
 
 // Menú del día propuesto: un plato por comida, con las cantidades ajustadas a lo que te queda del
 // objetivo. Los platos salen de una lista base (alimentos de la lista básica) y de lo que tú comes:
@@ -137,11 +137,11 @@ export function buildDishes(basic: BasicFood[], entries: FoodEntry[], today: str
       const v = e.per100
       const role = v.kcal < 40 ? 'x' : roleOf(v) !== 'x' ? roleOf(v) : (9 * v.f) / Math.max(1, 4 * v.p + 4 * v.c + 9 * v.f) >= 0.6 ? 'f' : 'c'
       return {
-        key: itemKey(e), name: e.name, per100: e.per100, ref: e.ref, role, g: e.grams,
+        key: itemKey(e), name: entryName(e, basic, en ? 'en' : 'es'), per100: e.per100, ref: e.ref, role, g: e.grams,
         min: role === 'x' ? e.grams : e.grams * 0.6, max: role === 'x' ? e.grams : e.grams * 1.5, step: e.grams >= 50 ? 10 : 5,
       }
     })
-    mine.push({ id, meal: c.meal, name: merged.map((e) => e.name).join(', '), items, mine: true, times: c.times })
+    mine.push({ id, meal: c.meal, name: items.map((i) => i.name).join(', '), items, mine: true, times: c.times })
   }
   return [...mine, ...base]
 }

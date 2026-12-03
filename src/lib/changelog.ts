@@ -17,6 +17,8 @@ export const CHANGELOG: Release[] = [
       ['A 320 px y con letra grande ya no se pisan las cifras de Comidas, Inicio, Progreso y Perfil ni se cortan el agua, el modo foco, las rutinas y los récords.', 'At 320 px and with large text, figures on Food, Home, Progress and Profile no longer collide, and water, focus mode, routines and records are no longer cut off.'],
       ['Una cuenta atrás que termina mientras estás en otra pantalla marca la serie igualmente.', 'A countdown that ends while you are on another screen still ticks the set.'],
       ['Más detalles con poco ancho: calculadora de 1RM, temporizador, informe y calendario del mes, ficha de ejercicio y bienvenida; Progreso vuelve con tu pestaña a la vista.', 'More fixes on narrow screens: 1RM calculator, timer, monthly report and calendar, exercise page and welcome; Progress comes back with your tab in view.'],
+      ['Modo foco: el peso ya no tapa los botones. Una cuenta atrás que termina en otra pantalla arranca el descanso y no suena si ya habías cerrado el entreno.', 'Focus mode: the weight no longer covers the buttons. A countdown that ends on another screen starts the rest, and stays silent if you had already closed the workout.'],
+      ['El menú propuesto con tus platos sale en el idioma actual, y más arreglos con letra grande.', 'The suggested menu with your own dishes shows in the current language, plus more fixes with large text.'],
     ],
   },
   {

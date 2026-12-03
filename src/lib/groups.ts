@@ -80,3 +80,21 @@ export function unlink(list: Groupable[], i: number): void {
   for (let k = i + 1; k < list.length && list[k].groupId === g; k++) list[k].groupId = rest
   normalizeGroups(list)
 }
+
+/**
+ * Descanso que toca tras marcar una serie por tiempo desde fuera del entreno (segundos), o `undefined` si no toca: último del
+ * entreno, cambio de lado, antes de un drop set o dentro de una superserie. Las mismas reglas que al marcarla en la lista.
+ */
+export function restAfter(exercises: (Groupable & { rest: number; sets: { id: string; done: boolean; warmup: boolean; kind?: string; side?: string }[] })[], setId: string): number | undefined {
+  const index = exercises.findIndex((e) => e.sets.some((s) => s.id === setId))
+  const exercise = exercises[index]
+  if (!exercise) return
+  const i = exercise.sets.findIndex((s) => s.id === setId)
+  const set = exercise.sets[i], next = exercise.sets[i + 1]
+  if (next && !next.done && !next.warmup && next.kind === 'drop') return
+  if (set.side === 'L' && next?.side === 'R' && !next.done) return
+  const slot = groupSlots(exercises)[index]
+  if (slot.letter && !slot.last) return
+  if (!exercises.some((e) => e.sets.some((s) => !s.done && s.id !== setId))) return
+  return set.warmup ? Math.min(exercise.rest, 60) : exercise.rest
+}
