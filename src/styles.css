@@ -3530,3 +3530,29 @@ a.list-row { color: var(--text); text-decoration: none; }
 .record-row, .ex-plan { flex-wrap: wrap; }
 .record-row > .grow, .list-row.ex-plan > .grow { flex: 1 1 120px; }
 .record-row > .grow ~ *, .ex-plan > .grow ~ * { margin-left: auto; }
+
+/* MARK: Detalles a 320 px y con letra grande */
+/* Filas con flecha: el valor se parte en dos líneas antes de que la flecha caiga sola debajo. */
+.list-row:has(> .grow ~ .chevron) { flex-wrap: nowrap; }
+.list-row > svg { flex-shrink: 0; }
+.list-row > .grow:has(~ .chevron) { min-width: min-content; }
+.list-row > .grow ~ .muted:has(+ .chevron) { min-width: 0; text-align: right; }
+.reps-row { flex-wrap: wrap; }
+.reps-row > .grow { flex: 1 0 auto; }
+.reps-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.month-delta { flex-wrap: wrap; }
+/* Informe del mes: columnas que caben (en francés «7,4 t» salía de la pantalla). */
+.report-grid { grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); }
+/* Últimos 7 días: en dos columnas si «cumplidos» no cabe en cuatro. */
+.week-card { container: week-card / inline-size; }
+/* Con la misma fuerza que su regla de auto-fit, que ganaba. */
+@container week-card (max-width: 280px) { .week-card .stat-band.food-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Diferencia de cada día del calendario: se achica antes de tocar la de al lado. */
+.mday { container-type: inline-size; min-width: 0; }
+.mday-d { font-size: min(10px, 27cqw); }
+/* Cifras de la ficha de ejercicio: «114 kg» entero. */
+.stat-band.three > div { container-type: inline-size; padding-inline: 10px; }
+.stat-band.three strong, .card .stat-band.three strong { font-size: min(24px, 30cqw); }
+/* Bienvenida: «entrenador» entero también con poco ancho. */
+:has(> .onb-title) { container-type: inline-size; }
+.onb-title { font-size: min(40px, 13.5cqw); }

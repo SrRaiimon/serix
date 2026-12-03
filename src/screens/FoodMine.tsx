@@ -5,12 +5,13 @@ import { editable, int, parseDecimal, uid } from '../lib/format'
 import { t } from '../lib/i18n'
 import { cleanFoodName, invalidFoodCalories, amountOf, optionals, recipeValues, type Recipe, type RecipeItem, suspectValue, dayTotals, loadBasicFoods, matches, type BasicFood, type MyFood, type SavedMeal } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
-import { ShareFoodButton, g, nb, fromBasic, fromMine, type Pickable } from './FoodParts'
+import { ShareFoodButton, g, nb, fromBasic, fromMine, type Pickable, useFoodName } from './FoodParts'
 
 // Comidas · mis alimentos: comidas guardadas, recetas y alimentos propios.
 
 /** Comida guardada: nombre, cantidades y alimentos (se quitan aquí; para añadir, guárdala de nuevo desde el día). */
 export function SavedMealSheet({ meal, onBack, onClose, onAdd }: { meal: SavedMeal; onBack: () => void; onClose: () => void; onAdd: () => void }) {
+  const foodName = useFoodName()
   const [name, setName] = useState(meal.name)
   const [items, setItems] = useState(meal.items.map((i) => ({ ...i, text: editable(i.grams) })))
   const clean = items.map(({ text, ...i }) => ({ ...i, grams: parseDecimal(text) ?? 0 })).filter((i) => i.grams > 0 && i.grams <= 5000)
@@ -35,11 +36,11 @@ export function SavedMealSheet({ meal, onBack, onClose, onAdd }: { meal: SavedMe
       <div className="list">
         {items.map((i, n) => (
           <div key={n} className="list-row">
-            <span className="grow clamp-2" style={{ minWidth: 0 }}>{i.name}</span>
-            <input inputMode="decimal" value={i.text} style={{ textAlign: 'right', width: 64, fontSize: 17 }} aria-label={t(`Gramos de ${i.name}`, `Grams of ${i.name}`)}
+            <span className="grow clamp-2" style={{ minWidth: 0 }}>{foodName(i)}</span>
+            <input inputMode="decimal" value={i.text} style={{ textAlign: 'right', width: 64, fontSize: 17 }} aria-label={t(`Gramos de ${foodName(i)}`, `Grams of ${foodName(i)}`)}
               onChange={(e) => setItems(items.map((x, m) => (m === n ? { ...x, text: e.target.value } : x)))} />
             <span className="muted">g</span>
-            <button className="icon-btn proposal-remove" onClick={() => setItems(items.filter((_, m) => m !== n))} aria-label={t(`Quitar ${i.name}`, `Remove ${i.name}`)}><X size={16} /></button>
+            <button className="icon-btn proposal-remove" onClick={() => setItems(items.filter((_, m) => m !== n))} aria-label={t(`Quitar ${foodName(i)}`, `Remove ${foodName(i)}`)}><X size={16} /></button>
           </div>
         ))}
       </div>

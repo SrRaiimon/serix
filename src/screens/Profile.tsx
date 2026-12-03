@@ -718,11 +718,13 @@ export function OneRepMaxScreen() {
       <div className="screen with-nav">
         <div className="list">
           <NumberField label={t('Peso levantado', 'Weight lifted')} value={w} onChange={setW} suffix={unit} />
-          <div className="list-row">
+          <div className="list-row reps-row">
             <span className="grow">{t('Repeticiones', 'Reps')}</span>
-            <button className="icon-btn" onClick={() => setReps(Math.max(1, reps - 1))}>−</button>
-            <strong style={{ minWidth: 28, textAlign: 'center' }}>{reps}</strong>
-            <button className="icon-btn" onClick={() => setReps(Math.min(20, reps + 1))}>+</button>
+            <span className="reps-controls">
+              <button className="icon-btn" onClick={() => setReps(Math.max(1, reps - 1))}>−</button>
+              <strong style={{ minWidth: 28, textAlign: 'center' }}>{reps}</strong>
+              <button className="icon-btn" onClick={() => setReps(Math.min(20, reps + 1))}>+</button>
+            </span>
           </div>
         </div>
         <p className="list-footer">{t('Fórmula de Epley. Es más fiable con series de 10 repeticiones o menos.', 'Epley formula. It is most reliable with sets of 10 reps or fewer.')}</p>

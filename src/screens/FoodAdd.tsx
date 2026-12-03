@@ -6,7 +6,7 @@ import { editable, int, parseDecimal, uid } from '../lib/format'
 import { dataLang, t } from '../lib/i18n'
 import { amountOf, favoriteKey, stem, doubtfulValues, portionLabel, suspectValue, dayTotals, entryTotals, fold, loadBasicFoods, matches, mealLabel, quickEntryAmount, recentFoods, searchOff, AESAN_SOURCE, loadAesan, searchAesan, type AesanProduct, type BasicFood, type FoodEntry, type MealKey, type MyFood, type NutritionGoals, type Per100, type Portion, type ScannedProduct } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
-import { MealPicker, SugarSalt, fromBasic, fromMine, g, nb, type Pickable } from './FoodParts'
+import { MealPicker, SugarSalt, fromBasic, fromMine, g, nb, type Pickable, useFoodName } from './FoodParts'
 import { ScanSheet } from './FoodScan'
 import { MyFoodSheet, RecipeSheet, SavedMealSheet } from './FoodMine'
 
@@ -24,6 +24,7 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
   const [query, setQuery] = useState('')
   const [basic, setBasic] = useState<BasicFood[]>()
   const [basicError, setBasicError] = useState(false)
+  const foodName = useFoodName()
   const [off, setOff] = useState<{ query: string; state: 'loading' | 'offline' | ScannedProduct[] }>()
   const abort = useRef<AbortController>(null)
   useEffect(() => { loadBasicFoods().then(setBasic).catch(() => setBasicError(true)) }, [])
@@ -247,14 +248,15 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
           <div className="list-header">{t('Recientes', 'Recent')}</div>
           <div className="list">
             {recent.map((e) => {
-              const food: Pickable = { name: e.name, per100: e.per100, portions: [], ref: e.ref, grams: e.grams }
+              const name = foodName(e)
+              const food: Pickable = { name, per100: e.per100, portions: [], ref: e.ref, grams: e.grams }
               return (
                 <div key={e.id} className="list-row quick-row">
                   <button className="quick-main" onClick={() => setView({ kind: 'amount', food })}>
-                    <span className="bold clamp-2" style={{ display: 'block', fontSize: 15 }}>{e.name}</span>
+                    <span className="bold clamp-2" style={{ display: 'block', fontSize: 15 }}>{name}</span>
                     <span className="small muted">{e.ref?.kind === 'quick' ? quickText(entryTotals(e)) : amountText(e.per100, e.grams)}</span>
                   </button>
-                  <button className="icon-btn" onClick={() => add(food, e.grams, false)} aria-label={t(`Añadir ${g(e.grams)} g de ${e.name}`, `Add ${g(e.grams)} g of ${e.name}`)}><Plus size={19} /></button>
+                  <button className="icon-btn" onClick={() => add(food, e.grams, false)} aria-label={t(`Añadir ${g(e.grams)} g de ${name}`, `Add ${g(e.grams)} g of ${name}`)}><Plus size={19} /></button>
                 </div>
               )
             })}
@@ -577,11 +579,12 @@ function QuickEntrySheet({ initialName, initial, meal, onBack, onClose, onSave, 
 
 export function EntrySheet({ entry, day, goals, onClose }: { entry: FoodEntry; day: FoodEntry[]; goals?: NutritionGoals; onClose: () => void }) {
   const [meal, setMeal] = useState(entry.meal)
+  const name = useFoodName()(entry)
   const edit = (fn: (e: FoodEntry) => void) => update((d) => {
     const e = d.nutrition.entries.find((x) => x.id === entry.id)
     if (e) fn(e)
   })
-  const remove = () => { onClose(); withUndo(t(`Quitado: ${entry.name}`, `Removed: ${entry.name}`), () => update((d) => { d.nutrition.entries = d.nutrition.entries.filter((x) => x.id !== entry.id) })) }
+  const remove = () => { onClose(); withUndo(t(`Quitado: ${name}`, `Removed: ${name}`), () => update((d) => { d.nutrition.entries = d.nutrition.entries.filter((x) => x.id !== entry.id) })) }
   if (entry.ref?.kind === 'quick') {
     return (
       <QuickEntrySheet initialName={entry.name} initial={entryTotals(entry)} meal={entry.meal} onClose={onClose} onDelete={remove}
@@ -589,10 +592,10 @@ export function EntrySheet({ entry, day, goals, onClose }: { entry: FoodEntry; d
     )
   }
   return (
-    <AmountSheet food={{ name: entry.name, per100: entry.per100, portions: [], ref: entry.ref }} title={t('Editar', 'Edit')} initialGrams={entry.grams} onClose={onClose}
+    <AmountSheet food={{ name, per100: entry.per100, portions: [], ref: entry.ref }} title={t('Editar', 'Edit')} initialGrams={entry.grams} onClose={onClose}
       dayEntries={day} goals={goals} editingId={entry.id}
       onSave={(grams) => { edit((e) => { e.grams = grams; e.meal = meal }); onClose() }}
-      onDelete={() => { onClose(); withUndo(t(`Quitado: ${entry.name}`, `Removed: ${entry.name}`), () => update((d) => { d.nutrition.entries = d.nutrition.entries.filter((x) => x.id !== entry.id) })) }}
+      onDelete={() => { onClose(); withUndo(t(`Quitado: ${name}`, `Removed: ${name}`), () => update((d) => { d.nutrition.entries = d.nutrition.entries.filter((x) => x.id !== entry.id) })) }}
       extra={<MealPicker value={meal} onChange={setMeal} />} />
   )
 }

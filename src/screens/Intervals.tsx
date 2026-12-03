@@ -43,11 +43,13 @@ export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; coo
     <>
       <NavBar showBack title={t('Temporizador', 'Timer')} />
       <div className="screen with-nav">
+        <div className="tabs-scroll">
         <Segmented value={mode} onChange={(m: IntervalMode) => setConfig(DEFAULTS[m])} options={[
           { value: 'warmup', label: t('Calentar', 'Warm-up') },
           { value: 'cooldown', label: t('Estirar', 'Stretch') },
           { value: 'tabata', label: 'Tabata' }, { value: 'emom', label: 'EMOM' }, { value: 'amrap', label: 'AMRAP' },
         ]} />
+        </div>
         <p className="muted small" style={{ margin: 0 }}>
           {mode === 'cooldown'
             ? t('Estiramientos suaves al terminar, según lo que has entrenado: mantén cada uno respirando despacio, sin rebotes. Sin material.', 'Gentle stretches after training, based on what you worked: hold each one breathing slowly, without bouncing. No equipment needed.')

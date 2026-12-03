@@ -151,8 +151,17 @@ export function Row({ icon: Icon, label, detail, onClick, chevron = true, classN
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  // Si las pestañas se desplazan (pantalla estrecha), la elegida queda a la vista también al volver a la pantalla.
+  const bar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = bar.current
+    const active = el?.querySelector<HTMLElement>('.active')
+    if (!el || !active || el.scrollWidth <= el.clientWidth) return
+    const { offsetLeft: left, offsetWidth: width } = active
+    if (left < el.scrollLeft || left + width > el.scrollLeft + el.clientWidth) el.scrollLeft = left - (el.clientWidth - width) / 2
+  }, [value])
   return (
-    <div className={`segmented ${options.length >= 4 ? 'many' : ''}`}>
+    <div ref={bar} className={`segmented ${options.length >= 4 ? 'many' : ''}`}>
       {options.map((o) => (
         <button key={o.value} className={o.value === value ? 'active' : ''} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           <span className="seg-label">{o.label}</span>

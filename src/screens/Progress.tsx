@@ -212,7 +212,7 @@ function Delta({ now, before, format }: { now: number; before: number; format: (
   const up = diff > 0
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <span className="tiny row" style={{ gap: 2, whiteSpace: 'nowrap', color: up ? 'var(--text)' : 'var(--text-2)', fontWeight: up ? 700 : 400 }}>
+    <span className="tiny row month-delta" style={{ gap: 2, color: up ? 'var(--text)' : 'var(--text-2)', fontWeight: up ? 700 : 400 }}>
       <Icon size={13} /> {up ? '+' : '−'}{format(Math.abs(diff))} {t('vs. mes ant.', 'vs. last mo.')}
     </span>
   )
