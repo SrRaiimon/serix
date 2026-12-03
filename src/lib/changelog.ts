@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.68',
+    items: [
+      ['Idioma, tema y tamaño de letra se guardan al momento, aunque recargues enseguida; las pestañas de Progreso no se cortan con letra grande.', 'Language, theme and text size are saved right away, even if you reload at once; Progress tabs are no longer cut off with large text.'],
+      ['Los alimentos básicos que apuntaste salen en el idioma actual; «1 semana» en singular; el buscador de ejercicios tiene nombre para el lector de pantalla.', 'The basic foods you logged show in the current language; «1 week» in the singular; the exercise search has a name for screen readers.'],
+    ],
+  },
+  {
     version: '0.1.67',
     items: [
       ['Nuevo aspecto: carteles oscuros con cifras grandes en Inicio, Entreno, Comidas, Progreso y Perfil.', 'New look: dark posters with big numbers on Home, Workout, Food, Progress and Profile.'],

@@ -3460,3 +3460,9 @@ a.list-row { color: var(--text); text-decoration: none; }
 }
 /* Perfil: dos líneas exactas, sin asomo de la tercera (ni su tilde). */
 .profile-poster h2.profile-name { line-height: 1.18; max-height: 2.36em; }
+
+/* Pestañas de Progreso: nombres enteros; si no caben, se desplazan. */
+.tabs-scroll .segmented.many { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs-scroll .segmented.many button { flex: 1 0 auto; padding-left: 8px; padding-right: 8px; }
+.tabs-scroll .segmented.many .seg-label { white-space: nowrap; overflow: visible; }
+@media (max-width: 359px) { .tabbar button { font-size: 10px; letter-spacing: -0.02em; } }

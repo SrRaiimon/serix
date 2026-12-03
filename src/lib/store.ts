@@ -787,6 +787,8 @@ export function updateSettings(patch: Partial<Settings>) {
   update((d) => {
     Object.assign(d.settings, patch)
   })
+  // Un ajuste (idioma, tema…) se escribe ya, sin esperar al guardado diferido: si se recarga enseguida, volvía al de antes.
+  if (dirty) void flush()
 }
 
 // MARK: Consultas habituales
