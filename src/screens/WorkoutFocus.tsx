@@ -9,7 +9,8 @@ import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '..
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets } from '../lib/stats'
-import { countdownElapsed, SetCountdown, stopCountdown } from './WorkoutSet'
+import { SetCountdown } from './WorkoutSet'
+import { countdownElapsed, stopCountdown } from '../lib/countdowns'
 import { groupSlots } from '../lib/groups'
 import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 

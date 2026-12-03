@@ -11,7 +11,9 @@ import { autoProtect } from './lib/protect'
 import { rememberEquipment } from './lib/weightLadder'
 import { clock } from './lib/format'
 import { currentTab, navigate, useRoute, type Tab } from './lib/router'
-import { activeSession, flush, getData, loadData, useData, useStorageProblem } from './lib/store'
+import { activeSession, flush, getData, loadData, update, useData, useStorageProblem } from './lib/store'
+import { takeFinishedCountdowns } from './lib/countdowns'
+import { playTone } from './lib/timer'
 import { closeSummary, nextRoutine, openWorkout, startEmpty, startRoutine, useWorkoutUI } from './lib/workout'
 import { HomeScreen } from './screens/Home'
 import { UndoToast } from './components/UndoToast'
@@ -68,7 +70,29 @@ const WorkoutScreen = lazy(() => screens.workout().then((m) => ({ default: m.Wor
 
 const FigureGallery = lazy(() => import('./components/MoveFigure').then((m) => ({ default: m.FigureGallery })))
 
+/** Una cuenta atrás que termina fuera de su pantalla (en Comidas, por ejemplo) marca igualmente la serie. */
+function useCountdownWatcher() {
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      // Hasta que los datos estén cargados no se retira ninguna: no habría serie que marcar.
+      if (!activeSession(getData())) return
+      const done = takeFinishedCountdowns()
+      if (!done.length) return
+      update((d) => {
+        for (const e of activeSession(d)?.exercises ?? []) for (const set of e.sets) {
+          const hit = done.find(([key]) => key === set.id)
+          if (hit && !set.done) Object.assign(set, { done: true, doneAt: Date.now(), duration: hit[1] })
+        }
+      })
+      playTone('end')
+      navigator.vibrate?.([200, 100, 200])
+    }, 500)
+    return () => window.clearInterval(id)
+  }, [])
+}
+
 export default function App() {
+  useCountdownWatcher()
   useAppBadge()
   const [raw, setRaw] = useState<CatalogData>()
   const [error, setError] = useState<string>()

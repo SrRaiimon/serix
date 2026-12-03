@@ -188,7 +188,7 @@ function FoodTodayCard() {
     ].join(totals.kcal <= goals.kcal && totals.p < goals.protein ? t(' y ', ' and ') : ' · ') : t(`Proteína ${int(totals.p)} g`, `Protein ${int(totals.p)} g`)
   return (
     <button className="card food-today" onClick={() => navigate('food')}>
-      <span className="row" style={{ gap: 8 }}>
+      <span className="row food-today-head" style={{ gap: 8 }}>
         <Utensils size={17} />
         <strong className="grow">{t('Comidas de hoy', 'Food today')}</strong>
         {goals?.proteinOnly

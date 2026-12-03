@@ -10,6 +10,7 @@ import { digitsToSeconds, formatDigits, isSetFilled, rpeMeaning, rpeValues, seco
 import { SET_LIMITS, suspicious, suspiciousTimed } from '../lib/tracking'
 import { PlatesSheet } from './Plates'
 import { parseTempo, tempoAt } from '../lib/tempo'
+import { countdownElapsed, getCountdown, showCountdown, startCountdown, stopCountdown, subscribeCountdowns } from '../lib/countdowns'
 
 // Entreno · una serie: su fila (peso, repeticiones o tiempo), el esfuerzo (RPE), el tempo y la cuenta atrás.
 
@@ -409,41 +410,19 @@ function TempoPlayer({ tempo }: { tempo: string }) {
 }
 
 /**
- * Cuentas atrás de series por tiempo, una por serie y fuera de los componentes: la lista y el modo foco enseñan el mismo reloj, salir
- * del foco no la pierde y sobrevive a recargar (como el descanso).
- */
-type Run = { endAt: number; total: number }
-const STORE = 'serix-countdowns'
-const running = new Map<string, Run>((() => {
-  try { return Object.entries(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, Run>).filter(([, r]) => Number.isFinite(r?.endAt) && Date.now() - r.endAt < 3600000) } catch { return [] }
-})())
-const listeners = new Set<() => void>()
-const emit = () => {
-  try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(running))) } catch { /* sin almacenamiento: solo en memoria */ }
-  listeners.forEach((f) => f())
-}
-const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
-/** Segundos ya hechos de una cuenta atrás en marcha (`undefined` si no hay ninguna). */
-export const countdownElapsed = (key: string) => {
-  const r = running.get(key)
-  return r ? Math.min(r.total, Math.max(1, r.total - Math.ceil((r.endAt - Date.now()) / 1000))) : undefined
-}
-/** Se llama al marcar la serie: una cuenta vieja no vuelve a marcarla sola al desmarcarla. */
-export const stopCountdown = (key: string) => { if (running.delete(key)) emit() }
-
-/**
  * Cuenta atrás de una serie por tiempo (plancha, isométricos…): al acabar suena, vibra y la serie se
  * marca sola. Si se para antes, se apunta el tiempo hecho.
  */
 export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, onRunning }: { seconds: number; onStop: (done: number) => void; onFinish: (total: number) => void; persistKey: string; onRunning?: (on: boolean) => void }) {
-  const run = useSyncExternalStore(subscribe, () => running.get(persistKey))
+  const run = useSyncExternalStore(subscribeCountdowns, () => getCountdown(persistKey))
   const now = useTick(run ? 200 : 60000)
   const seconds = run ? run.total : wanted
   const left = run ? Math.max(0, Math.ceil((run.endAt - Math.max(now, Date.now())) / 1000)) : seconds
   useEffect(() => { onRunning?.(!!run) }, [run])
+  useEffect(() => showCountdown(persistKey), [persistKey])
   useEffect(() => {
     // Puede haber dos a la vista (lista y foco): solo la primera que la retira del registro marca la serie.
-    if (!run || Date.now() < run.endAt || running.get(persistKey) !== run) return
+    if (!run || Date.now() < run.endAt || getCountdown(persistKey) !== run) return
     stopCountdown(persistKey)
     playTone('end')
     navigator.vibrate?.([200, 100, 200])
@@ -460,7 +439,7 @@ export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, on
           <button className="btn secondary btn-sm" onClick={() => { const done = countdownElapsed(persistKey) ?? 0; stopCountdown(persistKey); onStop(done) }}>{t('Parar', 'Stop')}</button>
         </>
       ) : (
-        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); running.set(persistKey, { endAt: Date.now() + seconds * 1000, total: seconds }); emit() }}>
+        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); startCountdown(persistKey, seconds) }}>
           <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Empezar ${clock(seconds)}`, `Start ${clock(seconds)}`)}
         </button>
       )}

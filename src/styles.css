@@ -3494,3 +3494,39 @@ a.list-row { color: var(--text); text-decoration: none; }
 .plan-bar { flex-wrap: wrap; row-gap: 0; }
 .plan-bar > .grow { flex: 1 0 auto; max-width: calc(100% - 32px); padding-block: 6px 2px; }
 .plan-actions { display: flex; margin-left: auto; }
+
+/* MARK: Cifras y nombres con poco sitio (320 px o letra grande): se mide la tarjeta, no la pantalla. */
+.food-poster { container: food / inline-size; }
+@container food (max-width: 270px) {
+  .food-poster .food-big { font-size: min(56px, 19cqw); }
+  .food-ring { width: 60px; height: 60px; font-size: 13px; }
+  .food-macros { gap: 8px; }
+  .food-macro-value { white-space: normal; }
+  .food-macro-value .muted { display: block; }
+}
+.water-card { flex-wrap: wrap; justify-content: flex-end; }
+.water-card > .grow { flex: 1 1 130px; }
+.food-today-head { flex-wrap: wrap; }
+.food-today-head > .grow { flex: 1 0 auto; }
+.stat-poster { container: marks / inline-size; }
+.stat-poster .best-lifts strong, .stat-poster .best-lifts button:first-child strong { font-size: min(34px, 8cqw); }
+@container marks (max-width: 260px) {
+  .stat-poster .best-lifts, .stat-poster .best-lifts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-poster .best-lifts.n1 { grid-template-columns: 1fr; }
+  .stat-poster .best-lifts strong, .stat-poster .best-lifts button:first-child strong { font-size: min(30px, 12cqw); }
+}
+.profile-poster .hero-facts { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.profile-poster .hero-facts > .hero-fact { flex: 1 0 auto; min-width: max-content; }
+.recovery-list { container: recovery / inline-size; }
+@container recovery (max-width: 300px) {
+  .recovery-row { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+  .recovery-status { grid-column: 2; grid-row: 1; white-space: normal; }
+  .recovery-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+.focus-field { grid-template-columns: min(76px, 24%) minmax(0, 1fr) min(76px, 24%); }
+.day-routines, .day-routines label { width: 100%; min-width: 0; }
+.day-routines .select { flex: 0 1 auto; min-width: 0; width: 65%; max-width: 65%; text-overflow: ellipsis; }
+/* Récords y ejercicios de una rutina: sin sitio, la cifra baja en vez de dejar el nombre en «Dom…». */
+.record-row, .ex-plan { flex-wrap: wrap; }
+.record-row > .grow, .list-row.ex-plan > .grow { flex: 1 1 120px; }
+.record-row > .grow ~ *, .ex-plan > .grow ~ * { margin-left: auto; }
