@@ -3670,3 +3670,17 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Al abrir, Chrome mete el contenido en una caja propia y el flex del <details> no separaba los datos. */
 .day-extras > span { display: inline-block; margin-right: 16px; }
 .day-extras > .day-extras-note { display: block; margin-right: 0; }
+
+/* MARK: Rutinas ordenadas: tres líneas por fila y los músculos de la ficha plegados */
+.routine-main { gap: 2px; }
+.routine-main .routine-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; }
+.routine-row.next .routine-main .bold, .routine-main .bold { -webkit-line-clamp: 2; }
+.routine-tile { flex-basis: 72px; height: 72px; padding: 4px; }
+@container routine (max-width: 250px) { .routine-tile { display: none; } }
+.muscles-box summary { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
+.muscles-box summary::-webkit-details-marker { display: none; }
+.muscles-box summary > .grow { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.muscles-box summary > svg { flex-shrink: 0; transition: transform 0.2s ease; }
+.muscles-box[open] summary > svg { transform: rotate(180deg); }
+.muscles-box[open] summary { margin-bottom: 12px; }
+
