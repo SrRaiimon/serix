@@ -36,5 +36,33 @@ export function makeSearch(synonyms: string[][]) {
   })
   /** ¿El texto (ya sin tildes) tiene todas las palabras buscadas? */
   const matchesTerms = (folded: string, list: Term[]) => list.every((t) => folded.includes(t.typed) || t.alts.some((r) => r.test(folded)))
-  return { terms, matchesTerms }
+  /** Como `matchesTerms`, perdonando erratas: para cuando lo escrito tal cual no encuentra nada. */
+  const matchesTypos = (folded: string, list: Term[]) => {
+    const words = folded.split(/[^a-z0-9]+/)
+    return list.every((t) => matchesTerms(folded, [t]) || words.some((w) => nearPrefix(t.typed, w)))
+  }
+  return { terms, matchesTerms, matchesTypos }
+}
+
+/**
+ * ¿`typed` es el principio de `word` con alguna errata? Una (letra de más, de menos, cambiada o dos
+ * cruzadas) desde 4 letras y dos desde 8; con menos letras casi todo se parece a todo.
+ */
+export function nearPrefix(typed: string, word: string): boolean {
+  const max = typed.length >= 8 ? 2 : typed.length >= 4 ? 1 : 0
+  if (!max || word.length < typed.length - max) return false
+  let before: number[] = []
+  let prev = Array.from({ length: word.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= typed.length; i++) {
+    const row = [i]
+    for (let j = 1; j <= word.length; j++) {
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (typed[i - 1] === word[j - 1] ? 0 : 1))
+      if (i > 1 && j > 1 && typed[i - 1] === word[j - 2] && typed[i - 2] === word[j - 1]) d = Math.min(d, before[j - 2] + 1)
+      row.push(d)
+    }
+    before = prev
+    prev = row
+  }
+  // El mínimo de la última fila: lo escrito contra cualquier comienzo de la palabra.
+  return Math.min(...prev) <= max
 }

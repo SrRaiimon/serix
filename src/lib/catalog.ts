@@ -104,7 +104,7 @@ export class Catalog {
   filter(f: ExerciseFilter, favorites: string[]): Exercise[] {
     const terms = exerciseSearch.terms(f.query)
     const favs = f.favoritesOnly ? new Set(favorites) : null
-    const list = this.exercises.filter((e) => {
+    const base = this.exercises.filter((e) => {
       if (f.bodyPart && e.bodyPart !== f.bodyPart) return false
       if (f.muscle && e.muscle !== f.muscle) return false
       if (f.equipment && e.equipment !== f.equipment) return false
@@ -112,9 +112,12 @@ export class Catalog {
       if (f.tag && !hasTag(e, f.tag)) return false
       if (favs && !favs.has(e.id)) return false
       if (f.allowedEquipment && !f.allowedEquipment.includes(e.equipment)) return false
-      return !terms.length || exerciseSearch.matchesTerms(this.keys.get(e.id) ?? '', terms)
+      return true
     })
-    if (!terms.length) return list
+    if (!terms.length) return base
+    let list = base.filter((e) => exerciseSearch.matchesTerms(this.keys.get(e.id) ?? '', terms))
+    // Solo si no sale nada: así una búsqueda bien escrita no se llena de parecidos.
+    if (!list.length) list = base.filter((e) => exerciseSearch.matchesTypos(this.keys.get(e.id) ?? '', terms))
     const rank = this.relevance(f.query)
     const score = new Map(list.map((e) => [e.id, rank(e)]))
     return list.sort((a, b) => score.get(a.id)! - score.get(b.id)! || a.name.length - b.name.length)
