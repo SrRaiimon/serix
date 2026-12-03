@@ -49,7 +49,8 @@ export const showCountdown = (key: string) => {
   return () => { shown.set(key, shown.get(key)! - 1) }
 }
 
-/** Serie marcada desde fuera del entreno: al volver a él se le pregunta el esfuerzo. */
-let rpePending: string | undefined
-export const askRpeLater = (setId: string) => { rpePending = setId }
-export const takeRpeLater = () => { const id = rpePending; rpePending = undefined; return id }
+/** Serie marcada desde fuera del entreno: al volver a él se le pregunta el esfuerzo, también tras recargar. */
+const RPE_STORE = 'serix-rpe-pending'
+export const askRpeLater = (setId: string) => { try { localStorage.setItem(RPE_STORE, setId) } catch { /* sin almacenamiento: no se pregunta */ } }
+export const peekRpeLater = () => { try { return localStorage.getItem(RPE_STORE) ?? undefined } catch { return undefined } }
+export const clearRpeLater = () => { try { localStorage.removeItem(RPE_STORE) } catch { /* nada que borrar */ } }

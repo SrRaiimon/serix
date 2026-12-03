@@ -191,10 +191,12 @@ function FoodTodayCard() {
       <span className="row food-today-head" style={{ gap: 8 }}>
         <Utensils size={17} />
         <strong className="grow">{t('Comidas de hoy', 'Food today')}</strong>
-        {goals?.proteinOnly
-          ? <span><strong className="food-today-kcal">{int(totals.p)}</strong><span className="muted small"> / {int(goals.protein)} g</span></span>
-          : <span><strong className="food-today-kcal">{int(totals.kcal)}</strong><span className="muted small">{goals ? ` / ${int(goals.kcal)} kcal` : ' kcal'}</span></span>}
-        <ChevronRight size={18} className="chevron" />
+        <span className="food-today-total">
+          {goals?.proteinOnly
+            ? <span><strong className="food-today-kcal">{int(totals.p)}</strong><span className="muted small"> / {int(goals.protein)} g</span></span>
+            : <span><strong className="food-today-kcal">{int(totals.kcal)}</strong><span className="muted small">{goals ? ` / ${int(goals.kcal)} kcal` : ' kcal'}</span></span>}
+          <ChevronRight size={18} className="chevron" />
+        </span>
       </span>
       {goals && <Progress value={goals.proteinOnly ? totals.p : totals.kcal} total={goals.proteinOnly ? goals.protein : goals.kcal} />}
       {/* Si hoy cuenta como día de entreno (o se acaba de empezar uno), se dice: si no, el objetivo cambia sin explicación. */}
