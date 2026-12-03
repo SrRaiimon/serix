@@ -413,7 +413,6 @@
 "Colócate encima de tu foto anterior (la transparente): misma distancia y postura.": "Coloca-te por cima da tua foto anterior (a transparente): mesma distância e postura.",
 "Comida": "Almoço",
 "Comida de ese día": "Comida desse dia",
-"Comida de hoy": "Comida de hoje",
 "Comida guardada": "Refeição guardada",
 "Comida guardada: la tienes al añadir": "Refeição guardada: tens-la ao adicionar",
 "Comida «{0}» borrada": "Refeição «{0}» apagada",
@@ -489,7 +488,6 @@
 "Contar un fallo": "Contar um erro",
 "Contar un fallo o proponer una idea: escríbelo y elige si me lo mandas por Instagram, LinkedIn o GitHub.": "Contar um erro ou propor uma ideia: escreve-o e escolhe se mo envias por Instagram, LinkedIn ou GitHub.",
 "Continuar": "Continuar",
-"Copia": "Cópia",
 "Copia cargada, pero no se ha podido guardar": "Cópia carregada, mas não foi possível guardá-la",
 "Copia los valores por 100 g de la etiqueta. Se guarda en «Mis alimentos» con lo que escribas.": "Copia os valores por 100 g do rótulo. Fica guardado em «Os meus alimentos» com o que escreveres.",
 "Copia restaurada": "Cópia restaurada",
@@ -2324,7 +2322,6 @@
 "¿{0}? Es muchísimo peso.": "{0}? É imenso peso.",
 "¿{0}? La última vez lo máximo fue {1}.": "{0}? Da última vez o máximo foi {1}.",
 "ÚLTIMA VEZ": "ÚLTIMA VEZ",
-"Última": "Última",
 "Última medida ({0}): ": "Última medida ({0}): ",
 "Última vez": "Última vez",
 "Última vez {0}": "Última vez {0}",
@@ -2489,5 +2486,10 @@
 "Te propongo subir {0} kcal: de {1} a {2} al día.": "Proponho subir {0} kcal: de {1} para {2} por dia.",
 "Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en miles de lb. La línea discontinua es tu media.": "Últimas 12 semanas. É a soma de peso × repetições de todas as tuas séries, em milhares de lb. A linha tracejada é a tua média.",
 "Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en toneladas. La línea discontinua es tu media.": "Últimas 12 semanas. É a soma de peso × repetições de todas as tuas séries, em toneladas. A linha tracejada é a tua média.",
-"Pantallas pequeñas: los nombres ya no se parten y las tablas, el calendario y las cifras caben; la plancha tiene cuenta atrás también en el modo foco.": "Ecrãs pequenos: os nomes já não se partem e as tabelas, o calendário e as cifras cabem; a prancha tem contagem decrescente também no modo foco."
+"Pantallas pequeñas: los nombres ya no se parten y las tablas, el calendario y las cifras caben; la plancha tiene cuenta atrás también en el modo foco.": "Ecrãs pequenos: os nomes já não se partem e as tabelas, o calendário e as cifras cabem; a prancha tem contagem decrescente também no modo foco.",
+"Copia: {0}": "Cópia: {0}",
+"Última: {0}": "Última: {0}",
+"Lo marcan tus días de entreno": "Definido pelos teus dias de treino",
+"No baja de tu barra (o del peso más ligero).": "Não desce abaixo da tua barra (ou do peso mais leve).",
+"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Detalhes: o excesso de hidratos ou gordura distingue-se, textos que se cortavam em ecrãs pequenos, nomes muito longos e várias pequenas correções."
 }

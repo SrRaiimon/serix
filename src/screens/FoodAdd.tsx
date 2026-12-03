@@ -380,6 +380,8 @@ function AmountSheet({ food, title, initialGrams, onBack, onClose, onSave, onDel
   const nudge = (dir: 1 | -1) => setText(editable(Math.max(0, Math.round(((valid ? typed : 0) + dir * step) / step) * step)))
   const before = dayEntries ? dayTotals(dayEntries.filter((e) => e.id !== editingId)) : undefined
   const after = before && valid ? { kcal: before.kcal + Math.round(v.kcal), p: before.p + v.p } : undefined
+  // Al editar sin cambiar nada, el total es el de ahora: no es «con este cambio».
+  const unchanged = !!onDelete && !!after && !!dayEntries && Math.round(dayTotals(dayEntries).kcal) === Math.round(after.kcal)
   const proteinOnly = goals?.proteinOnly === true
   const doubtful = food.ref?.kind !== 'basic' && food.ref?.kind !== 'quick' && doubtfulValues(food.per100)
   const suspect = doubtful ? suspectValue(food.per100) : undefined
@@ -453,8 +455,8 @@ function AmountSheet({ food, title, initialGrams, onBack, onClose, onSave, onDel
       )}
       <SugarSalt per100={food.per100} grams={valid ? grams : 0} drink={!!portion && /lata|vaso|botell|brik|caña|copa|taza|tercio/i.test(portion.label)} />
       {after && before && goals && (
-        <div className={`after-bars ${doubtful ? 'unsure' : ''}`} aria-label={onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}>
-          <span className="tiny muted">{doubtful ? t('Si lo añades así (datos dudosos)', 'If you add it as is (doubtful values)') : onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}</span>
+        <div className={`after-bars ${doubtful ? 'unsure' : ''}`} aria-label={unchanged ? t('Hoy', 'Today') : onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}>
+          <span className="tiny muted">{doubtful ? t('Si lo añades así (datos dudosos)', 'If you add it as is (doubtful values)') : unchanged ? t('Hoy', 'Today') : onDelete ? t('Con este cambio, hoy', 'With this change, today') : t('Tras añadirlo, hoy', 'After adding it, today')}</span>
           {!proteinOnly && <AfterBar label="kcal" before={before.kcal} after={after.kcal} goal={goals.kcal} format={int} />}
           <AfterBar label={t('Proteína', 'Protein')} before={before.p} after={after.p} goal={goals.protein} format={(x) => `${g(x)} g`} />
           {/* Hidratos y grasa en una línea, siempre, con lo que suma este alimento. Ámbar si se pasan; con datos dudosos, se dice. */}

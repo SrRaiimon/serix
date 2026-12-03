@@ -413,7 +413,6 @@
 "Colócate encima de tu foto anterior (la transparente): misma distancia y postura.": "Place-toi sur ta photo précédente (la transparente) : même distance et même pose.",
 "Comida": "Déjeuner",
 "Comida de ese día": "Repas de ce jour",
-"Comida de hoy": "Repas du jour",
 "Comida guardada": "Repas enregistré",
 "Comida guardada: la tienes al añadir": "Repas enregistré : tu le trouveras en ajoutant",
 "Comida «{0}» borrada": "Repas « {0} » supprimé",
@@ -489,7 +488,6 @@
 "Contar un fallo": "Signaler un bug",
 "Contar un fallo o proponer una idea: escríbelo y elige si me lo mandas por Instagram, LinkedIn o GitHub.": "Signaler un bug ou proposer une idée : écris-le et choisis de me l'envoyer par Instagram, LinkedIn ou GitHub.",
 "Continuar": "Continuer",
-"Copia": "Copie",
 "Copia cargada, pero no se ha podido guardar": "Sauvegarde chargée, mais elle n'a pas pu être enregistrée",
 "Copia los valores por 100 g de la etiqueta. Se guarda en «Mis alimentos» con lo que escribas.": "Copie les valeurs pour 100 g de l'étiquette. Il est enregistré dans « Mes aliments » avec ce que tu écris.",
 "Copia restaurada": "Sauvegarde restaurée",
@@ -2324,7 +2322,6 @@
 "¿{0}? Es muchísimo peso.": "{0} ? C'est énormément de poids.",
 "¿{0}? La última vez lo máximo fue {1}.": "{0} ? La dernière fois, ton maximum était {1}.",
 "ÚLTIMA VEZ": "DERNIÈRE FOIS",
-"Última": "Dernière",
 "Última medida ({0}): ": "Dernière mesure ({0}) : ",
 "Última vez": "Dernière fois",
 "Última vez {0}": "Dernière fois {0}",
@@ -2489,5 +2486,10 @@
 "Te propongo subir {0} kcal: de {1} a {2} al día.": "Je te propose d'ajouter {0} kcal : de {1} à {2} par jour.",
 "Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en miles de lb. La línea discontinua es tu media.": "12 dernières semaines. C'est la somme poids × répétitions de toutes tes séries, en milliers de lb. La ligne en pointillés est ta moyenne.",
 "Últimas 12 semanas. Es la suma de peso × repeticiones de todas tus series, en toneladas. La línea discontinua es tu media.": "12 dernières semaines. C'est la somme poids × répétitions de toutes tes séries, en tonnes. La ligne en pointillés est ta moyenne.",
-"Pantallas pequeñas: los nombres ya no se parten y las tablas, el calendario y las cifras caben; la plancha tiene cuenta atrás también en el modo foco.": "Petits écrans : les noms ne se coupent plus et les tableaux, le calendrier et les chiffres tiennent ; la planche a aussi un compte à rebours en mode focus."
+"Pantallas pequeñas: los nombres ya no se parten y las tablas, el calendario y las cifras caben; la plancha tiene cuenta atrás también en el modo foco.": "Petits écrans : les noms ne se coupent plus et les tableaux, le calendrier et les chiffres tiennent ; la planche a aussi un compte à rebours en mode focus.",
+"Copia: {0}": "Copie : {0}",
+"Última: {0}": "Dernière : {0}",
+"Lo marcan tus días de entreno": "Fixé par tes jours d'entraînement",
+"No baja de tu barra (o del peso más ligero).": "Pas en dessous de ta barre (ou du poids le plus léger).",
+"Detalles: el exceso de hidratos o grasa se distingue, textos que se cortaban en pantallas pequeñas, nombres muy largos y varios pequeños arreglos.": "Détails : le dépassement en glucides ou lipides se voit, des textes qui se coupaient sur petit écran, les noms très longs et plusieurs petites corrections."
 }

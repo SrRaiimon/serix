@@ -1,5 +1,5 @@
 import { GoalsSheet } from './FoodGoals'
-import { weekDone } from '../lib/schedule'
+import { dayPlan, weekDone } from '../lib/schedule'
 import { Bell, CalendarDays, Star, Check, ChevronLeft, ChevronRight, Ellipsis, Shuffle, Sparkles, Plus, RotateCcw, Target, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
@@ -122,8 +122,8 @@ export function FoodScreen() {
     <div className="screen">
       <LargeTitle title={t('Comidas', 'Food')} actions={
         <>
-          {baseGoals && <button className="btn secondary btn-sm" onClick={() => setMonth(true)} aria-label={t('Resumen del mes', 'Month overview')}><CalendarDays size={17} /> {t('Mes', 'Month')}</button>}
-          <button className="btn secondary btn-sm" onClick={() => setGoals(true)} aria-label={t('Objetivo diario', 'Daily goal')}><Target size={17} /> {t('Objetivo', 'Goal')}</button>
+          {baseGoals && <button className="btn secondary btn-sm" onClick={() => setMonth(true)} aria-label={t('Resumen del mes', 'Month overview')}><CalendarDays size={17} /> <span className="head-text">{t('Mes', 'Month')}</span></button>}
+          <button className="btn secondary btn-sm" onClick={() => setGoals(true)} aria-label={t('Objetivo diario', 'Daily goal')}><Target size={17} /> <span className="head-text">{t('Objetivo', 'Goal')}</span></button>
         </>
       } />
       <div className="day-switch">
@@ -374,7 +374,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
                 ? t(`Día de entreno: +${int(goals.shift ?? 0)} kcal sobre tus ${int(base.kcal)}`, `Training day: +${int(goals.shift ?? 0)} kcal over your ${int(base.kcal)}`)
                 : t(`Día de entreno: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Training day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)
               : day === dayKey()
-                ? (weekDone(data)
+                ? (weekDone(data) || dayPlan(data.settings)?.today === false
                   ? t(`Hoy, día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Today, rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)
                   // Rutinas puede decir «te toca hoy»: aquí se explica que cuenta como descanso hasta entrenar o marcarlo.
                   : t(`Sin entreno aún hoy: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}. Si vas a entrenar, márcalo.`, `No workout yet today: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}. If you are training, mark it.`))
@@ -402,7 +402,8 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           <div key={m.label}>
             <span className="tiny muted">{m.label}</span>
             <span className="food-macro-value"><strong>{g(m.value)}</strong><span className="muted"> / {int(m.goal)} g</span></span>
-            <div className="food-bar thin" aria-hidden="true"><div style={{ transform: `scaleX(${pct(m.value, m.goal) / 100})` }} /></div>
+            {/* 18: pasarse (más de un 10 %) se distingue de cumplirlo; la proteína de más no es un exceso. */}
+            <div className={`food-bar thin ${m.goal > 0 && m.value > m.goal * 1.1 && m.label !== t('Proteína', 'Protein') ? 'over' : ''}`} aria-hidden="true"><div style={{ transform: `scaleX(${pct(m.value, m.goal) / 100})` }} /></div>
           </div>
         ))}
       </div>
