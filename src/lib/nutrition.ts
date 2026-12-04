@@ -531,9 +531,12 @@ const minor = (g: { age?: number }) => g.age !== undefined && g.age < ADULT
 
 /** El objetivo guardado de un menor, nunca por debajo de lo que gasta (los de antes llevaban el −20 %). */
 export function withoutDeficit(goals: NutritionGoals): NutritionGoals {
-  const maintenance = minor(goals) ? maintenanceKcal(goals) : undefined
-  if (!maintenance || goals.kcal >= maintenance) return goals
-  return { ...goals, kcal: maintenance, carbs: Math.max(0, Math.round(goals.carbs + (maintenance - goals.kcal) / 4)), adjust: undefined }
+  if (!minor(goals)) return goals
+  // Tampoco «perder» como objetivo: la tarjeta de ajuste pedía bajar peso cada semana.
+  const safe: NutritionGoals = goals.aim === 'lose' ? { ...goals, aim: 'keep' } : goals
+  const maintenance = maintenanceKcal(safe)
+  if (!maintenance || safe.kcal >= maintenance) return safe
+  return { ...safe, kcal: maintenance, carbs: Math.max(0, Math.round(safe.carbs + (maintenance - safe.kcal) / 4)), adjust: undefined }
 }
 
 /** Calorías mínimas que se proponen (si no pasan del mantenimiento). */

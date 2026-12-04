@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { pushPullMuscle } from '../src/lib/volume'
 import { comeBack } from '../src/lib/readiness'
 import { clampAdjust, computeGoals, goalsForDay, maintenanceKcal } from '../src/lib/nutrition'
 import { test } from 'node:test'
@@ -68,5 +70,25 @@ test('menores: un objetivo guardado con déficit sube al mantenimiento y no se c
   const old = { ...computeGoals({ ...who, aim: 'lose' }), kcal: 1500 }
   const day = goalsForDay(old, [{ day: '2026-03-01', per100: { kcal: 900, protein: 0, carbs: 0, fat: 0 }, grams: 400 } as never], '2026-03-02', { carryOver: true, training: { days: new Set(), perWeek: 3 } })
   assert.equal(day.kcal, maintenanceKcal(old))
+  assert.equal(day.aim, 'keep')
   assert.equal(day.carried, 0)
+})
+
+test('volver con calma: cae una serie de trabajo con su drop, y lo que ya iba de descarga no se toca', () => {
+  const s = session(0, [
+    exercise('Barbell_Curl', [set(30, 10, { done: false }), set(30, 10, { done: false }), set(30, 10, { done: false }), set(20, 8, { done: false, kind: 'drop' })]),
+    exercise('Barbell_Squat', [set(100, 5, { done: false })], { deload: true }),
+  ])
+  comeBack(s, 15, 'kg', 20)
+  assert.equal(s.exercises[0].sets.length, 2)
+  assert.ok(s.exercises[0].sets.every((x) => x.kind !== 'drop'))
+  assert.equal(s.exercises[1].sets[0].weight, 100)
+})
+
+test('equilibrio: solo el deltoides posterior tira, en todo el catálogo ningún press', () => {
+  const all = (JSON.parse(readFileSync('public/exercises_es.json', 'utf8')) as { exercises: { id: string; muscle: string }[] }).exercises
+  const pulls = all.filter((e) => e.muscle === 'delts' && pushPullMuscle(e.muscle, e.id) !== 'delts').map((e) => e.id)
+  assert.ok(pulls.includes('Face_Pull') && pulls.includes('Reverse_Flyes') && pulls.includes('Band_Pull_Apart'))
+  assert.deepEqual(pulls.filter((id) => /press|side_lateral|y_raise|jerk|clean/i.test(id)), [])
+  console.log(pulls.join(' '))
 })

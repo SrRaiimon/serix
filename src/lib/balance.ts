@@ -53,7 +53,7 @@ export function muscleBalance(sessions: Session[], now = Date.now(), secondaryOf
       if (!n) continue
       const secondary = secondaryOf(e.exerciseId)
       // El deltoides posterior suma al tirón (pushPullMuscle), sin que el hombro salga «sin ninguna serie».
-      const main = pushPullMuscle(e.muscle, secondary)
+      const main = pushPullMuscle(e.muscle, e.exerciseId)
       sets.set(main, (sets.get(main) ?? 0) + n)
       worked.add(e.muscle)
       // El deltoides posterior de un remo cuenta como trabajado, pero no como empuje.

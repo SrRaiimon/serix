@@ -72,6 +72,8 @@ test('molestias: siguiente entreno, sin avisarse a sí mismo ni depender del ord
 test('molestias: tres registros de la misma zona en 14 días, sin contar futuros ni el día 15', () => {
   const sessions = [episode(0), episode(5), episode(13)]
   assert.equal(repeatedDiscomfort(sessions, 'shoulder', now), true)
+  // Tres ejercicios del mismo entreno son un solo episodio.
+  assert.equal(repeatedDiscomfort([{ ...sessions[0], exercises: [0, 1, 2].map(() => sessions[0].exercises[0]) }], 'shoulder', now), false)
   assert.equal(repeatedDiscomfort([episode(0), episode(5), episode(14)], 'shoulder', now), false)
   assert.equal(repeatedDiscomfort([episode(0), episode(5, 'knee'), episode(13)], 'shoulder', now), false)
   assert.equal(repeatedDiscomfort([episode(0), episode(5), episode(-1)], 'shoulder', now), false)

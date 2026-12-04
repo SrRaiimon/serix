@@ -49,7 +49,8 @@ export function recentDiscomfort(sessions: Session[], days = 30, now = Date.now(
   })).sort((a, b) => b.discomfort.at - a.discomfort.at)
 }
 export function repeatedDiscomfort(sessions: Session[], zone: DiscomfortZone, now = Date.now()): boolean {
-  return recentDiscomfort(sessions, 14, now).filter((r) => r.discomfort.zone === zone).length >= 3
+  // Entrenos distintos: tres ejercicios el mismo día son un episodio, no tres.
+  return new Set(recentDiscomfort(sessions, 14, now).filter((r) => r.discomfort.zone === zone).map((r) => r.sessionId)).size >= 3
 }
 
 /** Resolver el último episodio no hace reaparecer uno anterior; uno nuevo sí vuelve a avisar. */
