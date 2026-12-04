@@ -3,7 +3,7 @@ import { lastPain } from '../lib/autoreg'
 import { navigate } from '../lib/router'
 import { focusFor } from '../lib/warmupRoutine'
 import { BatteryLow, ChevronDown, Link2, Maximize2, Plus, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
@@ -42,8 +42,6 @@ function WorkoutName({ session }: { session: Session }) {
 
 /** Entrenos en los que ya cerraste el foco a propósito (en memoria): al reanudarlos no se reabre solo. */
 const focusClosed = new Set<string>()
-
-const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
 export function WorkoutScreen({ session }: { session: Session }) {
   const data = useData()
@@ -230,31 +228,12 @@ export function WorkoutScreen({ session }: { session: Session }) {
         </div>
 
         <div className="screen with-nav" style={{ paddingBottom: 140 }}>
-          {/* Una franja y no una tarjeta: nombre y cuenta en una línea, la barra debajo. Antes de la primera serie había
-              tres bloques (tarjeta, «¿Cómo estás?», «Calentar») y la serie 1 quedaba a media pantalla. */}
-          <div className="workout-head workout-poster">
-            {/* Cartel: el nombre (editable, a todo el ancho y en las líneas que haga falta) y, debajo, la cuenta con la barra y el cuerpo
-                con el músculo del ejercicio que toca. */}
+          {/* Una franja: nombre, cuenta y barra. Con la figura y el «Ahora» ocupaba un tercio de la pantalla y la serie
+              que toca ya va resaltada justo debajo. */}
+          <div className="workout-head workout-poster workout-strip">
             <WorkoutName session={session} />
-            <div className="poster-body">
-              <div className="poster-text">
-                {/* La cuenta debajo del nombre y no a su lado: con «Día 1 · Cuerpo completo A» el nombre salía cortado («Cuerpo com…»). */}
-                {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
-                {total > 0 && <Progress value={done} total={total} />}
-                {/* Qué toca ahora (antes solo «7 de 12 series»): el ejercicio y su serie. */}
-                {currentIdx >= 0 && (() => {
-                  const ce = session.exercises[currentIdx]
-                  const work = ce.sets.filter((x) => !x.warmup && x.kind !== 'drop')
-                  const k = Math.max(1, work.findIndex((x) => x.id === currentSet) + 1)
-                  return <span className="small workout-now">{t(`Ahora: ${ce.name} · serie ${k} de ${work.length}`, `Now: ${ce.name} · set ${k} of ${work.length}`)}</span>
-                })()}
-              </div>
-              {session.exercises.length > 0 && (
-                <div className="poster-figure">
-                  <Suspense fallback={null}><PosterFigure exercises={session.exercises} name={session.name} active={session.exercises.find((e) => e.sets.some((x) => x.id === currentSet))?.muscle} /></Suspense>
-                </div>
-              )}
-            </div>
+            {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
+            {total > 0 && <Progress value={done} total={total} />}
             <BlockStatus at={session.start} />
             {/* La semana de descarga, una vez arriba. Descargar un solo ejercicio (estancado) se dice en ese ejercicio. */}
             {deloadWeek(data, session.start) && session.exercises.some((e) => e.deload && e.auto?.kind !== 'wave') && (
@@ -297,7 +276,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
       {confirm === 'finish' && (
         <ActionSheet
           title={done > 0 ? t('¿Terminar el entrenamiento?', 'Finish the workout?') : t('No has completado ninguna serie', 'You have not completed any set')}
-          message={done === 0 ? t('Marca las series con ✓ a medida que las hagas.', 'Tick each set with ✓ as you do it.')
+          message={done === 0 ? (allSets.some((s) => s.done && s.warmup) ? t('El calentamiento no cuenta: marca al menos una serie de trabajo con ✓.', 'Warm-up sets do not count: tick at least one working set with ✓.') : t('Marca las series con ✓ a medida que las hagas.', 'Tick each set with ✓ as you do it.'))
             : pending === 1 ? t('La serie sin marcar no se guardará.', 'The unticked set will not be saved.')
             : pending > 1 ? t(`Las ${pending} series sin marcar no se guardarán.`, `The ${pending} unticked sets will not be saved.`) : t('¡Buen trabajo!', 'Great job!')}
           onClose={() => setConfirm(undefined)}

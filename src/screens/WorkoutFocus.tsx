@@ -148,6 +148,12 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
   const all = setProgress(session.exercises.flatMap((e) => e.sets))
   // Para ejercicios por tiempo: segundos de la serie (o el objetivo si aún no hay) y pasos de 5 s.
   const seconds = set.duration || exercise.targetSeconds || 0
+  const warmups = exercise.sets.filter((x) => x.warmup)
+  // En el calentamiento valen sus repeticiones, no el objetivo del ejercicio («8-12» cuando la serie pedía 5).
+  const reps = set.warmup ? (set.reps ? `${set.reps}` : '') : exercise.repsMax > 0 ? (exercise.repsMin === exercise.repsMax ? `${exercise.repsMin}` : `${exercise.repsMin}-${exercise.repsMax}`) : ''
+  // Lo que toca tras el descanso, para ir cargando la barra.
+  const load2 = set.weight ? `${weight(set.weight, unit)}${exercise.assisted ? ` ${t('de ayuda', 'assist')}` : exercise.perHand ? ` ${t('c/u', 'each')}` : ''}` : ''
+  const upNext = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? `${set.reps} reps` : ''].filter(Boolean).join(' × ')
   return (
     <>
       <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
@@ -158,7 +164,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
-        <span className="muted">{set.warmup ? t('Calentamiento', 'Warm-up') : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && exercise.repsMax > 0 ? ` · ${exercise.repsMin === exercise.repsMax ? exercise.repsMin : `${exercise.repsMin}-${exercise.repsMax}`} reps` : ''}</span>
+        <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`Serie ${warmups.indexOf(set) + 1} de ${warmups.length}`, `Set ${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && reps ? ` · ${reps} reps` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
@@ -168,7 +174,12 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           <div className="focus-rest">
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
             <strong>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
+            <div className="focus-rest-adjust">
+              <button className="btn secondary" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
+              <button className="btn secondary" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
+            </div>
             <button className="btn secondary" onClick={stopRest}>{t('Saltar descanso', 'Skip rest')}</button>
+            {upNext && <span className="focus-upnext">{t(`A continuación: ${upNext}`, `Up next: ${upNext}`)}</span>}
           </div>
         ) : trackingOf(exercise) === 'time' ? (
           <div className="focus-fields">

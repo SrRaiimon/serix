@@ -44,8 +44,7 @@ export function useRecovery(sessions: Session[]): GroupRecovery[] {
 }
 
 const status = (g: GroupRecovery) =>
-  g.untrained ? t('Sin entreno reciente', 'No recent training') // «Listo» sin haber entrenado se leía como un mérito
-    : g.ready >= 1 ? t('Listo', 'Ready')
+  g.ready >= 1 ? t('Listo', 'Ready')
     : g.ready >= RECOVERING ? t(`Casi listo · ~${g.hoursLeft} h`, `Almost ready · ~${g.hoursLeft} h`)
     : t(`Recuperándose · ~${g.hoursLeft} h`, `Recovering · ~${g.hoursLeft} h`)
 
@@ -55,7 +54,9 @@ export function RecoveryCard({ sessions }: { sessions: Session[] }) {
   // Los más cerca de estar listos primero (con ocho de nueve «Recuperándose», todo salía en el orden fijo de los grupos).
   const groups = [...useRecovery(sessions)].sort((a, b) => b.ready - a.ready)
   // Con tres o más grupos «recuperándose» a la vez, una sola línea con el tramo de horas (ocho filas casi idénticas hacían la pantalla larga).
-  const { rows, summary } = splitRecovery(groups)
+  // Los que no se han entrenado, en una línea al final: ocho filas de «Sin entreno reciente» tapaban lo útil.
+  const idle = groups.filter((g) => g.untrained)
+  const { rows, summary } = splitRecovery(groups.filter((g) => !g.untrained))
   const range = summary ? (summary.minHours === summary.maxHours ? `${summary.maxHours}` : `${summary.minHours}–${summary.maxHours}`) : ''
   return (
     <Card title={t('Recuperación muscular', 'Muscle recovery')} icon={HeartPulse}>
@@ -79,6 +80,7 @@ export function RecoveryCard({ sessions }: { sessions: Session[] }) {
           </div>
         )}
         {summary && <span className="small muted">{t('Recuperándose', 'Recovering')}: {summary.groups.map((g) => g.label).join(', ')}</span>}
+        {idle.length > 0 && <span className="small muted">{t('Sin entreno reciente', 'No recent training')}: {idle.map((g) => g.label).join(', ')}</span>}
       </div>
       <span className="small muted">
         {t('Estimación orientativa según el volumen del último entrenamiento de cada grupo (de 48 a 96 h). Escucha a tu cuerpo: el descanso, el sueño y la intensidad también cuentan.',

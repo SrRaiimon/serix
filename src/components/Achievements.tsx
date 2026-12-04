@@ -52,7 +52,15 @@ export function AchievementsList({ sessions, measurements, unit }: { sessions: S
   }, [data])
   const list = [...training, ...food]
   const done = list.filter((a) => a.unlockedAt !== undefined).sort((a, b) => b.unlockedAt! - a.unlockedAt!)
-  const pending = list.filter((a) => a.unlockedAt === undefined)
+  // De cada serie (10, 25, 50 entrenamientos…) solo la siguiente: seguidas eran tarjetas casi iguales.
+  const series = new Set<string>()
+  const pending = list.filter((a) => {
+    if (a.unlockedAt !== undefined) return false
+    const key = a.id.replace(/-\d+$/, '')
+    if (series.has(key)) return false
+    series.add(key)
+    return true
+  })
   return (
     <>
       <Card>

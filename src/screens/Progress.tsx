@@ -373,14 +373,15 @@ let moreOpen = false
 /** Lo principal arriba (marcas, el mes y lo que no avanza); el resto, plegado. */
 function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const [more, setMoreState] = useState(moreOpen)
+  const [share, setShare] = useState(false)
   const setMore = (v: boolean) => { moreOpen = v; setMoreState(v) }
   const weeks = weekly(sessions, 12)
   const totalTime = sessions.reduce((t, s) => t + sessionDuration(s), 0)
   return (
     <>
       <BestLifts sessions={sessions} unit={unit} />
-      <GoalsCard sessions={sessions} unit={unit} />
       <MonthCard sessions={sessions} unit={unit} />
+      <GoalsCard sessions={sessions} unit={unit} />
       <Stalls sessions={sessions} unit={unit} />
       <InsightsCard sessions={sessions} />
       <button className="btn secondary block" onClick={() => setMore(!more)} aria-expanded={more}>
@@ -405,7 +406,9 @@ function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           <YearMap sessions={sessions} unit={unit} />
         </>
       )}
-      <ShareSummaryCard sessions={sessions} unit={unit} />
+      {/* Plegado: la imagen y sus periodos ocupaban casi una pantalla para algo que se usa de vez en cuando. */}
+      {share ? <ShareSummaryCard sessions={sessions} unit={unit} />
+        : <button className="btn secondary" onClick={() => setShare(true)}><Share2 size={18} /> {t('Compartir resumen', 'Share summary')}</button>}
       <button className="btn secondary" onClick={() => navigate('progress', 'report')}><FileText size={18} /> {t('Informe del mes (imprimir o PDF)', 'Monthly report (print or PDF)')}</button>
     </>
   )
@@ -481,7 +484,7 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           </button>
         ))}
       </div>
-      <span className="small muted">{t('El peso que podrías levantar una sola vez, calculado con tu mejor serie, y cuánto ha subido en 30 días. Toca uno para ver su evolución.', 'The weight you could lift once, worked out from your best set, and how much it rose in 30 days. Tap one to see its progress.')}</span>
+      <span className="small muted">{t('Máximo estimado a una repetición. Toca uno para ver su evolución.', 'Estimated one-rep max. Tap one to see its progress.')}</span>
     </div>
   )
 }
@@ -517,7 +520,6 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const dateText = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   return (
     <Card title={t('Tus metas', 'Your goals')} icon={Target}>
-      {goals.length === 0 && !settings.weightGoal && <span className="small muted">{t('Ponte una meta y te diremos cuándo llegarías a tu ritmo.', 'Set a goal and we will tell you when you would get there at your pace.')}</span>}
       <WeightGoalRow unit={unit} onEdit={() => setWeightGoal(true)} />
       {goals.map((g) => {
         const st = goalStatus(g, sessions)
@@ -729,7 +731,7 @@ function History({ sessions: all, unit }: { sessions: Session[]; unit: Unit }) {
       <LogPastButton />
       <label className="search">
         <Search size={18} />
-        <input type="search" placeholder={t('Buscar: ejercicio, nombre o peso (p. ej. 100)', 'Search: exercise, name or weight (e.g. 100)')} value={query} onChange={(e) => search(e.target.value)} aria-label={t('Buscar en el historial', 'Search history')} />
+        <input type="search" placeholder={t('Ejercicio, nombre o peso', 'Exercise, name or weight')} value={query} onChange={(e) => search(e.target.value)} aria-label={t('Buscar en el historial', 'Search history')} />
         {query && <button onClick={() => search('')} aria-label={t('Borrar', 'Clear')}><X size={18} /></button>}
       </label>
       {query.trim() && <span className="small muted">{sessions.length === 1 ? t('1 entrenamiento', '1 workout') : t(`${sessions.length} entrenamientos`, `${sessions.length} workouts`)}</span>}

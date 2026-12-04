@@ -3,7 +3,7 @@ import { EffortSuggestion, PainWarning } from '../components/Coaching'
 import { DiscomfortAdvice, DiscomfortSheet } from '../components/Discomfort'
 import { navigate } from '../lib/router'
 import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
 import { clock, fromKg, int, num, rest, restOptions, weight, type Unit } from '../lib/format'
@@ -90,6 +90,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const bodyweight = kit.bodyweight && !exercise.assisted
   const [menu, setMenu] = useState<false | 'main' | 'order' | 'settings'>(false)
   const [unfolded, setUnfolded] = useState(false)
+  const [warmOpen, setWarmOpen] = useState(false)
   const [restMenu, setRestMenu] = useState(false)
   const [trackingMenu, setTrackingMenu] = useState(false)
   const [replacing, setReplacing] = useState(false)
@@ -170,6 +171,10 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const objective = tracking === 'weight_reps' ? (hasTarget && exercise.auto?.kind !== 'wave' ? `${target.replace('-', '\u2011')}\u00a0reps` : '')
     : tracking === 'time' ? `${t('Objetivo', 'Target')} ${clock(targetSeconds)}` : ''
   let working = 0
+  // Con varias series de calentamiento, plegadas en una línea: empujaban las de trabajo fuera de la pantalla.
+  const warmups = exercise.sets.filter((s) => s.warmup)
+  const warmDone = warmups.filter((s) => s.done).length
+  const foldWarm = warmups.length > 1
   // Calentamiento: rampa hasta el peso de la primera serie efectiva (sustituye al pendiente que hubiera).
   const workKg = exercise.sets.find((s) => !s.warmup && s.weight > 0)?.weight ?? 0
   const addWarmup = () => edit((e) => {
@@ -341,7 +346,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         const dropNext = next && !next.done && !next.warmup && next.kind === 'drop'
         // Tras el lado izquierdo se pasa al derecho sin descanso.
         const sideNext = set.side === 'L' && next?.side === 'R' && !next.done
-        return (
+        const row = (
           <SetRow key={set.id} set={set} label={label} previous={prev} current={set.id === currentSet} context={setContext}
             onChange={(patch) => edit((e) => { Object.assign(e.sets.find((s) => s.id === set.id)!, patch) })}
             onDelete={() => {
@@ -386,6 +391,20 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
               if (set.kind === 'failure' && !set.warmup && !simple) on.effort(set.id, 10, exercise.rest)
               if (slot.letter) on.roundEnd()
             }} />
+        )
+        if (!set.warmup || !foldWarm) return row
+        // Las filas plegadas siguen montadas: el modo foco marca la serie pulsando su botón.
+        return (
+          <Fragment key={set.id}>
+            {set.id === warmups[0].id && (
+              <button className={`warm-fold small ${warmups.some((s) => s.id === currentSet) ? 'current' : ''}`} aria-expanded={warmOpen} onClick={() => setWarmOpen(!warmOpen)}>
+                {warmDone === warmups.length ? <Check size={16} aria-hidden="true" /> : null}
+                <span className="grow">{t('Calentamiento', 'Warm-up')} · {t(`${warmDone} de ${warmups.length} series`, `${warmDone} of ${warmups.length} sets`)}</span>
+                {warmOpen ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+              </button>
+            )}
+            <div style={{ display: warmOpen ? 'contents' : 'none' }}>{row}</div>
+          </Fragment>
         )
       })}
 

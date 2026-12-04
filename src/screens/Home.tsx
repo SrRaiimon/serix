@@ -73,6 +73,8 @@ export function HomeScreen() {
             : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
       ] : undefined
   const weekProps: WeekProps = { sessions: thisWeek, goal: weeklyGoal, weekStart, planned: data.settings.trainingDays }
+  // Con cartel, de las cifras queda solo la racha, junto al calendario (el mes y lo movido ya están en Progreso).
+  const posterWeek: WeekProps = { ...weekProps, streak: weekFacts?.[0] }
 
   return (
     <div className="screen">
@@ -84,7 +86,7 @@ export function HomeScreen() {
       </header>
 
       {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo (también el de iPhone: antes ocupaba la primera pantalla). */}
-      {active ? <ContinueCard session={active} week={weekProps} /> : next ? <NextCard routine={next} sessions={sessions} week={weekProps} /> : guideVisible(data, sessions.length) ? null : (
+      {active ? <ContinueCard session={active} week={posterWeek} /> : next ? <NextCard routine={next} sessions={sessions} week={posterWeek} /> : guideVisible(data, sessions.length) ? null : (
         <Card title={data.routines.length ? t('Prepara tu próxima rutina', 'Set up your next routine') : t('Crea tu primer programa', 'Create your first program')} icon={WandSparkles}>
           <span className="muted small">{t('Responde unas preguntas y te preparamos una rutina adaptada a tu objetivo y material.', 'Answer a few questions and we will build a routine for your goal and equipment.')}</span>
           <button className="btn primary" onClick={() => navigate('routines')}>{t('Ir a Rutinas', 'Go to Routines')}</button>
@@ -118,10 +120,9 @@ export function HomeScreen() {
       {/* La guía va debajo del siguiente entreno: «Empezar» queda siempre a la vista. */}
       {!active && guideVisible(data, sessions.length) && <GuideCard next={next} />}
 
-      {/* Con cartel (siguiente entreno o entreno en curso), la semana va dentro de él y las cifras (racha, mes, peso movido) en una línea debajo;
-          sin cartel (usuario nuevo), la tarjeta de siempre. */}
-      {(active || next) ? (weekFacts && <span className="small muted home-facts">{weekFacts.join(' · ')}</span>)
-        : <WeekCard {...weekProps} facts={weekFacts} />}
+      {/* Con cartel (siguiente entreno o entreno en curso), la semana y la racha van dentro de él; sin cartel (usuario
+          nuevo), la tarjeta de siempre. */}
+      {!(active || next) && <WeekCard {...weekProps} facts={weekFacts} />}
 
       {/* El entrenador tira del generador y de las alternativas: se carga después de pintar Inicio. */}
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
@@ -209,7 +210,7 @@ function FoodTodayCard() {
 /** Letras de la palabra más larga: el CSS achica el título del cartel para que ninguna se parta («Hipertrof/ia»). */
 const fitWords = (text: string) => ({ '--w': Math.max(6, ...text.split(/\s+/).map((w) => w.length)) }) as CSSProperties
 
-type WeekProps = { sessions: Session[]; goal: number; weekStart: number; planned?: number[] }
+type WeekProps = { sessions: Session[]; goal: number; weekStart: number; planned?: number[]; streak?: string }
 
 function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Session[]; week: WeekProps }) {
   const data = useData()
@@ -251,12 +252,15 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
           <Suspense fallback={null}><PosterFigure exercises={routine.exercises} name={routine.name} /></Suspense>
         </div>
       </div>
-      <div className="hero-facts">
-        <span className="hero-fact"><strong>{routine.exercises.length}</strong>{routine.exercises.length === 1 ? t('ejercicio', 'exercise') : t('ejercicios', 'exercises')}</span>
-        {/* Si ya la has hecho, es tu duración real (la mediana de las últimas veces), no una estimación. */}
-        <span className="hero-fact"><strong>~{duration.minutes}</strong>{duration.measured ? t('min · tu media', 'min · your avg') : t('minutos', 'minutes')}</span>
-        <span className="hero-fact"><strong>{duration.sets}</strong>{duration.deload ? t('series · descarga', 'sets · deload') : t('series', 'sets')}</span>
-      </div>
+      {/* En una línea: tres cifras grandes empujaban la semana y «Empezar» hacia abajo. */}
+      <span className="hero-line">
+        {[
+          `${routine.exercises.length} ${routine.exercises.length === 1 ? t('ejercicio', 'exercise') : t('ejercicios', 'exercises')}`,
+          // Si ya la has hecho, es tu duración real (la mediana de las últimas veces), no una estimación.
+          `~${duration.minutes} ${duration.measured ? t('min · tu media', 'min · your avg') : t('minutos', 'minutes')}`,
+          `${duration.sets} ${duration.deload ? t('series · descarga', 'sets · deload') : t('series', 'sets')}`,
+        ].join(' · ')}
+      </span>
       {(daysOff !== undefined && daysOff >= 3) || forgotten ? (
         <span className="small hero-note">
           {[
@@ -364,7 +368,7 @@ function ContinueCard({ session, week }: { session: Session; week: WeekProps }) 
   )
 }
 
-function WeekStrip({ sessions, goal, weekStart, planned }: { sessions: Session[]; goal: number; weekStart: number; planned?: number[] }) {
+function WeekStrip({ sessions, goal, weekStart, planned, streak }: WeekProps) {
   const trained = new Set(sessions.map((s) => startOfDay(s.start).getTime()))
   const today = startOfDay(Date.now()).getTime()
   const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(weekStart), i))
@@ -391,7 +395,7 @@ function WeekStrip({ sessions, goal, weekStart, planned }: { sessions: Session[]
           )
         })}
       </div>
-
+      {streak && <span className="small muted row week-streak"><Flame size={15} aria-hidden="true" /> {streak}</span>}
     </>
   )
 }
@@ -415,6 +419,7 @@ function IosDataWarning() {
   const key = 'iosWarnUntil'
   const read = () => { try { return Number(localStorage.getItem(key) ?? 0) } catch { return 0 } }
   const [until, setUntil] = useState(read)
+  const [how, setHow] = useState(false)
   // Un navegador que sabe instalar la app (con su botón «Instalar») no es Safari de iPhone, aunque lo
   // parezca (un Mac táctil): salían los dos avisos a la vez, con instrucciones distintas.
   const canPrompt = useCanPromptInstall()
@@ -427,11 +432,12 @@ function IosDataWarning() {
   return (
     <div className="card ios-warning" role="alert">
       <strong>{t('Añádela a la pantalla de inicio', 'Add it to your Home Screen')}</strong>
-      <span className="small">
-        {t('En iPhone, si usas Serix desde Safari y pasas 7 días sin abrirla, Safari puede borrar tus entrenos y comidas. Instalada no pasa.', 'On iPhone, if you use Serix in Safari and do not open it for 7 days, Safari may delete your workouts and food. Installed, it does not.')}
-      </span>
-      <span className="small">{t('Pulsa', 'Tap')} <Share size={13} style={{ verticalAlign: -2 }} /> <b>{t('Compartir', 'Share')}</b> {t('y luego', 'and then')} <b>{t('Añadir a pantalla de inicio', 'Add to Home Screen')}</b>.</span>
-      <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={later}>{t('Recordármelo luego', 'Remind me later')}</button>
+      <span className="small">{t('En iPhone, Safari puede borrar tus datos si pasas 7 días sin abrir Serix.', 'On iPhone, Safari may delete your data if you do not open Serix for 7 days.')}</span>
+      {how && <span className="small">{t('Instalada no pasa.', 'Installed, it does not.')} {t('Pulsa', 'Tap')} <Share size={13} style={{ verticalAlign: -2 }} /> <b>{t('Compartir', 'Share')}</b> {t('y luego', 'and then')} <b>{t('Añadir a pantalla de inicio', 'Add to Home Screen')}</b>.</span>}
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn secondary btn-sm" aria-expanded={how} onClick={() => setHow(!how)}>{t('Cómo instalarla', 'How to install it')}</button>
+        <button className="btn secondary btn-sm" onClick={later}>{t('Recordármelo luego', 'Remind me later')}</button>
+      </div>
     </div>
   )
 }
