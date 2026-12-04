@@ -69,7 +69,9 @@ async function reload() {
   emit()
   // Fecha de la última foto en los ajustes: Inicio recuerda hacer otra sin tener que cargar las fotos.
   const last = photos[0]?.date
-  if (getData().settings.lastPhotoAt !== last) updateSettings({ lastPhotoAt: last })
+  const first = photos.at(-1)?.date
+  const s = getData().settings
+  if (s.lastPhotoAt !== last || s.firstPhotoAt !== first) updateSettings({ lastPhotoAt: last, firstPhotoAt: first })
 }
 
 /** Fotos de la más reciente a la más antigua (`undefined` mientras cargan). */

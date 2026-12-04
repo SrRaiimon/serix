@@ -1,3 +1,7 @@
+import type { MeasureGoals } from './measures'
+import type { Feature } from './features'
+import type { Cheer } from './friends'
+import type { Partner } from './partner'
 import { cleanDiscomfort, type Discomfort } from './discomfort'
 import { produce, setAutoFreeze } from 'immer'
 import { useSyncExternalStore } from 'react'
@@ -144,6 +148,10 @@ export interface Session {
   end?: number
   notes: string
   exercises: SessionExercise[]
+  /** Sitio elegido para este entreno (settings.places). */
+  placeId?: string
+  /** Entreno en pareja: las series de la otra persona (ver lib/partner.ts). */
+  partner?: Partner
   /** Cómo llegabas (1-5): sueño, energía y agujetas (5 = muchas). Ver lib/readiness.ts. */
   readiness?: { sleep: number; energy: number; soreness: number }
   /** Resultado si fue un WOD (ver lib/wod.ts). */
@@ -162,6 +170,9 @@ export interface Measurement {
   /** Cuello y cadera (cm): para estimar la grasa corporal (lib/bodyfat.ts). */
   neck?: number
   hip?: number
+  shoulders?: number
+  forearm?: number
+  calf?: number
 }
 
 export interface Settings {
@@ -190,6 +201,8 @@ export interface Settings {
   textScale?: number
   /** Fecha de la última foto de progreso (para recordar la siguiente). */
   lastPhotoAt?: number
+  /** Fecha de la foto de progreso más antigua (para el logro). */
+  firstPhotoAt?: number
   /** Hasta cuándo no se recuerda hacer fotos o pesarse («Ahora no»). */
   photoSnooze?: number
   weighSnooze?: number
@@ -269,6 +282,14 @@ export interface Settings {
   coachHidden?: { week: number; ids: string[] }
   /** Meta de peso corporal con fecha opcional (ver lib/goals.ts). */
   weightGoal?: WeightGoal
+  /** Metas de las demás medidas (ver lib/measures.ts). */
+  measureGoals?: MeasureGoals
+  /** Sitios donde entrenas, cada uno con su material. */
+  places?: { id: string; name: string; equipment: EquipmentProfile }[]
+  /** Partes de la app escondidas (lib/features.ts). */
+  hidden?: Feature[]
+  /** «¡Bien!» a récords de amigos: viajan en tu siguiente resumen. */
+  cheers?: Cheer[]
 }
 
 export interface ExerciseMode {

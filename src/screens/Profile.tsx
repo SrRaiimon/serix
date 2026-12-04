@@ -1,4 +1,6 @@
-import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
+import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
+import { shows, type Feature } from '../lib/features'
+import { PlacesSettings } from '../components/Places'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
 import { newsDue } from '../lib/newsDue'
@@ -16,6 +18,7 @@ import { FeedbackSheet } from '../components/Feedback'
 import type { FeedbackKind } from '../lib/feedback'
 import { NewsSheet } from '../components/News'
 import { navyBodyFat } from '../lib/bodyfat'
+import { MEASURE_RANGE, measureGoalStatus, type BodyMeasureKey } from '../lib/measures'
 import { rollingAverage, weeklyTrend } from '../lib/reminders'
 import { trainingCalendar } from '../lib/schedule'
 import { cleanCycle } from '../lib/extras'
@@ -115,9 +118,23 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         </label>
       </div>
 
+      <div className="list-header">{t('Qué usas', 'What you use')}</div>
+      <div className="list">
+        {FEATURE_OPTIONS.map((o) => (
+          <label key={o.id} className="list-row">
+            <span className="grow">{o.label()}</span>
+            <input type="checkbox" className="toggle" checked={shows(settings, o.id)} onChange={(e) => {
+              const hidden = e.target.checked ? (settings.hidden ?? []).filter((f) => f !== o.id) : [...(settings.hidden ?? []), o.id]
+              updateSettings({ hidden: hidden.length ? hidden : undefined })
+            }} />
+          </label>
+        ))}
+      </div>
+      <p className="list-footer">{t('Lo que apagues deja de verse en la app. Tus datos no se borran.', 'What you switch off is hidden from the app. Your data is not deleted.')}</p>
     </>
   ) : section === 'training' ? (
     <>
+      <PlacesSettings />
       <div className="list">
         <label className="list-row">
           <span className="grow">
@@ -350,9 +367,9 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       <div className="list-header">{t('Cuerpo y actividad', 'Body and activity')}</div>
       <div className="list">
         <Row icon={Scale} label={t('Medidas corporales', 'Body measurements')} detail={lastWeight !== undefined ? weight(lastWeight, settings.unit).replace(' ', '\u00a0') : undefined} onClick={() => navigate('profile', 'measurements')} />
-        <Row icon={Camera} label={t('Fotos de progreso', 'Progress photos')} onClick={() => navigate('profile', 'photos')} />
+        {shows(settings, 'photos') && <Row icon={Camera} label={t('Fotos de progreso', 'Progress photos')} onClick={() => navigate('profile', 'photos')} />}
         <Row icon={CalendarDays} label={t('Calendario', 'Calendar')} onClick={() => navigate('profile', 'calendar')} />
-        <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length || undefined} onClick={() => navigate('profile', 'friends')} />
+        {shows(settings, 'friends') && <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length || undefined} onClick={() => navigate('profile', 'friends')} />}
       </div>
 
       <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>
@@ -369,8 +386,10 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
 
       <div className="list-header">{t('Herramientas y programa', 'Tools and program')}</div>
       <div className="list">
+        {shows(settings, 'calculators') && <>
         <Row icon={Calculator} label={t('Calculadora de 1RM', '1RM calculator')} onClick={() => navigate('profile', '1rm')} />
         <Row icon={Disc} label={t('Calculadora de discos', 'Plate calculator')} onClick={() => navigate('profile', 'plates')} />
+        </>}
         {/* Uno solo: «Generar» y «Repetir el cuestionario» acababan en lo mismo (las mismas preguntas y un programa). */}
         <Row icon={WandSparkles} label={t('Generar un programa nuevo', 'Generate a new program')} onClick={() => navigate('routines', 'generate')} />
       </div>
@@ -472,21 +491,27 @@ function testVerdict(test: LockScreenTest): ReactNode {
   return <>{t(`El móvil congeló la app al bloquearlo: el aviso salió con ${delay} s de retraso (al volver a abrirla).`, `The phone froze the app when locked: the alert came ${delay} s late (when you reopened it).`)} {tips}</>
 }
 
+const FEATURE_OPTIONS: { id: Feature; label: () => string }[] = [
+  { id: 'food', label: () => t('Comidas', 'Food') },
+  { id: 'friends', label: () => t('Retos con amigos', 'Friend challenges') },
+  { id: 'photos', label: () => t('Fotos de progreso', 'Progress photos') },
+  { id: 'wod', label: () => t('Entreno del día', 'Workout of the day') },
+  { id: 'calculators', label: () => t('Calculadoras', 'Calculators') },
+]
+
 const measureFields: { key: keyof Omit<Measurement, 'id' | 'date'>; label: string; unit?: string }[] = [
   { key: 'weight', get label() { return t('Peso', 'Weight') } },
   { key: 'bodyFat', get label() { return t('Grasa corporal', 'Body fat') }, unit: '%' },
   { key: 'waist', get label() { return t('Cintura', 'Waist') }, unit: 'cm' },
   { key: 'chest', get label() { return t('Pecho', 'Chest') }, unit: 'cm' },
+  { key: 'shoulders', get label() { return t('Hombros', 'Shoulders') }, unit: 'cm' },
   { key: 'arm', get label() { return t('Brazo', 'Arm') }, unit: 'cm' },
+  { key: 'forearm', get label() { return t('Antebrazo', 'Forearm') }, unit: 'cm' },
   { key: 'thigh', get label() { return t('Muslo', 'Thigh') }, unit: 'cm' },
+  { key: 'calf', get label() { return t('Gemelo', 'Calf') }, unit: 'cm' },
   { key: 'neck', get label() { return t('Cuello', 'Neck') }, unit: 'cm' },
   { key: 'hip', get label() { return t('Cadera', 'Hip') }, unit: 'cm' },
 ]
-
-/** Valores posibles de cada medida (peso en kg, grasa en %, perímetros en cm). */
-const MEASURE_RANGE: Record<(typeof measureFields)[number]['key'], [number, number]> = {
-  weight: [30, 300], bodyFat: [2, 70], waist: [30, 250], chest: [40, 250], arm: [10, 100], thigh: [20, 150], neck: [15, 80], hip: [40, 250],
-}
 
 function measurementSummary(m: Measurement, unit: Unit) {
   return measureFields
@@ -497,7 +522,8 @@ function measurementSummary(m: Measurement, unit: Unit) {
 
 /** Gráfica de cualquier medida con al menos 2 registros; el peso, con su tendencia (media de 7 días). */
 function MeasureChart({ list, unit }: { list: Measurement[]; unit: Unit }) {
-  const fields = measureFields.filter((f) => list.filter((m) => m[f.key] !== undefined).length >= 2)
+  // La gráfica necesita 2 registros; para poner una meta basta con uno.
+  const fields = measureFields.filter((f) => list.filter((m) => m[f.key] !== undefined).length >= (f.key === 'weight' ? 2 : 1))
   const [key, setKey] = useState(fields[0]?.key)
   const field = fields.find((f) => f.key === key) ?? fields[0]
   if (!field) return null
@@ -514,8 +540,15 @@ function MeasureChart({ list, unit }: { list: Measurement[]; unit: Unit }) {
           {fields.map((f) => <Chip key={f.key} label={f.label} active={f.key === field.key} onClick={() => setKey(f.key)} />)}
         </div>
       )}
-      <LineChart points={points} trend={trend} />
-      <span className="small muted bold">{`${change >= 0 ? '+' : '−'}${num(Math.abs(change))} ${u} ${t('desde el', 'since')} ${shortDay(points[0].x)}`}</span>
+      {points.length >= 2 ? (
+        <>
+          <LineChart points={points} trend={trend} />
+          <span className="small muted bold">{`${change >= 0 ? '+' : '−'}${num(Math.abs(change))} ${u} ${t('desde el', 'since')} ${shortDay(points[0].x)}`}</span>
+        </>
+      ) : (
+        <span className="small muted">{`${num(points[0].y)} ${u} · ${shortDay(points[0].x)}. ${t('Con otro registro verás la gráfica.', 'One more entry and you will see the chart.')}`}</span>
+      )}
+      {field.key !== 'weight' && <MeasureGoalRow key={field.key} field={field.key} label={field.label} unit={u} list={list} />}
       {trend && (
         <span className="small muted">
           {t('La línea naranja es la media de 7 días: el peso sube y baja cada día por el agua y la sal, la tendencia es lo que cuenta.', 'The orange line is the 7-day average: weight goes up and down daily with water and salt; the trend is what matters.')}
@@ -526,12 +559,65 @@ function MeasureChart({ list, unit }: { list: Measurement[]; unit: Unit }) {
   )
 }
 
+/** Meta de una medida (el peso tiene la suya en Progreso, con fecha y ritmo). */
+function MeasureGoalRow({ field, label, unit, list }: { field: BodyMeasureKey; label: string; unit: string; list: Measurement[] }) {
+  const goals = useData().settings.measureGoals
+  const goal = goals?.[field]
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const st = goal && measureGoalStatus(goal, field, list)
+  const current = [...list].sort((a, b) => b.date - a.date).find((m) => m[field] !== undefined)?.[field]
+  const value = parseDecimal(text)
+  const [min, max] = MEASURE_RANGE[field]
+  const valid = value !== null && value >= min && value <= max && value !== current
+  const open = () => { setText(goal ? editable(goal.value) : ''); setEditing(true) }
+  const save = () => {
+    if (!valid || current === undefined) return
+    updateSettings({ measureGoals: { ...goals, [field]: { value, from: current, createdAt: Date.now() } } })
+    setEditing(false)
+  }
+  const remove = () => {
+    withUndo(t('Meta quitada', 'Goal removed'), () => update((d) => { delete d.settings.measureGoals?.[field] }))
+    setEditing(false)
+  }
+  return (
+    <>
+      {goal && st && (
+        <div className="measure-goal">
+          <span className="small bold">{t('Meta', 'Goal')}: {num(goal.value)} {unit}</span>
+          <span className="small muted">{st.done ? t('✓ Conseguida', '✓ Reached') : t(`Faltan ${num(Math.round(st.left * 10) / 10)} ${unit}`, `${num(Math.round(st.left * 10) / 10)} ${unit} to go`)}</span>
+          <span className="measure-goal-bar" role="meter" aria-label={t('Meta', 'Goal')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(st.progress * 100)}>
+            <span style={{ width: `${st.progress * 100}%` }} />
+          </span>
+        </div>
+      )}
+      <button className="btn secondary btn-sm" onClick={open}><Target size={16} /> {goal ? t('Cambiar la meta', 'Change the goal') : t('Poner meta', 'Set a goal')}</button>
+      {editing && (
+        <Sheet title={`${t('Meta', 'Goal')}: ${label}`} onClose={() => setEditing(false)}
+          left={<button className="nav-btn" onClick={() => setEditing(false)}>{t('Cancelar', 'Cancel')}</button>}
+          right={<button className="nav-btn bold" disabled={!valid} onClick={save}>{t('Guardar', 'Save')}</button>}>
+          <div className="list">
+            <label className="list-row">
+              <span className="grow">{label}</span>
+              <input inputMode="decimal" placeholder="—" aria-label={`${t('Meta', 'Goal')} (${unit})`} style={{ textAlign: 'right', width: 90 }} value={text} onChange={(e) => setText(e.target.value)} />
+              <span className="muted" style={{ width: 28 }}>{unit}</span>
+            </label>
+          </div>
+          {current !== undefined && <p className="list-footer" style={{ margin: 0 }}>{t(`Ahora: ${num(current)} ${unit}.`, `Now: ${num(current)} ${unit}.`)}</p>}
+          {goal && <button className="btn secondary danger" onClick={remove}>{t('Quitar la meta', 'Remove the goal')}</button>}
+        </Sheet>
+      )}
+    </>
+  )
+}
+
 export function MeasurementsScreen() {
   const data = useData()
   const unit = data.settings.unit
   const list = [...data.measurements].sort((a, b) => b.date - a.date)
   const [adding, setAdding] = useState(false)
-  const [remove, setRemove] = useState<string>()
+  const [selected, setSelected] = useState<Measurement>()
+  const [editing, setEditing] = useState<Measurement>()
 
   return (
     <>
@@ -546,7 +632,7 @@ export function MeasurementsScreen() {
             <div className="list-header">{t('Registros', 'Entries')}</div>
             <div className="list">
               {list.map((m) => (
-                <button key={m.id} className="list-row" onClick={() => setRemove(m.id)}>
+                <button key={m.id} className="list-row" onClick={() => setSelected(m)}>
                   <span className="grow">
                     <span className="bold" style={{ display: 'block' }}>{day(m.date)}</span>
                     <span className="small muted">{measurementSummary(m, unit)}</span>
@@ -558,19 +644,26 @@ export function MeasurementsScreen() {
         )}
       </div>
       {adding && <MeasurementEditor unit={unit} onClose={() => setAdding(false)} />}
-      {remove && (
-        <ActionSheet onClose={() => setRemove(undefined)} options={[{
+      {editing && <MeasurementEditor unit={unit} entry={editing} onClose={() => setEditing(undefined)} />}
+      {selected && (
+        <ActionSheet onClose={() => setSelected(undefined)} options={[{
+          label: t('Editar registro', 'Edit entry'), onSelect: () => setEditing(selected),
+        }, {
           label: t('Eliminar registro', 'Delete entry'), destructive: true,
-          onSelect: () => withUndo(t('Medida eliminada', 'Measurement deleted'), () => update((d) => { d.measurements = d.measurements.filter((m) => m.id !== remove) })),
+          onSelect: () => withUndo(t('Medida eliminada', 'Measurement deleted'), () => update((d) => { d.measurements = d.measurements.filter((m) => m.id !== selected.id) })),
         }]} />
       )}
     </>
   )
 }
 
-function MeasurementEditor({ unit, onClose }: { unit: Unit; onClose: () => void }) {
-  const [date, setDate] = useState(dayKey())
-  const [values, setValues] = useState<Record<string, string>>({})
+function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measurement; onClose: () => void }) {
+  // Al editar, lo que no se toca se guarda tal cual (pasar a libras y volver cambiaba los decimales).
+  const [initial] = useState(() => Object.fromEntries(entry
+    ? measureFields.flatMap((f) => { const v = entry[f.key]; return v === undefined ? [] : [[f.key, editable(f.key === 'weight' ? Math.round(fromKg(v, unit) * 10) / 10 : v)]] })
+    : []) as Record<string, string>)
+  const [date, setDate] = useState(() => dayKey(entry?.date))
+  const [values, setValues] = useState(initial)
   // Una medida de 0 o negativa no se guarda (perímetros negativos al pegar un «-»), y fuera de lo posible
   // (1000000000 kg, 250 % de grasa) tampoco: rompía las gráficas y la meta de peso.
   const parsed = Object.fromEntries(measureFields.map((f) => { const v = parseDecimal(values[f.key] ?? ''); return [f.key, v !== null && v > 0 ? v : null] }))
@@ -590,13 +683,17 @@ function MeasurementEditor({ unit, onClose }: { unit: Unit; onClose: () => void 
 
   const save = () => {
     update((d) => {
-      const m: Measurement = { id: uid(), date: new Date(`${date}T12:00:00`).getTime() }
+      const sameDay = entry && dayKey(entry.date) === date
+      const m: Measurement = { id: entry?.id ?? uid(), date: sameDay ? entry.date : new Date(`${date}T12:00:00`).getTime() }
       for (const f of measureFields) {
         const v = parsed[f.key]
-        if (v !== null) m[f.key] = f.key === 'weight' ? toKg(v, unit) : v
+        if (entry && values[f.key] === initial[f.key] && entry[f.key] !== undefined) m[f.key] = entry[f.key]
+        else if (v !== null) m[f.key] = f.key === 'weight' ? toKg(v, unit) : v
       }
       if (m.bodyFat === undefined && estimate !== undefined) m.bodyFat = estimate
-      d.measurements.push(m)
+      const i = d.measurements.findIndex((x) => x.id === m.id)
+      if (i >= 0) d.measurements[i] = m
+      else d.measurements.push(m)
     })
     // Con el peso ya conocido, las dominadas y fondos que no lo tenían pasan a contarlo.
     fillBodyweights()
@@ -604,7 +701,7 @@ function MeasurementEditor({ unit, onClose }: { unit: Unit; onClose: () => void 
   }
 
   return (
-    <Sheet title={t('Nueva medida', 'New measurement')} onClose={onClose}
+    <Sheet title={entry ? t('Editar medida', 'Edit measurement') : t('Nueva medida', 'New measurement')} onClose={onClose}
       left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}
       right={<button className="nav-btn bold" disabled={empty || !validDate || outOfRange.length > 0} onClick={save}>{t('Guardar', 'Save')}</button>}>
       <div className="list">

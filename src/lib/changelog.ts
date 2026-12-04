@@ -11,6 +11,15 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.73',
     items: [
+      ['Tu pareja puede guardar sus series en su Serix con un enlace.', 'Your partner can save their sets to their Serix with a link.'],
+      ['Guarda dónde entrenas (casa, gimnasio) y te propone cambios según el material.', 'Save where you train (home, gym) and get swaps based on the equipment.'],
+      ['Felicita con 👏 los récords de tus amigos.', 'Cheer your friends’ records with 👏.'],
+      ['En Ajustes → General puedes apagar lo que no uses.', 'In Settings → General you can switch off what you do not use.'],
+      ['Entrenar en pareja: os turnáis con un móvil, sus series van aparte de las tuyas y al terminar se las puedes enviar.', 'Train with a partner: take turns on one phone, their sets stay separate from yours and you can send them at the end.'],
+      ['Las medidas se pueden editar, hay tres nuevas (hombros, antebrazo y gemelo) y puedes ponerles una meta.', 'Measurements can be edited, there are three new ones (shoulders, forearm and calf) and you can set goals for them.'],
+      ['Más logros: niveles más altos, dominadas, fondos, medidas, fotos y retos.', 'More achievements: higher levels, pull-ups, dips, measurements, photos and challenges.'],
+      ['Retos en equipo, retos de mejora en un ejercicio y plantillas. Todos necesitáis tener Serix actualizada.', 'Team challenges, improvement challenges on an exercise and templates. Everyone needs an updated Serix.'],
+      ['Fotos de progreso: lado a lado, pase de todas y una imagen «antes y después» para compartir si tú quieres.', 'Progress photos: side by side, a slideshow and a “before and after” image to share if you want.'],
       ['El resumen del año tiene tres imágenes para compartir: cifras, tus mayores mejoras y curiosidades.', 'The year wrap-up has three images to share: numbers, biggest gains and fun facts.'],
       ['«Antes de ir» en Inicio: el material y los pesos con los que empiezas.', '“Before you go” on Home: equipment and starting weights.'],
       ['Tras dos semanas sin entrenar, puedes volver con menos peso.', 'After two weeks off, you can ease back in with less weight.'],

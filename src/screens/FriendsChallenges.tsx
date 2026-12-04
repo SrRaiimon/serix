@@ -14,6 +14,7 @@ import {
   friendKey,
   invitations,
   liveChallenges,
+  teamTotal,
   newChallenge,
   trophyCounts,
   standings,
@@ -37,6 +38,11 @@ export function useExerciseName() {
 }
 
 export function challengeTitle(c: Challenge, unit: Unit, exercise: (c: Challenge) => string): string {
+  const title = baseTitle(c, unit, exercise)
+  return c.team ? t(`Entre todos: ${title}`, `Together: ${title}`) : title
+}
+
+function baseTitle(c: Challenge, unit: Unit, exercise: (c: Challenge) => string): string {
   const goal = c.target
   switch (c.metric) {
     case 'sessions':
@@ -51,6 +57,8 @@ export function challengeTitle(c: Challenge, unit: Unit, exercise: (c: Challenge
       return goal
         ? t(`${goal} repeticiones seguidas en ${exercise(c)}`, `${goal} reps in one set of ${exercise(c)}`)
         : t(`Más repeticiones seguidas en ${exercise(c)}`, `Most reps in one set of ${exercise(c)}`)
+    case 'improve':
+      return goal ? t(`Mejorar un ${goal} % en ${exercise(c)}`, `Improve ${goal}% on ${exercise(c)}`) : t(`Más mejora en ${exercise(c)}`, `Biggest improvement on ${exercise(c)}`)
     case 'logDays':
       return goal ? t(`${goal} días apuntando la comida`, `${goal} days logging food`) : t('Más días apuntando la comida', 'Most days logging food')
     case 'proteinDays':
@@ -59,7 +67,7 @@ export function challengeTitle(c: Challenge, unit: Unit, exercise: (c: Challenge
 }
 
 export const challengeValue = (c: Challenge, v: number, unit: Unit) =>
-  c.metric === 'volume' ? tons(v, unit) : c.metric === 'reps' ? plural(v, ['rep.', 'rep.'], ['rep', 'reps'])
+  c.metric === 'volume' ? tons(v, unit) : c.metric === 'improve' ? `+${int(v)} %` : c.metric === 'reps' ? plural(v, ['rep.', 'rep.'], ['rep', 'reps'])
     : c.metric === 'logDays' || c.metric === 'proteinDays' ? plural(v, ['día', 'días'], ['day', 'days']) : int(v)
 
 export function challengeWhen(c: Challenge, now = Date.now()): string {
@@ -108,7 +116,8 @@ export function ChallengeCard({ c, data, myValue, onMenu }: { c: Challenge; data
     ? c.final.map((r) => ({ ...r, name: r.me ? t('Tú', 'You') : r.name, at: now }))
     : standings(c, t('Tú', 'You'), myValue, data.friends, now)
   const top = Math.max(c.target ?? 0, ...rows.map((r) => r.value), 1)
-  const winners = c.target ? rows.filter((r) => r.value >= c.target!) : rows[0].value > 0 ? rows.filter((r) => r.value === rows[0].value) : []
+  const total = teamTotal(rows)
+  const winners = c.team ? [] : c.target ? rows.filter((r) => r.value >= c.target!) : rows[0].value > 0 ? rows.filter((r) => r.value === rows[0].value) : []
   return (
     <div className="challenge">
       <button className="challenge-head" onClick={onMenu} aria-label={t('Opciones del reto', 'Challenge options')}>
@@ -122,10 +131,20 @@ export function ChallengeCard({ c, data, myValue, onMenu }: { c: Challenge; data
           🏆 {c.target ? t('Lo consiguieron: ', 'Made it: ') : winners.length === 1 ? t('Ganador: ', 'Winner: ') : t('Ganadores: ', 'Winners: ')}{winners.map((w) => w.name).join(', ')}
         </span>
       )}
+      {c.team && c.target && (
+        <>
+          <div className="challenge-row">
+            <span className="small bold clamp-1">{t('Equipo', 'Team')}</span>
+            <Progress value={Math.min(total, c.target)} total={c.target} green={total >= c.target} />
+            <span className="small bold" style={{ textAlign: 'right' }}>{challengeValue(c, total, unit)}</span>
+          </div>
+          {total >= c.target && <span className="small bold" style={{ color: 'var(--accent-text)' }}>🏆 {t('¡Objetivo del equipo cumplido!', 'Team goal reached!')}</span>}
+        </>
+      )}
       {rows.map((r) => (
         <div key={r.me ? '__me' : friendKey(r.name)} className="challenge-row">
           <span className={`small clamp-1 ${r.me ? 'bold me' : ''}`}>{r.name}</span>
-          <Progress value={r.value} total={top} green={!!c.target && r.value >= c.target} />
+          <Progress value={r.value} total={top} green={!c.team && !!c.target && r.value >= c.target} />
           <span className="small" style={{ textAlign: 'right' }}>
             {challengeValue(c, r.value, unit)}
             {!r.me && status !== 'upcoming' && now - r.at > 2 * 86400000 && <span className="tiny muted" style={{ display: 'block' }}>{relative(r.at).toLowerCase()}</span>}
@@ -189,6 +208,7 @@ export const METRIC_OPTIONS: { value: ChallengeMetric; label: () => string }[] =
   { value: 'reps', label: () => t('Reps', 'Reps') },
   { value: 'logDays', label: () => t('Apuntar', 'Logging') },
   { value: 'proteinDays', label: () => t('Proteína', 'Protein') },
+  { value: 'improve', label: () => t('Mejora', 'Progress') },
 ]
 
 /** Crear un reto: qué se mide, cuánto dura y un objetivo opcional. */
@@ -203,15 +223,18 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
   const [picking, setPicking] = useState(false)
   const [days, setDays] = useState(30)
   const [target, setTarget] = useState('')
+  const [team, setTeam] = useState(false)
+  const byExercise = metric === 'reps' || metric === 'improve'
   // Todos los objetivos son enteros: «50.000» kg son cincuenta mil (antes se leía 50).
   const goal = Number(target)
   const [name, nameRow] = useNameRow()
-  const valid = (metric !== 'reps' || !!ex) && !!name
+  const valid = (!byExercise || !!ex) && (!team || byExercise || goal > 0) && !!name
   const draft = (): Challenge => newChallenge({
     metric, by: name,
     ...(goal > 0 ? { target: Math.round(metric === 'volume' ? toKg(goal, unit) : goal) } : {}),
     ...(metric === 'sets' && group >= 0 ? { group } : {}),
-    ...(metric === 'reps' && ex ? { exerciseId: ex.id, exerciseName: ex.name } : {}),
+    ...(team && !byExercise && goal > 0 ? { team: true } : {}),
+    ...(byExercise && ex ? { exerciseId: ex.id, exerciseName: ex.name } : {}),
   }, days)
 
   const creating = useRef(false)
@@ -229,11 +252,23 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
   }
 
   const placeholder = metric === 'logDays' || metric === 'proteinDays' ? '20' : metric === 'sessions' ? '12' : metric === 'volume' ? (unit === 'kg' ? '50000' : '100000') : metric === 'sets' ? '60' : '20'
+  const apply = (p: (typeof TEMPLATES)[number]) => {
+    setMetric(p.metric)
+    setDays(p.days)
+    setTeam(!!p.team)
+    setGroup(-1)
+    setTarget(p.target ? String(p.metric === 'volume' && unit === 'lb' ? p.target * 2 : p.target) : '')
+  }
   return (
     <Sheet title={t('Nuevo reto', 'New challenge')} onClose={onClose}
       left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}
       footer={<button className="btn primary block" disabled={!valid} onClick={() => void create()}><Share2 size={18} /> {t('Crear e invitar', 'Create and invite')}</button>}>
       {nameRow}
+      <span className="small muted">{t('Plantillas: un toque y listo', 'Templates: one tap and done')}</span>
+      <div className="chip-row">
+        {TEMPLATES.map((p, i) => <Chip key={i} label={p.label()} active={false} onClick={() => apply(p)} />)}
+      </div>
+      <span className="small muted">{t('O crea el tuyo', 'Or make your own')}</span>
       <div className="chip-row wrap">
         {METRIC_OPTIONS.map((o) => <Chip key={o.value} label={o.label()} active={metric === o.value} onClick={() => setMetric(o.value)} />)}
       </div>
@@ -249,11 +284,20 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
             </select>
           </label>
         )}
-        {metric === 'reps' && (
+        {byExercise && (
           <button className="list-row" onClick={() => setPicking(true)}>
             <span className="grow" style={{ textAlign: 'left' }}>{t('Ejercicio', 'Exercise')}</span>
             <span className={ex ? '' : 'muted'}>{ex?.name ?? t('Elegir…', 'Choose…')}</span>
           </button>
+        )}
+        {!byExercise && (
+          <label className="list-row">
+            <span className="grow">
+              {t('En equipo', 'As a team')}
+              <span className="small muted" style={{ display: 'block' }}>{t('Se suma lo de todos hasta el objetivo', 'Everyone adds up towards the goal')}</span>
+            </span>
+            <input type="checkbox" className="toggle" checked={team} onChange={(e) => setTeam(e.target.checked)} />
+          </label>
         )}
         <label className="list-row">
           <span className="grow">{t('Duración', 'Duration')}</span>
@@ -263,14 +307,17 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
         </label>
         <label className="list-row">
           <span className="grow">
-            {t('Objetivo (opcional)', 'Goal (optional)')}
-            <span className="small muted" style={{ display: 'block' }}>{t('Sin objetivo, gana quien más sume', 'Without a goal, the highest total wins')}</span>
+            {team && !byExercise ? t('Objetivo del equipo', 'Team goal') : t('Objetivo (opcional)', 'Goal (optional)')}
+            <span className="small muted" style={{ display: 'block' }}>{team && !byExercise ? t('Entre todos', 'All together') : metric === 'improve' ? t('Sin objetivo, gana quien más mejore', 'Without a goal, the biggest improvement wins') : t('Sin objetivo, gana quien más sume', 'Without a goal, the highest total wins')}</span>
           </span>
           <input className="field" style={{ width: 110, textAlign: 'right' }} inputMode="numeric" placeholder={placeholder} value={target}
             maxLength={9} onChange={(e) => setTarget(e.target.value.replace(/\D/g, ''))} aria-label={t('Objetivo', 'Goal')} />
           {metric === 'volume' && <span className="muted">{unit}</span>}
+          {metric === 'improve' && <span className="muted">%</span>}
         </label>
       </div>
+      {metric === 'improve' && <span className="small muted">{t('Cuenta cuánto sube tu máximo estimado respecto al que tenías al empezar, así compite igual quien lleva poco.', 'It counts how much your estimated max rises from where you started, so beginners compete on equal terms.')}</span>}
+      {(team || metric === 'improve') && <span className="small muted">{t('Todos necesitáis tener Serix actualizada.', 'Everyone needs an updated Serix.')}</span>}
       {valid && (
         <p className="small muted" style={{ margin: 0 }}>
           «{challengeTitle(draft(), unit, () => ex?.name ?? '?')}» · {challengeWhen(draft())}.{' '}
@@ -283,6 +330,14 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
     </Sheet>
   )
 }
+
+const TEMPLATES: { label: () => string; metric: ChallengeMetric; days: number; target?: number; team?: boolean }[] = [
+  { label: () => t('12 entrenos al mes', '12 workouts a month'), metric: 'sessions', days: 30, target: 12 },
+  { label: () => t('Equipo: 100 entrenos', 'Team: 100 workouts'), metric: 'sessions', days: 30, target: 100, team: true },
+  { label: () => t('Equipo: toneladas', 'Team: tonnage'), metric: 'volume', days: 30, target: 100000, team: true },
+  { label: () => t('Semana a tope', 'All-out week'), metric: 'sets', days: 7 },
+  { label: () => t('Un mes apuntando comida', 'A month logging food'), metric: 'logDays', days: 30, target: 25 },
+]
 
 /** Retos terminados: medallas y puesto en cada uno. */
 export function TrophyCase({ data }: { data: AppData }) {
@@ -302,7 +357,7 @@ export function TrophyCase({ data }: { data: AppData }) {
             <span className="grow">
               <span className="clamp-1 bold">{challengeTitle(c, unit, exercise)}</span>
               <span className="tiny muted" style={{ display: 'block' }}>
-                {shortDay(c.start)} – {shortDay(c.end - 1)} · {r.of > 1 ? t(`${r.place}.º de ${r.of}`, `#${r.place} of ${r.of}`) : t('en solitario', 'solo')}
+                {shortDay(c.start)} – {shortDay(c.end - 1)} · {c.team ? t('en equipo', 'as a team') : r.of > 1 ? t(`${r.place}.º de ${r.of}`, `#${r.place} of ${r.of}`) : t('en solitario', 'solo')}
                 {r.completed ? t(' · objetivo cumplido', ' · goal reached') : ''}
               </span>
             </span>

@@ -1,4 +1,5 @@
 import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
+import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
 import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
 import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
@@ -235,6 +236,17 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
             {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>
         )}
+        {/* En pareja, su turno es tu descanso: si acabas de cerrar un ejercicio, aún le toca la última de ese. */}
+        {session.partner && (() => {
+          const before = session.exercises[exIndex - 1]
+          const theirs = resting && before && !slot.letter && !exercise.sets.some((x) => x.done) && before.sets.every((x) => x.done) ? before : exercise
+          return (
+            <>
+              {theirs !== exercise && <span className="tiny muted">{theirs.name}</span>}
+              <PartnerBlock key={theirs.id} session={session} exercise={theirs} unit={unit} />
+            </>
+          )
+        })()}
         {nextEx && <span className="small muted focus-next">{t(`Siguiente: ${nextEx.name}`, `Next: ${nextEx.name}`)}</span>}
       </div>
     </>

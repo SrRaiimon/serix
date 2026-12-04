@@ -1,4 +1,5 @@
 import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
+import { shows } from '../lib/features'
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { Card, Progress, useTick, useToast } from '../components/ui'
 import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
@@ -39,6 +40,7 @@ export function HomeScreen() {
   const active = activeSession(data)
   const next = nextRoutine(data)
   const { name, weeklyGoal, unit } = data.settings
+  const { settings } = data
   const weekStart = startOfWeek(Date.now()).getTime()
   const thisWeek = sessions.filter((s) => s.start >= weekStart)
   // Semanas del calendario (no 7 × 24 h): con el cambio de hora no cuadraban.
@@ -57,8 +59,8 @@ export function HomeScreen() {
     ['backup', backupNotice(data, sessions.length, { recoveryHint, trainedToday: trainedTodayHome })], // el día que entrenas la copia espera al siguiente
     ['recap', recapDue],
     ['weigh', weighDue(data)],
-    ['photo', photoDue(data)],
-    ['friend', shareReminderDue(data)],
+    ['photo', shows(settings, 'photos') && photoDue(data)],
+    ['friend', shows(settings, 'friends') && shareReminderDue(data)],
   ] as const).find(([, due]) => due)?.[0]
 
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
@@ -131,7 +133,7 @@ export function HomeScreen() {
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
       {!active && !trainedTodayHome && <Suspense fallback={null}><CoachCard /></Suspense>}
 
-      <FoodTodayCard />
+      {shows(settings, 'food') && <FoodTodayCard />}
 
       {/* Las herramientas, en una rejilla de 2 × 2 (antes, cuatro filas con explicación: media pantalla). */}
       <div className="home-tools">
@@ -140,7 +142,7 @@ export function HomeScreen() {
           [Flame, t('Entreno del día', 'Workout of the day'), t('Corto e intenso', 'Short and intense'), () => navigate('wod')],
           [Timer, t('Temporizador', 'Timer'), t('Intervalos y cronómetro', 'Intervals and stopwatch'), () => navigate('timer')],
           [Dumbbell, t('Ejercicios', 'Exercises'), t('Cómo se hacen', 'How to do them'), () => navigate('exercises')],
-        ] as const).map(([Icon, title, detail, go]) => (
+        ] as const).filter(([Icon]) => Icon !== Flame || shows(settings, 'wod')).map(([Icon, title, detail, go]) => (
           <button key={title} className="home-tool" onClick={go}>
             <Icon size={20} aria-hidden="true" />
             <span className="bold">{title}</span>
@@ -175,7 +177,7 @@ function FoodTodayCard() {
   const goals = base && goalsForDay(base, data.nutrition.entries, today, dayGoalOptions(data))
   if (!goals && !entries.length) return null
   const totals = dayTotals(entries)
-  const due = data.settings.foodReminders ? dueMeals(data.nutrition.entries) : []
+  const due = data.settings.foodReminders && shows(data.settings, 'food') ? dueMeals(data.nutrition.entries) : []
   // Compacta: la cifra en la línea del título y una sola línea debajo (antes, cifra grande, aviso del día, barra y
   // proteína: la tarjeta más alta de Inicio después del entreno).
   const shift = !goals?.proteinOnly && goals?.shift ? (goals.shift > 0

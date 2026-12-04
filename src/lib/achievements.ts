@@ -1,12 +1,13 @@
 import { startOfWeek, toKg, type Unit } from './format'
 import { e1rm, exerciseVolume, loadSets, streakWeeks } from './stats'
 import { dayKey, dayStatus, dayTotals, shiftDay, type FoodEntry, type NutritionGoals } from './nutrition'
+import { challengeResult, type Challenge } from './friends'
 import type { Measurement, Session } from './store'
 
 // Logros calculados a partir del historial (no se guardan: siempre salen de los datos). Cada logro
 // sabe en qué entrenamiento se consiguió, para avisar en el resumen al terminar.
 
-export type AchievementGroup = 'consistency' | 'volume' | 'records' | 'strength' | 'variety' | 'time' | 'food'
+export type AchievementGroup = 'consistency' | 'volume' | 'records' | 'strength' | 'variety' | 'time' | 'food' | 'body' | 'challenges'
 
 export interface AchievementDef {
   id: string
@@ -26,6 +27,16 @@ export interface AchievementState extends AchievementDef {
 const BENCH = new Set(['Barbell_Bench_Press_-_Medium_Grip', 'Wide-Grip_Barbell_Bench_Press', 'Close-Grip_Barbell_Bench_Press', 'Bench_Press_-_Powerlifting'])
 const SQUAT = new Set(['Barbell_Squat', 'Barbell_Full_Squat', 'Front_Barbell_Squat', 'Olympic_Squat'])
 const DEADLIFT = new Set(['Barbell_Deadlift', 'Sumo_Deadlift', 'Trap_Bar_Deadlift'])
+// Sin las de impulso (kipping) ni las asistidas: son dominadas y fondos estrictos.
+const PULLUPS = new Set(['Pullups', 'Chin-Up', 'V-Bar_Pullup', 'Wide-Grip_Rear_Pull-Up', 'Weighted_Pull_Ups'])
+const DIPS = new Set(['Dips_-_Chest_Version', 'Dips_-_Triceps_Version', 'Parallel_Bar_Dip', 'Ring_Dips'])
+
+// Los escalones de cada serie.
+const SESSIONS = [1, 10, 25, 50, 100, 250, 500, 1000]
+const STREAKS = [4, 12, 26, 52, 104]
+const TONNES = [10, 100, 500, 1000, 2500, 5000]
+const RECORDS = [10, 50, 100, 250]
+const VARIETY = [25, 50, 100]
 const BIG3 = new Set([...BENCH, ...SQUAT, ...DEADLIFT])
 
 /** Peso corporal registrado más reciente en esa fecha (kg). */
@@ -39,22 +50,22 @@ export function achievementDefs(unit: Unit): AchievementDef[] {
   // Los umbrales de peso se dicen en la unidad de cada uno (100 kg o 225 lb, etc.).
   const club = unit === 'kg' ? [100, 140] : [225, 315]
   return [
-    ...[1, 10, 25, 50, 100, 250].map((n): AchievementDef => ({
+    ...SESSIONS.map((n): AchievementDef => ({
       id: `sessions-${n}`, group: 'consistency',
-      title: n === 1 ? ['Primer entrenamiento', 'First workout'] : [`${n} entrenamientos`, `${n} workouts`],
+      title: n === 1 ? ['Primer entrenamiento', 'First workout'] : [`${n.toLocaleString('es-ES')} entrenamientos`, `${n.toLocaleString('en-GB')} workouts`],
       detail: n === 1 ? ['Termina tu primer entrenamiento.', 'Finish your first workout.'] : [`Completa ${n} entrenamientos.`, `Complete ${n} workouts.`],
     })),
-    ...[4, 12, 26, 52].map((n): AchievementDef => ({
+    ...STREAKS.map((n): AchievementDef => ({
       id: `streak-${n}`, group: 'consistency',
       title: [`Racha de ${n} semanas`, `${n}-week streak`],
       detail: [`Entrena al menos una vez a la semana durante ${n} semanas seguidas.`, `Train at least once a week for ${n} weeks in a row.`],
     })),
-    ...[10, 100, 1000].map((n): AchievementDef => ({
+    ...TONNES.map((n): AchievementDef => ({
       id: `volume-${n}`, group: 'volume',
       title: [`${n.toLocaleString('es-ES')} toneladas`, `${n.toLocaleString('en-GB')} tonnes`],
       detail: [`Levanta ${n.toLocaleString('es-ES')} toneladas en total (peso × repeticiones).`, `Lift ${n.toLocaleString('en-GB')} tonnes in total (weight × reps).`],
     })),
-    ...[10, 50].map((n): AchievementDef => ({
+    ...RECORDS.map((n): AchievementDef => ({
       id: `records-${n}`, group: 'records',
       title: [`${n} récords`, `${n} records`],
       detail: [`Bate ${n} récords personales.`, `Break ${n} personal records.`],
@@ -80,10 +91,30 @@ export function achievementDefs(unit: Unit): AchievementDef[] {
       detail: ['Una serie de peso muerto con el doble de tu peso corporal.', 'A deadlift set with twice your body weight.'],
     },
     {
-      id: 'variety-25', group: 'variety',
-      title: ['25 ejercicios distintos', '25 different exercises'],
-      detail: ['Has probado 25 ejercicios diferentes.', 'You have tried 25 different exercises.'],
+      id: 'pullup-1', group: 'strength',
+      title: ['Primera dominada', 'First pull-up'],
+      detail: ['Una dominada sin ayuda ni impulso.', 'One strict, unassisted pull-up.'],
     },
+    {
+      id: 'pullup-10', group: 'strength',
+      title: ['10 dominadas seguidas', '10 pull-ups in a row'],
+      detail: ['10 dominadas sin ayuda en una serie.', '10 unassisted pull-ups in one set.'],
+    },
+    {
+      id: 'dip-1', group: 'strength',
+      title: ['Primer fondo', 'First dip'],
+      detail: ['Un fondo en paralelas o anillas sin ayuda.', 'One unassisted dip on bars or rings.'],
+    },
+    {
+      id: 'dip-10', group: 'strength',
+      title: ['10 fondos seguidos', '10 dips in a row'],
+      detail: ['10 fondos sin ayuda en una serie.', '10 unassisted dips in one set.'],
+    },
+    ...VARIETY.map((n): AchievementDef => ({
+      id: `variety-${n}`, group: 'variety',
+      title: [`${n} ejercicios distintos`, `${n} different exercises`],
+      detail: [`Has probado ${n} ejercicios diferentes.`, `You have tried ${n} different exercises.`],
+    })),
     {
       id: 'early-bird', group: 'time',
       title: ['Madrugador', 'Early bird'],
@@ -111,6 +142,7 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
   const weeks = new Set<number>()
   const best = new Map<string, number>()
   const exercises = new Set<string>()
+  const topReps = { pullup: 0, dip: 0 }
   let volume = 0
   let recordCount = 0
   let streak = 0
@@ -118,7 +150,7 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
 
   sorted.forEach((s, i) => {
     const n = i + 1
-    for (const target of [1, 10, 25, 50, 100, 250]) if (n === target) unlock(`sessions-${target}`, s)
+    for (const target of SESSIONS) if (n === target) unlock(`sessions-${target}`, s)
 
     // Racha: semanas seguidas (de lunes a domingo) con algún entrenamiento.
     const week = startOfWeek(s.start).getTime()
@@ -128,7 +160,7 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
       previous.setDate(previous.getDate() - 7)
       streak = lastWeek === previous.getTime() ? streak + 1 : 1
       lastWeek = week
-      for (const target of [4, 12, 26, 52]) if (streak >= target) unlock(`streak-${target}`, s)
+      for (const target of STREAKS) if (streak >= target) unlock(`streak-${target}`, s)
     }
 
     const hour = new Date(s.start).getHours()
@@ -142,6 +174,13 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
       const sets = loadSets(e)
       if (!sets.length) continue
       exercises.add(e.exerciseId)
+      const strict = PULLUPS.has(e.exerciseId) ? 'pullup' : DIPS.has(e.exerciseId) ? 'dip' : undefined
+      if (strict && !e.assisted) {
+        const reps = Math.max(0, ...sets.map((x) => x.reps))
+        topReps[strict] = Math.max(topReps[strict], reps)
+        if (reps >= 1) unlock(`${strict}-1`, s)
+        if (reps >= 10) unlock(`${strict}-10`, s)
+      }
       volume += exerciseVolume(e)
       for (const x of sets) {
         if (x.reps <= 0 || x.weight <= 0) continue
@@ -160,20 +199,22 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
       if (prev !== undefined && top > prev + 0.01) recordCount++
       if (prev === undefined || top > prev) best.set(id, top)
     }
-    for (const target of [10, 100, 1000]) if (volume >= target * 1000) unlock(`volume-${target}`, s)
-    for (const target of [10, 50]) if (recordCount >= target) unlock(`records-${target}`, s)
-    if (exercises.size >= 25) unlock('variety-25', s)
+    for (const target of TONNES) if (volume >= target * 1000) unlock(`volume-${target}`, s)
+    for (const target of RECORDS) if (recordCount >= target) unlock(`records-${target}`, s)
+    for (const target of VARIETY) if (exercises.size >= target) unlock(`variety-${target}`, s)
   })
 
   // Progreso de los pendientes medibles.
   const progress: Record<string, [number, number]> = {}
-  for (const target of [1, 10, 25, 50, 100, 250]) progress[`sessions-${target}`] = [sorted.length, target]
+  for (const target of SESSIONS) progress[`sessions-${target}`] = [sorted.length, target]
   // La racha actual (si ya se cortó, empieza de cero), no la última que hubo.
   const current = streakWeeks(sorted)
-  for (const target of [4, 12, 26, 52]) progress[`streak-${target}`] = [current, target]
-  for (const target of [10, 100, 1000]) progress[`volume-${target}`] = [Math.floor(volume / 1000), target]
-  for (const target of [10, 50]) progress[`records-${target}`] = [recordCount, target]
-  progress['variety-25'] = [exercises.size, 25]
+  for (const target of STREAKS) progress[`streak-${target}`] = [current, target]
+  for (const target of TONNES) progress[`volume-${target}`] = [Math.floor(volume / 1000), target]
+  for (const target of RECORDS) progress[`records-${target}`] = [recordCount, target]
+  for (const target of VARIETY) progress[`variety-${target}`] = [exercises.size, target]
+  progress['pullup-10'] = [topReps.pullup, 10]
+  progress['dip-10'] = [topReps.dip, 10]
   for (const a of states.values()) if (a.unlockedAt === undefined && progress[a.id]) a.progress = progress[a.id]
   return [...states.values()]
 }
@@ -236,5 +277,52 @@ export function foodAchievements(entries: FoodEntry[], goalsOf: (day: string) =>
     'food-protein-10': [protein, 10], 'food-protein-50': [protein, 50], 'food-target-20': [target, 20], 'food-target-100': [target, 100],
   }
   for (const a of states.values()) if (a.unlockedAt === undefined) a.progress = progress[a.id]
+  return [...states.values()]
+}
+
+// MARK: Cuerpo y retos
+
+const BODY_DEFS: AchievementDef[] = [
+  { id: 'body-first', group: 'body', title: ['Primera medida', 'First measurement'], detail: ['Apuntaste tu peso o una medida por primera vez.', 'You logged your weight or a measurement for the first time.'] },
+  { id: 'body-months', group: 'body', title: ['Tres meses midiendo', 'Three months measuring'], detail: ['Al menos un registro en tres meses seguidos.', 'At least one entry in three months in a row.'] },
+  { id: 'photo-first', group: 'body', title: ['Primera foto', 'First photo'], detail: ['Guardaste tu primera foto de progreso.', 'You saved your first progress photo.'] },
+]
+
+export function bodyAchievements(measurements: Measurement[], firstPhotoAt?: number): AchievementState[] {
+  const states = new Map<string, AchievementState>(BODY_DEFS.map((d) => [d.id, { ...d }]))
+  const dates = measurements.map((m) => m.date).sort((a, b) => a - b)
+  if (dates.length) states.get('body-first')!.unlockedAt = dates[0]
+  if (firstPhotoAt) states.get('photo-first')!.unlockedAt = firstPhotoAt
+  let run = 0
+  let best = 0
+  let last: number | undefined
+  for (const date of dates) {
+    const d = new Date(date)
+    const month = d.getFullYear() * 12 + d.getMonth()
+    if (month === last) continue
+    run = month - 1 === last ? run + 1 : 1
+    last = month
+    best = Math.max(best, run)
+    const a = states.get('body-months')!
+    if (run >= 3 && a.unlockedAt === undefined) a.unlockedAt = date
+  }
+  const months = states.get('body-months')!
+  if (months.unlockedAt === undefined) months.progress = [best ? run : 0, 3]
+  return [...states.values()]
+}
+
+const CHALLENGE_DEFS: AchievementDef[] = [
+  { id: 'challenge-done', group: 'challenges', title: ['Primer reto terminado', 'First challenge finished'], detail: ['Llegaste al final de un reto habiendo sumado.', 'You reached the end of a challenge having scored.'] },
+  { id: 'challenge-win', group: 'challenges', title: ['Primer reto ganado', 'First challenge won'], detail: ['Quedaste primero contra al menos un amigo, o tu equipo cumplió el objetivo.', 'You finished first against at least one friend, or your team reached the goal.'] },
+]
+
+export function challengeAchievements(challenges: Challenge[]): AchievementState[] {
+  const states = new Map<string, AchievementState>(CHALLENGE_DEFS.map((d) => [d.id, { ...d }]))
+  for (const c of [...challenges].sort((a, b) => a.end - b.end)) {
+    const r = challengeResult(c)
+    if (!r || r.value <= 0) continue
+    states.get('challenge-done')!.unlockedAt ??= c.end
+    if (c.team ? r.completed : r.medal === 'gold') states.get('challenge-win')!.unlockedAt ??= c.end
+  }
   return [...states.values()]
 }
