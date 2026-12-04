@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.72',
+    items: [
+      ['Entreno en curso más despejado: cabecera pequeña, calentamiento plegado y, en el modo foco, −15/+15 s al descanso y la siguiente serie a la vista.', 'Cleaner live workout: small header, folded warm-up and, in focus mode, −15/+15 s rest and the next set in view.'],
+      ['Progreso enseña antes el mes y solo el siguiente logro de cada serie; «Compartir resumen» se abre al tocarlo.', 'Progress shows the month first and only the next achievement of each series; “Share summary” opens on tap.'],
+      ['Inicio más corto: la rutina en una línea y la racha dentro de «Esta semana».', 'Shorter Home: the routine in one line and your streak inside “This week”.'],
+      ['Ajustes más a mano en Perfil, con el valor actual a la vista. «Borrar todos los datos» está ahora en «Tus datos».', 'Settings are easier to reach in Profile and show their current value. “Delete all data” now lives in “Your data”.'],
+    ],
+  },
+  {
     version: '0.1.71',
     items: [
       ['Más de cien animaciones corregidas para que se parezcan al ejercicio real: postura, apoyos y material.', 'Over a hundred animations fixed to match the real exercise: posture, supports and equipment.'],
