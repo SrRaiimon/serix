@@ -110,7 +110,7 @@ function LegalEs() {
         <p><strong>Quién está detrás:</strong> Serix lo hace SrRaiimon (seudónimo) a título personal. Como la app no tiene servidor, el autor no recibe ni guarda ningún dato tuyo. Los únicos terceros son {GITHUB_PRIVACY} (aloja la web) y {OFF_PRIVACY} (búsquedas de productos), cada uno con su política de privacidad.</p>
         <p><strong>Tus derechos:</strong> como tus datos solo están en tu móvil, los ejerces tú directamente: verlos y llevártelos (copia de seguridad o CSV en Perfil), corregirlos y borrarlos. Si crees que no se respetan, puedes reclamar ante la {AEPD}.</p>
         <PrivacyContact />
-        <p><strong>Borrar tus datos:</strong> en Perfil → «Borrar todos los datos» (todo menos el idioma, el tema y la unidad; con la opción de borrar también las fotos), o eliminando la app. Si los borras sin exportar una copia, no se pueden recuperar.</p>
+        <p><strong>Borrar tus datos:</strong> en Perfil → Tus datos → «Borrar todos los datos» (todo menos el idioma, el tema y la unidad; con la opción de borrar también las fotos), o eliminando la app. Si los borras sin exportar una copia, no se pueden recuperar.</p>
       </Section>
 
       <Section title="Contenido y licencias" icon={Scale}>
@@ -165,7 +165,7 @@ function LegalEn() {
         <p><strong>Who is behind it:</strong> Serix is made by SrRaiimon (a pseudonym) as a personal project. Since the app has no server, the author neither receives nor stores any of your data. The only third parties are {GITHUB_PRIVACY} (hosts the site) and {OFF_PRIVACY} (product searches), each with its own privacy policy.</p>
         <p><strong>Your rights:</strong> since your data is only on your phone, you exercise them yourself: see and take your data (backup or CSV in Profile), correct it and delete it. If you think they are not respected, you can complain to your data protection authority (in Spain, the {AEPD}).</p>
         <PrivacyContact />
-        <p><strong>Deleting your data:</strong> in Profile → “Delete all data” (everything except language, theme and unit; with the option to delete photos too), or by removing the app. If you delete it without exporting a backup, it cannot be recovered.</p>
+        <p><strong>Deleting your data:</strong> in Profile → Your data → “Delete all data” (everything except language, theme and unit; with the option to delete photos too), or by removing the app. If you delete it without exporting a backup, it cannot be recovered.</p>
       </Section>
 
       <Section title="Content and licences" icon={Scale}>

@@ -229,7 +229,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <label className="list-row">
           <span className="grow">
             {t('Número en el icono los días que toca entrenar', 'Number on the icon on training days')}
-            <span className="small muted" style={{ display: 'block' }}>{t('Se actualiza cuando abres la app o vuelves a ella; cerrada no puede cambiar. En iPhone, solo con la app instalada y los avisos permitidos.', 'It updates when you open or return to the app; it cannot change while closed. On iPhone, it needs the installed app and notifications allowed.')}</span>
+            <span className="small muted" style={{ display: 'block' }}>{t('Se actualiza al abrir la app. En iPhone, instalada y con avisos permitidos.', 'Updates when you open the app. On iPhone, installed and with notifications allowed.')}</span>
           </span>
           <input type="checkbox" className="toggle" checked={settings.appBadge !== false} onChange={(e) => updateSettings({ appBadge: e.target.checked })} />
         </label>
@@ -246,7 +246,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
             <span className="grow">
               {t('Avisos por voz', 'Voice cues')}
               <span className="small muted" style={{ display: 'block' }}>
-                {t('«Quedan 10 segundos», «Siguiente: press de banca, serie 3 de 4»… y los tramos de los temporizadores.', '"10 seconds left", "Next: bench press, set 3 of 4"… and the interval timer phases.')}
+                {t('Cuánto queda, qué serie toca y los tramos del temporizador.', 'Time left, next set and interval timer phases.')}
               </span>
             </span>
             <input type="checkbox" className="toggle" checked={settings.voice === true} onChange={(e) => {
@@ -260,8 +260,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
             <span className="grow">
               {t('Aviso con el móvil bloqueado', 'Alert with the phone locked')}
               <span className="small muted" style={{ display: 'block' }}>
-                {t('Durante el descanso verás la cuenta atrás en la pantalla bloqueada y al terminar te llegará una notificación. Gasta un poco más de batería.',
-                  'During rest you will see the countdown on the lock screen and get a notification when it ends. It uses a little more battery.')}
+                {t('Cuenta atrás en la pantalla bloqueada y aviso al acabar. Gasta algo más de batería.', 'Countdown on the lock screen and an alert at the end. Uses a bit more battery.')}
               </span>
             </span>
             <input type="checkbox" className="toggle" checked={settings.lockScreenAlert === true} onChange={async (e) => {
@@ -288,25 +287,31 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
     </>
   ) : section === 'data' ? (
     <>
+      <div className="list-header">{t('Copia y cambio de móvil', 'Backup and new phone')}</div>
       <div className="list">
         <Row icon={Download} label={t('Guardar copia de seguridad', 'Save backup')} stacked detail={settings.lastBackupAt ? t(`Última: ${relative(settings.lastBackupAt).toLowerCase()}`, `Last: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Nunca', 'Never')} onClick={() => void exportBackup()} chevron={false} />
         <Row icon={Upload} label={t('Importar copia de seguridad', 'Import backup')} onClick={() => fileInput.current?.click()} chevron={false} />
-        <Row icon={FileUp} label={t('Importar desde Strong o Hevy', 'Import from Strong or Hevy')} onClick={() => csvInput.current?.click()} chevron={false} />
-        <Row icon={Table} label={t('Exportar a hoja de cálculo (CSV)', 'Export to spreadsheet (CSV)')} chevron={false}
-          onClick={sessions.length ? () => downloadCsv(sessions, settings.unit) : () => showToast(t('Aún no hay entrenamientos que exportar', 'There are no workouts to export yet'))} />
         <Row icon={ArrowRightLeft} label={t('Pasar a otro móvil', 'Move to another phone')} onClick={() => navigate('transfer')} />
         {storage && storage !== 'unsupported' && (
           <Row icon={HardDrive} label={t('Protección contra borrado', 'Protection against deletion')} stacked detail={storage === 'protected' ? t('Activada', 'On') : t('Activar', 'Turn on')}
             onClick={storage === 'protected' ? undefined : () => void protect()} chevron={false} />
         )}
-        <OfflineRow />
       </div>
-      <p className="list-footer">
-        {t('Tus datos se guardan solo en este dispositivo. La protección evita que el navegador los borre para liberar espacio, pero no sustituye a una copia: si borras la app, solo podrás recuperarlos con una copia exportada. Para cambiar de móvil, usa «Pasar a otro móvil».',
-          'Your data is stored only on this device. Protection stops the browser from deleting it to free up space, but it is no substitute for a backup: if you delete the app, you can only recover it from an exported backup. To switch phones, use “Move to another phone”.')}
-        {' '}{t('Entrenar y apuntar comidas funciona siempre sin conexión; «Usar sin conexión» descarga además el escáner de códigos, los productos del súper y el lector de etiquetas.', 'Training and logging food always work offline; “Use offline” also downloads the barcode scanner, supermarket products and the label reader.')}
-      </p>
+      <p className="list-footer">{t('Tus datos solo están en este dispositivo: si borras la app, solo se recuperan con una copia.', 'Your data lives only on this device: if you delete the app, only a backup can bring it back.')}</p>
 
+      <div className="list-header">{t('Importar y exportar', 'Import and export')}</div>
+      <div className="list">
+        <Row icon={FileUp} label={t('Importar desde Strong o Hevy', 'Import from Strong or Hevy')} onClick={() => csvInput.current?.click()} chevron={false} />
+        <Row icon={Table} label={t('Exportar a hoja de cálculo (CSV)', 'Export to spreadsheet (CSV)')} chevron={false}
+          onClick={sessions.length ? () => downloadCsv(sessions, settings.unit) : () => showToast(t('Aún no hay entrenamientos que exportar', 'There are no workouts to export yet'))} />
+      </div>
+
+      <OfflineRow />
+
+      {/* Lo que no se puede deshacer, aparte y al final. */}
+      <div className="list" style={{ marginTop: 8 }}>
+        <Row icon={Trash2} label={t('Borrar todos los datos', 'Delete all data')} className="danger" onClick={() => setConfirmReset(true)} chevron={false} />
+      </div>
     </>
   ) : section === 'help' ? (
     <>
@@ -331,13 +336,14 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <div className="row">
           <div className="avatar">{initials}</div>
           {/* min-width 0 y partir palabras: un nombre largo sin espacios ensanchaba toda la pantalla. */}
-          <h2 className="profile-name grow">{settings.name || t('Tu perfil', 'Your profile')}</h2>
+          {settings.name ? <h2 className="profile-name grow">{settings.name}</h2>
+            : <button className="btn secondary grow" onClick={() => navigate('profile', 'general')}>{t('Añade tu nombre', 'Add your name')}</button>}
         </div>
-        <div className="hero-facts">
+        {sessions.length > 0 && <div className="hero-facts">
           <span className="hero-fact"><strong>{sessions.length}</strong>{sessions.length === 1 ? t('entrenamiento', 'workout') : t('entrenamientos', 'workouts')}</span>
           <span className="hero-fact"><strong>{(() => { const ms = sessions.reduce((t, s) => t + sessionDuration(s), 0); return ms >= 10 * 3600000 ? `${Math.round(ms / 3600000)} h` : duration(ms) })()}</strong>{t('en total', 'in total')}</span>
           <span className="hero-fact"><strong>{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)}</strong>{t('movidos', 'moved')}</span>
-        </div>
+        </div>}
       </section>
 
       <div className="list-header">{t('Cuerpo y actividad', 'Body and activity')}</div>
@@ -348,28 +354,24 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length || undefined} onClick={() => navigate('profile', 'friends')} />
       </div>
 
+      <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>
+      <div className="list">
+        {/* Instalar es un ajuste de la app, no del programa. */}
+        {canInstall && <Row icon={Smartphone} label={t('Instalar en el móvil', 'Install on your phone')} className="accent" onClick={() => void promptInstall()} chevron={false} />}
+        <Row icon={SlidersHorizontal} label={t('General', 'General')} stacked detail={`${settings.unit} · ${settings.theme === 'light' ? t('Tema claro', 'Light theme') : settings.theme === 'dark' ? t('Tema oscuro', 'Dark theme') : t('Tema automático', 'Automatic theme')}`} onClick={() => navigate('profile', 'general')} />
+        <Row icon={Dumbbell} label={t('Entrenamiento', 'Training')} stacked detail={`${t('Descanso', 'Rest')} ${rest(settings.defaultRest)} · ${plural(settings.weeklyGoal, ['entreno', 'entrenos'], ['workout', 'workouts'])}/${t('semana', 'week')}`} onClick={() => navigate('profile', 'training')} />
+        <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} stacked detail={settings.restSound ? (settings.voice ? t('Pitido y voz', 'Beep and voice') : t('Pitido', 'Beep')) : settings.voice ? t('Voz', 'Voice') : t('Sin sonido', 'No sound')} onClick={() => navigate('profile', 'alerts')} />
+        <Row icon={Database} label={t('Tus datos', 'Your data')} stacked detail={settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
+        {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
+        <Row icon={Lightbulb} label={<>{t('Ayuda y novedades', 'Help and news')}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => navigate('profile', 'help')} />
+      </div>
+
       <div className="list-header">{t('Herramientas y programa', 'Tools and program')}</div>
       <div className="list">
         <Row icon={Calculator} label={t('Calculadora de 1RM', '1RM calculator')} onClick={() => navigate('profile', '1rm')} />
         <Row icon={Disc} label={t('Calculadora de discos', 'Plate calculator')} onClick={() => navigate('profile', 'plates')} />
         {/* Uno solo: «Generar» y «Repetir el cuestionario» acababan en lo mismo (las mismas preguntas y un programa). */}
         <Row icon={WandSparkles} label={t('Generar un programa nuevo', 'Generate a new program')} onClick={() => navigate('routines', 'generate')} />
-      </div>
-
-      <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>
-      <div className="list">
-        {/* Instalar es un ajuste de la app, no del programa. */}
-        {canInstall && <Row icon={Smartphone} label={t('Instalar en el móvil', 'Install on your phone')} className="accent" onClick={() => void promptInstall()} chevron={false} />}
-        <Row icon={SlidersHorizontal} label={t('General', 'General')} onClick={() => navigate('profile', 'general')} />
-        <Row icon={Dumbbell} label={t('Entrenamiento', 'Training')} onClick={() => navigate('profile', 'training')} />
-        <Row icon={Bell} label={t('Avisos y sonido', 'Alerts and sound')} onClick={() => navigate('profile', 'alerts')} />
-        <Row icon={Database} label={t('Tus datos', 'Your data')} stacked detail={settings.lastBackupAt ? t(`Copia: ${relative(settings.lastBackupAt).toLowerCase()}`, `Backup: ${relative(settings.lastBackupAt).toLowerCase()}`) : t('Sin copia', 'No backup')} onClick={() => navigate('profile', 'data')} />
-        {/* Contar un fallo, Proponer una idea, Novedades y Legal, en una subpantalla: antes eran cuatro filas más en la lista. */}
-        <Row icon={Lightbulb} label={<>{t('Ayuda y novedades', 'Help and news')}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => navigate('profile', 'help')} />
-      </div>
-      {/* Lo que no se puede deshacer, aparte y al final: lejos de los ajustes que se tocan a menudo. */}
-      <div className="list" style={{ marginTop: 8 }}>
-        <Row icon={Trash2} label={t('Borrar todos los datos', 'Delete all data')} className="danger" onClick={() => setConfirmReset(true)} chevron={false} />
       </div>
       <p className="list-footer">{t('Versión', 'Version')} {__APP_VERSION__}</p>
       </>}
@@ -791,9 +793,12 @@ function OfflineRow() {
   }
   return (
     <>
-      <Row icon={CloudOff} label={t('Usar sin conexión', 'Use offline')} stacked chevron={false}
-        detail={ready ? t('Todo descargado', 'All downloaded') : busy ? `${Math.round((state.done / state.total) * 100)} %` : t('Descargar (~17 MB)', 'Download (~17 MB)')}
-        onClick={ready || busy ? undefined : () => void start()} />
+      <div className="list">
+        <Row icon={CloudOff} label={t('Usar sin conexión', 'Use offline')} stacked chevron={false}
+          detail={ready ? t('Todo descargado', 'All downloaded') : busy ? `${Math.round((state.done / state.total) * 100)} %` : t('Descargar (~17 MB)', 'Download (~17 MB)')}
+          onClick={ready || busy ? undefined : () => void start()} />
+      </div>
+      <p className="list-footer">{t('Entrenar y apuntar comidas ya funciona sin conexión. Esto añade el escáner, los productos del súper y el lector de etiquetas.', 'Training and food logging already work offline. This adds the scanner, supermarket products and the label reader.')}</p>
       {toast}
     </>
   )

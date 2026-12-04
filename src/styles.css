@@ -3325,13 +3325,16 @@ a.list-row { color: var(--text); text-decoration: none; }
 .poster-week .week .dot.today { box-shadow: 0 0 0 2px var(--accent); background: transparent; color: var(--text); }
 .poster-week .week .dot.today.done { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--text); }
 .poster-week .week .dot.past { color: var(--text-2); }
-.home-facts { padding: 0 4px; margin-top: -4px; }
 .poster-week .card-title { text-transform: none; letter-spacing: 0; font-size: 16px; padding: 0; }
 /* Las descripciones a una línea (clamp-1, sin salto) no ensanchan la fila: el contenedor flexible puede encogerse (en Rutinas desbordaba la pantalla). */
 .list-row > .grow, .block-offer > .grow { min-width: 0; }
 /* clamp-1 necesita ser un bloque para cortar con puntos suspensivos (en un span en línea el texto se salía de la pantalla). */
 .list-row .clamp-1, .block-offer .clamp-1 { display: block; }
 .focus-context { display: block; }
+.focus-rest-adjust { display: flex; gap: 10px; }
+.focus-upnext { font-size: 18px; font-weight: 700; text-align: center; margin-top: 8px; }
+.warm-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--fill); color: var(--text-2); text-align: left; font-weight: 600; }
+.warm-fold.current { box-shadow: inset 3px 0 0 var(--accent); color: var(--text); }
 .focus-next { text-align: center; }
 .focus-name .group-badge { margin-right: 8px; }
 .focus-context { display: flex; flex-direction: column; gap: 2px; }
@@ -3341,9 +3344,10 @@ a.list-row { color: var(--text); text-decoration: none; }
 .focus-mode h2.focus-name { padding-inline: 0; text-indent: 0; }
 
 /* MARK: Pantallas estrechas y nombres largos (10.ª revisión) */
-/* Título de los carteles: se achica según su palabra más larga (--w letras) para no partirla; si aun así no cabe, con guion. */
+/* Título de los carteles: se achica según su palabra más larga (--w letras) para no partirla. Sin guiones
+   automáticos: partían «COM-PLETO» aunque la palabra cabía entera en la línea siguiente. */
 .hero-poster .poster-text { container-type: inline-size; }
-.hero-poster h2[style], .hero-poster h2.long[style] { font-size: clamp(17px, calc(100cqw / (var(--w, 8) * 0.96)), 34px); hyphens: auto; }
+.hero-poster h2[style], .hero-poster h2.long[style] { font-size: clamp(17px, calc(100cqw / (var(--w, 8) * 0.96)), 34px); hyphens: manual; }
 /* Cartel del Entreno: dos líneas enteras (la tercera asomaba cortada por la mitad). */
 .workout-poster .workout-name:not(:focus) { padding-bottom: 0; max-height: calc(2 * 1.08em + 4px); }
 /* Calendario de Perfil y «Esta semana»: columnas que encogen (a 320 px se cortaba el domingo). Días de 44 px de toque. */
@@ -3506,7 +3510,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 
 /* Pestañas de Progreso: nombres enteros; si no caben, se desplazan. */
 .tabs-scroll .segmented.many { display: flex; overflow-x: auto; scrollbar-width: none; }
-.tabs-scroll .segmented.many button { flex: 1 0 auto; padding-left: 8px; padding-right: 8px; }
+.tabs-scroll .segmented.many button { flex: 1 0 auto; padding-left: 5px; padding-right: 5px; font-size: 12px; }
+.tabs-scroll .segmented.many { gap: 2px; }
 .tabs-scroll .segmented.many .seg-label { white-space: nowrap; overflow: visible; }
 @media (max-width: 359px) { .tabbar button { font-size: 10px; letter-spacing: -0.02em; } }
 
@@ -3705,3 +3710,12 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Errores comunes en la ficha, y el aviso de que desde el entreno se puede ver la técnica. */
 .ex-mistakes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; }
 .technique-link { color: var(--accent-text); font-weight: 600; }
+
+/* Cabecera del entreno en franja. */
+.workout-poster.workout-strip { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+.workout-strip .workout-name { font-size: 20px; }
+
+/* Inicio: cartel más bajo. */
+.hero-poster h2#next-workout { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-line { font-size: 15px; font-weight: 700; padding-top: 10px; border-top: 1px solid var(--separator); }
+.week-streak { gap: 6px; }
