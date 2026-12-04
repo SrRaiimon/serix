@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.73',
+    items: [
+      ['El resumen del año tiene tres imágenes para compartir: cifras, tus mayores mejoras y curiosidades.', 'The year wrap-up has three images to share: numbers, biggest gains and fun facts.'],
+      ['«Antes de ir» en Inicio: el material y los pesos con los que empiezas.', '“Before you go” on Home: equipment and starting weights.'],
+      ['Tras dos semanas sin entrenar, puedes volver con menos peso.', 'After two weeks off, you can ease back in with less weight.'],
+      ['Progreso avisa si una molestia coincidió con una subida de series.', 'Progress tells you if discomfort coincided with more sets.'],
+      ['Anotar el ciclo menstrual, opcional, en Ajustes → Entrenamiento. No sale de tu móvil salvo en tus copias.', 'Optional menstrual cycle tracking in Settings → Training. It stays on your phone, except in your backups.'],
+    ],
+  },
+  {
     version: '0.1.72',
     items: [
       ['Entreno en curso más despejado: cabecera pequeña, calentamiento plegado y, en el modo foco, −15/+15 s al descanso y la siguiente serie a la vista.', 'Cleaner live workout: small header, folded warm-up and, in focus mode, −15/+15 s rest and the next set in view.'],

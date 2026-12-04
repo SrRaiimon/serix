@@ -232,6 +232,9 @@ export interface Settings {
   leftChallenges?: string[]
   /** Cómo se hace cada ejercicio (por identificador): asistido o por lados. Se recuerda para la próxima vez. */
   exerciseModes?: Record<string, ExerciseMode>
+  /** Anotar el ciclo menstrual (opcional) y cuándo empezó cada periodo (ver lib/extras.ts). Dato de salud: no sale del móvil. */
+  cycleTracking?: boolean
+  cycleStarts?: number[]
   /** Modo sencillo: oculta RPE, tipos de serie y opciones avanzadas. */
   simpleMode?: boolean
   /** Bloque de entrenamiento en curso (semanas de carga y descarga programada). */

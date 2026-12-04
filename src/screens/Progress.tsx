@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BarChart, HBarChart, LineChart } from '../components/charts'
 import { MuscleHeatMap } from '../components/MuscleMap'
 import { ActionSheet, Card, Sheet, StatBand, Empty, LargeTitle, NavBar, Segmented, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
-import { periodCardSVG, periodLabel, summarize, type Period } from '../lib/periodCard'
+import { periodCardSVG, periodLabel, summarize, yearFacts, yearFactsSVG, yearMarks, yearMarksSVG, type Period } from '../lib/periodCard'
 import { shareImage, svgToPng } from '../lib/shareCard'
 import { addDays, dayKey, duration, fromKg, int, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
@@ -25,6 +25,7 @@ import { locale, t } from '../lib/i18n'
 import { searchSessions } from '../lib/history'
 import { goalStatus, weightGoalStatus, type LiftGoal } from '../lib/goals'
 import { insights, type Insight } from '../lib/insights'
+import { cycleDifference } from '../lib/extras'
 import { ExercisePicker } from './Exercises'
 import type { Exercise } from '../lib/catalog'
 import { blankPastSession, SessionEditSheet } from './SessionEdit'
@@ -261,9 +262,13 @@ const PERIODS: { value: Period; label: () => string }[] = [
 ]
 
 /** Resumen del mes o del año como imagen para compartir (lib/periodCard.ts). */
-function ShareSummaryCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
+function ShareSummaryCard({ sessions, unit, initial }: { sessions: Session[]; unit: Unit; initial?: Period }) {
   // Sin entrenos este mes, se empieza por el mes pasado (antes: dos tarjetas seguidas diciendo que no hay nada).
-  const [period, setPeriod] = useState<Period>(() => (summarize(sessions, 'month').sessions > 0 ? 'month' : 'lastMonth'))
+  const [period, setPeriod] = useState<Period>(() => initial ?? (summarize(sessions, 'month').sessions > 0 ? 'month' : 'lastMonth'))
+  // El año se cuenta en tres tarjetas; el mes, en una.
+  const [card, setCard] = useState<'numbers' | 'marks' | 'facts'>('numbers')
+  const yearly = period === 'year' || period === 'lastYear'
+  const shown = yearly ? card : 'numbers'
   const [image, setImage] = useState<{ file: File; url: string }>()
   const [toast, showToast] = useToast()
   const summary = useMemo(() => summarize(sessions, period), [sessions, period])
@@ -272,18 +277,21 @@ function ShareSummaryCard({ sessions, unit }: { sessions: Session[]; unit: Unit 
     let cancelled = false
     let url: string | undefined
     setImage(undefined)
-    svgToPng(periodCardSVG(summary, unit))
+    const label = periodLabel(summary)
+    svgToPng(shown === 'marks' ? yearMarksSVG(yearMarks(sessions, period), label, unit)
+      : shown === 'facts' ? yearFactsSVG(yearFacts(sessions, period), label, unit)
+        : periodCardSVG(summary, unit))
       .then((blob) => {
         if (cancelled) return
         url = URL.createObjectURL(blob)
-        setImage({ file: new File([blob], `serix-${periodLabel(summary).replace(/\s+/g, '-')}.png`, { type: 'image/png' }), url })
+        setImage({ file: new File([blob], `serix-${label.replace(/\s+/g, '-')}${shown === 'numbers' ? '' : `-${shown}`}.png`, { type: 'image/png' }), url })
       })
       .catch(() => setImage(undefined))
     return () => {
       cancelled = true
       if (url) URL.revokeObjectURL(url)
     }
-  }, [summary, unit])
+  }, [summary, unit, shown, sessions, period])
   const share = async () => {
     if (!image) return
     if ((await shareImage(image.file, t('Mi resumen en Serix', 'My Serix summary'))) === 'downloaded') showToast(t('Imagen descargada', 'Image downloaded'))
@@ -295,6 +303,9 @@ function ShareSummaryCard({ sessions, unit }: { sessions: Session[]; unit: Unit 
         ? <span className="small muted">{t('No hay entrenamientos en este periodo.', 'There are no workouts in this period.')}</span>
         : (
           <>
+            {yearly && <Segmented value={card} onChange={setCard} options={[
+              { value: 'numbers', label: t('Cifras', 'Numbers') }, { value: 'marks', label: t('Marcas', 'Lifts') }, { value: 'facts', label: t('Curiosidades', 'Fun facts') },
+            ]} />}
             <div className="period-preview">{image ? <img src={image.url} alt={t(`Resumen de ${periodLabel(summary)}`, `Summary of ${periodLabel(summary)}`)} /> : <span className="small muted">{t('Preparando la imagen…', 'Preparing the image…')}</span>}</div>
             <button className="btn primary" disabled={!image} onClick={() => void share()}><Share2 size={18} /> {t('Compartir imagen', 'Share image')}</button>
           </>
@@ -374,11 +385,18 @@ let moreOpen = false
 function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const [more, setMoreState] = useState(moreOpen)
   const [share, setShare] = useState(false)
+  // En diciembre y enero, el resumen del año se ofrece arriba del todo.
+  const today = new Date()
+  const season = today.getMonth() === 11 ? 'year' as const : today.getMonth() === 0 ? 'lastYear' as const : undefined
+  const wrap = season && summarize(sessions, season).sessions > 0 ? season : undefined
+  const [wrapOpen, setWrapOpen] = useState(false)
   const setMore = (v: boolean) => { moreOpen = v; setMoreState(v) }
   const weeks = weekly(sessions, 12)
   const totalTime = sessions.reduce((t, s) => t + sessionDuration(s), 0)
   return (
     <>
+      {wrap && (wrapOpen ? <ShareSummaryCard sessions={sessions} unit={unit} initial={wrap} />
+        : <button className="btn primary" onClick={() => setWrapOpen(true)}><Sparkles size={18} /> {t(`Tu resumen de ${today.getFullYear() - (wrap === 'lastYear' ? 1 : 0)}`, `Your ${today.getFullYear() - (wrap === 'lastYear' ? 1 : 0)} wrap-up`)}</button>)}
       <BestLifts sessions={sessions} unit={unit} />
       <MonthCard sessions={sessions} unit={unit} />
       <GoalsCard sessions={sessions} unit={unit} />
@@ -492,7 +510,9 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
 /** Lo que te hace rendir mejor, según tus entrenos (lib/insights.ts). */
 function InsightsCard({ sessions }: { sessions: Session[] }) {
   const list = useMemo(() => insights(sessions), [sessions])
-  if (!list.length) return null
+  const { cycleTracking, cycleStarts } = useData().settings
+  const cycle = useMemo(() => (cycleTracking && cycleStarts ? cycleDifference(sessions, cycleStarts) : undefined), [sessions, cycleTracking, cycleStarts])
+  if (!list.length && !cycle) return null
   const pct = (d: number) => `${Math.round(d * 100)} %`
   const when = { morning: t('por la mañana', 'in the morning'), afternoon: t('por la tarde', 'in the afternoon'), evening: t('por la noche', 'in the evening') }
   const text = (x: Insight) => x.kind === 'sleep'
@@ -504,7 +524,9 @@ function InsightsCard({ sessions }: { sessions: Session[] }) {
         : t(`Entrenando seguido (1-2 días de descanso) rindes un ${pct(x.diff)} más que tras parar 3 días o más.`, `Training back to back (1-2 rest days) you perform ${pct(x.diff)} better than after 3+ days off.`)
   return (
     <Card title={t('Lo que te hace rendir mejor', 'What makes you perform better')} icon={Sparkles}>
-      <ul className="recap-list">{list.map((x) => <li key={x.kind}>{text(x)}</li>)}</ul>
+      <ul className="recap-list">{list.map((x) => <li key={x.kind}>{text(x)}</li>)}{cycle && <li>{cycle.better === 'period'
+        ? t(`En los primeros 5 días del periodo rindes un ${pct(cycle.diff)} más que el resto del ciclo.`, `In the first 5 days of your period you perform ${pct(cycle.diff)} better than the rest of the cycle.`)
+        : t(`En los primeros 5 días del periodo rindes un ${pct(cycle.diff)} menos que el resto del ciclo.`, `In the first 5 days of your period you perform ${pct(cycle.diff)} worse than the rest of the cycle.`)}</li>}</ul>
       <span className="tiny muted">{t('Según tus entrenos: tu mejor serie de cada ejercicio frente a tu marca anterior. Es lo que pasa en tus datos, no una regla; con más entrenos, más fiable.', 'From your workouts: your best set in each exercise against your previous best. It is what happens in your data, not a rule; more workouts make it more reliable.')}</span>
     </Card>
   )

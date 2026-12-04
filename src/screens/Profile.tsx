@@ -18,6 +18,7 @@ import { NewsSheet } from '../components/News'
 import { navyBodyFat } from '../lib/bodyfat'
 import { rollingAverage, weeklyTrend } from '../lib/reminders'
 import { trainingCalendar } from '../lib/schedule'
+import { cleanCycle } from '../lib/extras'
 import { exportBackup, requestProtection, restoreData, storageState, type StorageState } from '../lib/protect'
 import { restEndAt, startRest, testBeep } from '../lib/timer'
 import { lockScreenSupported, requestLockScreenPermission, startLockScreenTest, useLockScreenTest, type LockScreenTest } from '../lib/lockScreen'
@@ -221,7 +222,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
           </label>
         )}
       </div>
-
+      <CycleSettings />
     </>
   ) : section === 'alerts' ? (
     <>
@@ -403,6 +404,45 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
 }
 
 // MARK: Medidas
+
+/** Anotar el ciclo menstrual: apagado de serie; al apagarlo se borran las fechas. */
+function CycleSettings() {
+  const { cycleTracking, cycleStarts = [] } = useData().settings
+  const [date, setDate] = useState(dayKey())
+  const add = () => updateSettings({ cycleStarts: cleanCycle([...cycleStarts, new Date(`${date}T00:00:00`).getTime()]) })
+  return (
+    <>
+      <div className="list">
+        <label className="list-row">
+          <span className="grow">
+            {t('Anotar el ciclo menstrual', 'Track menstrual cycle')}
+            <span className="small muted" style={{ display: 'block' }}>{t('Opcional. Progreso lo compara con cómo rindes.', 'Optional. Progress compares it with how you perform.')}</span>
+          </span>
+          <input type="checkbox" className="toggle" checked={cycleTracking === true} onChange={(e) => {
+            if (!e.target.checked && cycleStarts.length && !confirm(t('Se borrarán las fechas apuntadas. ¿Continuar?', 'The logged dates will be deleted. Continue?'))) return
+            updateSettings(e.target.checked ? { cycleTracking: true } : { cycleTracking: undefined, cycleStarts: undefined })
+          }} />
+        </label>
+        {cycleTracking && (
+          <>
+            <label className="list-row">
+              <span className="grow">{t('Empezó el periodo', 'Period started')}</span>
+              <input type="date" value={date} max={dayKey()} onChange={(e) => setDate(e.target.value)} />
+              <button className="btn secondary btn-sm" disabled={!date || date > dayKey()} onClick={add}>{t('Apuntar', 'Log')}</button>
+            </label>
+            {[...cycleStarts].reverse().slice(0, 4).map((x) => (
+              <div key={x} className="list-row">
+                <span className="grow">{day(x)}</span>
+                <button className="btn plain btn-sm" onClick={() => updateSettings({ cycleStarts: cleanCycle(cycleStarts.filter((y) => y !== x)) })}>{t('Quitar', 'Remove')}</button>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+      {cycleTracking && <p className="list-footer">{t('Es un dato de salud: se guarda solo en tu móvil y en las copias que exportes; no va en los resúmenes para amigos.', 'This is health data: it stays on your phone and in backups you export; it is not included in summaries for friends.')}</p>}
+    </>
+  )
+}
 
 /** Resultado de la prueba del aviso con el móvil bloqueado, al volver a la app. */
 function LockScreenTestResult() {
