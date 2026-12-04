@@ -1,7 +1,7 @@
 import { Camera, Download, ImagePlus, Lock, Pause, Play, Share2, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useScrollLock, useToast } from '../components/ui'
-import { day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
+import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useDialog, useScrollLock, useToast } from '../components/ui'
+import { dateYear, day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
 import { plural, t } from '../lib/i18n'
 import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose, StorageError } from '../lib/photos'
 import { useData, type Measurement } from '../lib/store'
@@ -142,8 +142,8 @@ function Compare({ before, after, unit, measurements }: { before: Photo; after: 
         <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-label={t('Deslizar entre antes y después', 'Slide between before and after')} />
       </div>
       <span className="small muted">
-        {t(`${days} ${dayWord} entre las dos fotos`, `${days} ${dayWord} between the two photos`)}
-        {wa !== undefined && wb !== undefined && ` · ${weight(wa, unit)} → ${weight(wb, unit)} (${wb - wa >= 0 ? '+' : ''}${weight(wb - wa, unit)})`}
+        {t(`${dayWord} entre las dos fotos`, `${dayWord} between the two photos`)}
+        {wa !== undefined && wb !== undefined && ` · ${weight(wa, unit)} → ${weight(wb, unit)} (${wb - wa >= 0 ? '+' : '−'}${weight(Math.abs(wb - wa), unit)})`}
       </span>
     </>
   )
@@ -154,7 +154,7 @@ function PhotoSelect({ label, list, value, onChange }: { label: string; list: Ph
     <label className="list-row" style={{ padding: 0 }}>
       <span className="grow small">{label}</span>
       <select className="select" value={value} onChange={(e) => onChange(e.target.value)}>
-        {list.map((p) => <option key={p.id} value={p.id}>{day(p.date)}</option>)}
+        {list.map((p) => <option key={p.id} value={p.id}>{dateYear(p.date)}</option>)}
       </select>
     </label>
   )
@@ -183,6 +183,8 @@ function Timelapse({ list, onClose }: { list: Photo[]; onClose: () => void }) {
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [index, setIndex] = useState(0)
   const photo = list[Math.min(index, list.length - 1)]
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialog(dialog, onClose)
   const url = useObjectUrl(photo.image)
   useEffect(() => {
     if (!playing) return
@@ -191,7 +193,7 @@ function Timelapse({ list, onClose }: { list: Photo[]; onClose: () => void }) {
   }, [playing, list.length])
   return (
     <Overlay>
-      <div className="photo-viewer" role="dialog" aria-label={t('Ver el cambio', 'See the change')}>
+      <div className="photo-viewer" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('Ver el cambio', 'See the change')}>
         <NavBar title={day(photo.date)} left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>} />
         <div className="photo-viewer-img">{url && <img src={url} alt={`${poseLabel(photo.pose)}, ${day(photo.date)}`} />}</div>
         <div className="photo-viewer-bar">
@@ -236,7 +238,7 @@ function CompareCard({ photos, pose, unit, measurements }: { photos: Photo[]; po
           onClose={() => setSharing(false)} options={[{
             label: t('Compartir imagen', 'Share image'),
             onSelect: () => {
-              beforeAfterImage(before.image, after.image, { title: t('Antes y después', 'Before and after'), before: shortDay(before.date), after: shortDay(after.date) })
+              beforeAfterImage(before.image, after.image, { title: t('Antes y después', 'Before and after'), before: dateYear(before.date), after: dateYear(after.date) })
                 .then((file) => shareImage(file, t('Antes y después', 'Before and after')))
                 .then((r) => { if (r === 'downloaded') showToast(t('Imagen descargada', 'Image downloaded')) })
                 .catch(() => showToast(t('No se ha podido crear la imagen', 'The image could not be made')))
@@ -255,9 +257,11 @@ function Viewer({ photo, unit, measurements, onClose }: { photo: Photo; unit: Un
   const [confirm, setConfirm] = useState(false)
   const [toast, showToast] = useToast()
   const w = weightNear(measurements, photo.date)
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialog(dialog, onClose)
   return (
     <Overlay>
-      <div className="photo-viewer" role="dialog" aria-label={day(photo.date)}>
+      <div className="photo-viewer" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={day(photo.date)}>
         <NavBar title={day(photo.date)} left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>}
           right={<button className="nav-btn" style={{ color: "var(--red-text)" }} onClick={() => setConfirm(true)} aria-label={t('Borrar foto', 'Delete photo')}><Trash2 size={20} /></button>} />
         <div className="photo-viewer-img">{url && <img src={url} alt={`${poseLabel(photo.pose)}, ${day(photo.date)}`} />}</div>
@@ -327,6 +331,7 @@ function AddSheet({ file, initialPose, onClose }: { file: File; initialPose?: Po
 }
 
 export function PhotosScreen() {
+  const [allShown, setAllShown] = useState(false)
   const data = useData()
   const photos = usePhotos()
   const [filter, setFilter] = useState<Pose | 'all'>('all')
@@ -392,7 +397,8 @@ export function PhotosScreen() {
             {comparePose && <CompareCard key={comparePose} photos={photos} pose={comparePose} unit={unit} measurements={data.measurements} />}
             {list.length === 0
               ? <p className="muted small">{t('No hay fotos con esta postura.', 'No photos with this pose.')}</p>
-              : <div className="photo-grid">{list.map((p) => <Thumb key={p.id} photo={p} onClick={() => setOpen(p)} />)}</div>}
+              : <div className="photo-grid">{(allShown ? list : list.slice(0, 12)).map((p) => <Thumb key={p.id} photo={p} onClick={() => setOpen(p)} />)}</div>}
+            {list.length > 12 && <button className="btn secondary btn-sm" aria-expanded={allShown} onClick={() => setAllShown(!allShown)}>{allShown ? t('Ver menos', 'Show less') : t(`Ver las ${list.length} fotos`, `Show all ${list.length} photos`)}</button>}
             <div className="list">
               <button className="list-row" disabled={busy} onClick={() => void exportZip()}><Download size={20} /><span className="grow" style={{ textAlign: 'left' }}>{t('Exportar fotos (.zip)', 'Export photos (.zip)')}</span><span className="muted small">{sizeText(photosSize(photos))}</span></button>
               <button className="list-row" disabled={busy} onClick={() => zipInput.current?.click()}><Upload size={20} /><span className="grow" style={{ textAlign: 'left' }}>{t('Importar fotos (.zip)', 'Import photos (.zip)')}</span></button>

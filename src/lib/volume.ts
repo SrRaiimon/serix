@@ -26,7 +26,7 @@ export function groupShares(muscle: string, secondary: readonly string[]): numbe
  * contado como hombro y como empuje, los programas salían con el hombro «lleno» sin un solo ejercicio de hombro (y
  * el ajuste quitaba la elevación lateral) y con empuje de sobra en semanas sin ningún press.
  */
-function ownSecondary(muscle: string, secondary: readonly string[]): readonly string[] {
+export function ownSecondary(muscle: string, secondary: readonly string[]): readonly string[] {
   return PULL_MUSCLES.includes(muscle) ? secondary.filter((m) => m !== 'delts') : secondary
 }
 

@@ -515,6 +515,8 @@ function nested<T extends object>(theirs: T, ours: T, common: T | undefined, key
   return out as Partial<T>
 }
 
+const keyed = (p: Partner) => p.exercises.map((e) => ({ ...e, id: e.key }))
+
 /**
  * Datos de otra pestaña + los de esta, con `common` como la versión de partida de esta pestaña. Las listas
  * se juntan elemento a elemento y los ajustes y notas clave a clave: gana lo que cambió cada lado y, si
@@ -532,6 +534,8 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
     sessions: mergeList(theirs.sessions, ours.sessions, common?.sessions, (t, o, b) => ({
       ...mergeRecord(withoutExercises(t), withoutExercises(o), b && withoutExercises(b)),
       exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({ ...oe, sets: mergeList(te.sets, oe.sets, be?.sets) })),
+      // Las series de la pareja, ejercicio a ejercicio: como un solo valor se perdían las de la otra pestaña.
+      ...(t.partner && o.partner ? { partner: { name: o.partner.name, exercises: mergeList(keyed(t.partner), keyed(o.partner), b?.partner && keyed(b.partner)) } } : {}),
     })),
     measurements: list((d) => d.measurements),
     friends: list((d) => d.friends),

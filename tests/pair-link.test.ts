@@ -29,3 +29,14 @@ test('los «¡bien!» viajan en el resumen y llegan a quien toca', async () => {
   assert.equal(cheersFor('ana', [snap])[0].from, 'Luis')
   assert.deepEqual(cheersFor('Eva', [snap]), [])
 })
+
+test('el enlace conserva la máquina asistida, las mancuernas y los ejercicios propios', async () => {
+  const custom = { id: 'custom-abcd1234', name: 'Mi máquina', muscle: 'lats', secondaryMuscles: [], equipment: 'machine', tracking: 'weight_reps' as const, notes: '', createdAt: 1 }
+  const s = session(0, [exercise('Barbell_Squat', [set(100, 5)])], { id: 'x1', partner: { name: 'Ana', exercises: [{ key: 'k', exerciseId: custom.id, name: custom.name, sets: [{ weight: 30, reps: 8 }], assisted: true, perHand: true }] } })
+  const w = await decodeWorkout(await encodeWorkout(s, 'Ramón', [custom]))
+  const saved = workoutSession(w, () => undefined).exercises[0]
+  assert.equal(saved.assisted, true)
+  assert.equal(saved.perHand, true)
+  assert.equal(saved.muscle, 'lats')
+  assert.equal(w.exercises[0].custom?.name, 'Mi máquina')
+})

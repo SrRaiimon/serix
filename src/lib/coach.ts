@@ -106,7 +106,7 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
     const owners = routines.filter((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId))
     const muscle = owners[0]?.exercises.find((e) => e.exerciseId === s.exerciseId)?.muscle ?? catalog.get(s.exerciseId)?.muscle ?? ''
     const exclude = new Set(owners.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
-    const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude)[0]
+    const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar })[0]
     if (alt) tips.push({ id: `swap:${s.exerciseId}`, kind: 'swap', exerciseId: s.exerciseId, name: catalog.get(s.exerciseId)?.name ?? s.name, alt, routines: owners.map((r) => r.id) })
   }
 

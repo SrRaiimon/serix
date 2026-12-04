@@ -449,7 +449,7 @@ function Alternatives({ exercise }: { exercise: Exercise }) {
         : e.equipment === 'band' && own.length > 1 ? 2
           : e.equipment === 'bodyweight' && own.length > 0 ? 3
             : own.includes(e.equipment) ? 0 : 1
-    return alternatives(catalog, { exerciseId: exercise.id, muscle: exercise.muscle }, settings.equipment, new Set())
+    return alternatives(catalog, { exerciseId: exercise.id, muscle: exercise.muscle }, settings.equipment, new Set(), { level: settings.level, bar: !!settings.pullupBar })
       .filter((e) => e.equipment !== exercise.equipment || !gear.allowed.includes(exercise.equipment))
       .slice(0, 12)
       .map((e, i) => ({ e, k: tier(e) * 100 + i }))

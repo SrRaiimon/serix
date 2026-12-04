@@ -413,8 +413,9 @@ export function replaceSessionExercise(sessionId: string, sessionExerciseId: str
       targetSeconds: tracking === 'time' ? old.targetSeconds : undefined,
       groupId: old.groupId,
     }, finishedSessions(d))
-    // La molestia pertenece al ejercicio original, aunque se cambie antes de completar una serie.
-    if (old.sets.some((s) => s.done) || old.discomfort) {
+    // La molestia pertenece al ejercicio original, aunque se cambie antes de completar una serie. Y lo mismo las series
+    // de la pareja: si el bloque desapareciera, no se verían ni se podrían quitar.
+    if (old.sets.some((s) => s.done) || old.discomfort || session.partner?.exercises.some((x) => x.key === old.id)) {
       old.sets = old.sets.filter((s) => s.done)
       session.exercises.splice(index + 1, 0, fresh)
     } else {

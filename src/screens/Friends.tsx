@@ -125,8 +125,8 @@ function LeagueCard({ mine, friends }: { mine: FriendSnapshot; friends: FriendSn
       {rows.map((r, i) => (
         <div key={r.me ? '__me' : friendKey(r.name)} className={`rank-row ${r.me ? 'me' : ''}`}>
           <span className="rank-pos">{i + 1}</span>
-          <span className="grow clamp-1">
-            <span className="bold">{r.me ? `${r.name || t('Tú', 'You')} (${t('tú', 'you')})` : r.name}</span>
+          <span className="grow">
+            <span className="bold clamp-1">{r.me ? `${r.name || t('Tú', 'You')} (${t('tú', 'you')})` : r.name}</span>
             <span className="tiny muted" style={{ display: 'block' }}>
               {[plural(r.sessions, ['entreno', 'entrenos'], ['workout', 'workouts']), plural(r.sets, ['serie', 'series'], ['set', 'sets']), r.prs ? plural(r.prs, ['récord', 'récords'], ['PR', 'PRs']) : '', r.streak >= 4 ? t(`racha ${r.streak}`, `streak ${r.streak}`) : ''].filter(Boolean).join(' · ')}
             </span>
@@ -162,8 +162,8 @@ function Ranking({ title, rows, unit, pick }: { title: string; rows: Row[]; unit
       {sorted.map((r, i) => (
         <div key={r.me ? '__me' : friendKey(r.name)} className={`rank-row ${r.me ? 'me' : ''}`}>
           <span className="rank-pos">{i + 1}</span>
-          <span className="grow clamp-1">
-            <span className="bold">{r.me ? `${r.name} (${t('tú', 'you')})` : r.name}</span>
+          <span className="grow">
+            <span className="bold clamp-1">{r.me ? `${r.name} (${t('tú', 'you')})` : r.name}</span>
             {r.trophies && <span className="tiny" style={{ display: 'block' }}>{trophyText(r.trophies)}</span>}
           </span>
           <span className="small" style={{ textAlign: 'right' }}>
@@ -193,21 +193,27 @@ export function FriendsScreen() {
     if (settleChallenges(data, sessions)) update((d) => { const next = settleChallenges(d, finishedSessions(d)); if (next) d.challenges = next })
   }, [data, sessions])
 
+  const [tab, setTab] = useState<'challenges' | 'league'>('challenges')
   return (
     <>
       <NavBar showBack title={t('Retos con amigos', 'Friend challenges')} />
       <div className="screen with-nav">
         <Cheers />
         <ShareMine mine={mine} />
-        <Challenges data={data} onNew={() => setCreating(true)} />
-        <TrophyCase data={data} />
+        {data.friends.length > 0 && <Segmented value={tab} onChange={setTab} options={[{ value: 'challenges' as const, label: t('Retos', 'Challenges') }, { value: 'league' as const, label: t('Liga y comparativa', 'League and compare') }]} />}
+        {(tab === 'challenges' || !data.friends.length) && (
+          <>
+            <Challenges data={data} onNew={() => setCreating(true)} />
+            <TrophyCase data={data} />
+          </>
+        )}
+        {data.friends.length > 0 && <StaleFriends friends={stale} />}
         {data.friends.length === 0 ? (
           <Empty icon={Users} title={t('Aún no hay amigos', 'No friends yet')}
             message={t('Comparte tu resumen y pide a tus amigos que te manden el suyo: al abrir su enlace se añaden aquí y podréis compararos cada semana.',
               'Share your summary and ask your friends to send you theirs: opening their link adds them here so you can compare every week.')} />
-        ) : (
+        ) : tab === 'league' && (
           <>
-            <StaleFriends friends={stale} />
             <LeagueCard mine={mine} friends={data.friends} />
             <Ranking title={t('Este mes', 'This month')} rows={month} unit={unit} pick={(r) => r.month} />
             <Card title={t('Rachas y básicos', 'Streaks and main lifts')} icon={Users}>

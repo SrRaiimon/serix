@@ -165,7 +165,7 @@ function partner(v: unknown): Partner | undefined {
   const exercise = (e: unknown) => {
     if (!isObj(e) || typeof e.key !== 'string' || typeof e.exerciseId !== 'string') return undefined
     const sets = list(e.sets, (s) => (isObj(s) ? { weight: num(s.weight, 0, 1000, 0), reps: Math.round(num(s.reps, 0, 1000, 0)) } : undefined), 100)
-    return { key: e.key.slice(0, 50), exerciseId: e.exerciseId.slice(0, 200), name: str(e.name, 'Ejercicio', 100), sets }
+    return { key: e.key.slice(0, 50), exerciseId: e.exerciseId.slice(0, 200), name: str(e.name, 'Ejercicio', 100), sets, ...(e.assisted === true ? { assisted: true } : {}), ...(e.perHand === true ? { perHand: true } : {}) }
   }
   return { name: v.name.trim().slice(0, 40), exercises: list(v.exercises, exercise, 100) }
 }

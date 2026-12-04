@@ -1,5 +1,5 @@
 import { Apple, Award, CalendarCheck, Ruler, Clock, Dumbbell, Flame, Medal, Shapes, Users, Trophy, type LucideIcon } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { shortDay, type Unit } from '../lib/format'
 import { achievements, bodyAchievements, challengeAchievements, foodAchievements, type AchievementGroup, type AchievementState } from '../lib/achievements'
 import { dayGoalOptions, goalsForDay } from '../lib/nutrition'
@@ -43,6 +43,8 @@ function Badge({ a }: { a: AchievementState }) {
 export function AchievementsList({ sessions, measurements, unit }: { sessions: Session[]; measurements: Measurement[]; unit: Unit }) {
   const training = useAchievements(sessions, measurements, unit)
   const data = useData()
+  // Con muchos conseguidos, la pantalla era interminable: los 6 últimos y el resto al pedirlo.
+  const [all, setAll] = useState(false)
   // Los de comida, solo para quien la apunta o tiene objetivo.
   const food = useMemo(() => {
     const goals = data.settings.nutrition
@@ -72,7 +74,8 @@ export function AchievementsList({ sessions, measurements, unit }: { sessions: S
           <span className="muted">{t('logros conseguidos', 'achievements unlocked')}</span>
         </div>
       </Card>
-      <div className="badges">{done.map((a) => <Badge key={a.id} a={a} />)}</div>
+      <div className="badges">{(all ? done : done.slice(0, 6)).map((a) => <Badge key={a.id} a={a} />)}</div>
+      {done.length > 6 && <button className="btn secondary btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>{all ? t('Ver menos', 'Show less') : t(`Ver los ${done.length} conseguidos`, `Show all ${done.length} unlocked`)}</button>}
       {pending.length > 0 && <div className="list-header">{t('Pendientes', 'Still to go')}</div>}
       <div className="badges">{pending.map((a) => <Badge key={a.id} a={a} />)}</div>
     </>

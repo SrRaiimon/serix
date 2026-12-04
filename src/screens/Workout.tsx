@@ -19,7 +19,7 @@ import { BARS } from '../lib/plates'
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
 import { FocusMode, ReadinessCheck, RestBar } from './WorkoutFocus'
 import { ExerciseBlock, kitOf } from './WorkoutExercise'
-import { PartnerBlock, PartnerButton } from '../components/Partner'
+import { PartnerBlock, PartnerButton, sendPartner } from '../components/Partner'
 import { PlaceBar } from '../components/Places'
 
 /** El nombre del entrenamiento, editable y en las líneas que haga falta (un campo de una línea lo cortaba). Se vuelve a medir al
@@ -240,7 +240,6 @@ export function WorkoutScreen({ session }: { session: Session }) {
             {total > 0 && <Progress value={done} total={total} />}
             <BlockStatus at={session.start} />
             <PlaceBar session={session} />
-            <PartnerButton session={session} />
             {/* La semana de descarga, una vez arriba. Descargar un solo ejercicio (estancado) se dice en ese ejercicio. */}
             {deloadWeek(data, session.start) && session.exercises.some((e) => e.deload && e.auto?.kind !== 'wave') && (
               <span className="small row workout-deload"><BatteryLow size={16} aria-hidden="true" />
@@ -273,6 +272,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
           })}
 
           <button className="btn secondary block" onClick={() => setPicker(true)}><Plus size={20} /> {t('Añadir ejercicio', 'Add exercise')}</button>
+          <PartnerButton session={session} />
           <button className="btn danger block" onClick={() => setConfirm('discard')}><Trash2 size={18} /> {t('Descartar entrenamiento', 'Discard workout')}</button>
         </div>
       </div>
@@ -282,13 +282,15 @@ export function WorkoutScreen({ session }: { session: Session }) {
       {confirm === 'finish' && (
         <ActionSheet
           title={done > 0 ? t('¿Terminar el entrenamiento?', 'Finish the workout?') : t('No has completado ninguna serie', 'You have not completed any set')}
-          message={done === 0 ? (allSets.some((s) => s.done && s.warmup) ? t('El calentamiento no cuenta: marca al menos una serie de trabajo con ✓.', 'Warm-up sets do not count: tick at least one working set with ✓.') : t('Marca las series con ✓ a medida que las hagas.', 'Tick each set with ✓ as you do it.'))
+          message={done === 0 && session.partner?.exercises.length ? t(`No has marcado ninguna serie tuya. Si descartas, también se borran las de ${session.partner.name}: envíaselas antes si las quiere.`, `You have not ticked any set of your own. Discarding also deletes ${session.partner.name}’s sets: send them first if they want them.`)
+            : done === 0 ? (allSets.some((s) => s.done && s.warmup) ? t('El calentamiento no cuenta: marca al menos una serie de trabajo con ✓.', 'Warm-up sets do not count: tick at least one working set with ✓.') : t('Marca las series con ✓ a medida que las hagas.', 'Tick each set with ✓ as you do it.'))
             : pending === 1 ? t('La serie sin marcar no se guardará.', 'The unticked set will not be saved.')
             : pending > 1 ? t(`Las ${pending} series sin marcar no se guardarán.`, `The ${pending} unticked sets will not be saved.`) : t('¡Buen trabajo!', 'Great job!')}
           onClose={() => setConfirm(undefined)}
           options={done > 0
             ? [{ label: t('Terminar y guardar', 'Finish and save'), onSelect: () => finishSession(session.id) }]
-            : [{ label: t('Descartar entrenamiento', 'Discard workout'), destructive: true, onSelect: () => discardSession(session.id) }]}
+            : [...(session.partner?.exercises.length ? [{ label: t('Enviarle sus series', 'Send them their sets'), onSelect: () => void sendPartner(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))) }] : []),
+              { label: t('Descartar entrenamiento', 'Discard workout'), destructive: true, onSelect: () => discardSession(session.id) }]}
         />
       )}
       {confirm === 'discard' && (

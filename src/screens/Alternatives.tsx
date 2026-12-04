@@ -27,8 +27,8 @@ export function AlternativesSheet({ current, onPick, onClose }: {
       return catalog.filter({ query, favoritesOnly: false }, [])
         .filter((e) => e.id !== current.exerciseId && (!allowed || allowed.has(e.equipment)))
     }
-    return alternatives(catalog, current, onlyMine ? settings.equipment : null, new Set())
-  }, [catalog, current, onlyMine, query, settings.equipment])
+    return alternatives(catalog, current, onlyMine ? settings.equipment : null, new Set(), { level: settings.level, bar: !!settings.pullupBar })
+  }, [catalog, current, onlyMine, query, settings.equipment, settings.level, settings.pullupBar])
 
   return (
     <Sheet title={t('Sustituir ejercicio', 'Replace exercise')} onClose={onClose} left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}>

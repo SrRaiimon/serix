@@ -38,7 +38,8 @@ export function volumeBeforeDiscomfort(sessions: Session[], zone: DiscomfortZone
   const sets = (from: number, to: number) => sessions.filter((s) => s.start >= from && s.start < to)
     .reduce((n, s) => n + s.exercises.filter((e) => muscles.has(e.muscle)).reduce((m, e) => m + setCount(e), 0), 0)
   const before = sets(start, middle), after = sets(middle, addDays(day, 1).getTime())
-  if (before < 6) return undefined
+  // Hace falta historial de antes: a quien acaba de empezar le salía «un 300 % más».
+  if (before < 6 || !sessions.some((s) => s.start < start)) return undefined
   const rise = after / before - 1
   return rise >= 0.25 ? Math.round(rise * 100) : undefined
 }
@@ -52,19 +53,24 @@ export function cleanCycle(v: unknown): number[] | undefined {
 }
 
 /**
- * Rendimiento en los 5 primeros días del periodo frente al resto del ciclo. Los entrenos a más de 45 días
+ * Rendimiento en los 5 primeros días del periodo frente al resto del ciclo. Solo con datos de tres ciclos y
+ * ocho entrenos en cada grupo, y si la diferencia es mayor que lo que ya varían tus entrenos entre sí. Los entrenos a más de 45 días
  * del último inicio apuntado no cuentan (no se sabe en qué momento del ciclo caen).
  */
 export function cycleDifference(sessions: Session[], starts: number[]): { diff: number; better: 'period' | 'rest' } | undefined {
   const period: number[] = [], other: number[] = []
+  const cycles = new Set<number>()
   for (const { s, score } of sessionScores(sessions)) {
     const start = starts.filter((x) => x <= s.start).at(-1)
     if (start === undefined) continue
     const day = Math.round((startOfDay(s.start).getTime() - start) / DAY)
-    if (day <= 45) (day < 5 ? period : other).push(score)
+    if (day <= 45) { (day < 5 ? period : other).push(score); cycles.add(start) }
   }
-  if (period.length < 4 || other.length < 4) return undefined
+  if (cycles.size < 3 || period.length < 8 || other.length < 8) return undefined
   const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
   const diff = mean(period) / mean(other) - 1
-  return Math.abs(diff) >= 0.03 ? { diff: Math.abs(diff), better: diff > 0 ? 'period' : 'rest' } : undefined
+  // Error de cada media: por debajo del doble, la diferencia puede ser casualidad.
+  const error = (xs: number[]) => xs.reduce((a, b) => a + (b - mean(xs)) ** 2, 0) / (xs.length - 1) / xs.length
+  const noise = 2 * Math.sqrt(error(period) + error(other))
+  return Math.abs(diff) >= 0.03 && Math.abs(mean(period) - mean(other)) > noise ? { diff: Math.abs(diff), better: diff > 0 ? 'period' : 'rest' } : undefined
 }
