@@ -3343,6 +3343,9 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Con más peso que la regla de los títulos enfocables (4 px de margen a los lados), que ganaba al arreglo anterior. */
 .focus-mode h2.focus-name { padding-inline: 0; text-indent: 0; }
 
+/* «Antes de ir», dentro del cartel: a la izquierda, como el resto del texto. */
+.hero-poster .before-going { align-self: center; background: none; border: 0; min-height: 44px; text-decoration: underline; }
+
 /* MARK: Pantallas estrechas y nombres largos (10.ª revisión) */
 /* Título de los carteles: se achica según su palabra más larga (--w letras) para no partirla. Sin guiones
    automáticos: partían «COM-PLETO» aunque la palabra cabía entera en la línea siguiente. */

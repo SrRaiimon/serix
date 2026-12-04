@@ -1,8 +1,8 @@
-import { addDays, int, startOfDay, startOfWeek, type Unit, tons } from './format'
+import { addDays, duration, fromKg, int, shortDay, startOfDay, startOfWeek, type Unit, tons, weight } from './format'
 import { locale, t } from './i18n'
 import { MAIN_GROUPS } from './labels'
-import { periodStats, setCount, streakWeeks } from './stats'
-import { C, DISPLAY, SANS, cardChrome, cardFooter, cardTitle, esc, statBand } from './cardStyle'
+import { periodStats, records, sessionDuration, setCount, setLoad, streakWeeks } from './stats'
+import { C, DISPLAY, SANS, cardChrome, cardFooter, cardTitle, esc, rule, statBand } from './cardStyle'
 import type { Session } from './store'
 
 // Resumen del mes o del año como imagen para compartir (1080 × 1350, como la del entrenamiento): se
@@ -182,4 +182,111 @@ export function periodCardSVG(s: PeriodSummary, unit: Unit): string {
   ${topBlock}
   ${cardFooter(W, H)}
 </svg>`
+}
+
+// MARK: Resumen del año: marcas y datos curiosos (las otras dos tarjetas del año)
+
+export interface YearMark {
+  name: string
+  /** 1RM estimado al empezar el año (o el primer día que se hizo) y el mejor del año. */
+  from: number
+  to: number
+}
+
+/** Los ejercicios que más han mejorado en el periodo (en proporción); sin ninguna mejora, las mejores marcas. */
+export function yearMarks(sessions: Session[], period: Period, now = Date.now()): YearMark[] {
+  const { from, to } = periodRange(period, now)
+  const inside = sessions.filter((s) => s.start >= from && s.start < to).sort((a, b) => a.start - b.start)
+  const before = new Map(records(sessions.filter((s) => s.start < from)).map((r) => [r.exerciseId, r.e1rm]))
+  // Quien no lo hacía antes del año parte de su primer día con él.
+  for (const s of inside) for (const r of records([s])) if (!before.has(r.exerciseId)) before.set(r.exerciseId, r.e1rm)
+  const marks = records(inside).map((r) => ({ name: r.name, from: Math.min(before.get(r.exerciseId)!, r.e1rm), to: r.e1rm }))
+  const better = marks.filter((m) => m.to - m.from >= 0.5).sort((a, b) => b.to / b.from - a.to / a.from)
+  return (better.length ? better : marks.sort((a, b) => b.to - a.to)).slice(0, 5)
+}
+
+export interface YearFacts {
+  /** Mes (0-11) con más entrenos y cuántos. */
+  month?: { index: number; sessions: number }
+  /** Día de la semana (0 = lunes) en el que más se ha entrenado. */
+  weekday?: { index: number; sessions: number }
+  /** Semanas seguidas entrenando, la mejor racha dentro del periodo. */
+  streak: number
+  longest?: { ms: number; date: number }
+  heaviest?: { name: string; kg: number }
+}
+
+export function yearFacts(sessions: Session[], period: Period, now = Date.now()): YearFacts {
+  const { from, to } = periodRange(period, now)
+  const inside = sessions.filter((s) => s.start >= from && s.start < to)
+  const top = (counts: number[]) => {
+    const best = Math.max(0, ...counts)
+    return best ? { index: counts.indexOf(best), sessions: best } : undefined
+  }
+  const months = Array<number>(12).fill(0), weekdays = Array<number>(7).fill(0)
+  let longest: YearFacts['longest'], heaviest: YearFacts['heaviest']
+  for (const s of inside) {
+    const d = new Date(s.start)
+    months[d.getMonth()]++
+    weekdays[(d.getDay() + 6) % 7]++
+    const ms = sessionDuration(s)
+    if (!longest || ms > longest.ms) longest = { ms, date: s.start }
+    for (const e of s.exercises) {
+      for (const set of e.sets) {
+        // Solo lo que se carga: con el peso corporal dentro, las dominadas ganaban a la barra.
+        if (!set.done || set.warmup || set.reps <= 0 || e.bodyweight !== undefined) continue
+        const kg = setLoad(e, set)
+        if (kg > (heaviest?.kg ?? 0)) heaviest = { name: e.name, kg }
+      }
+    }
+  }
+  const weeks = [...new Set(inside.map((s) => startOfWeek(s.start).getTime()))].sort((a, b) => a - b)
+  let streak = 0, run = 0
+  weeks.forEach((w, i) => {
+    run = i && addDays(new Date(weeks[i - 1]), 7).getTime() === w ? run + 1 : 1
+    streak = Math.max(streak, run)
+  })
+  return { month: top(months), weekday: top(weekdays), streak, longest, heaviest }
+}
+
+/** Filas de una tarjeta: etiqueta pequeña, lo destacado en grande y un detalle a la derecha. */
+function cardRows(rows: [label: string, value: string, detail: string][]): string {
+  return rows.map(([label, value, detail], i) => {
+    const y = 340 + i * 180
+    return `<text x="60" y="${y}" font-size="28" fill="${C.text2}">${esc(label)}</text>
+    <text x="60" y="${y + 66}" font-family="${DISPLAY}" font-size="52" font-weight="800" fill="${C.text}">${esc(value)}</text>
+    <text x="1020" y="${y + 66}" font-size="30" fill="${C.text2}" text-anchor="end">${esc(detail)}</text>
+    ${rule(y + 108, W)}`
+  }).join('')
+}
+
+const frame = (right: string, title: string, rows: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SANS}">
+  ${cardChrome(W, H, right)}
+  ${cardTitle(title, 238, 64)}
+  ${rows}
+  ${cardFooter(W, H)}
+</svg>`
+
+export function yearMarksSVG(marks: YearMark[], label: string, unit: Unit): string {
+  const improved = marks.some((m) => m.to - m.from >= 0.5)
+  // Sin decimales, como en Progreso: es una estimación («107,67 kg» fingía una precisión que no tiene).
+  const whole = (kg: number) => Math.round(fromKg(kg, unit))
+  const rows = marks.map((m): [string, string, string] => {
+    const gain = whole(m.to) - whole(m.from)
+    return [cut(m.name, 44), `${int(whole(m.to))} ${unit}`, gain > 0 ? `+${int(gain)} ${unit}` : '']
+  })
+  return frame(label, improved ? t('Lo que más subí', 'My biggest gains') : t('Mis mejores marcas', 'My best lifts'),
+    cardRows(rows) + `<text x="60" y="${H - 80}" font-size="24" fill="${C.text3}">${esc(t('Máximo estimado a una repetición', 'Estimated one-rep max'))}</text>`)
+}
+
+export function yearFactsSVG(f: YearFacts, label: string, unit: Unit): string {
+  const times = (n: number) => (n === 1 ? t('1 entreno', '1 workout') : t(`${n} entrenos`, `${n} workouts`))
+  const rows: [string, string, string][] = []
+  // El 1 de enero de 2024 fue lunes: de ahí salen los nombres de los días.
+  if (f.month) rows.push([t('Mi mejor mes', 'My best month'), cap(new Date(2024, f.month.index, 1).toLocaleDateString(locale(), { month: 'long' })), times(f.month.sessions)])
+  if (f.weekday) rows.push([t('Mi día favorito', 'My favourite day'), cap(new Date(2024, 0, 1 + f.weekday.index).toLocaleDateString(locale(), { weekday: 'long' })), times(f.weekday.sessions)])
+  if (f.streak) rows.push([t('Mi mejor racha', 'My best streak'), f.streak === 1 ? t('1 semana', '1 week') : t(`${f.streak} semanas`, `${f.streak} weeks`), ''])
+  if (f.longest) rows.push([t('El entreno más largo', 'Longest workout'), duration(f.longest.ms), shortDay(f.longest.date)])
+  if (f.heaviest) rows.push([t('Lo más pesado que moví', 'Heaviest weight I moved'), weight(f.heaviest.kg, unit), cut(f.heaviest.name, 30)])
+  return frame(label, t('Datos de mi año', 'My year in facts'), cardRows(rows))
 }

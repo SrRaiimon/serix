@@ -1,6 +1,7 @@
 import { cleanDiscomfort } from './discomfort'
 import { uid } from './format'
 import { cleanBlock } from './block'
+import { cleanCycle } from './extras'
 import { cleanCustomExercise, MAX_CUSTOM_EXERCISES } from './customExercises'
 import { cleanChallenge, cleanSnapshot } from './friends'
 import type { LiftGoal } from './goals'
@@ -229,6 +230,8 @@ function settings(v: unknown): Settings {
       lb: list(s.plates.lb, (x) => (typeof x === 'number' && PLATE_OPTIONS.lb.includes(x) ? x : undefined), 20),
     } : undefined,
     block: cleanBlock(s.block),
+    cycleTracking: s.cycleTracking === true ? true : undefined,
+    cycleStarts: cleanCycle(s.cycleStarts),
     exerciseModes: exerciseModes(s.exerciseModes),
     simpleMode: typeof s.simpleMode === 'boolean' ? s.simpleMode : undefined,
     effortRestOff: s.effortRestOff === true ? true : undefined,

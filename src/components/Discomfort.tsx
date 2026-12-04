@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Card, Chip, Sheet } from './ui'
 import { DISCOMFORT_ZONES, discomfortSide, discomfortZone, recentDiscomfort, repeatedDiscomfort, type Discomfort, type DiscomfortSide } from '../lib/discomfort'
+import { volumeBeforeDiscomfort } from '../lib/extras'
 import { shortDay } from '../lib/format'
 import { t } from '../lib/i18n'
 import type { Session } from '../lib/store'
@@ -36,9 +37,11 @@ export function RecentDiscomfortCard({ sessions }: { sessions: Session[] }) {
     <p className="small muted">{t('Últimos 30 días. Solo lo que has registrado tú.', 'Last 30 days. Only what you have logged.')}</p>
     {[...groups.entries()].map(([key, group]) => {
       const r = group[0]
+      const rise = volumeBeforeDiscomfort(sessions, r.discomfort.zone, r.discomfort.at)
       return <div className="discomfort-record" key={key}>
         <strong>{discomfortZone(r.discomfort.zone)} · {r.exercise.name}</strong>
         <span className="small muted">{group.map((x) => `${shortDay(x.discomfort.at)}${x.discomfort.side ? ` · ${discomfortSide(x.discomfort.side)}` : ''}${x.discomfort.resolved ? ` · ${t('Ya no molesta', 'No longer bothers you')}` : ''}`).join(' / ')}</span>
+        {rise !== undefined && <span className="small">{t(`Coincidió con un ${rise} % más de series para esa zona en las dos semanas anteriores. No prueba que sea la causa.`, `It coincided with ${rise}% more sets for that area in the two weeks before. That does not prove it is the cause.`)}</span>}
         {repeatedDiscomfort(sessions, r.discomfort.zone) && <DiscomfortAdvice />}
       </div>
     })}

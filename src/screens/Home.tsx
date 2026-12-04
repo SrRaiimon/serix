@@ -12,9 +12,12 @@ import { isIOS, isStandalone, promptInstall, useCanPromptInstall } from '../lib/
 import { navigate } from '../lib/router'
 import { sessionVolume, streakWeeks } from '../lib/stats'
 import { activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
-import { nextRoutine, openWorkout, routineFacts, startEmpty, startRoutine } from '../lib/workout'
+import { nextRoutine, openWorkout, previewRoutine, routineFacts, startEmpty, startRoutine } from '../lib/workout'
 import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
-import { muscleSummary } from '../lib/labels'
+import { equipmentLabel, muscleSummary } from '../lib/labels'
+import { breakDays } from '../lib/extras'
+import { lighten } from '../lib/readiness'
+import { equipmentOf } from '../lib/weightLadder'
 import { RECOVERING, useRecovery } from '../components/Recovery'
 import { BlockStatus } from '../components/Block'
 import { blockWeek } from '../lib/block'
@@ -74,7 +77,7 @@ export function HomeScreen() {
       ] : undefined
   const weekProps: WeekProps = { sessions: thisWeek, goal: weeklyGoal, weekStart, planned: data.settings.trainingDays }
   // Con cartel, de las cifras queda solo la racha, junto al calendario (el mes y lo movido ya están en Progreso).
-  const posterWeek: WeekProps = { ...weekProps, streak: weekFacts?.[0] }
+  const posterWeek: WeekProps = { ...weekProps, streak: streakWeeks(sessions) > 0 ? weekFacts?.[0] : undefined }
 
   return (
     <div className="screen">
@@ -228,6 +231,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
   const done = weekDone(data)
   // Ya entrenado hoy: el siguiente no toca hoy (antes salía «Empezar» en grande como si tocara otra vez).
   const optional = done || trainedToday || (!!plan && !plan.today)
+  const away = breakDays(sessions)
   return (
     <section className="hero hero-poster" aria-labelledby="next-workout">
       <span className="hero-ribbon" aria-hidden="true" />
@@ -283,7 +287,48 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       {/* «Esta semana» dentro del cartel de hoy: antes era otra tarjeta que competía con él. */}
       <div className="poster-week"><WeekStrip {...week} /></div>
       <button className={`btn ${optional ? 'secondary' : 'primary'} start`} onClick={() => startRoutine(routine)}><Play size={19} fill="currentColor" /> {optional ? t('Empezar igualmente', 'Start anyway') : t('Empezar', 'Start')}</button>
+      {away !== undefined && (
+        <button className="btn secondary" onClick={() => startGently(routine, away)}>
+          {t(`Volver con calma (${away >= 28 ? '−20' : '−10'} %)`, `Ease back in (${away >= 28 ? '−20' : '−10'}%)`)}
+        </button>
+      )}
+      <BeforeGoing routine={routine} />
     </section>
+  )
+}
+
+/** Tras dos semanas o más sin entrenar: la misma rutina con un 10 % menos (dos veces si ha pasado un mes). */
+function startGently(routine: Routine, days: number) {
+  startRoutine(routine)
+  update((d) => {
+    const session = activeSession(d)
+    if (!session) return
+    const history = finishedSessions(d)
+    for (let i = 0; i < (days >= 28 ? 2 : 1); i++) lighten(session, d.settings.unit, d.settings.barKg, history)
+  })
+}
+
+/** Plegado: el material y los pesos de los primeros ejercicios, para saberlo antes de salir de casa. */
+function BeforeGoing({ routine }: { routine: Routine }) {
+  const data = useData()
+  const [open, setOpen] = useState(false)
+  const preview = open ? previewRoutine(routine, data) : []
+  const gear = [...new Set(routine.exercises.map((e) => equipmentOf(e.exerciseId)).filter((k): k is string => !!k && k !== 'bodyweight' && k !== 'other'))]
+  const loads = preview.flatMap((e) => {
+    const first = e.sets.find((s) => !s.warmup && s.weight > 0)
+    return first ? [`${e.name} ${weight(first.weight, data.settings.unit)}`] : []
+  }).slice(0, 3)
+  return (
+    <>
+      <button className="btn plain btn-sm before-going" aria-expanded={open} onClick={() => setOpen(!open)}>{t('Antes de ir', 'Before you go')}</button>
+      {open && (
+        <span className="small">
+          {gear.length > 0 && <span style={{ display: 'block' }}>{t('Material', 'Equipment')}{colon()}{gear.map(equipmentLabel).join(', ')}</span>}
+          {loads.length > 0 && <span style={{ display: 'block' }}>{t('Empiezas con', 'You start with')}{colon()}{loads.join(' · ')}</span>}
+          {!gear.length && !loads.length && t('Sin material: solo tú.', 'No equipment: just you.')}
+        </span>
+      )}
+    </>
   )
 }
 
