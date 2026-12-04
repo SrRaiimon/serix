@@ -2426,6 +2426,9 @@ html.scroll-locked body {
 .photo-tag.left { left: 8px; top: 8px; bottom: auto; }
 .photo-tag.right { left: auto; right: 8px; top: 8px; bottom: auto; }
 .compare-photos { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--fill); touch-action: pan-y; }
+.compare-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare-side figure { margin: 0; text-align: center; }
+.compare-side img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: var(--fill); }
 .compare-line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, 0.5); pointer-events: none; }
 .compare-photos input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 /* El visor es siempre oscuro (la foto luce más sobre negro): usa los colores del tema oscuro. */
@@ -2915,6 +2918,24 @@ a.list-row { color: var(--text); text-decoration: none; }
 .workout-pre { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -4px -16px; padding: 4px 16px; }
 .workout-pre::-webkit-scrollbar { display: none; }
 .workout-pre .chip { min-height: 36px; font-size: 14px; }
+
+.measure-goal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+.measure-goal-bar { display: block; flex-basis: 100%; height: 6px; border-radius: 3px; background: var(--separator); overflow: hidden; }
+.measure-goal-bar span { display: block; height: 100%; background: var(--accent); }
+
+.partner-button { align-self: flex-start; }
+.partner-block { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 14px; flex: none; }
+.partner-set { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 14px; font-variant-numeric: tabular-nums; }
+.partner-entry { display: flex; align-items: center; gap: 8px; }
+.partner-entry .field { flex: 1; min-width: 0; text-align: center; }
+
+.place-bar { display: flex; flex-direction: column; gap: 8px; }
+.place-bar .chip-row { align-items: center; }
+/* En el cartel oscuro, el sitio elegido en claro: con el chip activo normal no se distinguía del fondo. */
+.workout-poster .place-bar .chip.active { background: #fff; color: #17100c; }
+.place-form { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+.cheer { min-width: 40px; height: 34px; border-radius: 999px; background: var(--fill); filter: grayscale(1); opacity: 0.6; }
+.cheer.on { filter: none; opacity: 1; outline: 2px solid var(--accent); }
 
 /* MARK: Zonas táctiles de al menos 44 × 44 px (WCAG 2.5.8 y guía de iOS) sin cambiar el dibujo:
    un área invisible centrada en el botón. :where() no suma especificidad, así que un botón ya

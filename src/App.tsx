@@ -1,4 +1,5 @@
 import { ChartLine, ChevronUp, ClipboardList, Dumbbell, House, User, Utensils } from 'lucide-react'
+import { shows } from './lib/features'
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { mealByTime, requestAdd, useFoodReminders } from './lib/foodReminders'
 import { useAppBadge } from './lib/appBadge'
@@ -51,6 +52,7 @@ const FriendImportScreen = lazy(() => screens.friends().then((m) => ({ default: 
 const IntervalScreen = lazy(() => screens.intervals().then((m) => ({ default: m.IntervalScreen })))
 const LegalScreen = lazy(() => screens.legal().then((m) => ({ default: m.LegalScreen })))
 const OnboardingScreen = lazy(() => screens.onboarding().then((m) => ({ default: m.OnboardingScreen })))
+const PartnerImportScreen = lazy(() => import('./screens/PartnerImport').then((m) => ({ default: m.PartnerImportScreen })))
 const PhotosScreen = lazy(() => screens.photos().then((m) => ({ default: m.PhotosScreen })))
 const ProfileScreen = lazy(() => screens.profile().then((m) => ({ default: m.ProfileScreen })))
 const MeasurementsScreen = lazy(() => screens.profile().then((m) => ({ default: m.MeasurementsScreen })))
@@ -180,7 +182,7 @@ function Loading({ error }: { error?: string }) {
 function Main() {
   const data = useData()
   const catalog = useContext(CatalogContext)
-  useFoodReminders(data.settings.foodReminders === true, data.nutrition.entries)
+  useFoodReminders(data.settings.foodReminders === true && shows(data.settings, 'food'), data.nutrition.entries)
   const route = useRoute()
   const ui = useWorkoutUI()
   const active = activeSession(data)
@@ -230,11 +232,12 @@ function Main() {
   }, [route])
 
   // Sin catálogo todavía solo se puede enseñar el cuestionario (ver `early` en App): lo demás lo necesita.
-  if (!catalog && (data.settings.onboarded || ['import', 'food-import', 'friend', 'transfer', 'go'].includes(route[0]))) return <Loading />
+  if (!catalog && (data.settings.onboarded || ['import', 'food-import', 'friend', 'together', 'transfer', 'go'].includes(route[0]))) return <Loading />
   // Un enlace compartido se abre directamente, aunque sea la primera vez que se usa la app.
   if (route[0] === 'import' && route[1]) return <main className="app"><Suspense fallback={null}><ImportScreen code={route[1]} /></Suspense></main>
   if (route[0] === 'food-import' && route[1]) return <main className="app"><Suspense fallback={null}><FoodImportScreen code={route[1]} /></Suspense></main>
   if (route[0] === 'friend' && route[1]) return <main className="app"><Suspense fallback={null}><FriendImportScreen code={route[1]} /></Suspense></main>
+  if (route[0] === 'together' && route[1]) return <main className="app"><Suspense fallback={null}><PartnerImportScreen code={route[1]} /></Suspense></main>
   // Galería de figuras para revisarlas durante el desarrollo (no existe en la versión publicada).
   if (import.meta.env.DEV && route[0] === 'dev-figuras') return <Suspense fallback={null}><FigureGallery only={route[1]?.split(',')} /></Suspense>
   // Pasar datos desde otro móvil también se puede hacer antes del cuestionario inicial.
@@ -318,9 +321,10 @@ const tabItems: { id: Tab; label: () => string; icon: typeof House }[] = [
 ]
 
 function TabBar({ tab, inert }: { tab: Tab; inert?: boolean }) {
+  const { settings } = useData()
   return (
     <nav className="tabbar" inert={inert}>
-      {tabItems.map(({ id, label, icon: Icon }) => (
+      {tabItems.filter((x) => x.id !== 'food' || shows(settings, 'food')).map(({ id, label, icon: Icon }) => (
         <button key={id} className={tab === id ? 'active' : ''} onClick={() => navigate(id)} aria-current={tab === id ? 'page' : undefined}>
           <Icon size={24} strokeWidth={tab === id ? 2.4 : 2} />
           {label()}

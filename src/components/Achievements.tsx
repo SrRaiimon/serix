@@ -1,7 +1,7 @@
-import { Apple, Award, CalendarCheck, Clock, Dumbbell, Flame, Medal, Shapes, Trophy, type LucideIcon } from 'lucide-react'
+import { Apple, Award, CalendarCheck, Ruler, Clock, Dumbbell, Flame, Medal, Shapes, Users, Trophy, type LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { shortDay, type Unit } from '../lib/format'
-import { achievements, foodAchievements, type AchievementGroup, type AchievementState } from '../lib/achievements'
+import { achievements, bodyAchievements, challengeAchievements, foodAchievements, type AchievementGroup, type AchievementState } from '../lib/achievements'
 import { dayGoalOptions, goalsForDay } from '../lib/nutrition'
 import { useData } from '../lib/store'
 import { t } from '../lib/i18n'
@@ -9,7 +9,7 @@ import type { Measurement, Session } from '../lib/store'
 import { Card } from './ui'
 
 const ICONS: Record<AchievementGroup, LucideIcon> = {
-  consistency: CalendarCheck, volume: Dumbbell, records: Trophy, strength: Medal, variety: Shapes, time: Clock, food: Apple,
+  consistency: CalendarCheck, volume: Dumbbell, records: Trophy, strength: Medal, variety: Shapes, time: Clock, food: Apple, body: Ruler, challenges: Users,
 }
 
 export function useAchievements(sessions: Session[], measurements: Measurement[], unit: Unit) {
@@ -50,7 +50,9 @@ export function AchievementsList({ sessions, measurements, unit }: { sessions: S
     const opts = dayGoalOptions(data)
     return foodAchievements(data.nutrition.entries, (day) => goals && goalsForDay(goals, data.nutrition.entries, day, opts))
   }, [data])
-  const list = [...training, ...food]
+  // Los de retos, solo para quien tiene amigos o retos.
+  const social = data.challenges.length || data.friends.length ? challengeAchievements(data.challenges) : []
+  const list = [...training, ...bodyAchievements(measurements, data.settings.firstPhotoAt), ...social, ...food]
   const done = list.filter((a) => a.unlockedAt !== undefined).sort((a, b) => b.unlockedAt! - a.unlockedAt!)
   // De cada serie (10, 25, 50 entrenamientos…) solo la siguiente: seguidas eran tarjetas casi iguales.
   const series = new Set<string>()

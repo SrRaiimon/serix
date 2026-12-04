@@ -3,7 +3,7 @@ import { lastPain } from '../lib/autoreg'
 import { navigate } from '../lib/router'
 import { focusFor } from '../lib/warmupRoutine'
 import { BatteryLow, ChevronDown, Link2, Maximize2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
@@ -19,6 +19,8 @@ import { BARS } from '../lib/plates'
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
 import { FocusMode, ReadinessCheck, RestBar } from './WorkoutFocus'
 import { ExerciseBlock, kitOf } from './WorkoutExercise'
+import { PartnerBlock, PartnerButton } from '../components/Partner'
+import { PlaceBar } from '../components/Places'
 
 /** El nombre del entrenamiento, editable y en las líneas que haga falta (un campo de una línea lo cortaba). Se vuelve a medir al
  *  escribir, al cargar la fuente (Archivo cambia el ancho de las letras) y al girar el móvil. */
@@ -147,8 +149,8 @@ export function WorkoutScreen({ session }: { session: Session }) {
   const block = (i: number) => {
     const e = session.exercises[i]
     return (
+      <Fragment key={e.id}>
       <ExerciseBlock
-        key={e.id}
         sessionId={session.id}
         exercise={e}
         index={i}
@@ -176,6 +178,8 @@ export function WorkoutScreen({ session }: { session: Session }) {
           effort: onEffort,
         }}
       />
+      {session.partner && <PartnerBlock session={session} exercise={e} unit={unit} />}
+      </Fragment>
     )
   }
 
@@ -235,6 +239,8 @@ export function WorkoutScreen({ session }: { session: Session }) {
             {total > 0 && <span className="workout-count">{t(`${done} de ${total} series`, `${done} of ${total} sets`)}</span>}
             {total > 0 && <Progress value={done} total={total} />}
             <BlockStatus at={session.start} />
+            <PlaceBar session={session} />
+            <PartnerButton session={session} />
             {/* La semana de descarga, una vez arriba. Descargar un solo ejercicio (estancado) se dice en ese ejercicio. */}
             {deloadWeek(data, session.start) && session.exercises.some((e) => e.deload && e.auto?.kind !== 'wave') && (
               <span className="small row workout-deload"><BatteryLow size={16} aria-hidden="true" />

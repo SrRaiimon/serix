@@ -1,10 +1,12 @@
-import { Camera, Download, ImagePlus, Lock, Trash2, Upload } from 'lucide-react'
+import { Camera, Download, ImagePlus, Lock, Pause, Play, Share2, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useScrollLock, useToast } from '../components/ui'
 import { day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
 import { plural, t } from '../lib/i18n'
 import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose, StorageError } from '../lib/photos'
 import { useData, type Measurement } from '../lib/store'
+import { beforeAfterImage } from '../lib/photoCard'
+import { shareImage } from '../lib/shareCard'
 
 // Fotos de progreso: galería, comparación antes/después con deslizador y exportación (lib/photos.ts).
 
@@ -158,19 +160,90 @@ function PhotoSelect({ label, list, value, onChange }: { label: string; list: Ph
   )
 }
 
+/** Las dos fotos enteras, una al lado de la otra. */
+function SideBySide({ before, after }: { before: Photo; after: Photo }) {
+  const a = useObjectUrl(before.image)
+  const b = useObjectUrl(after.image)
+  return (
+    <div className="compare-side">
+      {[[a, before, t('Antes', 'Before')] as const, [b, after, t('Después', 'After')] as const].map(([url, p, label], i) => (
+        <figure key={i}>
+          {url && <img src={url} alt={`${label}: ${day(p.date)}`} />}
+          <figcaption className="tiny muted">{label} · {shortDay(p.date)}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
+
+/** Pase de todas las fotos de una postura, de la más antigua a la más reciente. */
+function Timelapse({ list, onClose }: { list: Photo[]; onClose: () => void }) {
+  useScrollLock()
+  // Con «reducir movimiento» empieza parado y se avanza a mano.
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [index, setIndex] = useState(0)
+  const photo = list[Math.min(index, list.length - 1)]
+  const url = useObjectUrl(photo.image)
+  useEffect(() => {
+    if (!playing) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % list.length), 1200)
+    return () => clearInterval(timer)
+  }, [playing, list.length])
+  return (
+    <Overlay>
+      <div className="photo-viewer" role="dialog" aria-label={t('Ver el cambio', 'See the change')}>
+        <NavBar title={day(photo.date)} left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>} />
+        <div className="photo-viewer-img">{url && <img src={url} alt={`${poseLabel(photo.pose)}, ${day(photo.date)}`} />}</div>
+        <div className="photo-viewer-bar">
+          <input type="range" min={0} max={list.length - 1} value={index} aria-label={t('Elegir foto', 'Choose photo')} aria-valuetext={day(photo.date)}
+            onChange={(e) => { setPlaying(false); setIndex(Number(e.target.value)) }} />
+          <button className="btn secondary" onClick={() => setPlaying(!playing)}>
+            {playing ? <><Pause size={18} /> {t('Pausar', 'Pause')}</> : <><Play size={18} /> {t('Reproducir', 'Play')}</>}
+          </button>
+          <span className="tiny muted" style={{ textAlign: 'center' }}>{index + 1} / {list.length}</span>
+        </div>
+      </div>
+    </Overlay>
+  )
+}
+
 function CompareCard({ photos, pose, unit, measurements }: { photos: Photo[]; pose: Pose; unit: Unit; measurements: Measurement[] }) {
   // De la más antigua a la más reciente.
   const list = useMemo(() => photos.filter((p) => p.pose === pose).sort((a, b) => a.date - b.date), [photos, pose])
   const [beforeId, setBeforeId] = useState<string>()
   const [afterId, setAfterId] = useState<string>()
+  const [view, setView] = useState<'slider' | 'side'>('slider')
+  const [playing, setPlaying] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const [toast, showToast] = useToast()
   if (list.length < 2) return null
   const before = list.find((p) => p.id === beforeId) ?? list[0]
   const after = list.find((p) => p.id === afterId) ?? list[list.length - 1]
   return (
     <Card title={t(`Antes y después · ${poseLabel(pose).toLowerCase()}`, `Before and after · ${poseLabel(pose).toLowerCase()}`)} icon={Camera}>
-      <Compare key={`${before.id}-${after.id}`} before={before} after={after} unit={unit} measurements={measurements} />
+      <Segmented value={view} onChange={setView} options={[{ value: 'slider' as const, label: t('Deslizar', 'Slider') }, { value: 'side' as const, label: t('Lado a lado', 'Side by side') }]} />
+      {view === 'slider'
+        ? <Compare key={`${before.id}-${after.id}`} before={before} after={after} unit={unit} measurements={measurements} />
+        : <SideBySide before={before} after={after} />}
       <PhotoSelect label={t('Antes', 'Before')} list={list} value={before.id} onChange={setBeforeId} />
       <PhotoSelect label={t('Después', 'After')} list={list} value={after.id} onChange={setAfterId} />
+      <button className="btn secondary btn-sm" onClick={() => setPlaying(true)}><Play size={16} /> {t('Ver el cambio', 'See the change')}</button>
+      <button className="btn secondary btn-sm" onClick={() => setSharing(true)}><Share2 size={16} /> {t('Compartir antes y después', 'Share before and after')}</button>
+      {playing && <Timelapse list={list} onClose={() => setPlaying(false)} />}
+      {sharing && (
+        <ActionSheet title={t('¿Compartir estas dos fotos?', 'Share these two photos?')}
+          message={t('Se crea una imagen con las dos fotos y sus fechas (sin peso ni nombre) y eliges a quién enviarla. Una vez enviada, ya no controlas dónde acaba.', 'An image is made with both photos and their dates (no weight or name) and you choose who to send it to. Once sent, you no longer control where it ends up.')}
+          onClose={() => setSharing(false)} options={[{
+            label: t('Compartir imagen', 'Share image'),
+            onSelect: () => {
+              beforeAfterImage(before.image, after.image, { title: t('Antes y después', 'Before and after'), before: shortDay(before.date), after: shortDay(after.date) })
+                .then((file) => shareImage(file, t('Antes y después', 'Before and after')))
+                .then((r) => { if (r === 'downloaded') showToast(t('Imagen descargada', 'Image downloaded')) })
+                .catch(() => showToast(t('No se ha podido crear la imagen', 'The image could not be made')))
+            },
+          }]} />
+      )}
+      {toast}
     </Card>
   )
 }
@@ -308,7 +381,7 @@ export function PhotosScreen() {
       <NavBar showBack title={t('Fotos de progreso', 'Progress photos')} right={<button className="nav-btn bold" onClick={() => picker.current?.click()}>{t('Añadir', 'Add')}</button>} />
       <div className="screen with-nav">
         <button className="btn primary" onClick={() => setGuided(true)}><Camera size={18} /> {t('Hacer foto con guía', 'Take a guided photo')}</button>
-        <p className="small muted row" style={{ margin: 0, gap: 6 }}><Lock size={14} /> {t('Las fotos solo se guardan en este móvil. No van en la copia de seguridad ni se comparten.', 'Photos are only stored on this phone. They are not in the backup and are never shared.')}</p>
+        <p className="small muted row" style={{ margin: 0, gap: 6 }}><Lock size={14} /> {t('Las fotos solo se guardan en este móvil. No van en la copia de seguridad y solo salen si tú las compartes o exportas.', 'Photos are only stored on this phone. They are not in the backup and only leave it if you share or export them.')}</p>
         {photos === undefined ? null : photos.length === 0 ? (
           <Empty icon={ImagePlus} title={t('Sin fotos todavía', 'No photos yet')}
             message={t('Hazte una foto de frente, de perfil y de espalda cada pocas semanas y compara cómo cambias.', 'Take a front, side and back photo every few weeks and compare how you change.')}

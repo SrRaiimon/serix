@@ -26,6 +26,9 @@ import {
   type Challenge,
   type FriendSnapshot,
   type FriendStats,
+  cheersFor,
+  sameCheer,
+  MAX_CHEERS,
 } from '../lib/friends'
 import { plural, t } from '../lib/i18n'
 import { MAIN_GROUPS } from '../lib/labels'
@@ -140,6 +143,18 @@ function LeagueCard({ mine, friends }: { mine: FriendSnapshot; friends: FriendSn
   )
 }
 
+/** Los «¡bien!» que te han llegado en los resúmenes de tus amigos. */
+function Cheers() {
+  const data = useData()
+  const list = cheersFor(data.settings.name, data.friends).slice(0, 5)
+  if (!list.length) return null
+  return (
+    <Card title={t('Te han felicitado', 'You got cheers')} icon={Trophy}>
+      {list.map((c) => <span key={`${c.from}-${c.exercise}-${c.at}`} className="small">👏 {t(`${c.from}, por tu récord de ${c.exercise}`, `${c.from}, for your ${c.exercise} record`)}</span>)}
+    </Card>
+  )
+}
+
 function Ranking({ title, rows, unit, pick }: { title: string; rows: Row[]; unit: Unit; pick: (r: Row) => FriendStats }) {
   const sorted = [...rows].sort((a, b) => pick(b).sessions - pick(a).sessions || pick(b).volume - pick(a).volume)
   return (
@@ -182,6 +197,7 @@ export function FriendsScreen() {
     <>
       <NavBar showBack title={t('Retos con amigos', 'Friend challenges')} />
       <div className="screen with-nav">
+        <Cheers />
         <ShareMine mine={mine} />
         <Challenges data={data} onNew={() => setCreating(true)} />
         <TrophyCase data={data} />
@@ -362,8 +378,19 @@ export function FriendDetailScreen({ id }: { id: string }) {
                 <span className="grow clamp-1">{catalog.get(r.exerciseId)?.name ?? r.name}</span>
                 <span className="small bold">{weight(r.weight, unit)} × {r.reps}</span>
                 <span className="tiny muted">{shortDay(r.at)}</span>
+                {(() => {
+                  const cheer = { to: friend.name, exercise: r.name, at: r.at }
+                  const sent = data.settings.cheers?.some((c) => sameCheer(c, cheer)) === true
+                  return (
+                    <button className={`cheer ${sent ? 'on' : ''}`} aria-pressed={sent} aria-label={t(`¡Bien! por ${r.name}`, `Cheer for ${r.name}`)}
+                      onClick={() => updateSettings({ cheers: sent ? data.settings.cheers!.filter((c) => !sameCheer(c, cheer)) : [...(data.settings.cheers ?? []), cheer].slice(-MAX_CHEERS) })}>
+                      👏
+                    </button>
+                  )
+                })()}
               </div>
             ))}
+            <span className="tiny muted">{t('Tu 👏 le llega cuando le mandes tu resumen.', 'Your 👏 reaches them when you send them your summary.')}</span>
           </Card>
         )}
 

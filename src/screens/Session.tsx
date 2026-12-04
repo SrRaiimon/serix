@@ -1,4 +1,5 @@
 import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon, Pencil, RotateCcw, Share2, StickyNote, Trash2, Trophy, Utensils } from 'lucide-react'
+import { shows } from '../lib/features'
 import { useEffect, useMemo, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Segmented, Sheet, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import { day, duration, int, shortDay, time, tons, weight, type Unit } from '../lib/format'
@@ -16,6 +17,7 @@ import { deloadSummary, joinsRoutine, repeatSession, saveAsRoutine } from '../li
 import { SessionEditSheet } from './SessionEdit'
 import { plural, t } from '../lib/i18n'
 import { NewAchievements } from '../components/Achievements'
+import { PartnerSummary } from '../components/Partner'
 
 function setNotes(id: string, notes: string) {
   update((d) => {
@@ -290,8 +292,9 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
         </Card>
       )}
       <NewAchievements session={session} sessions={history} measurements={data.measurements} unit={unit} />
-      <SessionFood session={session} today />
+      {shows(data.settings, 'food') && <SessionFood session={session} today />}
       <SessionExercises session={session} unit={unit} />
+      <PartnerSummary session={session} unit={unit} onCopied={() => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))} />
       <Card title={t('Notas', 'Notes')} icon={StickyNote}>
         <textarea rows={3} placeholder={t('¿Cómo te has sentido?', 'How did it feel?')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
       </Card>
@@ -329,8 +332,9 @@ export function SessionDetailScreen({ id }: { id: string }) {
         </div>
         <SessionStats session={session} unit={unit} />
         <BurnLine session={session} />
-        <SessionFood session={session} today={dayKey(session.start) === dayKey()} />
+        {shows(data.settings, 'food') && <SessionFood session={session} today={dayKey(session.start) === dayKey()} />}
         <SessionExercises session={session} unit={unit} />
+        <PartnerSummary session={session} unit={unit} onCopied={() => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))} />
         <Card title={t('Notas', 'Notes')} icon={StickyNote}>
           <textarea rows={2} placeholder={t('Añade una nota', 'Add a note')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
         </Card>

@@ -1,9 +1,13 @@
 import { cleanDiscomfort } from './discomfort'
+import { FEATURES } from './features'
+import { equipmentProfiles } from './generator'
 import { uid } from './format'
 import { cleanBlock } from './block'
 import { cleanCycle } from './extras'
 import { cleanCustomExercise, MAX_CUSTOM_EXERCISES } from './customExercises'
-import { cleanChallenge, cleanSnapshot } from './friends'
+import { cleanChallenge, cleanCheers, cleanSnapshot } from './friends'
+import type { Partner } from './partner'
+import { MEASURE_RANGE, type MeasureGoals } from './measures'
 import type { LiftGoal } from './goals'
 import type { AppData, AutoProgress, Measurement, Routine, RoutineExercise, Session, SessionExercise, SetEntry, Settings } from './store'
 import { defaultSettings, MAX_EXERCISE_NOTE, DATA_VERSION, runMigrations } from './store'
@@ -156,6 +160,16 @@ function readiness(v: unknown): Session['readiness'] {
   return sleep && energy && soreness ? { sleep, energy, soreness } : undefined
 }
 
+function partner(v: unknown): Partner | undefined {
+  if (!isObj(v) || typeof v.name !== 'string' || !v.name.trim()) return undefined
+  const exercise = (e: unknown) => {
+    if (!isObj(e) || typeof e.key !== 'string' || typeof e.exerciseId !== 'string') return undefined
+    const sets = list(e.sets, (s) => (isObj(s) ? { weight: num(s.weight, 0, 1000, 0), reps: Math.round(num(s.reps, 0, 1000, 0)) } : undefined), 100)
+    return { key: e.key.slice(0, 50), exerciseId: e.exerciseId.slice(0, 200), name: str(e.name, 'Ejercicio', 100), sets }
+  }
+  return { name: v.name.trim().slice(0, 40), exercises: list(v.exercises, exercise, 100) }
+}
+
 function session(v: unknown): Session | undefined {
   if (!isObj(v) || typeof v.start !== 'number') return undefined
   const start = num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now())
@@ -163,6 +177,8 @@ function session(v: unknown): Session | undefined {
     id: str(v.id, uid(), 50), name: str(v.name, 'Entrenamiento', 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
     start, end: optNum(v.end, start, EPOCH_MAX), notes: str(v.notes, '', 2000), exercises: list(v.exercises, sessionExercise, 100),
     readiness: readiness(v.readiness),
+    partner: partner(v.partner),
+    placeId: typeof v.placeId === 'string' ? v.placeId.slice(0, 50) : undefined,
     wod: wodRecord(v.wod),
   }
 }
@@ -184,7 +200,21 @@ function measurement(v: unknown): Measurement | undefined {
     weight: optNum(v.weight, 1, 500), bodyFat: optNum(v.bodyFat, 1, 80), waist: optNum(v.waist, 1, 300),
     chest: optNum(v.chest, 1, 300), arm: optNum(v.arm, 1, 150), thigh: optNum(v.thigh, 1, 200),
     neck: optNum(v.neck, 1, 100), hip: optNum(v.hip, 1, 300),
+    shoulders: optNum(v.shoulders, 1, 300), forearm: optNum(v.forearm, 1, 100), calf: optNum(v.calf, 1, 150),
   }
+}
+
+function measureGoals(v: unknown): MeasureGoals | undefined {
+  if (!isObj(v)) return undefined
+  const out: MeasureGoals = {}
+  for (const key of Object.keys(MEASURE_RANGE) as (keyof typeof MEASURE_RANGE)[]) {
+    const g = v[key]
+    if (key === 'weight' || !isObj(g)) continue
+    const [min, max] = MEASURE_RANGE[key]
+    const value = optNum(g.value, min, max), from = optNum(g.from, 1, 300)
+    if (value && from) out[key] = { value, from, createdAt: num(g.createdAt, EPOCH_MIN, EPOCH_MAX, Date.now()) }
+  }
+  return Object.keys(out).length ? out : undefined
 }
 
 function settings(v: unknown): Settings {
@@ -206,7 +236,7 @@ function settings(v: unknown): Settings {
     liftGoals: Array.isArray(s.liftGoals) && s.liftGoals.length ? list(s.liftGoals, liftGoal, 30) : undefined,
     seenVersion: typeof s.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(s.seenVersion) ? s.seenVersion : undefined,
     textScale: s.textScale === 1.12 || s.textScale === 1.25 ? s.textScale : undefined,
-    lastPhotoAt: optNum(s.lastPhotoAt, EPOCH_MIN, EPOCH_MAX), photoSnooze: optNum(s.photoSnooze, EPOCH_MIN, EPOCH_MAX),
+    lastPhotoAt: optNum(s.lastPhotoAt, EPOCH_MIN, EPOCH_MAX), firstPhotoAt: optNum(s.firstPhotoAt, EPOCH_MIN, EPOCH_MAX), photoSnooze: optNum(s.photoSnooze, EPOCH_MIN, EPOCH_MAX),
     weighSnooze: optNum(s.weighSnooze, EPOCH_MIN, EPOCH_MAX),
     dayRoutines: isObj(s.dayRoutines) ? Object.fromEntries(Object.entries(s.dayRoutines)
       .filter(([k, v]) => /^[0-6]$/.test(k) && typeof v === 'string').map(([k, v]) => [Number(k), (v as string).slice(0, 50)])) : undefined,
@@ -254,6 +284,13 @@ function settings(v: unknown): Settings {
     pullupBar: s.pullupBar === true ? true : undefined,
     coachHidden: isObj(s.coachHidden) && optNum(s.coachHidden.week, EPOCH_MIN, EPOCH_MAX)
       ? { week: s.coachHidden.week as number, ids: list(s.coachHidden.ids, (x) => (typeof x === 'string' ? x.slice(0, 80) : undefined), 30) } : undefined,
+    measureGoals: measureGoals(s.measureGoals),
+    places: Array.isArray(s.places) && s.places.length ? list(s.places, (p) => {
+      const equipment = isObj(p) ? equipmentProfiles.find((e) => e.id === p.equipment)?.id : undefined
+      return isObj(p) && equipment && typeof p.name === 'string' && p.name.trim() ? { id: str(p.id, uid(), 50), name: p.name.trim().slice(0, 30), equipment } : undefined
+    }, 6) : undefined,
+    hidden: Array.isArray(s.hidden) && s.hidden.length ? FEATURES.filter((f) => (s.hidden as unknown[]).includes(f)) : undefined,
+    cheers: Array.isArray(s.cheers) && s.cheers.length ? cleanCheers(s.cheers) : undefined,
     weightGoal: isObj(s.weightGoal) && optNum(s.weightGoal.kg, 20, 400) && optNum(s.weightGoal.from, 20, 400) ? {
       kg: s.weightGoal.kg as number, from: s.weightGoal.from as number, createdAt: num(s.weightGoal.createdAt, EPOCH_MIN, EPOCH_MAX, Date.now()),
       ...(optNum(s.weightGoal.by, EPOCH_MIN, EPOCH_MAX + 10 * 365 * DAY) ? { by: s.weightGoal.by as number } : {}),

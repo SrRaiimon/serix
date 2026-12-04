@@ -3,7 +3,7 @@ import { addDays, startOfDay, startOfWeek } from './format'
 import { t } from './i18n'
 import { MAIN_GROUPS } from './labels'
 import { canCompress, fromBase64Url, shareLink, toBase64Url, transform } from './share'
-import { periodStats, records, sessionVolume, setCount, streakWeeks, workingSets, type PeriodStats } from './stats'
+import { periodStats, e1rm, loadSets, records, sessionVolume, setCount, streakWeeks, workingSets, type PeriodStats } from './stats'
 import { finishedSessions, getData, nameKey, updateSettings, type AppData, type Session } from './store'
 
 // Retos entre amigos sin servidor: cada uno comparte por enlace (o QR) un resumen de su semana y su
@@ -12,14 +12,16 @@ import { finishedSessions, getData, nameKey, updateSettings, type AppData, type 
 // Los retos con objetivo y fecha viajan dentro del mismo resumen: quien lo crea lo comparte con el
 // suyo, cada uno calcula su progreso en su móvil y lo manda en su siguiente resumen.
 
-export type ChallengeMetric = 'sessions' | 'volume' | 'sets' | 'reps' | 'logDays' | 'proteinDays'
+export type ChallengeMetric = 'sessions' | 'volume' | 'sets' | 'reps' | 'logDays' | 'proteinDays' | 'improve'
 
 export interface Challenge {
   id: string
   metric: ChallengeMetric
   /** Índice de MAIN_GROUPS (solo series de un grupo; sin valor = todas). */
   group?: number
-  /** Ejercicio de «más repeticiones en una serie». */
+  /** Reto en equipo: lo de todos se suma para llegar al objetivo. */
+  team?: boolean
+  /** Ejercicio de «más repeticiones en una serie» y de «más mejora». */
   exerciseId?: string
   exerciseName?: string
   /** Objetivo opcional; sin él gana quien más sume al acabar. */
@@ -82,6 +84,27 @@ export interface FriendSnapshot {
   challenges?: ChallengeEntry[]
   /** Trofeos de retos: oros, platas, bronces y objetivos cumplidos. */
   trophies?: Trophies
+  /** «¡Bien!» que ha dado a récords de amigos. */
+  cheers?: Cheer[]
+}
+
+export interface Cheer {
+  /** Nombre de quien lo recibe. */
+  to: string
+  exercise: string
+  /** Cuándo hizo el récord. */
+  at: number
+}
+
+export const MAX_CHEERS = 20
+
+export const sameCheer = (a: Cheer, b: Cheer) => friendKey(a.to) === friendKey(b.to) && a.exercise === b.exercise && a.at === b.at
+
+/** Los «¡bien!» que te han mandado tus amigos, el más reciente primero. */
+export function cheersFor(name: string, friends: FriendSnapshot[]) {
+  if (!name.trim()) return []
+  const me = friendKey(name)
+  return friends.flatMap((f) => (f.cheers ?? []).filter((c) => friendKey(c.to) === me).map((c) => ({ from: f.name, ...c }))).sort((a, b) => b.at - a.at)
 }
 
 export type Trophies = [gold: number, silver: number, bronze: number, completed: number]
@@ -123,7 +146,21 @@ export function challengeProgress(c: Challenge, sessions: Session[], food?: Chal
     }
     case 'reps':
       return Math.max(0, ...inRange.flatMap((s) => s.exercises.filter((e) => e.exerciseId === c.exerciseId).flatMap((e) => workingSets(e).map((x) => x.reps))))
+    case 'improve':
+      return improvement(c, sessions, inRange)
   }
+}
+
+/**
+ * % que sube el máximo estimado del ejercicio respecto al que tenías al empezar el reto (o, si no lo
+ * habías hecho, al de tu primer día dentro del reto). Así compite igual quien empieza.
+ */
+function improvement(c: Challenge, sessions: Session[], inRange: Session[]): number {
+  const top = (s: Session) => Math.max(0, ...s.exercises.filter((e) => e.exerciseId === c.exerciseId).flatMap((e) => loadSets(e).map((x) => e1rm(x.weight, x.reps))))
+  const before = Math.max(0, ...sessions.filter((s) => s.end !== undefined && s.start < c.start).map(top))
+  const during = [...inRange].sort((a, b) => a.start - b.start).map(top).filter((v) => v > 0)
+  const base = before || during[0]
+  return base && during.length ? Math.max(0, Math.round((Math.max(...during) / base - 1) * 100)) : 0
 }
 
 export type ChallengeStatus = 'upcoming' | 'active' | 'finished'
@@ -205,10 +242,14 @@ export interface ChallengeResult {
   completed: boolean
 }
 
+export const teamTotal = (rows: { value: number }[]) => rows.reduce((n, r) => n + r.value, 0)
+
 export function challengeResult(c: Challenge): ChallengeResult | undefined {
   const me = c.final?.find((r) => r.me)
   if (!c.final || !me) return undefined
   const place = 1 + c.final.filter((r) => r.value > me.value).length
+  // En equipo no hay puestos ni medallas: se cumple entre todos o no.
+  if (c.team) return { place, of: c.final.length, value: me.value, medal: undefined, completed: !!c.target && teamTotal(c.final) >= c.target }
   const of = c.final.length
   const medal = of >= 2 && me.value > 0 && place <= 3 ? (['gold', 'silver', 'bronze'] as const)[place - 1] : undefined
   return { place, of, value: me.value, medal, completed: !!c.target && me.value >= c.target }
@@ -324,6 +365,9 @@ export function mySnapshot(data: AppData, sessions: Session[], now = Date.now())
   }
   const trophies = trophyCounts(settleChallenges(data, sessions, now) ?? data.challenges)
   if (trophies.some((n) => n > 0)) snapshot.trophies = trophies
+  // Solo los de récords del último mes: los viejos ya no se enseñan.
+  const cheers = data.settings.cheers?.filter((c) => now - c.at < 30 * 86400000).slice(-MAX_CHEERS)
+  if (cheers?.length) snapshot.cheers = cheers
   const bodyWeight = data.settings.shareBodyWeight ? latestBodyWeight(data) : undefined
   if (bodyWeight) snapshot.bodyWeight = bodyWeight
   return snapshot
@@ -332,16 +376,16 @@ export function mySnapshot(data: AppData, sessions: Session[], now = Date.now())
 // MARK: Enlace
 
 // v1: hasta los básicos. v2 añade semanas, grupos, récords, peso corporal y retos.
-type PackedChallenge = [id: string, metric: ChallengeMetric, start: number, end: number, by: string, target: number | null, group: number | null, exerciseId: string | null, exerciseName: string | null]
+type PackedChallenge = [id: string, metric: ChallengeMetric, start: number, end: number, by: string, target: number | null, group: number | null, exerciseId: string | null, exerciseName: string | null, team: 1 | null]
 
 const packChallenge = (c: Challenge): PackedChallenge =>
-  [c.id, c.metric, c.start, c.end, c.by, c.target ?? null, c.group ?? null, c.exerciseId ?? null, c.exerciseName ?? null]
+  [c.id, c.metric, c.start, c.end, c.by, c.target ?? null, c.group ?? null, c.exerciseId ?? null, c.exerciseName ?? null, c.team ? 1 : null]
 
 export async function encodeSnapshot(s: FriendSnapshot): Promise<string> {
   const packed = [2, s.name, s.at, [s.week.sessions, s.week.volume, s.week.sets, s.week.minutes], [s.month.sessions, s.month.volume, s.month.sets, s.month.minutes],
     s.streak, s.total, [s.lifts.bench ?? null, s.lifts.squat ?? null, s.lifts.deadlift ?? null],
     s.weeks ?? [], s.muscles ?? [], (s.prs ?? []).map((r) => [r.exerciseId, r.name, r.weight, r.reps, r.at]), s.bodyWeight ?? null,
-    (s.challenges ?? []).map((e) => [packChallenge(e.challenge), e.value]), s.trophies ?? null]
+    (s.challenges ?? []).map((e) => [packChallenge(e.challenge), e.value]), s.trophies ?? null, (s.cheers ?? []).map((c) => [c.to, c.exercise, c.at])]
   const json = new TextEncoder().encode(JSON.stringify(packed))
   return canCompress() ? 'z' + toBase64Url(await transform(json, new CompressionStream('deflate-raw'))) : 'j' + toBase64Url(json)
 }
@@ -359,30 +403,40 @@ const stats = (v: unknown): FriendStats => {
   const a = Array.isArray(v) ? v : []
   return { sessions: int(a[0], 1000), volume: int(a[1], 1e8), sets: int(a[2], 100000), minutes: int(a[3], 1e6) }
 }
-const METRICS: ChallengeMetric[] = ['sessions', 'volume', 'sets', 'reps', 'logDays', 'proteinDays']
+const METRICS: ChallengeMetric[] = ['sessions', 'volume', 'sets', 'reps', 'logDays', 'proteinDays', 'improve']
 
 /** Reto válido (o `undefined`): fechas razonables, como mucho 1 año, y campos acotados. */
 export function cleanChallenge(v: unknown): Challenge | undefined {
   const o: Record<string, unknown> | undefined = Array.isArray(v)
-    ? { id: v[0], metric: v[1], start: v[2], end: v[3], by: v[4], target: v[5], group: v[6], exerciseId: v[7], exerciseName: v[8] }
+    ? { id: v[0], metric: v[1], start: v[2], end: v[3], by: v[4], target: v[5], group: v[6], exerciseId: v[7], exerciseName: v[8], team: v[9] }
     : isObj(v) ? v : undefined
   if (!o) return undefined
   const id = text(o.id, 16), start = date(o.start), end = date(o.end)
   const metric = METRICS.find((m) => m === o.metric)
   if (!/^[a-z0-9]{4,16}$/.test(id) || !metric || start === undefined || end === undefined || end <= start || end - start > 366 * DAY) return undefined
   const exerciseId = text(o.exerciseId, 200)
-  if (metric === 'reps' && !exerciseId) return undefined
+  const byExercise = metric === 'reps' || metric === 'improve'
+  if (byExercise && !exerciseId) return undefined
   const target = int(o.target, metric === 'volume' ? 1e8 : 100000)
   const group = typeof o.group === 'number' && Number.isInteger(o.group) && o.group >= 0 && o.group < MAIN_GROUPS.length ? o.group : undefined
   return {
     id, metric, start, end, by: text(o.by, 40) || '?',
     ...(target > 0 ? { target } : {}),
     ...(metric === 'sets' && group !== undefined ? { group } : {}),
-    ...(metric === 'reps' ? { exerciseId, exerciseName: text(o.exerciseName, 80) || exerciseId } : {}),
+    ...(target > 0 && !byExercise && (o.team === 1 || o.team === true) ? { team: true } : {}),
+    ...(byExercise ? { exerciseId, exerciseName: text(o.exerciseName, 80) || exerciseId } : {}),
     ...(Array.isArray(o.final) ? {
       final: o.final.slice(0, 100).filter(isObj).map((r) => ({ name: text(r.name, 40) || '?', value: int(r.value, 1e8), ...(r.me === true ? { me: true } : {}) })),
     } : {}),
   }
+}
+
+export function cleanCheers(v: unknown): Cheer[] {
+  if (!Array.isArray(v)) return []
+  return v.slice(-MAX_CHEERS).filter(isObj).flatMap((c) => {
+    const to = text(c.to, 40), exercise = text(c.exercise, 80), at = date(c.at)
+    return to && exercise && at ? [{ to, exercise, at }] : []
+  })
 }
 
 /** Resumen válido a partir de un objeto (copias) o del formato empaquetado de los enlaces. */
@@ -399,6 +453,7 @@ export function cleanSnapshot(v: unknown): FriendSnapshot | undefined {
       bodyWeight: v[11],
       challenges: Array.isArray(v[12]) ? v[12].map((e) => (Array.isArray(e) ? { challenge: e[0], value: e[1] } : e)) : undefined,
       trophies: v[13],
+      cheers: Array.isArray(v[14]) ? v[14].map((c) => (Array.isArray(c) ? { to: c[0], exercise: c[1], at: c[2] } : c)) : undefined,
     }
   } else if (isObj(v) && typeof v.name === 'string') o = v
   else return undefined
@@ -430,6 +485,8 @@ export function cleanSnapshot(v: unknown): FriendSnapshot | undefined {
       return cleaned ? [{ challenge, value: int(e.value, 1e8) }] : []
     })
   }
+  const cheers = cleanCheers(o.cheers)
+  if (cheers.length) snapshot.cheers = cheers
   if (Array.isArray(o.trophies)) {
     const trophies: Trophies = [int(o.trophies[0], 10000), int(o.trophies[1], 10000), int(o.trophies[2], 10000), int(o.trophies[3], 10000)]
     if (trophies.some((n) => n > 0)) snapshot.trophies = trophies

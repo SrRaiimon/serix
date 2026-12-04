@@ -7,6 +7,11 @@ import { exercise, session, set } from './helpers'
 // Required<Settings>: si se añade un ajuste nuevo, este test no compila hasta incluirlo aquí, y la
 // prueba de ida y vuelta comprueba que la copia de seguridad también lo guarda.
 const allSettings: Required<Settings> = {
+  firstPhotoAt: Date.UTC(2026, 0, 1),
+  places: [{ id: 'p1', name: 'Casa', equipment: 'dumbbells' }],
+  hidden: ['wod'],
+  cheers: [{ to: 'Ana', exercise: 'Sentadilla', at: Date.UTC(2026, 0, 1) }],
+  measureGoals: { waist: { value: 80, from: 90, createdAt: Date.UTC(2026, 0, 1) } },
   ...defaultSettings, appBadge: false, onboarded: true, name: 'Ana', favorites: ['bench'], leftChallenges: ['abc123'], barKg: 15,
   catalogVersion: 2, block: { start: Date.UTC(2026, 0, 5), weeks: 5 }, effortRestOff: true, exerciseModes: { Pullups: { assisted: true }, Dumbbell_Lunges: { unilateral: true }, Dumbbell_Bicep_Curl: { perHand: true } }, simpleMode: true, cycleTracking: true, cycleStarts: [new Date(2026, 0, 4).getTime()], guideHidden: true, guideProgressSeen: true, shareBodyWeight: true, friendShareAt: Date.UTC(2026, 0, 3), friendReminderOff: true, friendReminderSnooze: Date.UTC(2026, 0, 6), language: 'en', theme: 'dark', lockScreenAlert: true, voice: true, plates: { kg: [20, 10, 5, 2.5, 1.25, 0.5], lb: [45, 25, 10, 5, 2.5] }, lastBackupAt: Date.UTC(2026, 0, 2), backupSnoozeUntil: Date.UTC(2026, 0, 9),
   nutrition: { kcal: 2600, protein: 150, carbs: 300, fat: 72, sex: 'f', age: 31, heightCm: 168, weightKg: 62.5, activity: 1.55, aim: 'gain', proteinOnly: true, adjust: -150 },
