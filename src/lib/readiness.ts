@@ -36,17 +36,23 @@ export function lighten(session: Session, unit: Unit, barKg: number | undefined,
  * más. Queda marcado como descarga: no cuenta para la progresión y se puede deshacer en cada ejercicio.
  */
 export function comeBack(session: Session, days: number, unit: Unit, barKg: number | undefined, history: Session[] = []) {
+  const touched: Session['exercises'] = []
   for (const e of session.exercises) {
     const pending = e.sets.filter((x) => !x.done && !x.warmup)
     if (!pending.length || e.deload) continue
     e.plannedBeforeDeload = setUnits(e.sets.filter((x) => !x.warmup && x.kind !== 'drop')).length
     e.beforeDeload = pending.map((x) => ({ ...x }))
     e.deload = true
+    touched.push(e)
     const units = setUnits(pending.filter((x) => x.kind !== 'drop'))
     if (units.length >= 3) {
-      const last = pending.slice(e.unilateral ? -2 : -1)
+      // La última serie de trabajo, con sus drop sets: antes caía solo el drop y se hacían las mismas series.
+      const work = pending.filter((x) => x.kind !== 'drop')
+      const from = pending.indexOf(work[work.length - (e.unilateral ? 2 : 1)])
+      const last = pending.slice(from)
       e.sets = e.sets.filter((x) => !last.includes(x))
     }
   }
-  lighten(session, unit, barKg, history, days >= 28 ? 0.2 : 0.1)
+  // Solo lo que se toca aquí: lo que ya iba de descarga bajaba dos veces.
+  lighten({ ...session, exercises: touched }, unit, barKg, history, days >= 28 ? 0.2 : 0.1)
 }

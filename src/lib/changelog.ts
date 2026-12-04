@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.76',
+    items: [
+      ['Al pasar tus datos por QR, las series de tu pareja siguen en su ejercicio.', 'When moving your data by QR, your partner’s sets stay with their exercise.'],
+      ['En Equilibrio, los press y las elevaciones ya no cuentan como tirón.', 'In Balance, presses and raises no longer count as pulling.'],
+      ['Con menos de 18 años, el ajuste según el peso nunca habla de perder grasa.', 'Under 18, the weight adjustment never talks about losing fat.'],
+      ['Volver tras un parón quita una serie de trabajo y no toca lo que ya iba de descarga.', 'Easing back removes a working set and leaves already deloaded exercises alone.'],
+      ['El aviso de molestia repetida cuenta entrenos distintos.', 'The repeated discomfort warning counts separate workouts.'],
+      ['Una comida que estás apuntando se queda en su día aunque pase la medianoche.', 'A meal you are logging stays on its day past midnight.'],
+    ],
+  },
+  {
     version: '0.1.75',
     items: [
       ['Los cambios de ejercicio respetan el movimiento (un remo por un remo); si no hay ninguno parecido, lo dice.', 'Exercise swaps keep the movement (a row for a row); if nothing is close, it says so.'],

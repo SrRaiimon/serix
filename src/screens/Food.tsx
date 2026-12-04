@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, useRef } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { dataLang, locale, t } from '../lib/i18n'
-import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100 } from '../lib/nutrition'
+import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
 import { dueMeals, takePendingAdd } from '../lib/foodReminders'
 import { useRoute } from '../lib/router'
@@ -29,7 +29,10 @@ export function FoodScreen() {
   const [editing, setEditing] = useState<FoodEntry>()
   const [goals, setGoals] = useState(false)
   const [mealMenu, setMealMenu] = useState<MealKey>()
+  // El día de la hoja de añadir, fijo mientras está abierta: pasada la medianoche, la cena se apuntaba en mañana.
+  const addDay = useRef(day)
   const [toast, showToast] = useToast()
+  if (!adding) addDay.current = day
   // Pasada la medianoche con la app abierta o al volver a ella: «hoy» seguía siendo ayer y se apuntaba allí.
   const [today, setToday] = useState(dayKey)
   const lastToday = useRef(today)
@@ -51,9 +54,11 @@ export function FoodScreen() {
   // También con las medidas (el gasto del entreno va con tu peso) y el día de hoy (pasada la medianoche cambia).
   const goalOpts = useMemo(() => dayGoalOptions(data), [data.sessions, data.nutrition.trainingDays, data.settings, data.measurements, today])
   const target = baseGoals && goalsForDay(baseGoals, data.nutrition.entries, day, goalOpts)
+  // El consejo y lo que aplica, sobre el objetivo ya corregido (el de un menor guardado con déficit).
+  const adviceGoals = baseGoals && withoutDeficit(baseGoals)
   const advice = useMemo(() => {
     if (!baseGoals || day !== today || (data.settings.nutritionAdviceAt ?? 0) > Date.now() - 14 * 86400000) return undefined
-    return weightAdvice(data.measurements, baseGoals, data.nutrition.entries, Date.now(), data.settings.nutritionAdviceAt ?? 0)
+    return weightAdvice(data.measurements, withoutDeficit(baseGoals), data.nutrition.entries, Date.now(), data.settings.nutritionAdviceAt ?? 0)
   }, [baseGoals, day, today, data.settings.nutritionAdviceAt, data.measurements, data.nutrition.entries])
   const proteinOnly = target?.proteinOnly === true
   const [month, setMonth] = useState(false)
@@ -148,7 +153,7 @@ export function FoodScreen() {
         <button className="icon-btn" disabled={day >= tomorrow} onClick={() => setDay(shiftDay(day, 1))} aria-label={t('Día siguiente', 'Next day')}><ChevronRight size={20} /></button>
       </div>
 
-      {advice && baseGoals && <WeightAdviceCard advice={advice} goals={baseGoals} />}
+      {advice && baseGoals && <WeightAdviceCard advice={advice} goals={adviceGoals!} />}
       {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={!!goalOpts.training && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
         // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.
         <div className="card food-summary food-poster">
@@ -317,7 +322,7 @@ export function FoodScreen() {
           ]} />
         )
       })()}
-      {adding && <AddFoodSheet day={day} meal={adding} goals={target} onClose={() => setAdding(undefined)} onAdded={(text) => showToast(text)} />}
+      {adding && <AddFoodSheet day={addDay.current} meal={adding} goals={target} onClose={() => setAdding(undefined)} onAdded={(text) => showToast(text)} />}
       {editing && <EntrySheet entry={editing} day={entries} goals={target} onClose={() => setEditing(undefined)} />}
       {goals && <GoalsSheet onClose={() => setGoals(false)} />}
       {shopping && <ShoppingSheet items={Object.values(proposals).flatMap((x) => x?.items ?? [])} title={day === today ? t('Compra para hoy', 'Shopping for today') : t('Compra para mañana', 'Shopping for tomorrow')} onClose={() => setShopping(false)} onCopied={() => showToast(t('Lista copiada', 'List copied'))} />}

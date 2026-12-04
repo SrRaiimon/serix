@@ -102,3 +102,13 @@ test('los códigos se leen con jsQR aunque sean pequeños (3 px por módulo)', a
     assert.equal(jsQR(pixels, size, size)?.data, text)
   }
 })
+
+test('por QR, las series de la pareja siguen unidas a su ejercicio', async () => {
+  const data = yearOfData()
+  const first = data.sessions[0].exercises[0]
+  data.sessions[0].partner = { name: 'Luis', exercises: [{ key: first.id, exerciseId: first.exerciseId, name: first.name, sets: [{ weight: 50, reps: 8 }] }] }
+  let received = emptyReceived()
+  for (const f of await encodeTransfer(data)) received = addFrame(received, parseFrame(f)!)
+  const got = (await assemble(received)).sessions.find((s) => s.partner)!
+  assert.ok(got.exercises.some((e) => e.id === got.partner!.exercises[0].key))
+})

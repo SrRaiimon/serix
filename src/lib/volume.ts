@@ -62,8 +62,9 @@ export const PULL_MUSCLES = ['lats', 'upper-back', 'biceps', 'traps']
  * la espalda alta de secundario) tira: contado como empuje, el consejo de «añade face pull» lo empeoraba. El generador
  * (pushPullShares) lo sigue contando como empuje, que es más exigente: así sus programas llevan remos de verdad.
  */
-export const pushPullMuscle = (muscle: string, secondary: readonly string[]) =>
-  muscle === 'delts' && secondary.some((m) => m === 'upper-back' || m === 'lats') ? 'upper-back' : muscle
+// Por el nombre: con la regla de «hombro con espalda de secundario», un press Z o una elevación en Y salían como tirón.
+export const pushPullMuscle = (muscle: string, exerciseId: string) =>
+  muscle === 'delts' && /rear|reverse.*fly|face.?pull|pull.?apart|back.?fly/i.test(exerciseId) && !/press/i.test(exerciseId) ? 'upper-back' : muscle
 
 /**
  * Lo que vale una serie para [empuje, tirón]: 1 el músculo principal y 0,5 cada secundario (como Equilibrio), sin el

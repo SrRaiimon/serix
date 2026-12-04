@@ -28,7 +28,8 @@ function slim(data: AppData): unknown {
     ...data,
     sessions: data.sessions.map((s) => ({
       ...s,
-      exercises: s.exercises.map(({ id: _, ...e }) => ({ ...e, sets: e.sets.map(({ id: __, ...set }) => set) })),
+      // El id de un ejercicio con series de la pareja sí viaja: es lo que las une a él.
+      exercises: s.exercises.map(({ id, ...e }) => ({ ...(s.partner?.exercises.some((x) => x.key === id) ? { id } : {}), ...e, sets: e.sets.map(({ id: __, ...set }) => set) })),
     })),
     measurements: data.measurements.map(({ id: _, ...m }) => m),
   }
