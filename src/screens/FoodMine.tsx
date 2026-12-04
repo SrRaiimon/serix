@@ -14,7 +14,9 @@ export function SavedMealSheet({ meal, onBack, onClose, onAdd }: { meal: SavedMe
   const foodName = useFoodName()
   const [name, setName] = useState(meal.name)
   const [items, setItems] = useState(meal.items.map((i) => ({ ...i, text: editable(i.grams) })))
-  const clean = items.map(({ text, ...i }) => ({ ...i, grams: parseDecimal(text) ?? 0 })).filter((i) => i.grams > 0 && i.grams <= 5000)
+  // Un campo vacío o sin sentido deja los gramos que tenía: al volver «Atrás», el ingrediente desaparecía sin avisar.
+  // Para quitarlo está la X.
+  const clean = items.map(({ text, ...i }) => { const n = parseDecimal(text); return { ...i, grams: n !== null && n > 0 && n <= 5000 ? n : i.grams } })
   const changed = name.trim() !== meal.name || JSON.stringify(clean) !== JSON.stringify(meal.items)
   const ok = name.trim() && clean.length > 0
   const v = dayTotals(clean)
@@ -79,7 +81,9 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
   // reducidas), pero no 16 veces menos: con 5 g para 80 g de arroz, cada ración contaba una sexta parte.
   const raw = recipe.items.reduce((n, i) => n + i.grams, 0)
   const cookedBad = cooked.trim() !== '' && (cookedG === null || (raw > 0 && (cookedG < raw * 0.25 || cookedG > raw * 5)))
-  const ok = name.trim() && recipe.items.length > 0 && values.weight > 0 && !cookedBad
+  // Un ingrediente sin gramos válidos no se guarda en silencio: se dice y se espera.
+  const missing = recipe.items.length < items.length
+  const ok = name.trim() && recipe.items.length > 0 && !missing && values.weight > 0 && !cookedBad
   const add = (f: Pickable) => {
     const grams = f.portions[0]?.g ?? 100
     setItems([...items, { name: f.name, grams, per100: f.per100, ...(f.ref ? { ref: f.ref } : {}), text: editable(grams) }])
@@ -106,6 +110,7 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
         <label className="list-row"><input className="grow" style={{ fontSize: 17 }} value={name} placeholder={t('Nombre (p. ej. «Lentejas de mi madre»)', 'Name (e.g. "Mum\'s lentils")')} onChange={(e) => setName(e.target.value)} aria-label={t('Nombre de la receta', 'Recipe name')} /></label>
       </div>
       <div className="list-header">{t('Ingredientes, tal como los pesas', 'Ingredients, as you weigh them')}</div>
+      {missing && <p className="small muted" role="status" style={{ margin: 0 }}>{t('Pon los gramos de cada ingrediente (hasta 5000) o quítalo con la X.', 'Enter the grams for each ingredient (up to 5000) or remove it with the X.')}</p>}
       <div className="list">
         {items.map((i, n) => (
           <div key={n} className="list-row">

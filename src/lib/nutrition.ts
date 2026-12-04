@@ -264,6 +264,8 @@ function baseForDay(goals: NutritionGoals, day: string, opts: DayGoalOptions): N
  * Se compara con el objetivo base del día anterior, no con el ya rebajado, para no encadenar recortes.
  */
 export function goalsForDay(goals: NutritionGoals, entries: FoodEntry[], day: string, opts: DayGoalOptions): NutritionGoals & { carried: number; training?: boolean; shift: number } {
+  // Menores: ni compensar ni repartir entreno y descanso (los dos dejaban días por debajo de lo que gastan).
+  if (minor(goals)) return { ...withoutDeficit(goals), carried: 0, shift: 0 }
   const base = baseForDay(goals, day, opts)
   // Quien quiere ganar músculo no recorta tras un día de más: anularía el superávit.
   if (!opts.carryOver || goals.proteinOnly || goals.aim === 'gain') return { ...base, carried: 0 }
@@ -526,6 +528,13 @@ export const defaultProteinPerKg = (aim: Aim) => (aim === 'lose' ? 2.2 : 1.8)
 /** Por debajo de esta edad, sin déficit. */
 export const ADULT = 18
 const minor = (g: { age?: number }) => g.age !== undefined && g.age < ADULT
+
+/** El objetivo guardado de un menor, nunca por debajo de lo que gasta (los de antes llevaban el −20 %). */
+export function withoutDeficit(goals: NutritionGoals): NutritionGoals {
+  const maintenance = minor(goals) ? maintenanceKcal(goals) : undefined
+  if (!maintenance || goals.kcal >= maintenance) return goals
+  return { ...goals, kcal: maintenance, carbs: Math.max(0, Math.round(goals.carbs + (maintenance - goals.kcal) / 4)), adjust: undefined }
+}
 
 /** Calorías mínimas que se proponen (si no pasan del mantenimiento). */
 const MIN_KCAL: Record<Sex, number> = { f: 1200, m: 1500 }

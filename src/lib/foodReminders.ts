@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { t } from './i18n'
 import { activeMeals, dayKey, mealLabel, type FoodEntry, type MealKey } from './nutrition'
 
@@ -20,14 +20,24 @@ export function dueMeals(entries: FoodEntry[], now = new Date()): MealKey[] {
   return activeMeals().filter((m) => now.getTime() >= at(m, now) && !logged.has(m))
 }
 
+/** El siguiente aviso: el próximo de hoy o, pasados todos, el primero de mañana. */
+export function nextReminder(now = new Date()): { m: MealKey; when: number } | undefined {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  return [now, tomorrow].flatMap((day) => activeMeals().map((m) => ({ m, when: at(m, day) })))
+    .filter((x) => x.when > now.getTime()).sort((a, b) => a.when - b.when)[0]
+}
+
 /** Avisa con una notificación a la hora de cada comida, mientras la app esté abierta (aunque no a la vista). */
 export function useFoodReminders(enabled: boolean, entries: FoodEntry[]) {
+  // Al saltar uno se programa el siguiente: sin esto, con la app abierta solo llegaba el primero.
+  const [fired, setFired] = useState(0)
   useEffect(() => {
     if (!enabled || typeof Notification === 'undefined') return
     const now = new Date()
-    const next = activeMeals().map((m) => ({ m, when: at(m, now) })).find((x) => x.when > now.getTime())
+    const next = nextReminder(now)
     if (!next) return
     const timer = window.setTimeout(() => {
+      setFired((n) => n + 1)
       if (!document.hidden || Notification.permission !== 'granted') return
       if (!dueMeals(entries).includes(next.m)) return
       void navigator.serviceWorker?.ready.then((r) => r.showNotification('Serix', {
@@ -38,7 +48,7 @@ export function useFoodReminders(enabled: boolean, entries: FoodEntry[]) {
       }))
     }, Math.min(next.when - now.getTime() + 1000, 2 ** 31 - 1))
     return () => window.clearTimeout(timer)
-  }, [enabled, entries])
+  }, [enabled, entries, fired])
 }
 
 /** La comida que toca por la hora: hasta las 12 desayuno, hasta las 17 comida, hasta las 20:30 merienda. */

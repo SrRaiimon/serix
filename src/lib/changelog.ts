@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.75',
+    items: [
+      ['Los cambios de ejercicio respetan el movimiento (un remo por un remo); si no hay ninguno parecido, lo dice.', 'Exercise swaps keep the movement (a row for a row); if nothing is close, it says so.'],
+      ['Entrenar en pareja: sin tarjetas vacías ni sustitutos repetidos.', 'Training with a partner: no empty cards or duplicate substitutes.'],
+      ['Con menos de 18 años, ningún día queda por debajo de lo que gastas.', 'Under 18, no day goes below what you burn.'],
+      ['En Equilibrio, el face pull y los pájaros cuentan como tirón.', 'In Balance, face pulls and rear delt flyes count as pulling.'],
+      ['Comidas: no se pierden ingredientes, «hoy» cambia a medianoche y los recordatorios siguen llegando.', 'Food: ingredients are not lost, “today” rolls over at midnight and reminders keep coming.'],
+    ],
+  },
+  {
     version: '0.1.74',
     items: [
       ['Los cambios según dónde entrenas son más sensatos: respetan tu nivel y tu material, y puedes aplicarlos todos a la vez.', 'Swaps for where you train make more sense: they respect your level and equipment, and you can apply them all at once.'],

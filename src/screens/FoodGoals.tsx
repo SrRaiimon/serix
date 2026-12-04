@@ -25,7 +25,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const [height, setHeight] = useState(saved?.heightCm ? String(saved.heightCm) : '')
   const [weightText, setWeightText] = useState(saved?.weightKg ? editable(saved.weightKg) : lastWeight ? editable(Math.round(fromKg(lastWeight, 'kg') * 10) / 10) : '')
   const [activity, setActivity] = useState(saved?.activity ?? 1.55)
-  const [aim, setAim] = useState<Aim>(saved?.aim ?? defaultAim)
+  const [chosenAim, setAim] = useState<Aim>(saved?.aim ?? defaultAim)
   const [manual, setManual] = useState(!!saved && saved.sex === undefined)
   const [proteinOnly, setProteinOnly] = useState(saved?.proteinOnly === true)
   const [perKg, setPerKg] = useState(saved?.proteinPerKg)
@@ -34,10 +34,13 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const [burned, setBurned] = useState(data.settings.nutritionBurned === true)
   const [remind, setRemind] = useState(data.settings.foodReminders === true)
   const [permission, setPermission] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'default'))
-  const perKgValue = perKg ?? defaultProteinPerKg(aim)
   const [own, setOwn] = useState({ kcal: saved ? String(saved.kcal) : '', protein: saved ? String(saved.protein) : '', carbs: saved ? String(saved.carbs) : '', fat: saved ? String(saved.fat) : '' })
 
   const a = parseDecimal(age), h = parseDecimal(height), w = parseDecimal(weightText)
+  // Con menos de 18 no se puede elegir «Perder grasa»: salía marcada con textos que se contradecían.
+  const underAge = !manual && a !== null && a < ADULT
+  const aim: Aim = underAge && chosenAim === 'lose' ? 'keep' : chosenAim
+  const perKgValue = perKg ?? defaultProteinPerKg(aim)
   const ready = sex !== undefined && a !== null && a >= 14 && a <= 100 && h !== null && h >= 120 && h <= 230 && w !== null && w >= 30 && w <= 300
   const computed = ready ? computeGoals({ sex: sex!, age: a!, heightCm: h!, weightKg: w!, activity, aim, ...(perKg ? { proteinPerKg: perKg } : {}) }) : undefined
   const ownGoals = (() => {
@@ -56,10 +59,9 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const realPerKg = computed && reference ? Math.round((computed.protein / reference) * 10) / 10 : perKgValue
   const capped = !!computed && realPerKg < perKgValue - 0.05
   const maintenance = computed && maintenanceKcal(computed)
-  const underAge = aim === 'lose' && a !== null && a < ADULT
-  const noDeficit = !underAge && aim === 'lose' && !!computed && !!maintenance && computed.kcal >= maintenance - 50
+  const noDeficit = aim === 'lose' && !!computed && !!maintenance && computed.kcal >= maintenance - 50
   // Por debajo de un 10 % de déficit se pierde muy despacio: se dice (con el suelo de calorías pasaba sin aviso).
-  const smallDeficit = !underAge && aim === 'lose' && !noDeficit && !!computed && !!maintenance && computed.kcal > maintenance * 0.9
+  const smallDeficit = aim === 'lose' && !noDeficit && !!computed && !!maintenance && computed.kcal > maintenance * 0.9
   const save = () => {
     if (!result) return
     updateSettings({ nutrition: { ...result, ...(proteinOnly ? { proteinOnly: true } : {}) }, nutritionCarryOver: carry, nutritionTrainingSplit: split, nutritionBurned: (split && burned) || undefined, foodReminders: remind || undefined })
@@ -120,12 +122,14 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div className="list-header">{t('Objetivo', 'Goal')}</div>
           <div className="list">
             {AIMS.map((x) => (
-              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id}>
+              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id} disabled={underAge && x.id === 'lose'}>
                 <span className="grow"><span className="bold" style={{ display: 'block' }}>{x.label()}</span><span className="small muted">{x.detail()}</span></span>
                 {aim === x.id && <span className="check">✓</span>}
               </button>
             ))}
           </div>
+          {/* Junto a la opción desactivada: al final de la hoja quedaba tapado por el botón de guardar. */}
+          {underAge && <p className="list-footer" style={{ margin: 0 }}><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></p>}
           <div className="list-header">{t('Proteína por kilo de peso', 'Protein per kg of body weight')}</div>
           <Segmented value={String(perKgValue)} onChange={(v) => setPerKg(Number(v))}
             options={PROTEIN_PER_KG.map((x) => ({ value: String(x), label: `${editable(x)} g` }))} />
@@ -154,7 +158,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
         <p className="list-footer" style={{ margin: 0 }}>
           {aim === 'gain'
             ? t('Para ganar músculo: si en 2-3 semanas no subes de peso, añade 100-200 kcal.', 'To build muscle: if your weight has not gone up after 2-3 weeks, add 100-200 kcal.')
-            : aim === 'lose' && !underAge
+            : aim === 'lose'
               ? t('Para perder grasa: si en 2-3 semanas no bajas de peso, quita 100-200 kcal.', 'To lose fat: if your weight has not gone down after 2-3 weeks, remove 100-200 kcal.')
               : t('Para mantener: si en 2-3 semanas tu peso cambia más de 1 kg, ajusta 100-200 kcal.', 'To maintain: if your weight changes by more than 1 kg in 2-3 weeks, adjust by 100-200 kcal.')}
           <br />
@@ -162,7 +166,6 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           {aim === 'lose'
             ? t(`Proteína: ${editable(realPerKg)} g por kilo; al perder grasa ayuda a no perder músculo.`, `Protein: ${editable(realPerKg)} g per kg; when losing fat it helps keep muscle.`)
             : t(`Proteína: ${editable(realPerKg)} g por kilo (con 1,6 g basta a la mayoría).`, `Protein: ${editable(realPerKg)} g per kg (1.6 g is enough for most people).`)}
-          {underAge && <><br /><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></>}
           {capped && ` ${t('Con estas calorías no pasa del 35 % de ellas, para dejar sitio a los hidratos.', 'With these calories it stays at 35% of them, to leave room for carbs.')}`}
           {smallDeficit && <><br />{t(`Gastas unas ${int(maintenance!)} kcal: con ${int(maintenance! - computed!.kcal)} menos al día perderás muy despacio. Sumar actividad (caminar, entrenar) lo acelera más que comer menos.`, `You burn about ${int(maintenance!)} kcal: ${int(maintenance! - computed!.kcal)} less a day means very slow loss. Adding activity (walking, training) speeds it up more than eating less.`)}</>}
           {noDeficit && <><br /><strong>{t(`Con tus datos gastas unas ${int(maintenance!)} kcal: comer menos no es recomendable sin supervisión médica. Para perder grasa, mejor sumar actividad (caminar, entrenar).`, `With your details you burn about ${int(maintenance!)} kcal: eating less is not advisable without medical supervision. To lose fat, add activity instead (walking, training).`)}</strong></>}
@@ -177,7 +180,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
         </span>
         <input type="checkbox" className="toggle" checked={proteinOnly} onChange={(e) => setProteinOnly(e.target.checked)} />
       </label>
-      {!proteinOnly && (
+      {!proteinOnly && !underAge && (
         <label className="list-row card-row">
           <span className="grow">
             <span className="bold" style={{ display: 'block' }}>{t('Compensar al día siguiente', 'Make up for it the next day')}</span>
@@ -187,7 +190,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <input type="checkbox" className="toggle" checked={carry} onChange={(e) => setCarry(e.target.checked)} />
         </label>
       )}
-      {!proteinOnly && (() => {
+      {!proteinOnly && !underAge && (() => {
         const perWeek = data.settings.weeklyGoal
         const base = result ?? saved
         // Con el suelo (1200 / 1500 kcal), el día de descanso no puede bajar tanto: se enseña lo que se aplica de verdad.
