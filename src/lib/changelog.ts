@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.74',
+    items: [
+      ['Los cambios según dónde entrenas son más sensatos: respetan tu nivel y tu material, y puedes aplicarlos todos a la vez.', 'Swaps for where you train make more sense: they respect your level and equipment, and you can apply them all at once.'],
+      ['Entrenar en pareja: sus series no se pierden y el enlace respeta máquinas asistidas y ejercicios propios.', 'Training with a partner: their sets are not lost and the link keeps assisted machines and custom exercises.'],
+      ['Volver tras un parón quita una serie y no hunde los pesos pequeños.', 'Easing back after a break drops one set and no longer slashes small weights.'],
+      ['El reto de mejora compara con tus últimos 3 meses.', 'The progress challenge compares with your last 3 months.'],
+      ['Con menos de 18 años no se propone comer menos de lo que gastas.', 'Under 18, no eating below what you burn is suggested.'],
+      ['Pantallas más cortas: logros, medidas, fotos, retos y cabecera del entreno.', 'Shorter screens: badges, measurements, photos, challenges and the workout header.'],
+      ['Correcciones en medidas, fotos, avisos y accesibilidad.', 'Fixes in measurements, photos, insights and accessibility.'],
+    ],
+  },
+  {
     version: '0.1.73',
     items: [
       ['Tu pareja puede guardar sus series en su Serix con un enlace.', 'Your partner can save their sets to their Serix with a link.'],

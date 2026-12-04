@@ -25,8 +25,13 @@ import { plural, t } from '../lib/i18n'
 import { MAIN_GROUPS } from '../lib/labels'
 import { finishedSessions, getData, update, updateSettings, useData, withUndo, type AppData } from '../lib/store'
 import { ExercisePicker } from './Exercises'
+import { BODYWEIGHT_LIFTS } from '../lib/bodyweight'
+import type { Exercise } from '../lib/catalog'
+import { defaultTracking } from '../lib/tracking'
 
 // Retos con amigos: textos, tarjeta, lista, hoja de nuevo reto y vitrina de trofeos. Salieron de Friends.tsx para partirlo.
+
+const canImprove = (e: Exercise | undefined) => !e || (defaultTracking(e) === 'weight_reps' && e.equipment !== 'band' && (e.equipment !== 'bodyweight' || BODYWEIGHT_LIFTS.has(e.id)))
 
 // MARK: Textos de los retos
 
@@ -120,10 +125,11 @@ export function ChallengeCard({ c, data, myValue, onMenu }: { c: Challenge; data
   const winners = c.team ? [] : c.target ? rows.filter((r) => r.value >= c.target!) : rows[0].value > 0 ? rows.filter((r) => r.value === rows[0].value) : []
   return (
     <div className="challenge">
-      <button className="challenge-head" onClick={onMenu} aria-label={t('Opciones del reto', 'Challenge options')}>
+      <button className="challenge-head" onClick={onMenu}>
         <span className="grow">
           <strong className="clamp-2">{challengeTitle(c, unit, exercise)}</strong>
           <span className="tiny muted" style={{ display: 'block' }}>{challengeWhen(c, now)} · {t(`de ${c.by}`, `by ${c.by}`)}</span>
+          <span className="sr-only">{t('Opciones del reto', 'Challenge options')}</span>
         </span>
       </button>
       {status === 'finished' && winners.length > 0 && (
@@ -228,7 +234,10 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
   // Todos los objetivos son enteros: «50.000» kg son cincuenta mil (antes se leía 50).
   const goal = Number(target)
   const [name, nameRow] = useNameRow()
-  const valid = (!byExercise || !!ex) && (!team || byExercise || goal > 0) && !!name
+  const catalog = useCatalog()
+  // La mejora se mide con el máximo estimado: solo en ejercicios en los que se apunta peso levantado.
+  const unloaded = metric === 'improve' && !!ex && !canImprove(catalog.get(ex.id))
+  const valid = (!byExercise || !!ex) && !unloaded && (!team || byExercise || goal > 0) && !!name
   const draft = (): Challenge => newChallenge({
     metric, by: name,
     ...(goal > 0 ? { target: Math.round(metric === 'volume' ? toKg(goal, unit) : goal) } : {}),
@@ -265,7 +274,7 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
       footer={<button className="btn primary block" disabled={!valid} onClick={() => void create()}><Share2 size={18} /> {t('Crear e invitar', 'Create and invite')}</button>}>
       {nameRow}
       <span className="small muted">{t('Plantillas: un toque y listo', 'Templates: one tap and done')}</span>
-      <div className="chip-row">
+      <div className="chip-row wrap">
         {TEMPLATES.map((p, i) => <Chip key={i} label={p.label()} active={false} onClick={() => apply(p)} />)}
       </div>
       <span className="small muted">{t('O crea el tuyo', 'Or make your own')}</span>
@@ -316,7 +325,8 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
           {metric === 'improve' && <span className="muted">%</span>}
         </label>
       </div>
-      {metric === 'improve' && <span className="small muted">{t('Cuenta cuánto sube tu máximo estimado respecto al que tenías al empezar, así compite igual quien lleva poco.', 'It counts how much your estimated max rises from where you started, so beginners compete on equal terms.')}</span>}
+      {unloaded && <span className="small" role="status" style={{ color: 'var(--orange-text)' }}>{t('Para el reto de mejora elige un ejercicio con peso.', 'For a progress challenge, pick a weighted exercise.')}</span>}
+      {metric === 'improve' && <span className="small muted">{t('Cuenta cuánto sube tu máximo estimado respecto al de los 3 meses anteriores (o tus dos primeros días), así compite igual quien lleva poco.', 'It counts how much your estimated max rises over the previous 3 months (or your first two days), so beginners compete on equal terms.')}</span>}
       {(team || metric === 'improve') && <span className="small muted">{t('Todos necesitáis tener Serix actualizada.', 'Everyone needs an updated Serix.')}</span>}
       {valid && (
         <p className="small muted" style={{ margin: 0 }}>

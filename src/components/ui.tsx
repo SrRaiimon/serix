@@ -311,7 +311,7 @@ export function useBackLayer(onClose: () => void) {
 }
 
 // La accesibilidad de las hojas se conserva separada del historial de las pantallas completas.
-function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
+export function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
   const close = useRef(onClose)
   close.current = onClose
   const token = useBackLayer(onClose)
@@ -395,7 +395,7 @@ export function ActionSheet({ title, message, options, onClose }: { title?: stri
         <div className="group">
           {(title || message) && (
             <div className="head">
-              {title && <strong>{title}</strong>}
+              {title && <h2 className="dialog-title">{title}</h2>}
               {message && <span className="small muted">{message}</span>}
             </div>
           )}

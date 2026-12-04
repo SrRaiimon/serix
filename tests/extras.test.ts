@@ -18,7 +18,9 @@ test('vuelta tras un parón: a partir de 14 días', () => {
 })
 
 test('molestia: solo avisa si las series de la zona subieron', () => {
-  assert.equal(volumeBeforeDiscomfort([session(20, 8), session(3, 12)], 'shoulder', at), 50)
+  assert.equal(volumeBeforeDiscomfort([session(40, 8), session(20, 8), session(3, 12)], 'shoulder', at), 50)
+  // Sin historial de antes (acaba de empezar), no se dice nada.
+  assert.equal(volumeBeforeDiscomfort([session(20, 8), session(3, 12)], 'shoulder', at), undefined)
   assert.equal(volumeBeforeDiscomfort([session(20, 8), session(3, 8)], 'shoulder', at), undefined)
   assert.equal(volumeBeforeDiscomfort([session(20, 8), session(3, 12)], 'knee', at), undefined)
 })

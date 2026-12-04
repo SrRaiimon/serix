@@ -43,6 +43,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.60 | 9,6 | 9,4 | 9,6 | 9,7 | 9,6 (9,575) |
 | 0.1.63 | 9,5 | 9,4 | 9,6 | 9,6 | 9,5 (9,525) |
 | 0.1.64 | 9,6 | 9,4 | 9,6 | 9,6 | 9,6 (9,55) |
+| 0.1.73 | 9,2 | 9,1 | 8,9 | 9,3 (sin Lighthouse ni axe) | 9,1 (9,125) |
 
 ## Rotación de zonas (serix-code)
 
@@ -57,8 +58,8 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.54 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.60 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.63 |
-| Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.46 |
-| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.47 |
+| Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.64 |
+| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.49 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.50 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.51 |
@@ -287,3 +288,34 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 - 12.ª revisión (tercer barrido): 9,3; de 1–13, 8 resueltos, 4 a medias, 1 sin resolver («Cantidad»). Corregido todo lo que quedaba menos tres cosas. Comprobado en pantalla: cuenta atrás única (lista y foco, termina fuera del foco, no remarca al desmarcar), «Cantidad», cartel a 375, «de ayuda» en asistidas, «Pasar a otro móvil». Sin comprobar en pantalla: títulos de barra en francés, cortes a 320 (ficha, Rutinas, Tus datos, Perfil), bienvenida, tabla de repeticiones, dos puntos y plurales en francés, cintura, recarga con la cuenta en marcha.
 - Quedan: «Parar» deja el tiempo hecho como nuevo objetivo (a propósito: es lo que se apunta), catálogo de ejercicios y alimentos en inglés dentro del francés (23), Inicio y Progreso largos (gusto, 24).
 - 13.ª revisión (cuarto barrido): 9,4; el agente recomienda publicar. Corregido: «20 kg» sin pegar y «1–10» en una línea en la tabla de repeticiones, «Tus datos» sin montarse a 320, nombre de Perfil sin asomo de tercera línea. Pendiente: si la cuenta atrás acaba estando en otra pantalla, no suena ni marca hasta volver al entreno; catálogo en inglés en francés; probar en móvil real (sonido, vibración, pantalla bloqueada, offline).
+
+## Pendientes tras 0.1.73 (global 9,1; ux 9,2, code 9,1, coach 8,9, perf 9,3)
+
+### Graves
+- **Cambios por sitio** (coach, ux, code): `alternatives()` propone pistol, tras nuca, estiramientos, pliométricos y ejercicios que piden barra; no mira nivel, categoría, barra ni material (`other`, `HOME_EXTRAS`, `foam-roll`). Reutilizar `suits`/`NEEDS_BAR`/`HARD_START`; test de barrido.
+- **Enlace de pareja** (code): no viajan `assisted`, `perHand`, `unilateral`, `tracking` ni ejercicios propios (la ayuda llega como lastre); tu propio enlace se puede importar y duplica.
+- **Fotos** (ux): «168 168 días» (`Photos.tsx`, `plural` ya incluye el número).
+
+### Medios
+- Series de pareja huérfanas o perdidas al cambiar/quitar ejercicio, sin series propias, al cambiar el nombre; quitar sin deshacer.
+- Reto de mejora: base de todo el historial o del primer día (0 % o +200 %); permite ejercicios sin carga.
+- «Volver con calma»: baja hasta −50 % con pesos pequeños y no quita series.
+- Avisos de ciclo y molestias con muy pocos datos; déficit calórico a menores de 18.
+- Editar medidas no corrige el peso copiado a dominadas/fondos ni la grasa estimada.
+- `balance.ts:54` cuenta el deltoides de los remos como empuje.
+- Visores de fotos no modales (foco, Escape, Atrás); `.challenge-head` con `aria-label` que tapa el título.
+- Cabecera del entreno recargada; bloque de pareja fuera de su tarjeta; Logros, Retos y Medidas muy largos; fechas y Liga cortadas.
+
+### Bajos
+- Foco del 👏; encabezados que no son `h2`; selector de material de 23 px; plantillas cortadas; imagen antes/después sin año; enlace con fechas absurdas; reimportar entreno ampliado; `mergeData` mezcla `partner` entero; días de 2 ejercicios en el generador (barrido sin barra); pecho corto en perder grasa; «Mira tu progreso» hecho en vacío; signo menos en Fotos.
+- Sin medir: Lighthouse y axe (el evaluador no los encontró), móvil real.
+
+## 0.1.74 (sin publicar a 2026-12-04)
+
+Corregidos los graves, los medios y buena parte de los bajos de «Pendientes tras 0.1.73». Quedan:
+
+- Generador: días de 2 ejercicios sin barra de dominadas o en otras variantes; pecho corto en perder grasa; abdomen y deltoides posterior en intermedio 5 días.
+- Progreso usa 30 días y la comparativa con amigos 28, con nombres de músculo distintos.
+- Nota fija «No baja de tu barra» en el calentamiento en foco; «tu media» en Inicio; nombres de las fichas de tipo de reto.
+- Barra de entreno en curso cortada a 320 px con letra grande.
+- Sin medir: Lighthouse, axe y un móvil real.

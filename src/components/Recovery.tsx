@@ -56,7 +56,11 @@ export function RecoveryCard({ sessions }: { sessions: Session[] }) {
   // Con tres o más grupos «recuperándose» a la vez, una sola línea con el tramo de horas (ocho filas casi idénticas hacían la pantalla larga).
   // Los que no se han entrenado, en una línea al final: ocho filas de «Sin entreno reciente» tapaban lo útil.
   const idle = groups.filter((g) => g.untrained)
-  const { rows, summary } = splitRecovery(groups.filter((g) => !g.untrained))
+  const split = splitRecovery(groups.filter((g) => !g.untrained))
+  const { summary } = split
+  // Igual con los «casi listos»: tres o más van en una línea.
+  const almost = split.rows.filter((g) => tone(g) === 'almost')
+  const rows = almost.length >= 3 ? split.rows.filter((g) => tone(g) !== 'almost') : split.rows
   const range = summary ? (summary.minHours === summary.maxHours ? `${summary.maxHours}` : `${summary.minHours}–${summary.maxHours}`) : ''
   return (
     <Card title={t('Recuperación muscular', 'Muscle recovery')} icon={HeartPulse}>
@@ -80,6 +84,7 @@ export function RecoveryCard({ sessions }: { sessions: Session[] }) {
           </div>
         )}
         {summary && <span className="small muted">{t('Recuperándose', 'Recovering')}: {summary.groups.map((g) => g.label).join(', ')}</span>}
+        {almost.length >= 3 && <span className="small muted">{t('Casi listos', 'Almost ready')}: {almost.map((g) => g.label).join(', ')}</span>}
         {idle.length > 0 && <span className="small muted">{t('Sin entreno reciente', 'No recent training')}: {idle.map((g) => g.label).join(', ')}</span>}
       </div>
       <span className="small muted">

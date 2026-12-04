@@ -118,7 +118,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         </label>
       </div>
 
-      <div className="list-header">{t('Qué usas', 'What you use')}</div>
+      <h2 className="list-header">{t('Qué usas', 'What you use')}</h2>
       <div className="list">
         {FEATURE_OPTIONS.map((o) => (
           <label key={o.id} className="list-row">
@@ -134,7 +134,6 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
     </>
   ) : section === 'training' ? (
     <>
-      <PlacesSettings />
       <div className="list">
         <label className="list-row">
           <span className="grow">
@@ -239,6 +238,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
           </label>
         )}
       </div>
+      <PlacesSettings />
       <CycleSettings />
     </>
   ) : section === 'alerts' ? (
@@ -618,6 +618,7 @@ export function MeasurementsScreen() {
   const [adding, setAdding] = useState(false)
   const [selected, setSelected] = useState<Measurement>()
   const [editing, setEditing] = useState<Measurement>()
+  const [all, setAll] = useState(false)
 
   return (
     <>
@@ -629,9 +630,9 @@ export function MeasurementsScreen() {
         ) : (
           <>
             <MeasureChart list={list} unit={unit} />
-            <div className="list-header">{t('Registros', 'Entries')}</div>
+            <h2 className="list-header">{t('Registros', 'Entries')}</h2>
             <div className="list">
-              {list.map((m) => (
+              {(all ? list : list.slice(0, 8)).map((m) => (
                 <button key={m.id} className="list-row" onClick={() => setSelected(m)}>
                   <span className="grow">
                     <span className="bold" style={{ display: 'block' }}>{day(m.date)}</span>
@@ -640,6 +641,7 @@ export function MeasurementsScreen() {
                 </button>
               ))}
             </div>
+            {list.length > 8 && <button className="btn secondary btn-sm" aria-expanded={all} onClick={() => setAll(!all)}>{all ? t('Ver menos', 'Show less') : t(`Ver los ${list.length} registros`, `Show all ${list.length} entries`)}</button>}
           </>
         )}
       </div>
@@ -690,7 +692,20 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
         if (entry && values[f.key] === initial[f.key] && entry[f.key] !== undefined) m[f.key] = entry[f.key]
         else if (v !== null) m[f.key] = f.key === 'weight' ? toKg(v, unit) : v
       }
-      if (m.bodyFat === undefined && estimate !== undefined) m.bodyFat = estimate
+      // Al editar: si borras la grasa, se queda borrada; si era la estimada y cambias cintura, cuello o cadera, se recalcula.
+      const cleared = !!initial.bodyFat && !values.bodyFat?.trim()
+      const tape = (['waist', 'neck', 'hip'] as const).some((k) => values[k] !== initial[k])
+      const wasEstimate = !!entry && entry.bodyFat !== undefined && values.bodyFat === initial.bodyFat && nutrition?.sex && nutrition.heightCm && entry.waist && entry.neck
+        && navyBodyFat({ sex: nutrition.sex, heightCm: nutrition.heightCm, waist: entry.waist, neck: entry.neck, hip: entry.hip }) === entry.bodyFat
+      if (wasEstimate && tape) {
+        const next = m.waist && m.neck ? navyBodyFat({ sex: nutrition.sex!, heightCm: nutrition.heightCm!, waist: m.waist, neck: m.neck, hip: m.hip }) : undefined
+        if (next === undefined) delete m.bodyFat
+        else m.bodyFat = next
+      } else if (m.bodyFat === undefined && estimate !== undefined && !cleared && (!entry || tape)) m.bodyFat = estimate
+      // Un peso corregido también se corrige en las dominadas y fondos que lo habían copiado.
+      if (entry?.weight !== undefined && m.weight !== entry.weight) {
+        for (const s of d.sessions) for (const e of s.exercises) if (e.bodyweight === entry.weight) delete e.bodyweight
+      }
       const i = d.measurements.findIndex((x) => x.id === m.id)
       if (i >= 0) d.measurements[i] = m
       else d.measurements.push(m)

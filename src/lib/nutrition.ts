@@ -452,7 +452,7 @@ export function weightAdvice(weights: { date: number; weight?: number }[], goals
   // Bajar más no es una opción por debajo del suelo ni del metabolismo en reposo: antes cada «sí» sumaba otros −150 (1200 → 1050 → 900).
   // Y si solo cabe una parte, esa parte (a decenas): antes todo o nada, y con 1300 kcal y un mínimo de 1209 no proponía ni −80.
   if (change < 0) {
-    const room = goals.kcal - Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
+    const room = goals.age !== undefined && goals.age < ADULT ? 0 : goals.kcal - Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
     if (room < -change) {
       const fit = Math.floor(room / 10) * 10
       if (fit < 30) return undefined
@@ -508,6 +508,7 @@ export interface NutritionGoals {
 /** El ajuste según el peso que puede aplicarse sin dejar el objetivo por debajo del suelo ni del metabolismo en reposo (los positivos pasan). */
 export function clampAdjust(goals: NutritionGoals, adjust: number): number {
   if (adjust >= 0) return adjust
+  if (minor(goals)) return 0
   const lowest = Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
   // A decenas hacia cero: sin decimales en el objetivo ni en los hidratos (−129,75 dejaba 1280,25 kcal).
   return Math.ceil(Math.min(0, Math.max(adjust, lowest - goals.kcal)) / 10) * 10 || 0
@@ -521,6 +522,10 @@ export function adjustGoals(goals: NutritionGoals, change: number): NutritionGoa
 /** Proteína por kilo que se puede elegir (1,6 g/kg es el mínimo con beneficio claro para ganar músculo). */
 export const PROTEIN_PER_KG = [1.6, 1.8, 2, 2.2]
 export const defaultProteinPerKg = (aim: Aim) => (aim === 'lose' ? 2.2 : 1.8)
+
+/** Por debajo de esta edad, sin déficit. */
+export const ADULT = 18
+const minor = (g: { age?: number }) => g.age !== undefined && g.age < ADULT
 
 /** Calorías mínimas que se proponen (si no pasan del mantenimiento). */
 const MIN_KCAL: Record<Sex, number> = { f: 1200, m: 1500 }
@@ -566,7 +571,8 @@ export const AIMS: { id: Aim; label: () => string; detail: () => string }[] = [
 export function computeGoals(input: { sex: Sex; age: number; heightCm: number; weightKg: number; activity: number; aim: Aim; proteinPerKg?: number }): NutritionGoals {
   const { sex, age, heightCm, weightKg, activity, aim } = input
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'm' ? 5 : -161)
-  const factor = aim === 'lose' ? 0.8 : aim === 'gain' ? 1.1 : 1
+  // Con menos de 18 años no se propone comer menos de lo que se gasta: se está creciendo.
+  const factor = aim === 'lose' ? (age < ADULT ? 1 : 0.8) : aim === 'gain' ? 1.1 : 1
   // Nunca por debajo del metabolismo en reposo ni de 1200 kcal (1500 en hombres), el suelo habitual sin
   // supervisión médica: comer menos no ayuda a perder grasa y cuesta músculo. El suelo no pasa del mantenimiento:
   // a una mujer de 60 años y 45 kg (mantiene con ~1110) le daba 1200 «para perder», un superávit.

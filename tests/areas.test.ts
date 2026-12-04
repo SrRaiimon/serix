@@ -1,3 +1,5 @@
+import { comeBack } from '../src/lib/readiness'
+import { clampAdjust, computeGoals } from '../src/lib/nutrition'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { achievements, bodyAchievements, challengeAchievements } from '../src/lib/achievements'
@@ -19,7 +21,8 @@ test('reto de mejora: % sobre la marca previa, o sobre el primer día si no la h
   const c: Challenge = { ...base, metric: 'improve', exerciseId: 'Barbell_Squat' }
   const at = (day: number, kg: number) => session(day, [exercise('Barbell_Squat', [set(kg, 1)])])
   assert.equal(challengeProgress(c, [at(-5, 100), at(3, 110)]), 10)
-  assert.equal(challengeProgress(c, [at(2, 50), at(9, 60)]), 20)
+  assert.equal(challengeProgress(c, [at(2, 20), at(9, 50), at(12, 60)]), 20)
+  assert.equal(challengeProgress(c, [at(-200, 150), at(2, 100), at(9, 100), at(12, 110)]), 10)
   assert.equal(challengeProgress(c, [at(-5, 100), at(3, 90)]), 0)
   assert.equal(challengeProgress(c, []), 0)
 })
@@ -44,4 +47,18 @@ test('logros nuevos: dominadas y fondos estrictos, medidas y fotos', () => {
   const body = byId(bodyAchievements(months, T0))
   assert.ok(body['body-first'].unlockedAt && body['body-months'].unlockedAt && body['photo-first'].unlockedAt)
   assert.equal(byId(bodyAchievements(months.slice(0, 2)))['body-months'].unlockedAt, undefined)
+})
+
+test('volver con calma: en pesos pequeños bajan las repeticiones, no medio peso, y sobra una serie', () => {
+  const s = session(0, [exercise('Dumbbell_Lateral_Raise', [set(4, 10, { done: false }), set(4, 10, { done: false }), set(4, 10, { done: false })])])
+  comeBack(s, 40, 'kg', 20)
+  assert.equal(s.exercises[0].sets.length, 2)
+  assert.ok(s.exercises[0].sets.every((x) => x.weight >= 3 && (x.weight < 4 || x.reps === 8)))
+  assert.equal(s.exercises[0].deload, true)
+})
+
+test('menores de 18: perder grasa no baja de lo que se gasta', () => {
+  const who = { sex: 'm' as const, age: 16, heightCm: 175, weightKg: 70, activity: 1.55 }
+  assert.equal(computeGoals({ ...who, aim: 'lose' }).kcal, computeGoals({ ...who, aim: 'keep' }).kcal)
+  assert.equal(clampAdjust(computeGoals({ ...who, aim: 'lose' }), -200), 0)
 })

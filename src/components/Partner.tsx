@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { editable, parseDecimal, toKg, fromKg, weight, type Unit } from '../lib/format'
 import { t } from '../lib/i18n'
 import { addPartnerSet, partnerLast, partnerNames, partnerSets, removePartnerSet, type PartnerSet } from '../lib/partner'
-import { finishedSessions, getData, type Session, type SessionExercise } from '../lib/store'
+import { finishedSessions, getData, nameKey, withUndo, type Session, type SessionExercise } from '../lib/store'
 import { trackingOf } from '../lib/tracking'
 import { editSession } from '../lib/workout'
 import { Card, Chip, Sheet } from './ui'
@@ -22,7 +22,11 @@ export function PartnerButton({ session }: { session: Session }) {
     editSession(session.id, (s) => { s.partner = { name: clean, exercises: s.partner?.exercises ?? [] } })
     setOpen(false)
   }
-  const remove = () => { editSession(session.id, (s) => { delete s.partner }); setOpen(false) }
+  const remove = () => {
+    withUndo(t('Pareja quitada', 'Partner removed'), () => editSession(session.id, (s) => { delete s.partner }))
+    setOpen(false)
+  }
+  const logged = partner?.exercises.reduce((n, e) => n + e.sets.length, 0) ?? 0
   const names = open ? partnerNames(finishedSessions(getData())) : []
   return (
     <>
@@ -37,6 +41,7 @@ export function PartnerButton({ session }: { session: Session }) {
           {names.length > 0 && <div className="chip-row wrap">{names.map((n) => <Chip key={n} label={n} active={name === n} onClick={() => setName(n)} />)}</div>}
           <p className="small muted" style={{ margin: 0 }}>{t('Os turnáis con este móvil: sus series se apuntan debajo de cada ejercicio, aparte de las tuyas. No cuentan en tus récords ni en tus retos, se guardan en este móvil (y en tus copias) y al terminar puedes enviárselas.',
             'You take turns on this phone: their sets are logged under each exercise, separate from yours. They do not count in your records or challenges, they are stored on this phone (and in your backups), and you can send them when you finish.')}</p>
+          {partner && logged > 0 && name.trim() && nameKey(name) !== nameKey(partner.name) && <p className="small" role="status" style={{ margin: 0, color: 'var(--orange-text)' }}>{t(`Lo ya apuntado de ${partner.name} pasará a este nombre. Si es otra persona, quita antes a ${partner.name}.`, `What is logged for ${partner.name} will move to this name. If it is someone else, remove ${partner.name} first.`)}</p>}
           {partner && <button className="btn secondary danger" onClick={remove}>{partner.exercises.length ? t('Quitar y borrar sus series', 'Remove and delete their sets') : t('Quitar', 'Remove')}</button>}
         </Sheet>
       )}
@@ -73,7 +78,7 @@ export function PartnerBlock({ session, exercise, unit }: { session: Session; ex
       {sets.length > 0 && (
         <div className="chip-row wrap">
           {sets.map((s, i) => (
-            <button key={i} className="partner-set" onClick={() => editSession(session.id, (x) => removePartnerSet(x, exercise.id, i))}
+            <button key={i} className="partner-set" onClick={() => withUndo(t('Serie quitada', 'Set removed'), () => editSession(session.id, (x) => removePartnerSet(x, exercise.id, i)))}
               aria-label={t(`Quitar la serie ${setText(s, unit)}`, `Remove set ${setText(s, unit)}`)}>
               {setText(s, unit)} <X size={13} aria-hidden="true" />
             </button>
@@ -82,7 +87,7 @@ export function PartnerBlock({ session, exercise, unit }: { session: Session; ex
       )}
       <div className="partner-entry">
         <input className="field" inputMode="decimal" aria-label={t(`Peso de ${partner.name} (${unit})`, `${partner.name}’s weight (${unit})`)} placeholder={unit} value={weightText} onChange={(e) => setTyped({ ...typed, weight: e.target.value })} />
-        <span className="tiny muted">{unit} ×</span>
+        <span className="tiny muted">×</span>
         <input className="field" inputMode="numeric" aria-label={t(`Repeticiones de ${partner.name}`, `${partner.name}’s reps`)} placeholder="reps" value={repsText} onChange={(e) => setTyped({ ...typed, reps: e.target.value.replace(/\D/g, '') })} />
         <button className="btn small secondary" disabled={!valid} onClick={add}>{t('Anotar', 'Log')}</button>
       </div>
@@ -90,20 +95,25 @@ export function PartnerBlock({ session, exercise, unit }: { session: Session; ex
   )
 }
 
+const partnerLines = (session: Session, unit: Unit) =>
+  (session.partner?.exercises ?? []).map((e) => `${e.name}: ${e.sets.map((s) => setText(s, unit)).join(', ')}`)
+
+/** El enlace deja guardarlas en su Serix; el texto, leerlas sin la app. */
+export async function sendPartner(session: Session, unit: Unit, onCopied: () => void) {
+  const link = `${location.origin}${location.pathname}#/together/${await encodeWorkout(session, getData().settings.name.trim(), getData().customExercises)}`
+  const text = `${session.name}\n${partnerLines(session, unit).join('\n')}\n${t('Guárdalo en tu Serix:', 'Save it in your Serix:')} ${link}`
+  try {
+    if (navigator.share) await navigator.share({ text })
+    else { await navigator.clipboard.writeText(text); onCopied() }
+  } catch { /* cancelado */ }
+}
+
 /** Al terminar y en el historial: lo que hizo la pareja, para enviárselo. */
 export function PartnerSummary({ session, unit, onCopied }: { session: Session; unit: Unit; onCopied: () => void }) {
   const partner = session.partner
   if (!partner?.exercises.length) return null
-  const lines = partner.exercises.map((e) => `${e.name}: ${e.sets.map((s) => setText(s, unit)).join(', ')}`)
-  const send = async () => {
-    // El enlace deja guardarlas en su Serix; el texto, leerlas sin la app.
-    const link = `${location.origin}${location.pathname}#/together/${await encodeWorkout(session, getData().settings.name.trim())}`
-    const text = `${session.name}\n${lines.join('\n')}\n${t('Guárdalo en tu Serix:', 'Save it in your Serix:')} ${link}`
-    try {
-      if (navigator.share) await navigator.share({ text })
-      else { await navigator.clipboard.writeText(text); onCopied() }
-    } catch { /* cancelado */ }
-  }
+  const lines = partnerLines(session, unit)
+  const send = () => sendPartner(session, unit, onCopied)
   return (
     <Card title={t(`Pareja: ${partner.name}`, `Partner: ${partner.name}`)} icon={Users}>
       {partner.exercises.map((e, i) => <span key={e.key} className="small">{lines[i]}</span>)}

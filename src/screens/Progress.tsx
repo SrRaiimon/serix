@@ -38,9 +38,11 @@ let savedSection: Section = 'summary'
 export function ProgressScreen() {
   const data = useData()
   // Paso 3 de la guía de primeros pasos.
+  // Con algo que ver: abrirlo vacío no cuenta.
+  const trained = data.sessions.some((s) => s.end !== undefined)
   useEffect(() => {
-    if (!data.settings.guideProgressSeen) updateSettings({ guideProgressSeen: true })
-  }, [data.settings.guideProgressSeen])
+    if (trained && !data.settings.guideProgressSeen) updateSettings({ guideProgressSeen: true })
+  }, [trained, data.settings.guideProgressSeen])
   const sessions = useMemo(() => finishedSessions(data), [data])
   const [section, setSectionState] = useState<Section>(savedSection)
   const setSection = (s: Section) => {

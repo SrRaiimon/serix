@@ -15,6 +15,9 @@ export interface PartnerExercise {
   exerciseId: string
   name: string
   sets: PartnerSet[]
+  /** Como en tu ejercicio: sin esto, la ayuda de una máquina asistida pasaba por peso levantado. */
+  assisted?: boolean
+  perHand?: boolean
 }
 
 export interface Partner {
@@ -22,7 +25,7 @@ export interface Partner {
   exercises: PartnerExercise[]
 }
 
-type Slot = { id: string; exerciseId: string; name: string }
+type Slot = { id: string; exerciseId: string; name: string; assisted?: boolean; perHand?: boolean }
 
 export const partnerSets = (session: Session, key: string): PartnerSet[] => session.partner?.exercises.find((e) => e.key === key)?.sets ?? []
 
@@ -30,7 +33,7 @@ export function addPartnerSet(session: Session, slot: Slot, set: PartnerSet) {
   if (!session.partner) return
   const found = session.partner.exercises.find((e) => e.key === slot.id)
   if (found) found.sets.push(set)
-  else session.partner.exercises.push({ key: slot.id, exerciseId: slot.exerciseId, name: slot.name, sets: [set] })
+  else session.partner.exercises.push({ key: slot.id, exerciseId: slot.exerciseId, name: slot.name, sets: [set], ...(slot.assisted ? { assisted: true } : {}), ...(slot.perHand ? { perHand: true } : {}) })
 }
 
 export function removePartnerSet(session: Session, key: string, index: number) {

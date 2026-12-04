@@ -17,7 +17,7 @@ import { nextRoutine, openWorkout, previewRoutine, routineFacts, startEmpty, sta
 import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
 import { equipmentLabel, muscleSummary } from '../lib/labels'
 import { breakDays } from '../lib/extras'
-import { lighten } from '../lib/readiness'
+import { comeBack } from '../lib/readiness'
 import { equipmentOf } from '../lib/weightLadder'
 import { RECOVERING, useRecovery } from '../components/Recovery'
 import { BlockStatus } from '../components/Block'
@@ -306,7 +306,7 @@ function startGently(routine: Routine, days: number) {
     const session = activeSession(d)
     if (!session) return
     const history = finishedSessions(d)
-    for (let i = 0; i < (days >= 28 ? 2 : 1); i++) lighten(session, d.settings.unit, d.settings.barKg, history)
+    comeBack(session, days, d.settings.unit, d.settings.barKg, history)
   })
 }
 

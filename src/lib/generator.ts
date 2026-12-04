@@ -221,6 +221,21 @@ function suits(e: Exercise, r: PickRules): boolean {
 /** Material casero que no es «peso corporal» en el catálogo, pero que hay en cualquier casa (una toalla, una mochila). */
 const HOME_EXTRAS = new Set(['Towel_Door_Row', 'Backpack_Row', 'Backpack_Curl', 'Backpack_Squat'])
 
+/** ¿Se puede hacer con este material? La misma idea que al generar un programa, y para cambiar de sitio o de ejercicio. */
+export function canDoWith(e: Exercise, equipment: EquipmentProfile, bar: boolean): boolean {
+  if (equipment !== 'gym' && !bar && NEEDS_BAR.test(e.id)) return false
+  if (equipmentInfo(equipment).allowed.includes(e.equipment)) return true
+  // En un gimnasio se da por hecho el material suelto (lastre, cuerdas, rodillo); en casa, la toalla, la mochila y la goblet con mancuerna.
+  if (equipment === 'gym') return e.equipment === 'other' || e.equipment === 'foam-roll'
+  return HOME_EXTRAS.has(e.id) || (equipment === 'dumbbells' && e.id === 'Goblet_Squat')
+}
+
+/** ¿Vale como sustituto? Se puede hacer allí y no es algo que Serix nunca pondría en un programa de ese nivel. */
+export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel): boolean {
+  return canDoWith(e, equipment, bar) && suits(e, { level, equipment, bar: equipment === 'gym' || bar, strict: true })
+    && (level === 'advanced' || !HARD_START.test(e.id))
+}
+
 function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<string>, catalog: Catalog, rules: PickRules = {}): Exercise | undefined {
   // La goblet del catálogo es con kettlebell, pero con una mancuerna es igual (y es la sentadilla de casa por excelencia).
   const usable = (e: Exercise) => allowed.has(e.equipment) || (rules.equipment !== undefined && rules.equipment !== 'gym' && HOME_EXTRAS.has(e.id))

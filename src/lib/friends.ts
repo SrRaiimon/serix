@@ -151,15 +151,18 @@ export function challengeProgress(c: Challenge, sessions: Session[], food?: Chal
   }
 }
 
+/** Cuánto antes del reto se mira la marca de partida: una de hace años dejaba a cero a quien vuelve. */
+const BASE_DAYS = 90
+
 /**
- * % que sube el máximo estimado del ejercicio respecto al que tenías al empezar el reto (o, si no lo
- * habías hecho, al de tu primer día dentro del reto). Así compite igual quien empieza.
+ * % que sube el máximo estimado del ejercicio respecto a tu mejor marca de los 90 días anteriores al reto (o, si
+ * no lo habías hecho, a la mejor de tus dos primeros días dentro: el primer día se suele probar con poco peso).
  */
 function improvement(c: Challenge, sessions: Session[], inRange: Session[]): number {
-  const top = (s: Session) => Math.max(0, ...s.exercises.filter((e) => e.exerciseId === c.exerciseId).flatMap((e) => loadSets(e).map((x) => e1rm(x.weight, x.reps))))
-  const before = Math.max(0, ...sessions.filter((s) => s.end !== undefined && s.start < c.start).map(top))
+  const top = (s: Session) => Math.max(0, ...s.exercises.filter((e) => e.exerciseId === c.exerciseId && !e.assisted).flatMap((e) => loadSets(e).map((x) => e1rm(x.weight, x.reps))))
+  const before = Math.max(0, ...sessions.filter((s) => s.end !== undefined && s.start < c.start && s.start >= c.start - BASE_DAYS * 86400000).map(top))
   const during = [...inRange].sort((a, b) => a.start - b.start).map(top).filter((v) => v > 0)
-  const base = before || during[0]
+  const base = before || Math.max(0, ...during.slice(0, 2))
   return base && during.length ? Math.max(0, Math.round((Math.max(...during) / base - 1) * 100)) : 0
 }
 

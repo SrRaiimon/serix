@@ -96,6 +96,8 @@ export const day = (d: Date | number) =>
   capFirst(new Date(d).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))
 export const shortDay = (d: Date | number) =>
   new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
+export const dateYear = (d: Date | number) =>
+  new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 export const time = (d: Date | number) =>
   new Date(d).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 export const monthYear = (d: Date | number) =>

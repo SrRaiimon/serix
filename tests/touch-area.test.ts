@@ -18,10 +18,11 @@ test('zonas táctiles: la regla ::after mantiene 44 × 44 px en los botones pequ
 })
 
 test('zonas táctiles: la fila de chips de antes de empezar deja sitio vertical al ::after', () => {
-  // Con overflow-x, el ::after se recortaba a la altura del chip (36): hacen falta 4 px arriba y abajo.
+  // En varias líneas (nada cortado ni recortado) y con 8 px entre filas: chips de 36 + 8 = 44 px de paso.
   const rule = css.match(/\.workout-pre \{([^}]*)\}/)?.[1] ?? ''
-  assert.match(rule, /overflow-x:\s*auto/)
-  assert.match(rule, /padding:\s*4px 16px/)
+  assert.match(rule, /flex-wrap:\s*wrap/)
+  assert.doesNotMatch(rule, /overflow/)
+  assert.match(rule, /gap:\s*8px/)
   assert.match(css, /\.workout-pre \.chip \{[^}]*min-height:\s*36px/)
 })
 
