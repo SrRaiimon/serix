@@ -1,5 +1,5 @@
 import { comeBack } from '../src/lib/readiness'
-import { clampAdjust, computeGoals } from '../src/lib/nutrition'
+import { clampAdjust, computeGoals, goalsForDay, maintenanceKcal } from '../src/lib/nutrition'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { achievements, bodyAchievements, challengeAchievements } from '../src/lib/achievements'
@@ -61,4 +61,12 @@ test('menores de 18: perder grasa no baja de lo que se gasta', () => {
   const who = { sex: 'm' as const, age: 16, heightCm: 175, weightKg: 70, activity: 1.55 }
   assert.equal(computeGoals({ ...who, aim: 'lose' }).kcal, computeGoals({ ...who, aim: 'keep' }).kcal)
   assert.equal(clampAdjust(computeGoals({ ...who, aim: 'lose' }), -200), 0)
+})
+
+test('menores: un objetivo guardado con déficit sube al mantenimiento y no se compensa ni se reparte', () => {
+  const who = { sex: 'f' as const, age: 16, heightCm: 165, weightKg: 55, activity: 1.375 }
+  const old = { ...computeGoals({ ...who, aim: 'lose' }), kcal: 1500 }
+  const day = goalsForDay(old, [{ day: '2026-03-01', per100: { kcal: 900, protein: 0, carbs: 0, fat: 0 }, grams: 400 } as never], '2026-03-02', { carryOver: true, training: { days: new Set(), perWeek: 3 } })
+  assert.equal(day.kcal, maintenanceKcal(old))
+  assert.equal(day.carried, 0)
 })

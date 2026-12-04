@@ -1,3 +1,4 @@
+import { slots } from './generatorSlots'
 import { normalize, type Catalog, type Exercise } from './catalog'
 import { suitsSwap, type EquipmentProfile, type TrainingLevel } from './generator'
 
@@ -16,8 +17,66 @@ function movementWords(e: Exercise): Set<string> {
   return new Set(words.filter((w) => w.length > 1 && !ignored.has(w)))
 }
 
+type Pattern = 'kneeFlex' | 'hinge' | 'bridge' | 'squat' | 'lunge' | 'kneeExt' | 'row' | 'verticalPull' | 'rear' | 'lateral'
+  | 'rotation' | 'overheadPress' | 'press' | 'fly' | 'curl' | 'triceps'
+
+/** Halterofilia y gestos complejos: nunca de sustituto de algo que no lo es. */
+const COMPLEX = /clean|snatch|jerk|devil|man.?maker|thruster|turkish|halo|pirate|windmill/i
+
+/** Los que cada programa elegiría para su movimiento: a igualdad, van delante. */
+const CURATED = new Set(Object.values(slots).flatMap((s) => s.preferred))
+
+/** Necesitan a otra persona: no son sustituto de nada cuando entrenas solo. */
+const NEEDS_PARTNER = /Prone_Manual_Hamstring|Partner/i
+
+/** El movimiento de un ejercicio: el músculo y el nombre no bastan (un curl femoral no es una cargada). */
+export function patternOf(e: Exercise): Pattern | undefined {
+  const name = e.nameEn
+  const is = (re: RegExp) => re.test(name)
+  if (COMPLEX.test(name)) return undefined
+  switch (e.muscle) {
+    case 'hamstrings':
+    case 'glutes':
+      return is(/curl|glute.?ham|ham.?glute|hamstring slide|manual hamstring/i) ? 'kneeFlex'
+        : is(/deadlift|good.?morning|swing|pull.?through|hyperextension|back extension/i) ? 'hinge'
+          : is(/thrust|bridge|hip lift|hip extension/i) ? 'bridge'
+            : is(/lunge|step/i) ? 'lunge' : undefined
+    case 'quads':
+      return is(/leg extension/i) ? 'kneeExt' : is(/lunge|split|step/i) ? 'lunge' : is(/squat|leg press|wall sit/i) ? 'squat' : undefined
+    case 'lats':
+    case 'upper-back':
+      return is(/row|snow angel/i) ? 'row' : is(/pull.?up|pulldown|pull.?down|chin|power pull/i) ? 'verticalPull' : undefined
+    case 'delts':
+      return is(/rotation|cuban/i) ? 'rotation'
+        : is(/rear|reverse fly|reverse flye|face pull|pull apart|back fly|snow angel/i) ? 'rear'
+          : is(/press|pike|handstand/i) ? 'overheadPress'
+            : is(/lateral|side|scaption|y raise/i) ? 'lateral' : undefined
+    case 'pectorals':
+      return is(/fly|flye|crossover|cross over|butterfly/i) ? 'fly' : is(/press|push.?up|pushup|dip/i) ? 'press' : undefined
+    case 'biceps':
+      return is(/curl/i) ? 'curl' : undefined
+    case 'triceps':
+      return is(/tricep|extension|pushdown|skull|kickback|dip|close/i) ? 'triceps' : undefined
+    default:
+      return undefined
+  }
+}
+
+/** Por qué se puede cambiar cada movimiento, por orden de preferencia. Sin ninguno, mejor decir que no hay. */
+// En texto y no en listas de dos: el control de traducciones las tomaba por pares español/inglés.
+const swaps = (list: string) => list.split(' ') as Pattern[]
+export const SWAPS: Record<Pattern, Pattern[]> = {
+  kneeFlex: swaps('kneeFlex hinge'), hinge: swaps('hinge bridge'), bridge: swaps('bridge hinge'),
+  squat: swaps('squat lunge'), lunge: swaps('lunge squat'), kneeExt: swaps('kneeExt squat lunge'),
+  row: swaps('row verticalPull'), verticalPull: swaps('verticalPull row'),
+  rear: swaps('rear'), lateral: swaps('lateral'), rotation: swaps('rotation'), overheadPress: swaps('overheadPress'),
+  press: swaps('press'), fly: swaps('fly press'), curl: swaps('curl'), triceps: swaps('triceps'),
+}
+
+const family = (muscle: string) => (muscle === 'lats' || muscle === 'upper-back' ? 'back' : muscle === 'hamstrings' || muscle === 'glutes' || muscle === 'quads' ? 'legs' : muscle)
+
 /**
- * Ejercicios que pueden sustituir a otro: mismo músculo principal, ordenados por parecido del
+ * Ejercicios que pueden sustituir a otro: el mismo movimiento (o, sin movimiento reconocido, el mismo músculo), ordenados por parecido del
  * movimiento, luego mismo tipo (fuerza, cardio…) y por último los de nombre más corto (los básicos).
  * Si se indica material, solo los que se pueden hacer con él y son razonables para el nivel (`who`): uno de fuerza
  * nunca se cambia por un estiramiento o un salto, y se prefiere cargar con lo que haya antes que hacerlo sin peso.
@@ -31,14 +90,29 @@ export function alternatives(
 ): Exercise[] {
   const base = catalog.get(current.exerciseId)
   const baseWords = base ? movementWords(base) : new Set<string>()
+  const pattern = base && patternOf(base)
+  const wanted = equipment && pattern ? SWAPS[pattern] : undefined
+  const overhead = (e: Exercise) => /overhead/i.test(e.nameEn)
   const score = (e: Exercise) => {
     let shared = 0
     for (const w of movementWords(e)) if (baseWords.has(w)) shared++
-    const loaded = equipment && equipment !== 'bodyweight' && e.equipment !== 'bodyweight' ? 25 : 0
-    return shared * 10 + loaded + (base && e.category === base.category ? 3 : 0) - (e.level === 'expert' || /jump|salto|saltando/i.test(`${e.nameEn} ${e.nameEs}`) ? 20 : 0)
+    // La toalla o la mochila (material «other») no cuentan como carga: iban por delante de los remos con mancuerna.
+    const loaded = equipment && equipment !== 'bodyweight' && e.equipment !== 'bodyweight' && e.equipment !== 'other' ? 25 : 0
+    const same = wanted ? (wanted.length - wanted.indexOf(patternOf(e)!)) * 100 : 0
+    // Más difícil de lo que se cambia: de experto, saltando, sobre la cabeza, a una pierna o en plancha (renegade).
+    const harder = (re: RegExp) => re.test(e.nameEn) && !(base && re.test(base.nameEn))
+    const awkward = e.level === 'expert' || /jump|salto|saltando/i.test(`${e.nameEn} ${e.nameEs}`) || (base && overhead(e) && !overhead(base))
+      || harder(/renegade|one.?leg|single.?leg/i)
+    return same + shared * 10 + loaded + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
+  }
+  // Con otro movimiento reconocido vale cualquier músculo de la misma familia (jalón → remo, curl femoral → peso muerto).
+  const fits = (e: Exercise) => {
+    if (!wanted) return e.muscle === current.muscle && (!equipment || (!!base && COMPLEX.test(base.nameEn)) || !COMPLEX.test(e.nameEn))
+    const p = patternOf(e)
+    return !!p && wanted.includes(p) && (family(e.muscle) === family(current.muscle))
   }
   return catalog.exercises
-    .filter((e) => e.muscle === current.muscle && e.id !== current.exerciseId && !exclude.has(e.id))
+    .filter((e) => e.id !== current.exerciseId && !exclude.has(e.id) && !(equipment && NEEDS_PARTNER.test(e.id)) && fits(e))
     .filter((e) => !equipment || (suitsSwap(e, equipment, who.bar, who.level) && (base?.category !== 'strength' || e.category === 'strength')))
     .map((e) => ({ e, s: score(e) }))
     .sort((a, b) => b.s - a.s || a.e.name.length - b.e.name.length)

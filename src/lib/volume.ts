@@ -58,6 +58,14 @@ export const PUSH_MUSCLES = ['pectorals', 'delts', 'triceps']
 export const PULL_MUSCLES = ['lats', 'upper-back', 'biceps', 'traps']
 
 /**
+ * El músculo principal a efectos de empuje y tirón en Equilibrio. El deltoides posterior (face pull, pájaros: hombro con
+ * la espalda alta de secundario) tira: contado como empuje, el consejo de «añade face pull» lo empeoraba. El generador
+ * (pushPullShares) lo sigue contando como empuje, que es más exigente: así sus programas llevan remos de verdad.
+ */
+export const pushPullMuscle = (muscle: string, secondary: readonly string[]) =>
+  muscle === 'delts' && secondary.some((m) => m === 'upper-back' || m === 'lats') ? 'upper-back' : muscle
+
+/**
  * Lo que vale una serie para [empuje, tirón]: 1 el músculo principal y 0,5 cada secundario (como Equilibrio), sin el
  * deltoides posterior de los tirones (ownSecondary).
  */

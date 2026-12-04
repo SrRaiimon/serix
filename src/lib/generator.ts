@@ -234,6 +234,8 @@ export function canDoWith(e: Exercise, equipment: EquipmentProfile, bar: boolean
 export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel): boolean {
   return canDoWith(e, equipment, bar) && suits(e, { level, equipment, bar: equipment === 'gym' || bar, strict: true })
     && (level === 'advanced' || !HARD_START.test(e.id))
+    // En los cambios, tampoco el de kettlebell a una pierna a quien empieza (los programas lo tienen sin alternativa).
+    && (level !== 'beginner' || !/One-Legged_Deadlift/i.test(e.id))
 }
 
 function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<string>, catalog: Catalog, rules: PickRules = {}): Exercise | undefined {

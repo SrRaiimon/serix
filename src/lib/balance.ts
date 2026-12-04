@@ -1,4 +1,4 @@
-import { ownSecondary } from './volume'
+import { ownSecondary, pushPullMuscle } from './volume'
 import { num } from './format'
 import { t } from './i18n'
 import { MAIN_GROUPS } from './labels'
@@ -51,12 +51,15 @@ export function muscleBalance(sessions: Session[], now = Date.now(), secondaryOf
     for (const e of s.exercises) {
       const n = setCount(e)
       if (!n) continue
-      sets.set(e.muscle, (sets.get(e.muscle) ?? 0) + n)
       const secondary = secondaryOf(e.exerciseId)
+      // El deltoides posterior suma al tirón (pushPullMuscle), sin que el hombro salga «sin ninguna serie».
+      const main = pushPullMuscle(e.muscle, secondary)
+      sets.set(main, (sets.get(main) ?? 0) + n)
+      worked.add(e.muscle)
       // El deltoides posterior de un remo cuenta como trabajado, pero no como empuje.
       const own = ownSecondary(e.muscle, secondary)
       for (const m of secondary) {
-        if (m === e.muscle) continue
+        if (m === main) continue
         worked.add(m)
         if (own.includes(m)) sets.set(m, (sets.get(m) ?? 0) + n / 2)
       }

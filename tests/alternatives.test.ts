@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { alternatives } from '../src/lib/alternatives'
+import { alternatives, patternOf, SWAPS } from '../src/lib/alternatives'
+import { slots } from '../src/lib/generatorSlots'
 import { Catalog, type RawExercise } from '../src/lib/catalog'
 import { canDoWith, equipmentProfiles, levels } from '../src/lib/generator'
 
@@ -28,4 +29,26 @@ test('sitios: en el gimnasio no falta el material suelto, ni en casa la toalla o
   assert.ok(canDoWith(catalog.get('Towel_Door_Row')!, 'bodyweight', false))
   assert.ok(canDoWith(catalog.get('Goblet_Squat')!, 'dumbbells', false))
   assert.ok(!canDoWith(catalog.get('Weighted_Pull_Ups')!, 'bodyweight', true))
+})
+
+test('cambios: en todos los ejercicios de los programas, el mismo movimiento y nada de halterofilia', () => {
+  const ids = [...new Set(Object.values(slots).flatMap((s) => s.preferred))]
+  const bad: string[] = []
+  for (const { id: equipment } of equipmentProfiles) for (const { id: level } of levels) for (const id of ids) {
+    const e = catalog.get(id)
+    const pattern = e && patternOf(e)
+    if (!e || !pattern) continue
+    for (const to of alternatives(catalog, { exerciseId: id, muscle: e.muscle }, equipment, new Set(), { level, bar: false }).slice(0, 3)) {
+      if (!SWAPS[pattern].includes(patternOf(to)!) || /clean|snatch|jerk|devil|clam/i.test(to.id)) bad.push(`${equipment}/${level}: ${id} → ${to.id}`)
+    }
+  }
+  assert.deepEqual(bad, [])
+})
+
+test('cambios: curl femoral a peso muerto o curl, jalón sin barra a remo, face pull sin material a nada que empuje', () => {
+  const first = (id: string, equipment: 'dumbbells' | 'bodyweight') => alternatives(catalog, { exerciseId: id, muscle: catalog.get(id)!.muscle }, equipment, new Set(), { level: 'intermediate', bar: false })[0]
+  assert.match(first('Lying_Leg_Curls', 'dumbbells').id, /Deadlift/i)
+  assert.match(first('Wide-Grip_Lat_Pulldown', 'dumbbells').id, /Row/i)
+  assert.match(first('Seated_Cable_Rows', 'dumbbells').id, /Dumbbell.*Row/i)
+  assert.notEqual(first('Face_Pull', 'bodyweight')?.id, 'Pike_Push_Up')
 })

@@ -67,7 +67,8 @@ export function PlaceBar({ session }: { session: Session }) {
   const swaps = !place ? [] : session.exercises.flatMap((e) => {
     const known = catalog.get(e.exerciseId)
     const bar = !!pullupBar
-    if (!known || canDoWith(known, place.equipment, bar) || e.sets.some((s) => s.done)) return []
+    // Sin series (se cambió y solo queda lo de la pareja o la molestia) ya no hay nada que cambiar: salía otro sustituto.
+    if (!known || !e.sets.length || canDoWith(known, place.equipment, bar) || e.sets.some((s) => s.done)) return []
     const to = alternatives(catalog, { exerciseId: e.exerciseId, muscle: known.muscle }, place.equipment, used, { level, bar })[0]
     // Dos ejercicios no se cambian por el mismo.
     if (to) used.add(to.id)

@@ -1,7 +1,7 @@
 import { GoalsSheet } from './FoodGoals'
 import { dayPlan, weekDone } from '../lib/schedule'
 import { Bell, CalendarDays, Star, Check, ChevronLeft, ChevronRight, Ellipsis, Shuffle, Sparkles, Plus, RotateCcw, Target, X } from 'lucide-react'
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, useRef } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { dataLang, locale, t } from '../lib/i18n'
@@ -30,7 +30,21 @@ export function FoodScreen() {
   const [goals, setGoals] = useState(false)
   const [mealMenu, setMealMenu] = useState<MealKey>()
   const [toast, showToast] = useToast()
-  const today = dayKey()
+  // Pasada la medianoche con la app abierta o al volver a ella: «hoy» seguía siendo ayer y se apuntaba allí.
+  const [today, setToday] = useState(dayKey)
+  const lastToday = useRef(today)
+  useEffect(() => {
+    const check = () => setToday(dayKey())
+    const timer = window.setInterval(check, 30000)
+    document.addEventListener('visibilitychange', check)
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', check) }
+  }, [])
+  useEffect(() => {
+    const before = lastToday.current
+    lastToday.current = today
+    // Solo si estabas en «hoy»: un día elegido a mano se respeta.
+    if (before !== today) setDay((d) => (d === before ? today : d))
+  }, [today])
   const entries = useMemo(() => data.nutrition.entries.filter((e) => e.day === day).sort((a, b) => a.at - b.at), [data.nutrition.entries, day])
   const totals = dayTotals(entries)
   const baseGoals = data.settings.nutrition

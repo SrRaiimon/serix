@@ -318,7 +318,9 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         </span>
       )}
       {/* Sin historial, la columna «Última vez» solo tendría rayas: se quita y los campos ganan sitio. */}
-      <div className={`set-grid set-head ${tracking} ${previous.length ? '' : 'fresh'}`}>
+      {/* Sin series propias (cambiado por otro, con series de la pareja o una molestia): una cabecera sola parecía un fallo. */}
+      {!exercise.sets.length && <span className="small muted">{t('Aquí no tienes series tuyas. Se guarda por lo que quedó apuntado.', 'You have no sets here. It stays because of what was logged.')}</span>}
+      {exercise.sets.length > 0 && <div className={`set-grid set-head ${tracking} ${previous.length ? '' : 'fresh'}`}>
         <span>{t('SERIE', 'SET')}</span>{previous.length > 0 && <span>{t('ÚLTIMA VEZ', 'LAST TIME')}</span>}
         {tracking === 'weight_reps' && <>
           {exercise.assisted
@@ -329,7 +331,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         {tracking === 'time' && <span>{t('TIEMPO', 'TIME')}</span>}
         {tracking === 'distance_time' && <><span>KM</span><span>{t('TIEMPO', 'TIME')}</span></>}
         <span><Check size={14} /></span>
-      </div>
+      </div>}
 
       {exercise.sets.map((set, i) => {
         // Los drop sets no suman al número de serie: van pegados a la anterior.
@@ -435,7 +437,11 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
           { label: t('Me ha molestado', 'It caused discomfort'), onSelect: () => setPainOpen(true) },
           ...(total > 1 ? [{ label: t('Ordenar y superseries…', 'Order and supersets…'), onSelect: () => setMenu('order') }] : []),
           { label: t('Ajustes del ejercicio…', 'Exercise settings…'), onSelect: () => setMenu('settings') },
-          { label: t('Quitar ejercicio', 'Remove exercise'), destructive: true, onSelect: () => withUndo(t(`Quitado: ${exercise.name}`, `Removed: ${exercise.name}`), () => editList((list, i) => { list.splice(i, 1) })) },
+          { label: t('Quitar ejercicio', 'Remove exercise'), destructive: true, onSelect: () => withUndo(t(`Quitado: ${exercise.name}`, `Removed: ${exercise.name}`), () => editList((list, i, s) => {
+            list.splice(i, 1)
+            // Con él se van las series de la pareja: sueltas, no se veían ni se podían quitar. «Deshacer» las devuelve.
+            if (s.partner) s.partner.exercises = s.partner.exercises.filter((x) => x.key !== exercise.id)
+          })) },
         ]} />
       )}
       {menu === 'order' && (

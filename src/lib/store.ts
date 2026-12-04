@@ -535,7 +535,11 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
       ...mergeRecord(withoutExercises(t), withoutExercises(o), b && withoutExercises(b)),
       exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({ ...oe, sets: mergeList(te.sets, oe.sets, be?.sets) })),
       // Las series de la pareja, ejercicio a ejercicio: como un solo valor se perdían las de la otra pestaña.
-      ...(t.partner && o.partner ? { partner: { name: o.partner.name, exercises: mergeList(keyed(t.partner), keyed(o.partner), b?.partner && keyed(b.partner)) } } : {}),
+      // El nombre, de quien lo cambió; y si las dos tocaron el mismo ejercicio, el que tiene más series.
+      ...(t.partner && o.partner ? { partner: {
+        name: b?.partner && o.partner.name === b.partner.name ? t.partner.name : o.partner.name,
+        exercises: mergeList(keyed(t.partner), keyed(o.partner), b?.partner && keyed(b.partner), (te, oe) => (te.sets.length > oe.sets.length ? te : oe)),
+      } } : {}),
     })),
     measurements: list((d) => d.measurements),
     friends: list((d) => d.friends),

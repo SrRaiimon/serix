@@ -122,7 +122,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
           <section key={e.id} className="card edit-exercise">
             <div className="row">
               <span className="bold grow">{e.name}</span>
-              <button className="icon-btn" onClick={() => edit((s) => { s.exercises.splice(ei, 1) })} aria-label={t(`Quitar ${e.name}`, `Remove ${e.name}`)}><Trash2 size={17} /></button>
+              <button className="icon-btn" onClick={() => edit((s) => { s.exercises.splice(ei, 1); if (s.partner) s.partner.exercises = s.partner.exercises.filter((x) => x.key !== e.id) })} aria-label={t(`Quitar ${e.name}`, `Remove ${e.name}`)}><Trash2 size={17} /></button>
             </div>
             <div className={`edit-set-grid edit-set-head`}>
               <span>{t('SERIE', 'SET')}</span>
