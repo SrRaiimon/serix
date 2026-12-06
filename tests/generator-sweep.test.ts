@@ -181,3 +181,9 @@ test('barrido: el principiante en gimnasio no empieza con sentadilla con barra a
     .filter((x) => /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(x.exercise.id) || /Floor_Press/i.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`)))
   fails(bad)
 })
+
+test('barrido: quien empieza sin material no recibe flexiones con pies elevados, en pica ni cerradas', () => {
+  const hard = /^(Decline_Push-Up|Pike_Push_Up|Push-Ups_With_Feet_Elevated|Push-Ups_-_Close_Triceps_Position|Archer_Push_Up)$/
+  fails(all.filter(({ c }) => c.level === 'beginner' && c.equipment === 'bodyweight').flatMap(({ p, tag }) =>
+    p.days.flatMap((d) => d.exercises.filter((x) => hard.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
+})
