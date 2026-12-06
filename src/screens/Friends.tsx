@@ -48,6 +48,13 @@ function useMine() {
   const data = useData()
   const sessions = useMemo(() => finishedSessions(data), [data])
   // El día en las dependencias: con la pantalla abierta de un día a otro, «esta semana» y la racha se recalculan.
+  // Y un aviso a la medianoche: sin él, solo se recalculaba al volver a pintar la pantalla por otro motivo.
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const next = new Date(); next.setHours(24, 0, 1, 0)
+    const id = setTimeout(() => setTick((n) => n + 1), next.getTime() - Date.now())
+    return () => clearTimeout(id)
+  }, [dayKey(Date.now())]) // eslint-disable-line react-hooks/exhaustive-deps
   const today = dayKey(Date.now())
   return useMemo(() => mySnapshot(data, sessions), [data, sessions, today]) // eslint-disable-line react-hooks/exhaustive-deps
 }
