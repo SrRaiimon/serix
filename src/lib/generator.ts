@@ -552,7 +552,8 @@ const ARM_GROUPS = new Set(MAIN_GROUPS.flatMap(([, muscles], g) => (muscles.incl
  * ya está lleno), quitar un accesorio que sobra o añadir uno para un grupo que no tiene ninguno. Siempre dentro
  * del tiempo (con el margen de TIME_SLACK), del tope de series por ejercicio, por músculo y por día.
  */
-function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName, repeat?: boolean) => Picked | undefined, fullBody: boolean[] = []) {
+/** Lo que comparten las fases del equilibrado de la semana: los rangos de series por grupo, lo que suma cada ejercicio y lo que cabe en cada día. */
+function weekBalance(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName, repeat?: boolean) => Picked | undefined, fullBody: boolean[]) {
   // Con 45 minutos o más, algo de abdomen directo también en fuerza e hipertrofia (su rango empieza en 0: el de
   // rebote ya cuenta), para que no salga una semana entera sin ningún ejercicio de abdomen.
   const ranges = MAIN_GROUPS.map((_, g) => {
@@ -596,6 +597,49 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     p.ex.sets--
     return ok
   }
+  const withinAll = (before: number[], slack = 0) => {
+    const v = totals()
+    const pushOk = v[N] <= 1.5 * v[N + 1] + 1e-9 || v[N] <= before[N] + 1e-9
+    return pushOk && v.slice(0, N).every((x, g) => x <= ranges[g][1] + slack + 1e-9 || x <= before[g] + 1e-9)
+  }
+  const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p), slack = 0): boolean => {
+    p.ex.sets++
+    // Sitio en el día: primero series de acondicionamiento (hasta dejar 1); si no basta, una serie de otro ejercicio del día cuyo
+    // grupo vaya sobrado (sin bajarlo de su mínimo ni al ejercicio de su mínimo de series).
+    const undo: Picked[] = []
+    for (let i = 0; i < 6 && !fits(day); i++) {
+      // Si sobra tiempo pero no series (tope de series del día), el acondicionamiento no ayuda: va directo a otro ejercicio.
+      const overSets = strengthSets(day) > MAX_DAY_SETS[c.level]
+      const cond = overSets ? undefined : day.find((q) => q.kind === 'conditioning' && q.ex.sets > 1)
+      if (cond) { cond.ex.sets--; undo.push(cond); continue }
+      const v = totals()
+      const donor = day.find((q) => q !== p && q.kind !== 'conditioning' && q.ex.sets > floor(q) && mainGroup(q) >= 0 && mainGroup(q) !== g0 && v[mainGroup(q)] - 1 >= ranges[mainGroup(q)][0])
+      if (!donor) break
+      donor.ex.sets--; undo.push(donor)
+    }
+    const restore = () => { for (const q of undo) q.ex.sets++ }
+    if (fits(day) && withinAll(before, slack)) return true
+    // Con el empuje al límite, una serie de tirón (en cualquier día donde quepa) lo compensa.
+    if (fits(day)) {
+      for (const d2 of days) {
+        const pull = d2.find((q) => q.kind !== 'conditioning' && mainGroup(q) === BACK_GROUP && q.ex.sets < setCap(q.kind, c.level))
+        if (!pull) continue
+        pull.ex.sets++
+        if (fits(d2) && withinAll(before, slack)) return true
+        pull.ex.sets--
+      }
+    }
+    p.ex.sets--
+    restore()
+    return false
+  }
+  return { days, c, add, fullBody, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, strengthy, fits, onlyOne, minutesOf, fullness, roomFor, withinAll, tryRaise }
+}
+
+type Week = ReturnType<typeof weekBalance>
+
+function balanceGroups(w: Week) {
+  const { days, c, add, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, fits, onlyOne, minutesOf, fullness, roomFor } = w
   for (let step = 0; step < 200; step++) {
     const now = totals()
     const base = badness(now)
@@ -769,6 +813,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       if (!fits(days[d], c.minutes) || v.slice(0, N).some((x, g) => x > ranges[g][1])) days[d].splice(days[d].indexOf(p), 1)
     }
   }
+}
+
+function addDirectArms(w: Week) {
+  const { days, c, add, totals, badness, fits, minutesOf } = w
   // Hipertrofia con 45 minutos o más: al menos un ejercicio directo de bíceps y otro de tríceps a la semana (con 2
   // días también: con 45 minutos salía sin brazo directo con cualquier material, gimnasio incluido). Con 45 minutos, el cuerpo completo no llegaba al hueco de brazos y el tríceps solo iba de rebote con los
   // press (con bandas, intermedio, ni un curl). Va al día con más tiempo libre; si no cabe, otro ejercicio (no el
@@ -803,6 +851,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       }
     }
   }
+}
+
+function addPresses(w: Week) {
+  const { days, c, add, fullBody, ranges, N, shares, mainGroup, totals, pushExcess, floor, fits, minutesOf } = w
   // Cada día de cuerpo completo, con algún empuje: el ajuste quitaba el press cuando el pecho o el hombro iban sobrados
   // y salían días de bisagra, dominada, zancada y curl (y con 2 días de 30 minutos, semanas sin un solo press). Un press
   // del propio día a 2 series, tras el primero; si no cabe, otros ceden series (hasta 2) y, si aun así no, ocupa el
@@ -876,6 +928,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     if (!q) break
     q.ex.sets--
   }
+}
+
+function tidyDays(w: Week) {
+  const { days, c, ranges, N, shares, mainGroup, totals, floor, fits } = w
   // El abdomen, al final del día, y el acondicionamiento detrás de todo: lo que añadía el ajuste quedaba entre la
   // sentadilla y la extensión de cuádriceps, y los escaladores, antes de los gemelos.
   for (const day of days) {
@@ -903,6 +959,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       break
     }
   }
+}
+
+function balanceWeekPushPull(w: Week) {
+  const { days, c, ranges, N, mainGroup, totals, fits } = w
   // Y en la semana entera: si, aun cuadrando cada día, el empuje pasa de 1,5 veces el tirón (3 días de cuerpo completo en casa), una
   // serie más a un tirón donde quepa (quitando antes una serie de acondicionamiento del día si hace falta), sin sacar ningún grupo
   // de su rango.
@@ -925,46 +985,14 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     }
     if (!added) break
   }
+}
+
+function raiseLowGroups(w: Week) {
+  const { days, c, add, ranges, N, mainGroup, totals, tryRaise } = w
   // Por último, los grupos que siguen por debajo de su mínimo (bíceps sin barra, isquios en casa, pecho en «perder grasa» de 45
   // min): una serie más a su ejercicio o, si ninguno admite más, uno nuevo a 2 series en un día de su zona. Para hacer sitio se
   // quita antes una serie de acondicionamiento; y si así el empuje pasara de 1,5 veces el tirón, se sube también un tirón.
   // Nada de esto puede pasar un grupo de su máximo ni dejar un día fuera de su tiempo.
-  const withinAll = (before: number[], slack = 0) => {
-    const v = totals()
-    const pushOk = v[N] <= 1.5 * v[N + 1] + 1e-9 || v[N] <= before[N] + 1e-9
-    return pushOk && v.slice(0, N).every((x, g) => x <= ranges[g][1] + slack + 1e-9 || x <= before[g] + 1e-9)
-  }
-  const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p), slack = 0): boolean => {
-    p.ex.sets++
-    // Sitio en el día: primero series de acondicionamiento (hasta dejar 1); si no basta, una serie de otro ejercicio del día cuyo
-    // grupo vaya sobrado (sin bajarlo de su mínimo ni al ejercicio de su mínimo de series).
-    const undo: Picked[] = []
-    for (let i = 0; i < 6 && !fits(day); i++) {
-      // Si sobra tiempo pero no series (tope de series del día), el acondicionamiento no ayuda: va directo a otro ejercicio.
-      const overSets = strengthSets(day) > MAX_DAY_SETS[c.level]
-      const cond = overSets ? undefined : day.find((q) => q.kind === 'conditioning' && q.ex.sets > 1)
-      if (cond) { cond.ex.sets--; undo.push(cond); continue }
-      const v = totals()
-      const donor = day.find((q) => q !== p && q.kind !== 'conditioning' && q.ex.sets > floor(q) && mainGroup(q) >= 0 && mainGroup(q) !== g0 && v[mainGroup(q)] - 1 >= ranges[mainGroup(q)][0])
-      if (!donor) break
-      donor.ex.sets--; undo.push(donor)
-    }
-    const restore = () => { for (const q of undo) q.ex.sets++ }
-    if (fits(day) && withinAll(before, slack)) return true
-    // Con el empuje al límite, una serie de tirón (en cualquier día donde quepa) lo compensa.
-    if (fits(day)) {
-      for (const d2 of days) {
-        const pull = d2.find((q) => q.kind !== 'conditioning' && mainGroup(q) === BACK_GROUP && q.ex.sets < setCap(q.kind, c.level))
-        if (!pull) continue
-        pull.ex.sets++
-        if (fits(d2) && withinAll(before, slack)) return true
-        pull.ex.sets--
-      }
-    }
-    p.ex.sets--
-    restore()
-    return false
-  }
   for (let k = 0; k < 24; k++) {
     const before = totals()
     const lows = before.slice(0, N).map((x, g) => ({ g, gap: ranges[g][0] - x })).filter((x) => x.gap > 1e-9 && x.g !== ABS_GROUP).sort((a, b) => b.gap - a.gap)
@@ -998,6 +1026,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     }
     if (!done) break
   }
+}
+
+function tidySingleSets(w: Week) {
+  const { days, c, ranges, mainGroup, totals, floor, fits } = w
   // Ningún ejercicio a una sola serie (los «Escaladores 1×15-20» de relleno no aportan nada): a dos si cabe y, si no, fuera (menos el acondicionamiento).
   // Un día se queda con 2 ejercicios como mínimo, y sin tocar el volumen de un grupo que ya iba justo.
   for (const day of days) {
@@ -1046,6 +1078,10 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       other.ex.sets--
     }
   }
+}
+
+function addDirectShoulders(w: Week) {
+  const { days, c, add, ranges, N, mainGroup, totals, fits, onlyOne, withinAll, tryRaise } = w
   // Series directas: el hombro lateral y posterior salían casi sin series propias (el hombro se llena de rebote con los
   // press, y el balanceo por grupo no lo ve). Cada uno tiene su mínimo de series de su ejercicio: una serie más a uno que ya haya o, si no hay, uno nuevo a 2 series en un día de torso (o cuerpo completo),
   // con las mismas condiciones que el paso anterior: nada pasa de su máximo ni se sale del tiempo del día.
@@ -1111,6 +1147,18 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       }
     }
   }
+}
+
+function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName, repeat?: boolean) => Picked | undefined, fullBody: boolean[] = []) {
+  const w = weekBalance(days, c, add, fullBody)
+  balanceGroups(w)
+  addDirectArms(w)
+  addPresses(w)
+  tidyDays(w)
+  balanceWeekPushPull(w)
+  raiseLowGroups(w)
+  tidySingleSets(w)
+  addDirectShoulders(w)
 }
 
 /**
