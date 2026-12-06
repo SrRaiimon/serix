@@ -2841,5 +2841,7 @@
 "La primera vez que abres la app, la bienvenida sale casi al instante (en la 0.1.80 el navegador la bloqueaba).": "La première fois que tu ouvres l’appli, l’accueil s’affiche presque instantanément (en 0.1.80 le navigateur le bloquait).",
 "Quien empieza en el gimnasio, también con las rutinas de la biblioteca, no recibe sentadilla a fondo, remo con barra ni press de hombros con barra.": "Les débutants en salle, y compris avec les routines de la bibliothèque, ne reçoivent plus de squat profond, de rowing à la barre ni de développé épaules à la barre.",
 "Si se actualiza la app a mitad de entreno, se carga la versión nueva al volver a ella en cuanto terminas.": "Si l’appli se met à jour en plein entraînement, la nouvelle version se charge quand tu y reviens une fois fini.",
-"Un peso con fecha futura ya no cuenta como tu peso en Amigos y retos.": "Un poids avec une date future ne compte plus comme ton poids dans Amis et défis."
+"Un peso con fecha futura ya no cuenta como tu peso en Amigos y retos.": "Un poids avec une date future ne compte plus comme ton poids dans Amis et défis.",
+"Dos avisos por voz seguidos ya no se pisan: suena solo el último.": "Deux alertes vocales d’affilée ne se chevauchent plus : seule la dernière est dite.",
+"La bienvenida de la primera visita solo sale en español o inglés y no a quien ya usa la app.": "L’accueil de la première visite n’apparaît qu’en espagnol ou en anglais et pas pour qui utilise déjà l’appli."
 }

@@ -192,6 +192,8 @@ function Main() {
   // La pantalla puede tardar en pintarse (se carga aparte; en la primera visita, con el catálogo): se espera.
   const onboarded = !!data.settings.onboarded
   const place = `${onboarded}:${route.join('/')}`
+  // Quien ya usa la app no ve la bienvenida de la primera visita que trae index.html (ni con Shift+recarga, que quita el service worker).
+  useEffect(() => { if (onboarded) try { localStorage.setItem('serix-seen', '1') } catch { /* sin almacenamiento */ } }, [onboarded])
   // Solo el primer pintado no cuenta (la app recién abierta): volver luego a esa misma pantalla, sí.
   const mounted = useRef(false)
   useEffect(() => {

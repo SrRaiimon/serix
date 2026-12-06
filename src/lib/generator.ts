@@ -200,7 +200,7 @@ function suits(e: Exercise, r: PickRules): boolean {
   // (con mancuernas o en máquina se aprende antes).
   if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(e.id)) return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
-  if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_|_Band$|^Suspend/i.test(e.id)) return false
+  if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id)) return false
   // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
   if (r.generated && r.equipment === 'gym' && /Floor_Press/i.test(e.id)) return false
   // Cualquier dominada (barra V, agarre abierto…) es tan dura para empezar como la normal: remos hasta poder.

@@ -11,6 +11,8 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.81',
     items: [
+      ['Dos avisos por voz seguidos ya no se pisan: suena solo el último.', 'Two voice alerts in a row no longer overlap: only the latest plays.'],
+      ['La bienvenida de la primera visita solo sale en español o inglés y no a quien ya usa la app.', 'The first-visit welcome only appears in Spanish or English and not for people already using the app.'],
       ['En Progreso, «Este mes» ya no parece una caída a principios de mes: dice lo que llevabas el mes pasado a esta altura, sin flechas.', 'In Progress, “This month” no longer looks like a drop early in the month: it shows what you had last month by now, without arrows.'],
       ['Al cambiar de pantalla con el dedo, el título ya no sale rodeado de un recuadro grande: solo se ve si navegas con teclado.', 'When you change screens with your finger, the title is no longer surrounded by a big box: it only shows if you navigate with a keyboard.'],
       ['El aviso del modo foco flota sobre la pantalla y, al irse, ya no mueve el contenido.', 'The focus mode notice floats over the screen and, when it goes away, no longer shifts the content.'],

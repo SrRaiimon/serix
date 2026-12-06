@@ -9,6 +9,8 @@ export const voiceSupported = () => typeof window !== 'undefined' && 'speechSynt
 // con la voz por defecto (en ordenador, una «Google …» que se genera en un servidor). Pedirla ya la carga.
 if (voiceSupported()) speechSynthesis.getVoices()
 
+let pendingSpeak: ReturnType<typeof setTimeout> | undefined
+
 /** Dice el texto si los avisos por voz están activados (corta lo que estuviera diciendo). */
 export function speak(text: string, force = false) {
   if (!voiceSupported() || (!force && !getData().settings.voice)) return
@@ -24,7 +26,9 @@ export function speak(text: string, force = false) {
     const local = speechSynthesis.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(lang))
     if (local) u.voice = local
     u.rate = 1.05
-    if (busy) setTimeout(() => speechSynthesis.speak(u), 60)
+    // Un solo aviso pendiente: si llega otro antes de los 60 ms, sustituye al anterior (si no, se solapaban).
+    clearTimeout(pendingSpeak)
+    if (busy) pendingSpeak = setTimeout(() => speechSynthesis.speak(u), 60)
     else speechSynthesis.speak(u)
   } catch {
     /* sin voz */
