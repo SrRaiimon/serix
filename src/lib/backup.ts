@@ -294,6 +294,7 @@ function settings(v: unknown): Settings {
     }, 6) : undefined,
     hidden: Array.isArray(s.hidden) && s.hidden.length ? FEATURES.filter((f) => (s.hidden as unknown[]).includes(f)) : undefined,
     cheers: Array.isArray(s.cheers) && s.cheers.length ? cleanCheers(s.cheers) : undefined,
+    friendId: typeof s.friendId === 'string' && /^[\w-]{6,16}$/.test(s.friendId) ? s.friendId : undefined,
     weightGoal: isObj(s.weightGoal) && optNum(s.weightGoal.kg, 20, 400) && optNum(s.weightGoal.from, 20, 400) ? {
       kg: s.weightGoal.kg as number, from: s.weightGoal.from as number, createdAt: num(s.weightGoal.createdAt, EPOCH_MIN, EPOCH_MAX, Date.now()),
       ...(optNum(s.weightGoal.by, EPOCH_MIN, EPOCH_MAX + 10 * 365 * DAY) ? { by: s.weightGoal.by as number } : {}),

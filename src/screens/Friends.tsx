@@ -15,6 +15,7 @@ import {
   decodeSnapshot,
   encodeSnapshot,
   friendKey,
+  samePerson,
   friendLink,
   invitations,
   isStale,
@@ -439,11 +440,11 @@ export function FriendImportScreen({ code }: { code: string }) {
     void decodeSnapshot(code).then((f) => { if (current) setFriend(f ?? null) })
     return () => { current = false }
   }, [code])
-  const known = friend && data.friends.some((f) => friendKey(f.name) === friendKey(friend.name))
+  const known = friend && data.friends.some((f) => samePerson(f, friend))
   const newer = friend ? newerSnapshot(data.friends, friend) : undefined
   // ¿Tu propio enlace (para probarlo o reenviado)? Con tu nombre te verías dos veces en la liga. Solo un
   // aviso: un amigo puede llamarse igual que tú.
-  const own = !!friend && !known && friendKey(friend.name) === friendKey(mine.name)
+  const own = !!friend && !known && (friend.id && mine.id ? friend.id === mine.id : friendKey(friend.name) === friendKey(mine.name))
   const invites = friend ? invitations([friend], data.challenges, Date.now(), data.settings.leftChallenges) : []
 
   const done = () => navigate(data.settings.onboarded ? 'profile' : 'home', ...(data.settings.onboarded ? ['friends'] : []))

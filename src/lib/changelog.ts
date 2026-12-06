@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.82',
     items: [
+      ['Dos amigos con el mismo nombre ya no se pisan en Amigos, y quien cambia de nombre no sale duplicado (los enlaces nuevos llevan un identificador).', 'Two friends with the same name no longer overwrite each other in Friends, and someone who changes their name doesn’t show up twice (new links carry an identifier).'],
       ['Un entreno que se quedó abierto de ayer ya no impide que la app se actualice sola.', 'A workout left open from yesterday no longer stops the app from updating itself.'],
       ['Con muchos años de entrenos, Progreso y Amigos cuentan los récords del mes bastante más rápido.', 'With years of workouts, Progress and Friends count this month’s records much faster.'],
       ['La bienvenida de la primera visita ya no da un salto al cargar la app y se lee mejor.', 'The first-visit welcome no longer jumps when the app loads and is easier to read.'],

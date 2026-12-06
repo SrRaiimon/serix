@@ -236,3 +236,22 @@ test('peso corporal compartido: una medida con fecha futura no cuenta', () => {
   const data = { measurements: [{ id: 'a', date: Date.now() - 3 * day, weight: 80 }, { id: 'f', date: Date.now() + 60 * day, weight: 99 }] } as unknown as AppData
   assert.equal(latestBodyWeight(data), 80)
 })
+
+test('amigos con identificador: mismo nombre distinto id no se pisan; mismo id con otro nombre no se duplica', async () => {
+  const snap = (name: string, id: string | undefined, at = Date.UTC(2026, 10, 16)) => cleanSnapshot({ name, id, at, week: {}, month: {}, streak: 0, total: 1, lifts: {} })!
+  const a = snap('Carlos', 'aaaaaaaa'), b = snap('Carlos', 'bbbbbbbb')
+  const two = keepNewest([a], b)
+  assert.deepEqual(two.map((f) => [f.name, f.id]), [['Carlos', 'aaaaaaaa'], ['Carlos (2)', 'bbbbbbbb']])
+  // Un resumen nuevo de cada uno sustituye al suyo, no al del otro.
+  const again = keepNewest(two, snap('Carlos', 'bbbbbbbb', Date.UTC(2026, 10, 20)))
+  assert.deepEqual(again.map((f) => [f.name, f.at > Date.UTC(2026, 10, 16)]), [['Carlos', false], ['Carlos (2)', true]])
+  // Cambia de nombre: sigue siendo la misma persona.
+  assert.deepEqual(keepNewest([a], snap('Charly', 'aaaaaaaa', Date.UTC(2026, 10, 20))).map((f) => f.name), ['Charly'])
+  // Sin identificador (enlaces de antes): por nombre, como siempre; y uno con id sustituye al viejo sin id.
+  assert.deepEqual(keepNewest([snap('Carlos', undefined)], snap('carlos ', 'cccccccc', Date.UTC(2026, 10, 20))).map((f) => f.id), ['cccccccc'])
+  // El identificador viaja en el enlace.
+  const mine = { ...data, settings: { ...data.settings, friendId: 'abcd1234' } }
+  assert.equal((await decodeSnapshot(await encodeSnapshot(mySnapshot(mine, sessions, now))))?.id, 'abcd1234')
+  // Un identificador manipulado se descarta.
+  assert.equal(snap('X', '<script>').id, undefined)
+})

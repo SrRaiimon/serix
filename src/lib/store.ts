@@ -290,6 +290,8 @@ export interface Settings {
   hidden?: Feature[]
   /** «¡Bien!» a récords de amigos: viajan en tu siguiente resumen. */
   cheers?: Cheer[]
+  /** Identificador propio para los amigos (se crea al compartir): dos amigos con el mismo nombre no se confunden y un cambio de nombre no duplica. */
+  friendId?: string
 }
 
 export interface ExerciseMode {

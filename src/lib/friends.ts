@@ -64,6 +64,8 @@ export interface FriendStats {
 
 export interface FriendSnapshot {
   name: string
+  /** Identificador de esa persona (friendId de sus ajustes); los resúmenes de antes de tenerlo no lo traen. */
+  id?: string
   /** Cuándo se hizo el resumen. */
   at: number
   week: FriendStats
@@ -357,6 +359,7 @@ export function mySnapshot(data: AppData, sessions: Session[], now = Date.now())
   }
   const snapshot: FriendSnapshot = {
     name: data.settings.name.trim() || t('Sin nombre', 'No name'),
+    ...(data.settings.friendId ? { id: data.settings.friendId } : {}),
     at: now,
     week: lite(periodStats(sessions, startOfWeek(now).getTime(), now + 1)),
     month: lite(periodStats(sessions, new Date(d.getFullYear(), d.getMonth(), 1).getTime(), now + 1)),
@@ -390,7 +393,7 @@ export async function encodeSnapshot(s: FriendSnapshot): Promise<string> {
   const packed = [2, s.name, s.at, [s.week.sessions, s.week.volume, s.week.sets, s.week.minutes], [s.month.sessions, s.month.volume, s.month.sets, s.month.minutes],
     s.streak, s.total, [s.lifts.bench ?? null, s.lifts.squat ?? null, s.lifts.deadlift ?? null],
     s.weeks ?? [], s.muscles ?? [], (s.prs ?? []).map((r) => [r.exerciseId, r.name, r.weight, r.reps, r.at]), s.bodyWeight ?? null,
-    (s.challenges ?? []).map((e) => [packChallenge(e.challenge), e.value]), s.trophies ?? null, (s.cheers ?? []).map((c) => [c.to, c.exercise, c.at])]
+    (s.challenges ?? []).map((e) => [packChallenge(e.challenge), e.value]), s.trophies ?? null, (s.cheers ?? []).map((c) => [c.to, c.exercise, c.at]), s.id ?? null]
   const json = new TextEncoder().encode(JSON.stringify(packed))
   return canCompress() ? 'z' + toBase64Url(await transform(json, new CompressionStream('deflate-raw'))) : 'j' + toBase64Url(json)
 }
@@ -459,12 +462,15 @@ export function cleanSnapshot(v: unknown): FriendSnapshot | undefined {
       challenges: Array.isArray(v[12]) ? v[12].map((e) => (Array.isArray(e) ? { challenge: e[0], value: e[1] } : e)) : undefined,
       trophies: v[13],
       cheers: Array.isArray(v[14]) ? v[14].map((c) => (Array.isArray(c) ? { to: c[0], exercise: c[1], at: c[2] } : c)) : undefined,
+      id: v[15],
     }
   } else if (isObj(v) && typeof v.name === 'string') o = v
   else return undefined
   const lifts = isObj(o.lifts) ? o.lifts : {}
+  const id = typeof o.id === 'string' && /^[\w-]{6,16}$/.test(o.id) ? o.id : undefined
   const snapshot: FriendSnapshot = {
     name: text(o.name, 40) || '?',
+    ...(id ? { id } : {}),
     at: int(o.at, Date.now() + DAY),
     week: stats(o.week), month: stats(o.month),
     streak: int(o.streak, 1000), total: int(o.total, 100000),
@@ -516,19 +522,31 @@ export async function decodeSnapshot(code: string): Promise<FriendSnapshot | und
 
 export const friendLink = (code: string) => `${location.origin}${location.pathname}#/friend/${code}`
 
-/** Un amigo se identifica por su nombre: un resumen nuevo sustituye al anterior. */
+/** La clave de un amigo en la interfaz (rutas, filas): su nombre; si dos se llaman igual, se guarda uno como «Ana (2)». */
 export const friendKey = nameKey
+
+/**
+ * ¿Es la misma persona? Con identificador en los dos, el identificador manda (dos «Carlos» distintos no se mezclan y
+ * quien cambia de nombre no sale duplicado); si a alguno le falta (enlaces de antes), el nombre, como siempre.
+ */
+export const samePerson = (a: { id?: string; name: string }, b: { id?: string; name: string }) =>
+  a.id && b.id ? a.id === b.id : friendKey(a.name) === friendKey(b.name)
 
 /** El resumen que ya tienes de ese amigo, si es más reciente que `f` (abrir un enlace viejo del chat). */
 export const newerSnapshot = (list: FriendSnapshot[], f: FriendSnapshot) =>
-  list.find((x) => friendKey(x.name) === friendKey(f.name) && x.at > f.at)
+  list.find((x) => samePerson(x, f) && x.at > f.at)
 
 /**
  * Lista de amigos con `f` guardado en lugar del anterior; si ya tenías uno más reciente, sin cambios: antes,
  * abrir el enlace de la semana pasada deshacía el de hoy (y su progreso en los retos bajaba).
  */
 export function keepNewest(list: FriendSnapshot[], f: FriendSnapshot): FriendSnapshot[] {
-  return newerSnapshot(list, f) ? list : [...list.filter((x) => friendKey(x.name) !== friendKey(f.name)), f]
+  if (newerSnapshot(list, f)) return list
+  const rest = list.filter((x) => !samePerson(x, f))
+  // Otro amigo con el mismo nombre pero distinto identificador: se guarda como «Carlos (2)» para que no se pisen.
+  let name = f.name
+  for (let n = 2; rest.some((x) => friendKey(x.name) === friendKey(name)); n++) name = `${f.name.slice(0, 36)} (${n})`
+  return [...rest, name === f.name ? f : { ...f, name }]
 }
 
 /**
@@ -578,6 +596,8 @@ export function alignWeeks(f: FriendSnapshot, now = Date.now()): ([number, numbe
  * Se calcula en el momento, para que incluya un reto recién creado.
  */
 export async function shareMine(text?: string): Promise<'shared' | 'copied' | 'cancelled'> {
+  // Su identificador, la primera vez que se comparte.
+  if (!getData().settings.friendId) updateSettings({ friendId: newFriendId() })
   const data = getData()
   const mine = mySnapshot(data, finishedSessions(data))
   try {
@@ -590,6 +610,9 @@ export async function shareMine(text?: string): Promise<'shared' | 'copied' | 'c
     return 'cancelled'
   }
 }
+
+/** Un identificador al azar (8 caracteres). */
+const newFriendId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('')
 
 export const copiedToast = () => t('Enlace copiado: pégalo en WhatsApp', 'Link copied: paste it in WhatsApp')
 

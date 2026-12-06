@@ -11,6 +11,7 @@ const allSettings: Required<Settings> = {
   places: [{ id: 'p1', name: 'Casa', equipment: 'dumbbells' }],
   hidden: ['wod'],
   cheers: [{ to: 'Ana', exercise: 'Sentadilla', at: Date.UTC(2026, 0, 1) }],
+  friendId: 'abcd1234',
   measureGoals: { waist: { value: 80, from: 90, createdAt: Date.UTC(2026, 0, 1) } },
   ...defaultSettings, appBadge: false, onboarded: true, name: 'Ana', favorites: ['bench'], leftChallenges: ['abc123'], barKg: 15,
   catalogVersion: 2, block: { start: Date.UTC(2026, 0, 5), weeks: 5 }, effortRestOff: true, exerciseModes: { Pullups: { assisted: true }, Dumbbell_Lunges: { unilateral: true }, Dumbbell_Bicep_Curl: { perHand: true } }, simpleMode: true, cycleTracking: true, cycleStarts: [new Date(2026, 0, 4).getTime()], guideHidden: true, guideProgressSeen: true, shareBodyWeight: true, friendShareAt: Date.UTC(2026, 0, 3), friendReminderOff: true, friendReminderSnooze: Date.UTC(2026, 0, 6), language: 'en', theme: 'dark', lockScreenAlert: true, voice: true, plates: { kg: [20, 10, 5, 2.5, 1.25, 0.5], lb: [45, 25, 10, 5, 2.5] }, lastBackupAt: Date.UTC(2026, 0, 2), backupSnoozeUntil: Date.UTC(2026, 0, 9),
