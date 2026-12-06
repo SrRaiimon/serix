@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.82',
     items: [
+      ['Un entreno que se quedó abierto de ayer ya no impide que la app se actualice sola.', 'A workout left open from yesterday no longer stops the app from updating itself.'],
       ['Con muchos años de entrenos, Progreso y Amigos cuentan los récords del mes bastante más rápido.', 'With years of workouts, Progress and Friends count this month’s records much faster.'],
       ['La bienvenida de la primera visita ya no da un salto al cargar la app y se lee mejor.', 'The first-visit welcome no longer jumps when the app loads and is easier to read.'],
       ['Las filas de récords miden lo suficiente para tocarlas con el dedo, y el contador de agua cabe en pantallas pequeñas.', 'Record rows are big enough to tap with a finger, and the water counter fits on small screens.'],

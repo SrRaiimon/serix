@@ -2851,5 +2851,6 @@
 "Un peso con fecha futura ya no cuenta en la meta de peso ni en los logros del cuerpo.": "Un poids daté dans le futur ne compte plus pour l'objectif de poids ni pour les succès du corps.",
 "Un entreno que se cerró días después no sale como «el más largo» del año.": "Une séance clôturée plusieurs jours après n'apparaît plus comme « la plus longue » de l'année.",
 "Si compartir una imagen falla por otra causa que cancelar, se descarga en vez de perderse.": "Si le partage d'une image échoue pour une autre raison qu'une annulation, elle est téléchargée au lieu d'être perdue.",
-"Con muchos años de entrenos, Progreso y Amigos cuentan los récords del mes bastante más rápido.": "Avec des années de séances, Progrès et Amis comptent les records du mois bien plus vite."
+"Con muchos años de entrenos, Progreso y Amigos cuentan los récords del mes bastante más rápido.": "Avec des années de séances, Progrès et Amis comptent les records du mois bien plus vite.",
+"Un entreno que se quedó abierto de ayer ya no impide que la app se actualice sola.": "Une séance restée ouverte depuis hier n'empêche plus l'app de se mettre à jour toute seule."
 }

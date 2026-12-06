@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { activeSession, flush, getData } from './store'
+import { flush, getData } from './store'
+import { liveSession } from './liveSession'
 
 // Instalación como app: Android/Chrome ofrece un aviso propio (beforeinstallprompt); en iPhone hay
 // que usar "Compartir → Añadir a pantalla de inicio" en Safari.
@@ -52,7 +53,7 @@ export function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return
 
   // Cuando se activa una versión nueva, se recarga para usarla ya (si no, hacía falta abrir la app
-  // dos veces). Nunca a mitad de un entrenamiento: en ese caso llega en la siguiente apertura.
+  // dos veces). Nunca a mitad de un entrenamiento (uno abierto desde hace más de 12 h se da por olvidado y no lo impide).
   const hadController = !!navigator.serviceWorker.controller
   let reloading = false
   // Si llegó a mitad de entreno, queda anotado: al volver a la app sin entreno en curso se recarga con la nueva.
@@ -64,11 +65,11 @@ export function registerServiceWorker() {
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return
-    if (activeSession(getData())) { pendingReload = true; return }
+    if (liveSession(getData())) { pendingReload = true; return }
     reload()
   })
   document.addEventListener('visibilitychange', () => {
-    if (pendingReload && !reloading && document.visibilityState === 'visible' && !activeSession(getData())) reload()
+    if (pendingReload && !reloading && document.visibilityState === 'visible' && !liveSession(getData())) reload()
   })
 
   // Una pantalla que no se había abierto y ya no existe (la versión nueva la renombró): se guarda y se
