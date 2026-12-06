@@ -51,6 +51,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.77 (publicada) | 9,5 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,375) |
 | 0.1.79 (local) | 9,6 | 9,4 | 9,3 | 9,6 (sin Lighthouse ni axe) | 9,5 (9,475) |
 | 0.1.79 (publicada) | 9,6 | 9,4 | 9,4 | 9,6 (LCP real 3,5 s; sin Lighthouse ni axe) | 9,5 (9,5) |
+| 0.1.80 (publicada) | 9,6 | 9,4 | 9,4 | 9,3 (LCP 3,5 s sin mejora; sin Lighthouse ni axe) | 9,4 (9,425) |
 
 ## Rotación de zonas (serix-code)
 
@@ -61,7 +62,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Zona | Archivos | Revisada a fondo |
 |---|---|---|
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.74 |
-| Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.55 |
+| Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.80 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.60 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.63 |
@@ -394,3 +395,16 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - `balanceWeek` > 550 líneas; la rutina «Principiante» de la biblioteca aún puede llevar sentadilla profunda y remo con barra; `pwa.ts:56` `controllerchange` ignorado sin marcar recarga pendiente.
 ### serix-perf-a11y (9,6)
 - LCP real 3,5 s en primera visita (4G lento, CPU 4×; elemento `p.onb-lead`): h1 y p estáticos en `index.html` o menos JS en la ruta crítica; «Atrás» último en el orden de tabulación en `profile/general` y `profile/data`; resumen de músculos recortado a 2 líneas a 320 px en Rutinas; Lighthouse y axe sin instalar (necesitan permiso).
+
+## Pendientes tras 0.1.80 publicada (global 9,4; ux 9,6, code 9,4, coach 9,4, perf 9,3 por el CSP)
+
+### serix-perf-a11y (9,3)
+- **Media:** el `<meta>` CSP que `vite.config.ts` (línea ~103-117) inyecta en el HTML (`script-src 'self' 'wasm-unsafe-eval'`) bloquea el script inline de la bienvenida estática de `index.html`: no se ve nunca, hay un error rojo en consola y el LCP sigue en 3,5 s (`p.onb-lead`). Arreglo: hash `sha256-…` del script en `script-src` (calculado en el build) o archivo `.js` propio. Luego volver a medir LCP, CLS y salto.
+- «Atrás» último al tabular en `profile/general` y `profile/data` (orden del DOM coherente; bajo); Lighthouse y axe sin instalar (permiso).
+### serix-ux (9,6)
+- Si la bienvenida estática llega a ejecutarse: debe copiar la barra fija con «Empezar» y el espaciado inferior de la real (si no, salta y la barra tapa el enlace de privacidad; scrollHeight 997).
+- Anillo de foco grande en títulos con foco programático («Progreso», «Hola», «Comidas», «Informe del mes», «Sentadilla» del Foco): solo con teclado o discreto; salto de 59 px al irse el aviso del Foco; etiqueta «vs. mes ant.» con flecha de caída (→ «a esta altura del mes pasado: N», sin flecha); medidor de agua a 320 px apretado; tarjeta «Guarda una copia» antes que «Tu entrenador».
+### serix-code (9,4)
+- `balanceWeek` ~560 líneas; rutina «Principiante» de la biblioteca con sentadilla profunda y remo con barra; `controllerchange` con sesión activa sin marcar recarga pendiente; `latestBodyWeight` (friends.ts:335) sin ignorar fechas futuras; bienvenida estática con Shift+recarga y en inglés a francés/portugués; dos `speak` en <60 ms solapan; `Band_Assisted_Pull-Up` excluido en gimnasio. Amigos y retos: solo fallos bajos (amigo por nombre, índice de `MAIN_GROUPS` en retos por enlace, «esta semana» tras medianoche).
+### serix-coach (9,4)
+- «Perder grasa» en gimnasio sin lateral ni posterior (Face_Pull/Reverse_Flyes cortos), abdomen 4 y pecho 9,5; principiante de gimnasio 3 d con 2 series de rumano como único isquios, un solo lateral y press de hombros con barra; Pierna A de 24 series en 5 días; isquios > cuádriceps con mancuernas 4 d; kettlebell y peso corporal sin lateral/posterior (catálogo).
