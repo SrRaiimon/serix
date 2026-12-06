@@ -230,7 +230,8 @@ export function yearFacts(sessions: Session[], period: Period, now = Date.now())
     months[d.getMonth()]++
     weekdays[(d.getDay() + 6) % 7]++
     const ms = sessionDuration(s)
-    if (!longest || ms > longest.ms) longest = { ms, date: s.start }
+    // Un entreno que se cerró días después (se olvidó terminarlo) no es el más largo.
+    if (ms <= 12 * 3600e3 && (!longest || ms > longest.ms)) longest = { ms, date: s.start }
     for (const e of s.exercises) {
       for (const set of e.sets) {
         // Solo lo que se carga: con el peso corporal dentro, las dominadas ganaban a la barra.

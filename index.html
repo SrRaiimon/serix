@@ -22,7 +22,7 @@
          de la pantalla (LCP) y sin esto espera a que llegue el CSS para empezar a bajarla. -->
     <link rel="preload" href="/src/assets/fonts/archivo-800-wdth.woff2" as="font" type="font/woff2" crossorigin />
     <title>Serix</title>
-    <style>html{background:#F5F2EE}.s-t{color:#2a211b}@media(prefers-color-scheme:dark){html{background:#0E0B09}.s-t{color:#f3ede7}}</style>
+    <style>html{background:#F5F2EE}.s-t{color:#2a211b}.s-p{color:#5a5048}.s-c{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}@media(prefers-color-scheme:dark){html{background:#0E0B09}.s-t{color:#f3ede7}.s-p{color:#b3a89f}.s-c{background:#1a1512;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}}</style>
   </head>
   <body>
     <!-- Mientras llega el código (3-4 s con datos lentos) se ve el logo y que está cargando, no una pantalla
@@ -31,8 +31,8 @@
     <!-- Primera visita (aún sin service worker que controle la página): la bienvenida de verdad, con su título y su texto, ya en
          el HTML. El LCP era ese texto y esperaba a que React y sus módulos se descargaran (3,5 s con 4G lento); así sale en
          el primer pintado y React la sustituye por la real, igual. Quien ya usa la app no la ve: tiene service worker.
-         El párrafo va algo mayor que el real a propósito: el LCP es el elemento con más área, y si el de React fuera mayor, el LCP
-         saltaría a los 3 s en lugar de quedarse en el primer pintado. -->
+         El párrafo lleva un interlineado un 2 % mayor que el real a propósito (1,43 frente a 1,4): el LCP es el elemento con más
+         área, y si el de React fuera mayor, el LCP saltaría a los 3 s en lugar de quedarse en el primer pintado. -->
     <script>
       var seen = false
       try { seen = !!localStorage.getItem('serix-seen') } catch (e) { /* sin almacenamiento */ }
@@ -41,7 +41,8 @@
       if (!seen && (lang === 'es' || lang === 'en') && (!navigator.serviceWorker || !navigator.serviceWorker.controller)) {
         var en = lang === 'en'
         var root = document.getElementById('root')
-        root.innerHTML = '<div style="height:100vh;overflow:hidden;box-sizing:border-box;padding:116px 16px 16px;font:17px/1.4 system-ui,sans-serif;color:#8a7f77"><div style="display:grid;gap:14px;padding:22px 18px 20px;border-radius:20px;background:rgba(127,127,127,.08);box-shadow:inset 0 0 0 1px rgba(127,127,127,.2)"><img src="icons/serix.svg" width="72" height="72" alt="" /><h1 class="s-t" style="margin:0;font:800 34px/1 system-ui,sans-serif;letter-spacing:-.02em"></h1><p style="margin:0;font-size:18px;line-height:1.5"></p></div></div>'
+        // Mismas medidas que la bienvenida de React (.onb-hero, .onb-title, .onb-lead): tipografía de títulos, tamaño del título según el ancho y relleno, para que el cambio no se note.
+        root.innerHTML = '<div style="height:100vh;overflow:hidden;box-sizing:border-box;padding:124px 16px 16px;font:17px/1.4 -apple-system,BlinkMacSystemFont,\'SF Pro Text\',\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif"><div class="s-c" style="display:grid;gap:14px;padding:22px 18px 20px;border-radius:20px;container-type:inline-size"><img src="icons/serix.svg" width="72" height="72" alt="" style="border-radius:18px" /><h1 class="s-t" style="margin:0;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-stretch:108%;font-size:min(40px,13.5cqw);line-height:.98;letter-spacing:-.02em"></h1><p class="s-p" style="margin:0;font-size:17px;line-height:1.43"></p></div></div>'
         root.getElementsByTagName('h1')[0].textContent = en ? 'Your pocket coach' : 'Tu entrenador de bolsillo'
         root.getElementsByTagName('p')[0].textContent = en
           ? 'Over 1,000 exercises with the muscles each one works, routines tailored to you, logging for every set and stats on your progress.'

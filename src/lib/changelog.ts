@@ -9,6 +9,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.82',
+    items: [
+      ['La bienvenida de la primera visita ya no da un salto al cargar la app y se lee mejor.', 'The first-visit welcome no longer jumps when the app loads and is easier to read.'],
+      ['Las filas de récords miden lo suficiente para tocarlas con el dedo, y el contador de agua cabe en pantallas pequeñas.', 'Record rows are big enough to tap with a finger, and the water counter fits on small screens.'],
+      ['«Récord batido» y «récords batidos» se dicen igual en Inicio y en el informe.', '“Record broken” and “records broken” are worded the same on Home and in the report.'],
+      ['A final de mes, «Este mes» compara bien con el mes anterior.', 'At the end of the month, “This month” compares correctly with the previous month.'],
+      ['En máquinas asistidas, pasar de 40 a 30 kg de ayuda se ve como mejora al comparar con el entreno anterior.', 'On assisted machines, going from 40 to 30 kg of assistance now shows as a change when comparing with your last workout.'],
+      ['Un peso con fecha futura ya no cuenta en la meta de peso ni en los logros del cuerpo.', 'A weight with a future date no longer counts toward the weight goal or body achievements.'],
+      ['Un entreno que se cerró días después no sale como «el más largo» del año.', 'A workout that was closed days later no longer shows as your “longest” of the year.'],
+      ['Si compartir una imagen falla por otra causa que cancelar, se descarga en vez de perderse.', 'If sharing an image fails for a reason other than cancelling, it downloads instead of being lost.'],
+    ],
+  },
+  {
     version: '0.1.81',
     items: [
       ['«Perder grasa» y otros programas de gimnasio llevan elevaciones laterales en más casos, sin quitarle series al pecho.', '“Fat loss” and other gym programs include lateral raises in more cases, without taking sets away from the chest.'],

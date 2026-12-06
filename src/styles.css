@@ -2769,8 +2769,8 @@ textarea { resize: none; }
 .day-kind .nav-btn { padding: 0; min-height: 32px; font-weight: 600; }
 .water-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--separator); }
 .water-icon { color: var(--blue-text); flex-shrink: 0; }
-.water-dots { display: flex; flex-wrap: wrap; gap: 3px; max-width: 40px; justify-content: flex-end; }
-.water-dots i { width: 7px; height: 12px; border-radius: 2px 2px 3px 3px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--separator); }
+.water-dots { display: flex; flex-wrap: wrap; gap: 3px; max-width: 84px; justify-content: flex-end; } /* 8 vasos por fila: antes eran 4 y a 320 px casi no se distinguían */
+.water-dots i { width: 7px; height: 14px; border-radius: 2px 2px 3px 3px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--separator); }
 .water-dots i.on { background: var(--blue-text); box-shadow: none; }
 .sugar-salt { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0 2px; font-size: 14px; }
 .tl-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -3589,6 +3589,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
   .food-macro-value .muted { display: block; }
 }
 .water-card { flex-wrap: wrap; justify-content: flex-end; }
+/* Filas que son botones (récords, sin mejorar…): 44 px de alto como mínimo. */
+.card button.row { min-height: 44px; }
 .water-card > .grow { flex: 1 1 130px; }
 /* Los dos botones juntos: a 320 px, si no caben, bajan los dos y no solo el «+». */
 .water-btns { display: flex; gap: 10px; }

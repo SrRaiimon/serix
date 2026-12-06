@@ -48,7 +48,7 @@ export interface WeightGoalStatus {
  * que varía mucho de un día a otro).
  */
 export function weightGoalStatus(goal: WeightGoal, weighIns: { date: number; weight: number }[], now = Date.now()): WeightGoalStatus | undefined {
-  const points = weighIns.filter((m) => m.weight > 0).sort((a, b) => a.date - b.date)
+  const points = weighIns.filter((m) => m.weight > 0 && m.date <= now + 864e5).sort((a, b) => a.date - b.date)
   const last = points.at(-1)
   if (!last) return undefined
   const losing = goal.kg < goal.from

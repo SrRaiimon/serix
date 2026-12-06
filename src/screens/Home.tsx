@@ -345,7 +345,7 @@ function WeekRecapCard({ weekStart }: { weekStart: number }) {
       ? t(`${recap.workouts} de ${recap.goal} entrenos: objetivo cumplido.`, `${recap.workouts} of ${recap.goal} workouts: goal reached.`)
       : t(`${recap.workouts} de ${recap.goal} entrenos.`, `${recap.workouts} of ${recap.goal} workouts.`),
     ...(recap.volume > 0 ? [t(`${tons(recap.volume, unit)} movidos.`, `${tons(recap.volume, unit)} moved.`)] : []),
-    ...(recap.records ? [recap.records === 1 ? t('1 marca superada.', '1 personal best.') : t(`${recap.records} marcas superadas.`, `${recap.records} personal bests.`)] : []),
+    ...(recap.records ? [recap.records === 1 ? t('1 récord batido.', '1 record broken.') : t(`${recap.records} récords batidos.`, `${recap.records} records broken.`)] : []),
     ...(recap.food ? [t(`Comida: ${recap.food.met} de 7 días en tu objetivo, ${int(recap.food.protein)} g de proteína de media.`, `Food: ${recap.food.met} of 7 days on target, ${int(recap.food.protein)} g of protein on average.`)] : []),
     ...(recap.weight ? [t(`Peso: ${weight(recap.weight.kg, unit)}`, `Weight: ${weight(recap.weight.kg, unit)}`)
       + (recap.weight.change !== undefined && Math.abs(recap.weight.change) >= 0.05 ? ` (${recap.weight.change > 0 ? '+' : '−'}${weight(Math.abs(recap.weight.change), unit)})` : '') + '.'] : []),

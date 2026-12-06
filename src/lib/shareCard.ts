@@ -164,8 +164,9 @@ export async function shareImage(file: File, title: string): Promise<'shared' | 
     try {
       await navigator.share({ files: [file], title })
       return 'shared'
-    } catch {
-      return 'cancelled'
+    } catch (e) {
+      // Solo cerrar el menú es cancelar; cualquier otro fallo (permiso, archivo) cae a la descarga.
+      if ((e as Error)?.name === 'AbortError') return 'cancelled'
     }
   }
   const url = URL.createObjectURL(file)

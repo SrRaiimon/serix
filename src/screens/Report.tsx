@@ -73,7 +73,7 @@ export function ReportScreen() {
               <div><strong>{duration(r.stats.time)}</strong><span>{t('entrenando', 'training')}</span></div>
               <div><strong>{tons(r.stats.volume, unit)}</strong><span>{t('peso movido', 'weight moved')}</span></div>
               <div><strong>{r.stats.sets}</strong><span>{t('series', 'sets')}</span></div>
-              <div><strong>{r.stats.records}</strong><span>{r.stats.records === 1 ? t('marca superada', 'personal best') : t('marcas superadas', 'personal bests')}</span></div>
+              <div><strong>{r.stats.records}</strong><span>{r.stats.records === 1 ? t('récord batido', 'record broken') : t('récords batidos', 'records broken')}</span></div>
               <div><strong>{r.streak}</strong><span>{r.streak === 1 ? t('semana seguida', 'week in a row') : t('semanas seguidas', 'weeks in a row')}</span></div>
             </div>
             {r.beaten.length > 0 && (

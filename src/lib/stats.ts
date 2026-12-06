@@ -315,7 +315,8 @@ export function monthToDate(sessions: Session[], now = new Date()): { current: P
   const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
   const daysInPrev = new Date(now.getFullYear(), now.getMonth(), 0).getDate()
-  const prevEnd = new Date(prevStart.getFullYear(), prevStart.getMonth(), Math.min(now.getDate(), daysInPrev), now.getHours(), now.getMinutes(), now.getSeconds()).getTime()
+  // Si el mes anterior es más corto (el 31 de marzo frente a febrero), a esta altura es el mes entero: antes se cortaba el 28 a la hora de ahora.
+  const prevEnd = now.getDate() > daysInPrev ? start - 1 : new Date(prevStart.getFullYear(), prevStart.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()).getTime()
   return { current: periodStats(sessions, start, now.getTime() + 1), previous: periodStats(sessions, prevStart.getTime(), prevEnd + 1) }
 }
 
@@ -455,7 +456,15 @@ export interface Comparison {
 
 /** Mejor serie de un ejercicio en una sesión (la de más 1RM estimado; en las de tiempo, la más larga). */
 function topSet(s: Session, exerciseId: string): SetEntry | undefined {
-  const sets = s.exercises.filter((e) => e.exerciseId === exerciseId).flatMap(workingSets).filter((x) => x.kind !== 'drop')
+  const exs = s.exercises.filter((e) => e.exerciseId === exerciseId)
+  // En asistidas, workingSets pone el peso a 0 (la ayuda no es carga); aquí sí hace falta la ayuda apuntada para
+  // ver que se pasó de 40 a 30 kg, y la mejor serie es la de menos ayuda.
+  if (exs.some((e) => e.assisted)) {
+    const sets = exs.flatMap((e) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop'))
+    if (!sets.length) return undefined
+    return sets.reduce((a, b) => (b.weight < a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a))
+  }
+  const sets = exs.flatMap(workingSets).filter((x) => x.kind !== 'drop')
   if (!sets.length) return undefined
   const score = (x: SetEntry) => (x.weight > 0 ? e1rm(x.weight, x.reps) * 1000 : 0) + (x.duration ?? 0) + x.reps / 1000
   return sets.reduce((a, b) => (score(b) > score(a) ? b : a))

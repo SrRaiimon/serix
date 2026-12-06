@@ -207,13 +207,6 @@ function WeeklyMuscles({ sessions }: { sessions: Session[] }) {
   )
 }
 
-/** Lo que llevabas el mes anterior en este mismo tramo, en texto corto. */
-function Delta({ before, format }: { before: number; format: (v: number) => string }) {
-  // El valor del mes pasado a esta altura, sin flecha ni resta: a principios de mes, un «−1» con flecha parecía una caída.
-  if (before === 0) return null
-  return <span className="tiny muted month-delta">{t('Mes pasado, a esta altura: ', 'Last month by now: ')}{format(before)}</span>
-}
-
 function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const { current, previous } = useMemo(() => monthToDate(sessions), [sessions])
   const month = new Date().toLocaleDateString(locale(), { month: 'long' })
@@ -221,7 +214,6 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     <div className="month-stat">
       <span className="bold">{format(current[key])}</span>
       <span className="small muted">{label}</span>
-      <Delta before={previous[key]} format={format} />
     </div>
   )
   // Sin ningún entreno este mes, cuatro ceros enormes no dicen nada: una línea (y la comparación, si el mes pasado sí tuvo).
@@ -243,7 +235,10 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
       </div>
       <span className="small muted">
         {current.records > 0 ? (current.records === 1 ? t('1 récord batido este mes. ', '1 record broken this month. ') : t(`${current.records} récords batidos este mes. `, `${current.records} records broken this month. `)) : ''}
-        {t('Se compara con el mismo número de días del mes anterior.', 'Compared with the same number of days last month.')}
+        {previous.sessions > 0
+          // Una sola vez y con las palabras de las tarjetas de arriba (ya traducidas): repetido en cada una, partía «19,4 t» en dos líneas.
+          ? `${t('Mes pasado, a esta altura', 'Last month by now')}: ${t('Entrenos', 'Workouts').toLowerCase()} ${previous.sessions} · ${t('Peso movido', 'Weight moved').toLowerCase()} ${tonnes(previous.volume, unit)} · ${t('Series hechas', 'Sets done').toLowerCase()} ${previous.sets} · ${t('Tiempo', 'Time').toLowerCase()} ${duration(previous.time)}.`
+          : t('Se compara con el mismo número de días del mes anterior.', 'Compared with the same number of days last month.')}
       </span>
     </Card>
   )

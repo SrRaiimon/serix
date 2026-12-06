@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords } from '../src/lib/stats'
+import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords } from '../src/lib/stats'
 import { DAY, T0, exercise, session, set } from './helpers'
 
 test('1RM estimado (Epley)', () => {
@@ -109,6 +109,26 @@ test('mes en curso frente al mismo tramo del anterior', () => {
   // Del mes anterior solo cuenta hasta el día 10 (el 20 de enero queda fuera).
   assert.equal(previous.sessions, 1)
   assert.equal(current.volume, 1000)
+})
+
+test('mes en curso: a fin de mes el anterior cuenta hasta su último día', () => {
+  const at = (m: number, d: number, h: number) => {
+    const start = new Date(2026, m, d, h).getTime()
+    return session(0, [exercise('bench', [set(100, 5)])], { start, end: start + 3600000 })
+  }
+  const { previous } = monthToDate([at(1, 28, 20), at(2, 10, 9)], new Date(2026, 2, 31, 9))
+  assert.equal(previous.sessions, 1)
+})
+
+test('asistidas: pasar de 40 a 30 kg de ayuda se ve como cambio de peso', () => {
+  const mk = (start: number, kg: number) => {
+    const e = exercise('pullup', [set(kg, 8)])
+    e.assisted = true
+    return session(0, [e], { start, end: start + 3600000, name: 'A' })
+  }
+  const c = compareWithLast(mk(2e9, 30), [mk(1e9, 40)])
+  assert.equal(c?.exercises[0].kind, 'weight')
+  assert.equal(c?.exercises[0].delta, -10)
 })
 
 test('recuperación: más volumen, más horas; el último entrenamiento manda', () => {

@@ -290,7 +290,7 @@ const BODY_DEFS: AchievementDef[] = [
 
 export function bodyAchievements(measurements: Measurement[], firstPhotoAt?: number): AchievementState[] {
   const states = new Map<string, AchievementState>(BODY_DEFS.map((d) => [d.id, { ...d }]))
-  const dates = measurements.map((m) => m.date).sort((a, b) => a - b)
+  const dates = measurements.map((m) => m.date).filter((d) => d <= Date.now() + 864e5).sort((a, b) => a - b)
   if (dates.length) states.get('body-first')!.unlockedAt = dates[0]
   if (firstPhotoAt) states.get('photo-first')!.unlockedAt = firstPhotoAt
   let run = 0
