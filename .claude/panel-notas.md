@@ -48,6 +48,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.75 | 9,4 | 9,1 | 9,1 | 9,3 (sin Lighthouse ni axe) | 9,2 (9,225) |
 | 0.1.77 (local) | 9,5 | 9,2 | 9,2 | 9,4 (sin Lighthouse ni axe) | 9,3 (9,325) |
 | 0.1.77 (2.ª pasada) | 9,4 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,35) |
+| 0.1.77 (publicada) | 9,5 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,375) |
 
 ## Rotación de zonas (serix-code)
 
@@ -67,7 +68,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
-| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.52 |
+| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.53 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
@@ -325,6 +326,30 @@ Título del informe (CSS), suplementos con `Object.hasOwn`, copia sin recortar n
 
 ## Hecho tras la 2.ª pasada del panel de la 0.1.77
 Favorito `off:` al borrar un alimento, notas de sesión sin título con maxLength, tope de peso en la calculadora de discos (1500), «Ya es el peso más ligero» fuera de los calentamientos, botones del agua juntos a 320 px, «1 h 50 min» sin salto de línea, lista de Ejercicios con «Recientes», campo de gramos de la receta a 44 px y aria-describedby solo cuando falta un gramo. Abiertos: generador (series directas de lateral y brazos, pierna en casa, 1x sueltas), share.ts, CSV, «5-5 repeticiones», calentamientos en el Foco (texto «Serie 1 de 4»), LCP de la bienvenida 3,8 s, títulos de pestaña del Perfil, h2 por ejercicio en el entreno, regex de pushPullMuscle sin test de catálogo, `loadBar(NaN)`, `records` doble en progression.ts, referencias de comidas guardadas al borrar un alimento.
+
+## Pendientes tras la 0.1.77 publicada (global 9,4; ux 9,5, code 9,3, coach 9,2, perf 9,5 sin Lighthouse ni axe)
+
+### Graves o que más pesan
+- Generador (dos intentos revertidos, ver abajo): lateral y posterior directos casi ausentes, cadena posterior corta en casa/principiante/mancuernas, brazos bajo el mínimo en muchos programas. Hace falta cambiar el modelo de volumen (groupShares y balanceWeek con objetivos directos) y un test de barrido que lo exija.
+- Entreno: `repeatSession` (workout.ts:362-366) no pasa progression, percent, trainingMax ni tempo: «Repetir este entrenamiento» pierde el % y el tempo.
+- Entreno: «Sí, es correcto» con peso 0 (WorkoutSet.tsx:251-256) vuelve a lanzar el aviso de >100 reps o >4 h y no deja confirmar la serie (arreglo: complete() cuando el aviso no es el de «sin peso»).
+- Foco con historial: calentamientos dentro de «Serie X de Y» (4 calentamientos antes de 4 series), «1 reps» sin plural, aún sin separar del contador.
+
+### Medios
+- Ejercicios: «Recientes» solo 8; el resto con historial cae en «Todos»; conviven «Sentadilla con barra» y «Sentadilla completa con barra».
+- El entreno en curso no expone h1/h2 (en el Foco sí); Rutinas sin h2; subpantallas del Perfil con el mismo título «Perfil · Serix».
+- CSV pierde las notas por ejercicio; «5-5 repeticiones»; LCP de la bienvenida 3,5 s en frío (precargar tipografía, partir el JS).
+
+### Bajos
+- Informe: «1 h 50 min» sigue partiéndose en la tarjeta Entrenamiento (la regla nowrap solo cubre .month-stat).
+- Foco: el modo se recuerda y empieza directo sin aviso; toast «Entrenamiento descartado» que queda en el texto de la página; un salto de foco fuera del diálogo en una pasada de Tab (revisar a mano).
+- finishSession deja series huérfanas de la pareja al saltar un ejercicio (workout.ts:434-436); key del editor de Rutinas con el mismo ejercicio repetido (Routines.tsx:493); keepScreenOn con wakeLock.request pendiente (workout.ts:524-531); tempo a medio escribir borra el guardado (Routines.tsx:555-559); saveAsRoutine sin tempo.
+- Routines.tsx:76-77 traga el error de encodePlan (una nota de 2000 caracteres puede dar un QR demasiado grande, sin probar); comentario de Suplementos pegado a SUPPLEMENTS (FoodCards.tsx:14).
+- Texto recortado con clamp-1 en Rutinas sin descripción completa.
+- Antiguos: favorito por escaneo hecho; resto de la lista de la 0.1.77 (kJ, mealPlan 0 kcal, FoodScan tras Atrás, copiar a mañana sin deshacer, pushPullMuscle sin test de catálogo, loadBar(NaN), records doble, CSV «1.234,5»).
+
+### Sin medir
+- Lighthouse y axe (instalar requiere permiso), lector de pantalla, móvil real; share.ts con un enlace real abierto en la app; tamaño en px del título del informe y campo de gramos de la receta en la app publicada.
 
 ## Hecho: share.ts (0.1.77) y lo medido del generador
 Enlace de rutina: ahora viajan nota, tempo, progresión, TM (con tmSince = importación) y porcentaje, validados al leer; los enlaces viejos siguen abriéndose. Generador sin tocar: se midieron 432 combinaciones (hipertrofia y forma, 3-6 días, 45-75 min) y en 307 no hay ni una serie de lateral, en 352 ni de deltoides posterior, bíceps directo <6 series en 231 y tríceps <6 en 257. Causa: los días de torso caben 6 ejercicios en 60 min y caen los últimos de la plantilla (lateral, bíceps, posterior). Probado: separar la zona del lateral al recortar (sin efecto) y subir el lateral en upperA/upperB (lateral <4: 404 → 364, pero el tríceps empeora y fallan 4 tests de barrido; el balanceador mete un crossover en su lugar). Hace falta cambiar el modelo: que balanceWeek cuente las series directas de lateral/posterior/brazos como un objetivo más (hoy solo mira grupos con rebotes, y el hombro ya sale lleno con los press).
