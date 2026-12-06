@@ -140,9 +140,9 @@ function scheme(kind: Kind, c: GeneratorConfig) {
 
 /** Necesitan una barra de dominadas (o algo de donde colgarse, también el remo invertido): solo con gimnasio o barra. */
 const NEEDS_BAR = /pull[-_]?up|chin[-_]?up|chest_to_bar|hanging|muscle.?up|toes.?to.?bar|inverted_row/i
-/** Demasiado para empezar aunque el catálogo los ponga de nivel básico: dominadas, nórdico, pistol, pino. */
 /** Flexiones más duras que la normal (pies elevados, pica, manos juntas). */
 const HARD_PUSHUP = /^(Decline_Push-Up|Pike_Push_Up|Push-Ups_With_Feet_Elevated|Push-Ups_-_Close_Triceps_Position|Archer_Push_Up)$/
+/** Demasiado para empezar aunque el catálogo los ponga de nivel básico: dominadas, nórdico, pistol, pino. */
 const HARD_START = /^(Pullups|Chin-Up|Kipping_Pull_Up|Chest_To_Bar_Pull_Up|Floor_Glute-Ham_Raise|Natural_Glute_Ham_Raise|Pistol_Squat|Handstand_Push-Ups|Wall_Walk)$/
 /** Con carga a mano, la sentadilla o el puente sin peso no son un básico (se quedan para quien entrena solo con su cuerpo). */
 const UNLOADED_SQUAT = /^(Bodyweight_Squat|Wall_Sit|Single_Leg_Glute_Bridge)$/
@@ -201,9 +201,9 @@ function suits(e: Exercise, r: PickRules): boolean {
   // inclinado con barra piden una técnica que se enseña en persona; y el press de hombros de pie con barra, estabilizar la barra sobre la cabeza
   // (con mancuernas o en máquina se aprende antes).
   if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(e.id)) return false
-  // Quien empieza sin material no hace flexiones con los pies elevados, en pica ni cerradas (de nivel «principiante» en el
+  // Quien empieza en casa (sin material, bandas, mancuernas…) no hace flexiones con los pies elevados, en pica ni cerradas (de nivel «principiante» en el
   // catálogo, pero mucho más duras que la normal): flexión normal o inclinada, que se puede bajar de altura.
-  if (r.generated && r.level === 'beginner' && r.equipment === 'bodyweight' && HARD_PUSHUP.test(e.id)) return false
+  if (r.generated && r.level === 'beginner' && r.equipment !== 'gym' && HARD_PUSHUP.test(e.id)) return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
   if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id)) return false
   // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
@@ -638,7 +638,7 @@ function weekBalance(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
     restore()
     return false
   }
-  return { days, c, add, fullBody, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, strengthy, fits, onlyOne, minutesOf, fullness, roomFor, withinAll, tryRaise }
+  return { days, c, add, fullBody, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, fits, onlyOne, minutesOf, fullness, roomFor, withinAll, tryRaise }
 }
 
 type Week = ReturnType<typeof weekBalance>

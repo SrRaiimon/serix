@@ -369,7 +369,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <Row icon={Scale} label={t('Medidas corporales', 'Body measurements')} detail={lastWeight !== undefined ? weight(lastWeight, settings.unit).replace(' ', '\u00a0') : undefined} onClick={() => navigate('profile', 'measurements')} />
         {shows(settings, 'photos') && <Row icon={Camera} label={t('Fotos de progreso', 'Progress photos')} onClick={() => navigate('profile', 'photos')} />}
         <Row icon={CalendarDays} label={t('Calendario', 'Calendar')} onClick={() => navigate('profile', 'calendar')} />
-        {shows(settings, 'friends') && <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length || undefined} onClick={() => navigate('profile', 'friends')} />}
+        {shows(settings, 'friends') && <Row icon={Users} label={t('Retos con amigos', 'Friend challenges')} detail={data.friends.length ? plural(data.friends.length, ['amigo', 'amigos'], ['friend', 'friends']) : undefined} onClick={() => navigate('profile', 'friends')} />}
       </div>
 
       <div className="list-header">{t('Ajustes y ayuda', 'Settings and help')}</div>

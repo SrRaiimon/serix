@@ -25,7 +25,8 @@ export function CustomExerciseSheet({ existing, initialName = '', onClose, onSav
   const [notes, setNotes] = useState(existing?.notes ?? '')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const full = !existing && getData().customExercises.length >= MAX_CUSTOM_EXERCISES
-  const valid = name.trim().length > 0 && !full
+  // Sin contar los caracteres invisibles (p. ej. U+200B): un nombre solo de ellos se vería en blanco.
+  const valid = name.replace(/[\p{Cf}\s]/gu, '').length > 0 && !full
 
   const save = () => {
     if (!valid) return

@@ -9,6 +9,23 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.83',
+    items: [
+      ['En el modo foco, el aviso «Se abre solo…» ya no tapa el botón «Hecha».', 'In focus mode, the “Opens by itself…” notice no longer covers the “Done” button.'],
+      ['En «Este mes», los datos del mes pasado ya no se parten por la mitad en pantallas pequeñas.', 'In “This month”, last month’s figures no longer break in half on small screens.'],
+      ['Los amigos que añades con QR también llevan identificador, como los del enlace.', 'Friends you add by QR now carry an identifier too, like those from the link.'],
+      ['Las pestañas de Progreso y los botones kg/lb de la bienvenida se tocan mejor con el dedo.', 'The Progress tabs and the kg/lb buttons in the welcome are easier to tap.'],
+      ['«Fibra, azúcares y sal» se ve como un enlace en Comidas.', '“Fibre, sugars and salt” now looks like a link in Food.'],
+      ['La meta de peso ya no promete fechas a décadas vista cuando el ritmo es casi nulo.', 'Weight goals no longer promise dates decades away when the pace is almost zero.'],
+      ['Quien empieza en casa con bandas, suspensión o mancuernas tampoco recibe ya las flexiones más duras.', 'Beginners training at home with bands, suspension or dumbbells no longer get the harder push-ups either.'],
+      ['Un ejercicio propio ya no se puede guardar con un nombre que se ve en blanco.', 'A custom exercise can no longer be saved with a name that looks blank.'],
+      ['En Perfil, el número junto a «Retos con amigos» dice que son amigos, no retos.', 'In Profile, the number next to “Friend challenges” now says it counts friends, not challenges.'],
+      ['El «¡Bien!» a un amigo renombrado como «Carlos (2)» le llega con su nombre real.', 'A cheer to a friend shown as “Carlos (2)” now reaches them under their real name.'],
+      ['El informe dice qué es un día «dentro de tu objetivo»: calorías a ±10 % del objetivo.', 'The report now says what a day “within your goal” means: calories within ±10% of the goal.'],
+      ['Un nombre de comida guardada largo ya no corta un emoji por la mitad.', 'A long saved-meal name no longer cuts an emoji in half.'],
+    ],
+  },
+  {
     version: '0.1.82',
     items: [
       ['«Perder grasa» de 3 días suma abdomen suficiente: un día cambia los saltos por un ejercicio de abdomen.', 'Three-day “Fat loss” programs now get enough abs work: one day swaps the jumps for an abs exercise.'],

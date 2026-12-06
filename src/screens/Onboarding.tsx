@@ -404,7 +404,7 @@ export function OnboardingScreen() {
               </label>
               <div className="list-row">
                 <span className="grow">{t('Unidad de peso', 'Weight unit')}</span>
-                <div style={{ width: 120 }}>
+                <div className="onb-unit" style={{ width: 120 }}>
                   <Segmented value={settings.unit} onChange={(u: Unit) => updateSettings({ unit: u })} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
                 </div>
               </div>

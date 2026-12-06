@@ -59,7 +59,9 @@ export function weightGoalStatus(goal: WeightGoal, weighIns: { date: number; wei
   const perWeek = weeklyTrend(points.map((p) => ({ x: p.date, y: p.weight })))
   const left = goal.kg - last.weight
   const right = perWeek !== undefined && Math.abs(perWeek) > 0.02 && Math.sign(perWeek) === Math.sign(left)
-  const eta = right ? now + (left / perWeek!) * 7 * DAY : undefined
+  // Con un ritmo casi nulo la fecha sale a décadas: pasados 5 años no se da.
+  const etaRaw = right ? now + (left / perWeek!) * 7 * DAY : undefined
+  const eta = etaRaw !== undefined && etaRaw - now <= 5 * 365 * DAY ? etaRaw : undefined
   const weeksLeft = goal.by ? (goal.by - now) / (7 * DAY) : undefined
   const neededPerWeek = weeksLeft !== undefined && weeksLeft > 0 ? left / weeksLeft : undefined
   return {

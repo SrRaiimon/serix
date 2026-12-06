@@ -131,7 +131,7 @@ export function FoodScreen() {
   }
   const saveMeal = (meal: MealKey) => {
     const items = entries.filter((e) => e.meal === meal)
-    const name = prompt(t('Nombre de la comida (p. ej. «Desayuno de siempre»):', 'Meal name (e.g. "Usual breakfast"):'), `${mealLabel(meal)} · ${items[0]?.name ?? ''}`.slice(0, 60))
+    const name = prompt(t('Nombre de la comida (p. ej. «Desayuno de siempre»):', 'Meal name (e.g. "Usual breakfast"):'), Array.from(`${mealLabel(meal)} · ${items[0]?.name ?? ''}`).slice(0, 60).join(''))
     if (!name?.trim()) return
     update((d) => {
       d.nutrition.meals.push({ id: uid(), name: name.trim().slice(0, 80), items: items.map(({ name, grams, per100, ref }) => ({ name, grams, per100, ref })) })

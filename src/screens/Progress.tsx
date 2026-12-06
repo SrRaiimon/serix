@@ -1,6 +1,6 @@
 import { RecentDiscomfortCard } from '../components/Discomfort'
 import { AlertTriangle, Utensils, Scale, Calendar, ChartColumn, ChartLine, Dumbbell, FileText, Info, PersonStanding, Plus, Search, Sparkles, Target, X, Share2, TrendingDown, Trophy } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { BarChart, HBarChart, LineChart } from '../components/charts'
 import { MuscleHeatMap } from '../components/MuscleMap'
 import { ActionSheet, Card, Sheet, StatBand, Empty, LargeTitle, NavBar, Segmented, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
@@ -236,8 +236,13 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
       <span className="small muted">
         {current.records > 0 ? (current.records === 1 ? t('1 récord batido este mes. ', '1 record broken this month. ') : t(`${current.records} récords batidos este mes. `, `${current.records} records broken this month. `)) : ''}
         {previous.sessions > 0
-          // Una sola vez y con las palabras de las tarjetas de arriba (ya traducidas): repetido en cada una, partía «19,4 t» en dos líneas.
-          ? `${t('Mes pasado, a esta altura', 'Last month by now')}: ${t('Entrenos', 'Workouts').toLowerCase()} ${previous.sessions} · ${t('Peso movido', 'Weight moved').toLowerCase()} ${tonnes(previous.volume, unit)} · ${t('Series hechas', 'Sets done').toLowerCase()} ${previous.sets} · ${t('Tiempo', 'Time').toLowerCase()} ${duration(previous.time)}.`
+          // Con las palabras de las tarjetas de arriba (ya traducidas); cada dato sin partirse, para que «2 h 45 min» no quede cortado.
+          ? <>{t('Mes pasado, a esta altura', 'Last month by now')}: {([
+              [t('Entrenos', 'Workouts'), String(previous.sessions)],
+              [t('Peso movido', 'Weight moved'), tonnes(previous.volume, unit)],
+              [t('Series hechas', 'Sets done'), String(previous.sets)],
+              [t('Tiempo', 'Time'), duration(previous.time)],
+            ] as const).map(([k, v], n) => <Fragment key={k}>{n > 0 && ' · '}<span style={{ whiteSpace: 'nowrap' }}>{k.toLowerCase()} {v}</span></Fragment>)}.</>
           : t('Se compara con el mismo número de días del mes anterior.', 'Compared with the same number of days last month.')}
       </span>
     </Card>

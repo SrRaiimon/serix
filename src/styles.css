@@ -2873,7 +2873,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Modo foco del entreno: la serie que toca, en grande. */
 .focus-mode { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; gap: 14px; padding: calc(var(--safe-top, 0px) + 16px) 16px calc(var(--safe-bottom, 0px) + 20px); overflow-y: auto; }
 .focus-mode h1, .focus-mode h2 { margin: 0; }
-.focus-hint { position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-bottom, 0px) + 112px); z-index: 61; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, 0.18); } /* flotando: al irse a los 6 s no mueve el contenido */
+.focus-hint { position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-bottom, 0px) + 136px); z-index: 61; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, 0.18); } /* flotando: al irse a los 6 s no mueve el contenido; 136 = 20 de relleno + 76 de «Hecha» + 40 de aire (a 112 le tapaba el borde de arriba) */
 /* El anillo del título que recibe el foco al cambiar de pantalla solo se ve a quien navega con teclado: con el dedo o con el enlace, era un recuadro grande sin motivo. */
 html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .focus-name { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
@@ -3339,7 +3339,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .routine-main .routine-meta { display: block; font-weight: 600; }
 .routine-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .food-day-button { margin-top: -4px; }
-.day-extras summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+.day-extras summary { cursor: pointer; font-weight: 600; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .day-extras[open] { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .day-extras[open] summary { flex-basis: 100%; }
 /* Francés: las pestañas de Progreso («Historique») no se parten en dos líneas. */
@@ -3512,7 +3512,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 }
 /* 12: zonas táctiles de la bienvenida. */
 .onb-langs .chip { min-height: 44px; }
-.onb-block .segmented button { min-height: 44px; }
+.onb-block .segmented button, .onb-unit .segmented button { min-height: 44px; }
 [class^="onb"] .link-btn, .link-btn[class*="onb"] { min-height: 44px; }
 /* 16: las líneas de la tabla de repeticiones, a la misma altura. */
 .rep-table { align-items: stretch; }
@@ -3548,6 +3548,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .tabs-scroll .segmented.many { display: flex; overflow-x: auto; scrollbar-width: none; }
 .tabs-scroll .segmented.many button { flex: 1 0 auto; padding-left: 5px; padding-right: 5px; font-size: 12px; }
 .tabs-scroll .segmented.many { gap: 2px; }
+/* En vertical, para que el ::after de 44 px no se recorte con el overflow del deslizable (los botones miden 36). */
+.tabs-scroll .segmented.many { padding-block: 4px; margin-block: -4px; }
 .tabs-scroll .segmented.many .seg-label { white-space: nowrap; overflow: visible; }
 @media (max-width: 359px) { .tabbar button { font-size: 10px; letter-spacing: -0.02em; } }
 

@@ -12,6 +12,7 @@ import {
   trophyText,
   requestUpdate,
   shareMine,
+  ensureFriendId,
   decodeSnapshot,
   encodeSnapshot,
   friendKey,
@@ -91,7 +92,7 @@ function ShareMine({ mine }: { mine: FriendSnapshot }) {
       )}
       <div className="row" style={{ gap: 8 }}>
         <button className="btn primary grow" disabled={!name} onClick={() => void share()}><Share2 size={18} /> {t('Compartir', 'Share')}</button>
-        <button className="btn secondary" disabled={!name} onClick={() => { keepName(name); void encodeSnapshot({ ...mine, name }).then((c) => setQr(friendLink(c))) }}><QrIcon size={18} /> QR</button>
+        <button className="btn secondary" disabled={!name} onClick={() => { keepName(name); void encodeSnapshot({ ...mine, name, id: ensureFriendId() }).then((c) => setQr(friendLink(c))) }}><QrIcon size={18} /> QR</button>
       </div>
       {qr && <QrSheet title={t('Tu resumen para amigos', 'Your summary for friends')} url={qr}
         hint={t('Que tu amigo lo escanee con la cámara: se abrirá Serix con tu resumen para compararos.', 'Have your friend scan it with the camera: Serix will open with your summary to compare.')} onClose={() => setQr(undefined)} onShare={() => void share()} />}
@@ -393,7 +394,8 @@ export function FriendDetailScreen({ id }: { id: string }) {
                 <span className="small bold">{weight(r.weight, unit)} × {r.reps}</span>
                 <span className="tiny muted">{shortDay(r.at)}</span>
                 {(() => {
-                  const cheer = { to: friend.name, exercise: r.name, at: r.at }
+                  // «Carlos (2)» es solo cómo lo distingues tú: el «¡Bien!» lleva el nombre con el que él se reconoce.
+                  const cheer = { to: friend.name.replace(/ \(\d+\)$/, ''), exercise: r.name, at: r.at }
                   const sent = data.settings.cheers?.some((c) => sameCheer(c, cheer)) === true
                   return (
                     <button className={`cheer ${sent ? 'on' : ''}`} aria-pressed={sent} aria-label={t(`¡Bien! por ${r.name}`, `Cheer for ${r.name}`)}

@@ -596,8 +596,7 @@ export function alignWeeks(f: FriendSnapshot, now = Date.now()): ([number, numbe
  * Se calcula en el momento, para que incluya un reto recién creado.
  */
 export async function shareMine(text?: string): Promise<'shared' | 'copied' | 'cancelled'> {
-  // Su identificador, la primera vez que se comparte.
-  if (!getData().settings.friendId) updateSettings({ friendId: newFriendId() })
+  ensureFriendId()
   const data = getData()
   const mine = mySnapshot(data, finishedSessions(data))
   try {
@@ -609,6 +608,13 @@ export async function shareMine(text?: string): Promise<'shared' | 'copied' | 'c
     // Sin menú de compartir y sin permiso para copiar.
     return 'cancelled'
   }
+}
+
+/** Su identificador, la primera vez que se comparte (por enlace o por QR). Lo devuelve. */
+export function ensureFriendId(): string {
+  let id = getData().settings.friendId
+  if (!id) { id = newFriendId(); updateSettings({ friendId: id }) }
+  return id
 }
 
 /** Un identificador al azar (8 caracteres). */
