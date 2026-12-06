@@ -194,3 +194,11 @@ test('barrido: con kettlebell, hipertrofia de 3 días o más y 60 minutos o más
     .filter(({ p }) => !p.days.some((d) => d.exercises.some((x) => x.exercise.id === 'Kettlebell_Lateral_Raise')))
     .map(({ tag }) => tag), 0)
 })
+
+test('barrido: «Perder grasa» de 3 días y 45 a 60 minutos en el gimnasio llega a 4 series de abdomen', () => {
+  // Con 3 días todos van en el tope de tiempo: el bloque de saltos de un día cede su sitio al abdomen. Con otros materiales
+  // (suspensión sin ejercicio de abdomen, peso corporal) quedan casos por debajo, que no se tocan aquí.
+  const abs = (p: GeneratedProgram) => p.days.flatMap((d) => d.exercises).filter((x) => x.exercise.muscle === 'abs').reduce((n, x) => n + x.sets, 0)
+  fails(all.filter(({ c }) => c.goal === 'fatLoss' && c.equipment === 'gym' && c.days === 3 && c.minutes >= 45 && c.minutes <= 60)
+    .flatMap(({ p, tag }) => (abs(p) < 4 ? [`${tag}: abdomen ${abs(p)}`] : [])), 0)
+})

@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.82',
     items: [
+      ['«Perder grasa» de 3 días suma abdomen suficiente: un día cambia los saltos por un ejercicio de abdomen.', 'Three-day “Fat loss” programs now get enough abs work: one day swaps the jumps for an abs exercise.'],
       ['Ejercicio nuevo: elevación lateral con kettlebell, que ya sale en los programas con kettlebell.', 'New exercise: kettlebell lateral raise, which now appears in kettlebell programs.'],
       ['Quien empieza sin material ya no recibe flexiones con los pies elevados ni en pica: flexión normal o inclinada.', 'Beginners with no equipment no longer get feet-elevated or pike push-ups: regular or incline push-ups instead.'],
       ['Dos amigos con el mismo nombre ya no se pisan en Amigos, y quien cambia de nombre no sale duplicado (los enlaces nuevos llevan un identificador).', 'Two friends with the same name no longer overwrite each other in Friends, and someone who changes their name doesn’t show up twice (new links carry an identifier).'],

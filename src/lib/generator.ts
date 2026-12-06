@@ -756,7 +756,7 @@ function fillShortDays(w: Week) {
 
 /** Los cambios que añaden un ejercicio a un grupo que va bajo (o lo cambian por uno que sobra): cada uno entra en `consider` con su ganancia. */
 function considerAdding(w: Week, now: number[], low: (g: number) => boolean, pushy: boolean, consider: (gain: number, apply: () => void) => void, after: (changes: [Picked, number][]) => number) {
-  const { days, c, add, N, mainGroup, floor, fits, onlyOne } = w
+  const { days, c, add, ranges, N, mainGroup, floor, fits, onlyOne } = w
   // Todos los grupos bajos compiten (antes, el primero que encontraba sitio): un grupo a 0 va primero, que el
   // bíceps y el tríceps se llevaban el hueco y el abdomen se quedaba sin nada.
   const lows = now.slice(0, N).map((_, g) => g).filter(low)
@@ -818,7 +818,11 @@ function considerAdding(w: Week, now: number[], low: (g: number) => boolean, pus
           // Ni el abdomen del día: otro grupo bajo lo cambiaba por lo suyo y «Perder grasa» de 2 días se quedaba sin él.
           // Y para el abdomen que no tiene nada, con 2 días, el bloque de saltos de uno (el otro conserva el suyo):
           // «Perder grasa» de 2 días con peso corporal no tenía hueco para nada más. Con más días no hace falta.
-          const condForCore = c.days <= 2 && g === ABS_GROUP && now[g] === 0 && q.kind === 'conditioning' && days.filter((x) => x.some((y) => y.kind === 'conditioning')).length > 1
+          // Con 3 días, el abdomen por debajo de su mínimo (todos los días en el tope de tiempo y el único core sin sitio para una serie
+          // más): el bloque de saltos de un día, siempre que queden otros dos con el suyo.
+          const condDays = days.filter((x) => x.some((y) => y.kind === 'conditioning')).length
+          const condForCore = g === ABS_GROUP && q.kind === 'conditioning'
+            && ((c.days <= 2 && now[g] === 0 && condDays > 1) || (c.days === 3 && now[g] < ranges[g][0] && condDays > 2))
           if ((q.kind === 'compound' && !pushForPull) || (q.kind === 'conditioning' && !condForCore) || q.kind === 'core' || mainGroup(q) === g || onlyOne(days[d], q)) continue
           const day = days[d]
           const sets = condForCore ? 2 : Math.min(3, Math.max(2, q.ex.sets))
