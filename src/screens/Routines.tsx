@@ -556,7 +556,8 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
                     const v = ev.target.value.trim()
                     const valid = /^\d-\d-\d(-\d)?$/.test(v)
                     ev.target.setAttribute('aria-invalid', String(!!v && !valid)) // un tempo mal escrito no se guarda: se marca en vez de callar
-                    edit((r) => { r.exercises[i].tempo = valid ? v : undefined })
+                    // Vacío lo quita; a medio escribir («3-1») conserva el guardado en vez de borrarlo.
+                    if (!v || valid) edit((r) => { r.exercises[i].tempo = valid ? v : undefined })
                   }} />
               </label>
             )}

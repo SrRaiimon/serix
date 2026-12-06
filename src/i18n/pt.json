@@ -2782,7 +2782,6 @@
 "ejercicio sin alternativa": "exercício sem alternativa",
 "ejercicios sin alternativa": "exercícios sem alternativa",
 "exercise with no alternative": "exercícios sem alternativa",
-"Elige un peso con el que hagas {0}-{1} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.": "Escolhe um peso com que faças {0}-{1} repetições e ainda te sobrem 2; sobe com + e regista as repetições.",
 "en {0}": "em {0}",
 "min · lo habitual": "min · habitual",
 "Min · lo habitual": "Min · habitual",
@@ -2808,5 +2807,9 @@
 "Repetir un entrenamiento conserva el cálculo por porcentaje o 5/3/1 y el tempo de su rutina.": "Ao repetir um treino, mantêm-se o cálculo por percentagem ou 5/3/1 e o tempo da sua rotina.",
 "Una serie sin peso con más de 100 repeticiones o más de 4 horas ya se puede confirmar con «Sí, es correcto».": "Uma série sem peso com mais de 100 repetições ou mais de 4 horas já se pode confirmar com «Sim, está certo».",
 "En el modo foco, el calentamiento se cuenta aparte («Calentamiento · 1 de 4») y «1 rep» va en singular.": "No modo foco, o aquecimento conta-se à parte («Aquecimento · 1 de 4») e «1 rep» fica no singular.",
-"Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.": "Cada ecrã do Perfil tem o seu título no separador e o tempo do relatório já não se parte em duas linhas."
+"Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.": "Cada ecrã do Perfil tem o seu título no separador e o tempo do relatório já não se parte em duas linhas.",
+"Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.": "Escolhe um peso com o qual faças {0} repetições e ainda te sobrem 2; sobe com + e regista as repetições.",
+"Al terminar un entreno en pareja ya no se pierden las series de tu pareja en un ejercicio donde tú no hiciste ninguna.": "Ao terminar um treino a dois, as séries do teu parceiro já não se perdem num exercício em que não fizeste nenhuma.",
+"Escribir un tempo en la rutina ya no borra el anterior hasta que está completo, y «Guardar como rutina» conserva el tempo.": "Escrever um tempo na rotina já não apaga o anterior até estar completo, e «Guardar como rotina» mantém o tempo.",
+"Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».": "Quando o exercício pede um número fixo de repetições, o modo foco diz «8 repetições» e não «8-8»."
 }

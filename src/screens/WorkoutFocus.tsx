@@ -152,6 +152,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
   const warmups = exercise.sets.filter((x) => x.warmup)
   // En el calentamiento valen sus repeticiones, no el objetivo del ejercicio («8-12» cuando la serie pedía 5).
   const reps = set.warmup ? (set.reps ? `${set.reps}` : '') : exercise.repsMax > 0 ? (exercise.repsMin === exercise.repsMax ? `${exercise.repsMin}` : `${exercise.repsMin}-${exercise.repsMax}`) : ''
+  const repsRange = exercise.repsMin === exercise.repsMax ? `${exercise.repsMin}` : `${exercise.repsMin}-${exercise.repsMax}`
   // Lo que toca tras el descanso, para ir cargando la barra.
   const load2 = set.weight ? `${weight(set.weight, unit)}${exercise.assisted ? ` ${t('de ayuda', 'assist')}` : exercise.perHand ? ` ${t('c/u', 'each')}` : ''}` : ''
   const upNext = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? `${set.reps} reps` : ''].filter(Boolean).join(' × ')
@@ -237,7 +238,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
               // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
               // En un entreno libre el ejercicio no trae rango de repeticiones: se da el consejo sin cifras.
               ? (exercise.repsMax > 0
-                ? t(`Elige un peso con el que hagas ${exercise.repsMin}-${exercise.repsMax} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${exercise.repsMin}-${exercise.repsMax} times with 2 more left in you; raise it with + and log the reps.`)
+                ? t(`Elige un peso con el que hagas ${repsRange} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${repsRange} times with 2 more left in you; raise it with + and log the reps.`)
                 : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps.'))
               : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>

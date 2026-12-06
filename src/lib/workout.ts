@@ -8,6 +8,7 @@ import { defaultTracking, isSetFilled, trackingOf, type Tracking } from './track
 import { activeSession, expectedMinutes, finishedSessions, getData, lastPerformed, routineMinutes, routineSets, update, type AppData, type Routine, type Session, type SessionExercise, type Progression, type SetEntry, type SetKind, withUndo } from './store'
 import { resetRestView } from './timer'
 import { t } from './i18n'
+import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
 import { easier, equipmentOf, loadOf } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
@@ -442,7 +443,8 @@ export function finishSession(id: string) {
     // Sin la copia de antes de la descarga: solo sirve durante el entreno (para quitarla) y se guardaba para siempre.
     session.exercises = session.exercises
       .map(({ beforeDeload: _before, ...e }) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
-      .filter((e) => e.sets.length > 0 || e.discomfort)
+      // Y los que solo tienen series de la pareja: si no, esas series quedaban sueltas, sin ejercicio al que unirse.
+      .filter((e) => e.sets.length > 0 || e.discomfort || partnerSets(session, e.id).length > 0)
     normalizeGroups(session.exercises)
     if (!session.exercises.some((e) => e.sets.length > 0)) {
       d.sessions = d.sessions.filter((s) => s.id !== id)
@@ -515,6 +517,7 @@ export function saveAsRoutine(session: Session, name = session.name) {
           tracking: e.tracking,
           targetSeconds: e.targetSeconds,
           groupId: e.groupId,
+          tempo: e.tempo,
         }
       }),
     })

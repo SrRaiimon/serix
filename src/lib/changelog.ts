@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.79',
+    items: [
+      ['Al terminar un entreno en pareja ya no se pierden las series de tu pareja en un ejercicio donde tú no hiciste ninguna.', 'Finishing a partner workout no longer loses your partner’s sets on an exercise where you did none.'],
+      ['Escribir un tempo en la rutina ya no borra el anterior hasta que está completo, y «Guardar como rutina» conserva el tempo.', 'Typing a tempo in a routine no longer erases the old one until it is complete, and “Save as routine” keeps the tempo.'],
+      ['Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».', 'When an exercise asks for a fixed number of reps, focus mode says “8 reps” instead of “8-8”.'],
+    ],
+  },
+  {
     version: '0.1.78',
     items: [
       ['Repetir un entrenamiento conserva el cálculo por porcentaje o 5/3/1 y el tempo de su rutina.', 'Repeating a workout keeps the percentage or 5/3/1 calculation and the tempo of its routine.'],

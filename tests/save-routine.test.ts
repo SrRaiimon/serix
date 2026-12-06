@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { defaultSettings, getData, replaceData, undo, type Session } from '../src/lib/store'
-import { applyDeload, plannedSets, saveAsRoutine, undoDeload } from '../src/lib/workout'
+import { applyDeload, finishSession, plannedSets, saveAsRoutine, undoDeload } from '../src/lib/workout'
 import { compareWithLast } from '../src/lib/stats'
 import { backupJson, backupNotice, backupOverdue, restoreData } from '../src/lib/protect'
 import { buildDishes, fitDish } from '../src/lib/mealPlan'
@@ -187,4 +187,24 @@ test('descarga: las series previstas se guardan al aplicarla (6 y 7 ya no dan lo
   applyDeload(e, 'kg', [])
   undoDeload(e)
   assert.equal(e.plannedBeforeDeload, undefined)
+})
+
+test('guardar como rutina conserva el tempo', () => {
+  const now = session(0, [{ ...exercise('Barbell_Squat', [set(100, 5)]), tempo: '3-1-1' }], { name: 'Pierna' })
+  reset([now])
+  saveAsRoutine(now, 'Pierna')
+  assert.equal(getData().routines[0].exercises[0].tempo, '3-1-1')
+})
+
+test('terminar un entreno conserva el ejercicio que solo tiene series de la pareja', () => {
+  const e = exercise('Barbell_Squat', [{ ...set(100, 5), done: false }])
+  const now = session(0, [e], { name: 'Pierna' })
+  now.end = undefined
+  now.partner = { name: 'Luis', exercises: [{ key: e.id, exerciseId: e.exerciseId, name: e.name, sets: [{ weight: 50, reps: 8 }] }] }
+  const other = exercise('Pullups', [set(0, 8)])
+  now.exercises.push(other)
+  reset([now])
+  finishSession(now.id)
+  const saved = getData().sessions[0]
+  assert.ok(saved.exercises.some((x) => x.id === saved.partner!.exercises[0].key))
 })
