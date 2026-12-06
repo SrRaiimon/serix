@@ -52,6 +52,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.79 (local) | 9,6 | 9,4 | 9,3 | 9,6 (sin Lighthouse ni axe) | 9,5 (9,475) |
 | 0.1.79 (publicada) | 9,6 | 9,4 | 9,4 | 9,6 (LCP real 3,5 s; sin Lighthouse ni axe) | 9,5 (9,5) |
 | 0.1.80 (publicada) | 9,6 | 9,4 | 9,4 | 9,3 (LCP 3,5 s sin mejora; sin Lighthouse ni axe) | 9,4 (9,425) |
+| 0.1.81 (publicada) | 9,6 | 9,5 | 9,4 | 9,6 (LCP 0,9 s; Lighthouse 100/100/100/100; axe 0 en 72 pantallas) | 9,5 (9,525) |
 
 ## Rotación de zonas (serix-code)
 
@@ -64,7 +65,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.74 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.80 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
-| Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.60 |
+| Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.63 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.64 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
@@ -413,4 +414,18 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - Lighthouse móvil sobre `dist` servido con gzip: con throttling aplicado (devtools) rendimiento 100, accesibilidad 100, buenas prácticas 100, SEO 100, FCP 0,8 s, LCP 0,8 s, TBT 0, CLS 0. Con el throttling simulado por defecto sale LCP 3,2 s (rendimiento 93) porque en localhost React pinta antes que el HTML estático y la simulación estima el LCP del elemento de React: artefacto, no se ve en red real.
 - LCP real por CDP (4G lento, CPU 4×): 0,85 s, elemento el párrafo estático (el párrafo estático va a 18 px a propósito para que el de React no lo supere en área).
 - axe (wcag2a/aa, 2.1, 2.2 AA y best-practice), 13 pantallas × claro/oscuro × 375/320 px: 56 pantallas, 0 violaciones.
+
+## Pendientes tras 0.1.81 publicada (global 9,5; ux 9,6, code 9,5, coach 9,4, perf 9,6)
+
+### serix-ux (9,6)
+- Bienvenida estática: salto al pasar a la de React (título de 3 líneas pequeñas a 2 grandes, párrafo recolocado, tarjeta 8 px, selector de idioma, «Saltar» y barra «Empezar» aparecen): igualar tipografía, ancho y relleno sin bajar el área del párrafo (18 px a propósito para el LCP) y subir su color de `#8a7f77` a ≥ 4,5:1 (p. ej. `#6b6059`, no cambia el hash CSP salvo que se reescriba el script).
+- «Este mes»: «Mes pasado, a esta altura: N» repetido en las 4 métricas y se parte en dos líneas (19,4 t, 2 h 45 min): ponerlo una vez como subtítulo.
+- Medidor de agua a 320 px (vasos ~10 px; botones 38 px con `::after`); «0 marcas superadas» del Informe frente a «+3 kg · 30 d» de Progreso (ventanas distintas) y tres nombres para lo mismo («marcas superadas», «récords batidos», «Récords»); toast «Entrenamiento descartado» (a propósito).
+### serix-code (9,5)
+- Zona Estadísticas (bajos): `monthToDate` recorta el mes anterior a final de mes largo (stats.ts:321); `compareWithLast` no ve cambios de ayuda en asistidas; `weightGoalStatus` y `bodyAchievements` sin filtrar fechas futuras (y ETA > 50 años enseñada tal cual); `yearFacts.longest` sin tope (entreno cerrado días tarde); `periodStats` con `newRecords` O(n²).
+- `shareImage` trata toda excepción como «cancelado»; `pendingReload` no corre con un entreno olvidado sin cerrar; `balanceGroups` 177 líneas y `generate` 162; `weekBalance` devuelve campos sin uso; parpadeo en inglés con navegador en inglés y app en español.
+### serix-coach (9,4)
+- «Perder grasa» de principiante, gimnasio 3 d/45 min bajo mínimos (abdomen 3, tríceps 5, pecho 6, sin lateral/posterior ni curl femoral; la compensación no actúa); pecho corto frente a piernas y hombros (mancuernas 4 d: 10; «Perder grasa» 4 d: 8,5); isquios > cuádriceps (mancuernas 19,5/17; kettlebell 19/12,5; rumano pesado dos días seguidos con mancuernas); peso corporal principiante con Decline_Push-Up y Pike_Push_Up sin regresión; bíceps 19,5 en hipertrofia de 5 d.
+### serix-perf-a11y (9,6)
+- Fila de récord en Progreso (`BUTTON.row` 305×42); contraste del párrafo estático en claro (~3,5:1); LCP en Lighthouse simulado 2,1-2,3 s (margen pequeño).
 
