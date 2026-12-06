@@ -114,7 +114,7 @@ export function ReportScreen() {
                 ].filter(Boolean)
                 const when = day(r.lastMeasure.date)
                 return parts.length > 0 && (
-                  <p className="small">{t(`Última medida (${when.charAt(0).toLowerCase() + when.slice(1)}): `, `Last measurement (${when}): `)}{parts.join(' · ')}</p>
+                  <p>{t(`Última medida (${when.charAt(0).toLowerCase() + when.slice(1)}): `, `Last measurement (${when}): `)}{parts.join(' · ')}</p>
                 )
               })()}
             </section>
@@ -126,7 +126,9 @@ export function ReportScreen() {
               <p>
                 {t(`${foodDays} con comida apuntada · media de ${int(r.food.kcal)} kcal y ${int(r.food.p)} g de proteína.`, `${foodDays} with food logged · average ${int(r.food.kcal)} kcal and ${int(r.food.p)} g of protein.`)}
                 {/* El objetivo de cada día (cambia si entrenas), el mismo que se ve en Comidas: no una cifra fija. */}
-                {data.settings.nutrition && ` ${t(`De ellos, ${r.food.met} dentro de tu objetivo del día, como lo ves en Comidas.`, `Of those, ${r.food.met} within that day's goal, as shown in Food.`)}`}
+                {data.settings.nutrition && ` ${r.food.met > 0
+                  ? t(`De ellos, ${r.food.met} dentro de tu objetivo del día, como lo ves en Comidas.`, `Of those, ${r.food.met} within that day's goal, as shown in Food.`)
+                  : t('Ningún día quedó dentro de tu objetivo; en Comidas ves cuánto te faltó cada día.', 'No day landed within your goal; in Food you can see how far off each day was.')}`}
               </p>
             </section>
           )}

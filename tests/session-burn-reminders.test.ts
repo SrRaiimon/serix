@@ -54,6 +54,8 @@ test('recordatorios: pesarse cada semana y fotos cada 4 semanas', () => {
   assert.equal(weighDue({ measurements: [{ id: 'a', date: now - 3 * DAY, weight: 80 }], settings }, now), false)
   assert.equal(weighDue({ measurements: [{ id: 'a', date: now - 8 * DAY, weight: 80 }], settings }, now), true)
   assert.equal(weighDue({ measurements: [{ id: 'a', date: now - 8 * DAY, weight: 80 }], settings: { ...settings, weighSnooze: now + DAY } }, now), false)
+  // Un peso con fecha futura no tapa los reales: se pesó hace 3 días, no toca.
+  assert.equal(weighDue({ measurements: [{ id: 'f', date: now + 30 * DAY, weight: 80 }, { id: 'a', date: now - 3 * DAY, weight: 80 }], settings }, now), false)
   assert.equal(photoDue({ settings }, now), false)
   assert.equal(photoDue({ settings: { ...settings, lastPhotoAt: now - 20 * DAY } }, now), false)
   assert.equal(photoDue({ settings: { ...settings, lastPhotoAt: now - 30 * DAY } }, now), true)

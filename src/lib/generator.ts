@@ -198,6 +198,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   // En el gimnasio, quien empieza aprende con prensa, goblet y remos en polea o máquina: la sentadilla con barra a fondo y el remo
   // inclinado con barra piden una técnica que se enseña en persona.
   if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row)$/.test(e.id)) return false
+  // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
+  if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_|_Band$|^Suspend/i.test(e.id)) return false
   // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
   if (r.generated && r.equipment === 'gym' && /Floor_Press/i.test(e.id)) return false
   // Cualquier dominada (barra V, agarre abierto…) es tan dura para empezar como la normal: remos hasta poder.

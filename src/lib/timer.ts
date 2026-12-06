@@ -316,7 +316,7 @@ document.addEventListener('visibilitychange', () => {
 export function syncRestFromStorage(e: { key: string | null; newValue: string | null }) {
   if (e.key !== SAVED) return
   if (!e.newValue) {
-    if (state.endAt) { clearTimeout(finishTimeout); clearTimeout(voiceTimeout); cancelBeep(); state = { total: 0 }; listeners.forEach((l) => l()) }
+    if (state.endAt) { clearTimeout(finishTimeout); clearTimeout(voiceTimeout); cancelBeep(); clearRestFromLockScreen(); state = { total: 0 }; listeners.forEach((l) => l()) }
     return
   }
   try {

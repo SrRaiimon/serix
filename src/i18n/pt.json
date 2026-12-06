@@ -2826,5 +2826,13 @@
 "Buscar «sentadilla completa con barra» sigue encontrando la sentadilla profunda.": "Procurar «sentadilla completa con barra» continua a encontrar o agachamento profundo.",
 "En pantallas muy estrechas, los días de entreno del Perfil pasan a otra fila en vez de achicarse.": "Em ecrãs muito estreitos, os dias de treino do Perfil passam para outra linha em vez de encolher.",
 "Copiar un día de comidas a hoy o a mañana se puede deshacer.": "Copiar um dia de refeições para hoje ou amanhã pode ser desfeito.",
-"Al importar un CSV, los pesos con miles («1.234,5» o «1,234.5») se leen bien en vez de quedar en cero.": "Ao importar um CSV, os pesos com separador de milhares («1.234,5» ou «1,234.5») são lidos corretamente em vez de ficarem a zero."
+"Al importar un CSV, los pesos con miles («1.234,5» o «1,234.5») se leen bien en vez de quedar en cero.": "Ao importar um CSV, os pesos com separador de milhares («1.234,5» ou «1,234.5») são lidos corretamente em vez de ficarem a zero.",
+"Ningún día quedó dentro de tu objetivo; en Comidas ves cuánto te faltó cada día.": "Nenhum dia ficou dentro do teu objetivo; em Refeições vês quanto faltou cada dia.",
+"Parar el descanso desde otra pestaña ya no deja sonando el audio del aviso de pantalla bloqueada en la primera.": "Parar o descanso a partir de outro separador já não deixa a tocar o áudio do aviso de ecrã bloqueado no primeiro.",
+"Un peso apuntado con fecha futura ya no tapa tus pesadas reales en el recordatorio de pesarse.": "Um peso registado com data futura já não esconde as tuas pesagens reais no lembrete de pesagem.",
+"Los avisos por voz del descanso no se pierden cuando uno corta al anterior.": "Os avisos por voz do descanso já não se perdem quando um corta o anterior.",
+"Al importar un CSV, «1,234,567» se lee como miles y no como cero.": "Ao importar um CSV, «1,234,567» é lido como milhares e não como zero.",
+"«Legal y privacidad» tiene su título en la pestaña, y el Informe del mes tiene el mismo tamaño de texto en todas sus partes y explica mejor cuando ningún día cuadra con tu objetivo.": "«Legal e privacidade» tem o seu título no separador, e o relatório do mês usa o mesmo tamanho de texto em todo o lado e explica melhor quando nenhum dia coincide com o teu objetivo.",
+"En el gimnasio, los programas generados ya no llevan ejercicios con bandas ni de suspensión.": "No ginásio, os programas gerados já não incluem exercícios com bandas nem de suspensão.",
+"La primera vez que abres la app, la bienvenida sale casi al instante, sin esperar a que cargue todo.": "Da primeira vez que abres a app, a boas-vindas aparece quase de imediato, sem esperar que tudo carregue."
 }

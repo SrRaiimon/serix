@@ -78,7 +78,8 @@ export function registerServiceWorker() {
   })
 
   window.addEventListener('load', async () => {
-    const registration = await navigator.serviceWorker.register('sw.js')
+    const registration = await navigator.serviceWorker.register('sw.js').catch(() => undefined)
+    if (!registration) return
     // En el móvil la app puede quedarse abierta días: al volver a ella se busca versión nueva.
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') void registration.update().catch(() => {})

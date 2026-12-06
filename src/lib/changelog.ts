@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.80',
+    items: [
+      ['Parar el descanso desde otra pestaña ya no deja sonando el audio del aviso de pantalla bloqueada en la primera.', 'Stopping the rest from another tab no longer leaves the lock-screen alert audio playing in the first one.'],
+      ['Un peso apuntado con fecha futura ya no tapa tus pesadas reales en el recordatorio de pesarse.', 'A weight logged with a future date no longer hides your real weigh-ins in the weigh-in reminder.'],
+      ['Los avisos por voz del descanso no se pierden cuando uno corta al anterior.', 'Rest voice alerts are no longer lost when one cuts off the previous one.'],
+      ['Al importar un CSV, «1,234,567» se lee como miles y no como cero.', 'When importing a CSV, “1,234,567” is read as thousands, not zero.'],
+      ['«Legal y privacidad» tiene su título en la pestaña, y el Informe del mes tiene el mismo tamaño de texto en todas sus partes y explica mejor cuando ningún día cuadra con tu objetivo.', '“Legal and privacy” has its own tab title, and the monthly Report uses one text size throughout and explains better when no day matched your goal.'],
+      ['En el gimnasio, los programas generados ya no llevan ejercicios con bandas ni de suspensión.', 'In the gym, generated programs no longer include band or suspension exercises.'],
+      ['La primera vez que abres la app, la bienvenida sale casi al instante, sin esperar a que cargue todo.', 'The first time you open the app, the welcome appears almost instantly, without waiting for everything to load.'],
+    ],
+  },
+  {
     version: '0.1.79',
     items: [
       ['Al importar un CSV, los pesos con miles («1.234,5» o «1,234.5») se leen bien en vez de quedar en cero.', 'When importing a CSV, weights with thousands separators (“1.234,5” or “1,234.5”) are read correctly instead of becoming zero.'],

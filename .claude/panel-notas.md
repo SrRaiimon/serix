@@ -50,6 +50,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.77 (2.ª pasada) | 9,4 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,35) |
 | 0.1.77 (publicada) | 9,5 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,375) |
 | 0.1.79 (local) | 9,6 | 9,4 | 9,3 | 9,6 (sin Lighthouse ni axe) | 9,5 (9,475) |
+| 0.1.79 (publicada) | 9,6 | 9,4 | 9,4 | 9,6 (LCP real 3,5 s; sin Lighthouse ni axe) | 9,5 (9,5) |
 
 ## Rotación de zonas (serix-code)
 
@@ -61,7 +62,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 |---|---|---|
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.74 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.55 |
-| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.54 |
+| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.60 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.63 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.64 |
@@ -380,3 +381,16 @@ Pasada final en `balanceWeek` (antes del equilibrio de brazos): mínimos de seri
 - Media-baja: carrera de `keepScreenOn` al apagar y encender en el mismo tick (workout.ts); tempo con `defaultValue` desajustado (falta onBlur); `wodDay()` en cada render (Wod.tsx:29); aviso del Foco sin región viva montada; buscar «sentadilla completa» ya no encuentra la profunda; `balanceWeek` > 550 líneas. Zona Fechas y semanas (0.1.79): sin fallos altos ni medios.
 ### serix-perf-a11y (9,6)
 - Chips de día a 320 px (37×44); `clamp-1` recorta títulos y músculos en Rutinas, barra mini e informe; LCP real y Lighthouse/axe sin medir (sin herramientas).
+
+## Pendientes tras 0.1.79 publicada (global 9,5; ux 9,6, code 9,4, coach 9,4, perf 9,6 con LCP real, sin Lighthouse ni axe)
+
+Hecho después en local (sin publicar): audio fantasma al parar el descanso desde otra pestaña (`syncRestFromStorage` llama a `clearRestFromLockScreen`), `lastWeighIn` sin fechas futuras, voz (cancel + speak con 60 ms), `register('sw.js')` con catch, CSV «1,234,567», `release()` sin reintento, título «Legal y privacidad», Informe (tamaños y «ningún día» sin «0»), generador sin bandas ni suspensión en gimnasio.
+
+### serix-coach (9,4)
+- Brazos directos cortos (bíceps <6 en 97/162, tríceps en 118/162); kettlebell sin lateral ni posterior; bandas sin posterior; sin material: cuádriceps 5, bíceps 2 y Pike_Push_Up repetido; día B de principiante en gimnasio con 8 ejercicios; «Perder grasa» sin lateral/posterior no confirmado (en una sonda salió igual que los demás objetivos).
+### serix-ux (9,6)
+- Progreso: «vs. mes ant.» parece caída (el cálculo ya es del mismo tramo; mejorar etiqueta o ocultar el delta la primera semana); mensajes contradictorios en Prensa de piernas (Mejores marcas vs «Sin mejorar»; probable artefacto de datos sembrados); toast «Entrenamiento descartado» persiste (dejado a propósito); anillo de foco grande en títulos; salto de diseño al irse el aviso del Foco.
+### serix-code (9,4)
+- `balanceWeek` > 550 líneas; la rutina «Principiante» de la biblioteca aún puede llevar sentadilla profunda y remo con barra; `pwa.ts:56` `controllerchange` ignorado sin marcar recarga pendiente.
+### serix-perf-a11y (9,6)
+- LCP real 3,5 s en primera visita (4G lento, CPU 4×; elemento `p.onb-lead`): h1 y p estáticos en `index.html` o menos JS en la ruta crítica; «Atrás» último en el orden de tabulación en `profile/general` y `profile/data`; resumen de músculos recortado a 2 líneas a 320 px en Rutinas; Lighthouse y axe sin instalar (necesitan permiso).

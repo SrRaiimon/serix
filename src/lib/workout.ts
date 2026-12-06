@@ -550,7 +550,8 @@ export function keepScreenOn(on: boolean): Promise<void> {
         } else if (!screenWanted && wakeLock) {
           const lock = wakeLock
           wakeLock = undefined
-          await lock.release()
+          // Si soltar falla no importa: el bucle sigue y, si ahora se quiere encendida, la pide.
+          await lock.release().catch(() => {})
         } else return
       }
     } catch {

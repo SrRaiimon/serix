@@ -88,6 +88,7 @@ const num = (v: string | undefined) => {
   const lastComma = text.lastIndexOf(','), lastDot = text.lastIndexOf('.')
   if (lastComma >= 0 && lastDot >= 0) text = lastComma > lastDot ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '')
   else if ((text.match(/\./g)?.length ?? 0) > 1) text = text.replace(/\./g, '')
+  else if ((text.match(/,/g)?.length ?? 0) > 1) text = text.replace(/,/g, '')
   else text = text.replace(',', '.')
   const n = Number(text)
   return Number.isFinite(n) ? n : 0

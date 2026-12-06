@@ -13,7 +13,9 @@ if (voiceSupported()) speechSynthesis.getVoices()
 export function speak(text: string, force = false) {
   if (!voiceSupported() || (!force && !getData().settings.voice)) return
   try {
-    speechSynthesis.cancel()
+    // Si algo está sonando, se corta; Chrome pierde el aviso si el speak llega en el mismo instante que el cancel.
+    const busy = speechSynthesis.speaking || speechSynthesis.pending
+    if (busy) speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = locale()
     // Una voz del propio móvil si la hay: algunas (las «Google …» de Chrome) se generan en un servidor y el
@@ -22,7 +24,8 @@ export function speak(text: string, force = false) {
     const local = speechSynthesis.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(lang))
     if (local) u.voice = local
     u.rate = 1.05
-    speechSynthesis.speak(u)
+    if (busy) setTimeout(() => speechSynthesis.speak(u), 60)
+    else speechSynthesis.speak(u)
   } catch {
     /* sin voz */
   }
