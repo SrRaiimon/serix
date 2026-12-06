@@ -20,7 +20,7 @@ const catalog = new Catalog(raw)
 
 test('ampliación: 145 ejercicios distintos, pasos propios en ambos idiomas y figuras disponibles', () => {
   assert.equal(added.length, 145)
-  assert.equal(raw.length, 1081)
+  assert.equal(raw.length, 1082)
   assert.equal(new Set(raw.map((e) => e.id)).size, raw.length)
   for (const e of added) {
     const loaded = catalog.get(e.id)!

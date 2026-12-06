@@ -3511,7 +3511,7 @@ const SAME_AS: Record<string, string | Figure | [string, Prop[]]> = {
   Dumbbell_Z_Press: { ...floorSeatedPress, props: [{ type: 'dumbbell', at: 'wrist', front: true }] },
   Dumbbell_Glute_Bridge: ['Barbell_Glute_Bridge', [{ type: 'dumbbell', at: 'hip', front: true }]],
   Dumbbell_Hip_Thrust: ['Barbell_Hip_Thrust', [...FIGURES.Barbell_Hip_Thrust.props.filter((p) => p.type === 'bench'), { type: 'dumbbell', at: 'hip', front: true }]],
-  Dumbbell_One_Arm_Snatch: ['One-Arm_Kettlebell_Snatch', [{ type: 'dumbbell', at: 'wrist', front: true }]],
+  Dumbbell_One_Arm_Snatch: ['One-Arm_Kettlebell_Snatch', [{ type: 'dumbbell', at: 'wrist', front: true }]],  Kettlebell_Lateral_Raise: ['Side_Lateral_Raise', [{ type: 'kettlebell', at: 'wrist', front: true }]],
 }
 for (const [id, like] of Object.entries(SAME_AS)) {
   FIGURES[id] = typeof like === 'string' ? FIGURES[like] : Array.isArray(like) ? { ...FIGURES[like[0]], props: like[1] } : like

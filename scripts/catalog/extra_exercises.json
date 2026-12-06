@@ -6068,6 +6068,28 @@
     "Push through your front leg and bring the other leg forwards into the next lunge.",
     "Tip: Keep your feet on two parallel tracks to maintain balance."
    ]
+  },
+  {
+   "id": "Kettlebell_Lateral_Raise",
+   "name": "Elevación lateral con kettlebell",
+   "nameEn": "Kettlebell Lateral Raise",
+   "muscle": "delts",
+   "secondaryMuscles": [],
+   "equipment": "kettlebell",
+   "category": "strength",
+   "level": "beginner",
+   "instructions": [
+    "De pie, con una kettlebell ligera en cada mano por el asa, a los lados del cuerpo y con los codos algo flexionados.",
+    "Sube los brazos hacia los lados hasta la altura de los hombros, sin balancear el cuerpo.",
+    "Baja con control hasta que las kettlebells casi rocen los muslos.",
+    "Consejo: el asa pesa distinto que una mancuerna; empieza con poco peso y mantén las muñecas firmes."
+   ],
+   "instructionsEn": [
+    "Stand with a light kettlebell in each hand by the handle, at your sides, with your elbows slightly bent.",
+    "Raise your arms out to the sides to shoulder height, without swinging your body.",
+    "Lower with control until the kettlebells almost touch your thighs.",
+    "Tip: the handle feels different from a dumbbell; start light and keep your wrists firm."
+   ]
   }
  ],
  "tags": {

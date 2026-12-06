@@ -187,3 +187,10 @@ test('barrido: quien empieza sin material no recibe flexiones con pies elevados,
   fails(all.filter(({ c }) => c.level === 'beginner' && c.equipment === 'bodyweight').flatMap(({ p, tag }) =>
     p.days.flatMap((d) => d.exercises.filter((x) => hard.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
 })
+
+test('barrido: con kettlebell, hipertrofia de 3 días o más y 60 minutos o más lleva elevación lateral', () => {
+  // Con 45 minutos (3 y 4 días, intermedio y avanzado) el día no da para el hombro lateral.
+  fails(all.filter(({ c }) => c.equipment === 'kettlebell' && c.goal === 'hypertrophy' && c.days >= 3 && c.minutes >= 60 && c.level !== 'beginner')
+    .filter(({ p }) => !p.days.some((d) => d.exercises.some((x) => x.exercise.id === 'Kettlebell_Lateral_Raise')))
+    .map(({ tag }) => tag), 0)
+})

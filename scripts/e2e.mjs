@@ -254,7 +254,7 @@ async function main() {
   step = 'catálogo ampliado sin conexión'
   check(await run(async () => {
     const [full, index] = await Promise.all(['exercises_es.json', 'exercises_index.json'].map(async (url) => (await fetch(url)).json()))
-    return full.count === 1081 && index.count === full.count
+    return full.count === 1082 && index.count === full.count
       && ['suspension', 'smith', 'landmine', 'trap-bar'].every((eq) => index.exercises.some((e) => e.equipment === eq))
       && full.exercises.find((e) => e.id === 'Suspension_Leg_Curl')?.instructionsEn.length >= 4
   }), 'El catálogo ampliado o sus instrucciones no están disponibles sin conexión')
@@ -275,7 +275,7 @@ async function main() {
   await browserBack()
   await run(() => { location.hash = '#/' })
   await wait(700)
-  console.log('e2e catálogo: 1081 ejercicios sin conexión, materiales nuevos, filtro de suspensión y pasos originales correctos')
+  console.log('e2e catálogo: 1082 ejercicios sin conexión, materiales nuevos, filtro de suspensión y pasos originales correctos')
 
   step = 'entreno'
   await click('^Empezar$')
