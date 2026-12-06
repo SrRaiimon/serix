@@ -83,8 +83,15 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
  * el suelo). «Hecha» pulsa el mismo botón de la serie en la lista, así el descanso, el RPE y los avisos
  * de récord funcionan igual que siempre.
  */
-export function FocusMode({ session, unit, onClose, onFinish }: { session: Session; unit: Unit; onClose: () => void; onFinish: () => void }) {
+export function FocusMode({ session, unit, onClose, onFinish, auto }: { session: Session; unit: Unit; onClose: () => void; onFinish: () => void; auto?: boolean }) {
   useScrollLock()
+  // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos de que se puede quitar.
+  const [hint, setHint] = useState(!!auto)
+  useEffect(() => {
+    if (!auto) return
+    const id = window.setTimeout(() => setHint(false), 6000)
+    return () => window.clearTimeout(id)
+  }, [auto])
   useBackLayer(onClose)
   const timer = useRestTimer()
   const now = useTick(250)
@@ -163,6 +170,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           <span className="small muted">{session.name}</span>
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
+        {hint && <span className="small muted" role="status">{t('Se abre solo en los entrenos que ya has hecho. Puedes quitarlo en Perfil › Entrenamiento.', 'It opens by itself on workouts you have done before. You can turn it off in Profile › Training.')}</span>}
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}

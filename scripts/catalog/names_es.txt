@@ -45,7 +45,7 @@ Barbell Bench Press - Medium Grip|Press de banca con barra
 Barbell Curl|Curl con barra
 Barbell Curls Lying Against An Incline|Curl con barra tumbado en banco inclinado
 Barbell Deadlift|Peso muerto con barra
-Barbell Full Squat|Sentadilla completa con barra
+Barbell Full Squat|Sentadilla profunda con barra
 Barbell Glute Bridge|Puente de glúteos con barra
 Barbell Guillotine Bench Press|Press de banca guillotina con barra
 Barbell Hack Squat|Sentadilla hack con barra
