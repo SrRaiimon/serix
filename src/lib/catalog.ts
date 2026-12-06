@@ -60,6 +60,9 @@ const exerciseSearch = makeSearch(SYNONYMS)
 export const normalize = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
+/** Nombres con los que se buscaba antes un ejercicio renombrado: se siguen encontrando. */
+const OLD_NAMES: Record<string, string> = { Barbell_Full_Squat: 'sentadilla completa con barra' }
+
 export class Catalog {
   readonly exercises: Exercise[]
   private byId = new Map<string, Exercise>()
@@ -78,7 +81,7 @@ export class Catalog {
       this.byId.set(e.id, e)
       this.names.set(e.id, fold(e.name))
       this.keys.set(e.id, fold(
-        `${e.nameEs} ${muscleLabel(e.muscle)} ${equipmentLabel(e.equipment)} ${bodyPartLabel(e.bodyPart)} ${e.nameEn}`,
+        `${e.nameEs} ${muscleLabel(e.muscle)} ${equipmentLabel(e.equipment)} ${bodyPartLabel(e.bodyPart)} ${e.nameEn} ${OLD_NAMES[e.id] ?? ''}`,
       ))
     }
   }

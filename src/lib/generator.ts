@@ -170,6 +170,8 @@ interface PickRules {
   equipment?: EquipmentProfile
   /** Programas de fuerza e hipertrofia: sin gestos de CrossFit como la dominada con kipping. */
   strict?: boolean
+  /** Programa generado desde el cuestionario (no uno de la biblioteca, que lleva sus propios básicos). */
+  generated?: boolean
   /** Ya hay una dominada ese día. */
   pullupUsed?: boolean
   /** Ya hay un peso muerto (o buenos días) ese día. */
@@ -193,6 +195,11 @@ function suits(e: Exercise, r: PickRules): boolean {
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
   // (Sin material es la única forma de trabajar el femoral con peso corporal: ahí el nórdico en el suelo se queda para intermedios.)
   if (r.level !== 'advanced' && /Glute[-_]Ham_Raise/i.test(e.id) && (r.equipment !== 'bodyweight' || /^Floor_/.test(e.id))) return false
+  // En el gimnasio, quien empieza aprende con prensa, goblet y remos en polea o máquina: la sentadilla con barra a fondo y el remo
+  // inclinado con barra piden una técnica que se enseña en persona.
+  if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row)$/.test(e.id)) return false
+  // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
+  if (r.generated && r.equipment === 'gym' && /Floor_Press/i.test(e.id)) return false
   // Cualquier dominada (barra V, agarre abierto…) es tan dura para empezar como la normal: remos hasta poder.
   if (r.level === 'beginner' && /pull[-_]?up|chin[-_]?up/i.test(e.id) && !/assisted|negative/i.test(e.id)) return false
   // Fondos en paralelas: fuera del gimnasio no hay paralelas (los de banco, con una silla, sí).
@@ -1123,7 +1130,7 @@ export function generate(c: GeneratorConfig, catalog: Catalog, variation = 0): G
   const choose = (template: Template, name: SlotName, variant: number, chosen: GeneratedExercise[], used: Set<string>) =>
     pickOrSubstitute(name, variant + variation, allowed, used, catalog,
       // En la Pierna B de fuerza, la sentadilla frontal (secundaria, a 6-10) sí va tras el peso muerto pesado.
-      { level: c.level, bar: c.equipment === 'gym' || !!c.pullupBar, equipment: c.equipment, strict: true, ...dayRules(chosen), bigLiftUsed: false, ...(template === strengthLowerB && name === 'squat' ? { axialUsed: false } : {}) })
+      { level: c.level, bar: c.equipment === 'gym' || !!c.pullupBar, equipment: c.equipment, strict: true, generated: true, ...dayRules(chosen), bigLiftUsed: false, ...(template === strengthLowerB && name === 'squat' ? { axialUsed: false } : {}) })
   const schemeFor = ({ exercise, slot }: Chosen, picked: Picked[]) => {
     const s = scheme(slot.kind, c)
     // Fuerza: pesado (3-5) solo el básico principal del día; los demás básicos, de volumen. Si no, un día de

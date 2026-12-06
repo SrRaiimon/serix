@@ -175,3 +175,9 @@ test('barrido: sin material, con 3 días o más y 60 minutos o más, la mayoría
   const noHam = own.filter(({ p }) => !p.days.some((d) => d.exercises.some((x) => x.exercise.muscle === 'hamstrings' && /Hamstring_Slides|Deadlift|Curl|Glute_Ham/i.test(x.exercise.id))))
   assert.ok(noHam.length <= 0.2 * own.length, `${noHam.length} de ${own.length} sin isquios directos`)
 })
+
+test('barrido: el principiante en gimnasio no empieza con sentadilla con barra a fondo ni remo inclinado con barra, ni con press en el suelo', () => {
+  const bad = all.filter(({ c }) => c.level === 'beginner' && c.equipment === 'gym').flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises
+    .filter((x) => /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row)$/.test(x.exercise.id) || /Floor_Press/i.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`)))
+  fails(bad)
+})

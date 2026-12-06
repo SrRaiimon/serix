@@ -11,6 +11,9 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.79',
     items: [
+      ['En pantallas muy estrechas, los días de entreno del Perfil pasan a otra fila en vez de achicarse.', 'On very narrow screens, the training days in Profile wrap to another row instead of shrinking.'],
+      ['Buscar «sentadilla completa con barra» sigue encontrando la sentadilla profunda.', 'Searching “sentadilla completa con barra” still finds the deep squat.'],
+      ['Quien empieza en el gimnasio ya no recibe sentadilla con barra a fondo, remo inclinado con barra ni press en el suelo: prensa, goblet y remos en polea; y con suspensión hay elevación lateral.', 'Beginners at the gym no longer get deep barbell squats, bent-over barbell rows or floor presses: leg press, goblet squats and cable rows; and suspension programs now have a lateral raise.'],
       ['Los programas sin material (y con mancuernas) incluyen deslizamientos de isquios, que antes faltaban.', 'Programs with no equipment (and with dumbbells) include hamstring slides, which were missing before.'],
       ['Medidas, Fotos de progreso, Retos con amigos y el Informe tienen su título en la pestaña, y los nombres largos de Rutinas ocupan dos líneas.', 'Measurements, Progress photos, Friend challenges and the Report have their own tab title, and long names in Routines take two lines.'],
       ['Si el modo foco se abre solo, un aviso unos segundos te deja desactivarlo con un botón, y el descanso tras un calentamiento dice cuál toca.', 'If focus mode opens by itself, a notice for a few seconds lets you turn that off with a button, and the rest after a warm-up says which one is next.'],

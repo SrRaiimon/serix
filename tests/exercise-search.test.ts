@@ -49,3 +49,8 @@ test('funcional y en casa: filtros y ejercicios propios con pasos en los dos idi
   assert.ok(home.every((e) => e.equipment === 'bodyweight' || e.tags?.includes('home')))
   assert.ok(find('burpee').length && find('wall ball')[0] === 'Lanzamiento a la pared (wall ball)')
 })
+
+test('buscar ejercicios: un ejercicio renombrado se sigue encontrando por su nombre de antes', () => {
+  assert.ok(find('sentadilla completa con barra').includes('Sentadilla profunda con barra'))
+  assert.ok(find('sentadilla profunda').includes('Sentadilla profunda con barra'))
+})
