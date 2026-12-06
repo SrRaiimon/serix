@@ -303,8 +303,33 @@ export function periodStats(sessions: Session[], from: number, to: number): Peri
     volume: inside.reduce((t, s) => t + sessionVolume(s), 0),
     sets: inside.reduce((t, s) => t + sessionSets(s), 0),
     time: inside.reduce((t, s) => t + sessionDuration(s), 0),
-    records: inside.reduce((t, s) => t + newRecords(s, sessions).length, 0),
+    records: recordsBeatenIn(sessions, inside),
   }
+}
+
+/**
+ * Récords batidos en `inside` frente a todo lo anterior, igual que sumar newRecords de cada una pero en una sola
+ * pasada por fecha: newRecords recalcula los récords de todo el historial por sesión (O(n²) con años de entrenos).
+ */
+function recordsBeatenIn(sessions: Session[], inside: Session[]): number {
+  if (!inside.length) return 0
+  const chosen = new Set(inside)
+  const best = new Map<string, number>()
+  let total = 0
+  const sorted = [...sessions].sort((a, b) => a.start - b.start)
+  for (let i = 0; i < sorted.length;) {
+    // Las que empiezan a la vez no cuentan entre sí (newRecords solo mira las anteriores).
+    let j = i
+    while (j < sorted.length && sorted[j].start === sorted[i].start) j++
+    const own = sorted.slice(i, j).map((x) => records([x]))
+    sorted.slice(i, j).forEach((x, k) => {
+      if (!chosen.has(x)) return
+      total += own[k].filter((r) => { const prev = best.get(r.exerciseId); return prev !== undefined && r.e1rm > prev + 0.01 }).length
+    })
+    for (const list of own) for (const r of list) if (r.e1rm > (best.get(r.exerciseId) ?? 0)) best.set(r.exerciseId, r.e1rm)
+    i = j
+  }
+  return total
 }
 
 /**

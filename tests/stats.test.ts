@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords } from '../src/lib/stats'
+import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords } from '../src/lib/stats'
 import { DAY, T0, exercise, session, set } from './helpers'
 
 test('1RM estimado (Epley)', () => {
@@ -181,4 +181,11 @@ test('récords por repeticiones con lastre: guardan lo añadido a tu peso', () =
   assert.equal(ten?.weight, 92.5)
   assert.equal(ten?.added, 12.5)
   assert.equal(one?.added, 12.5)
+})
+
+test('periodStats: los récords coinciden con sumar newRecords de cada sesión', () => {
+  const list = [0, 1, 2, 2, 3, 5, 8, 9].map((day, i) => session(day, [exercise('bench', [set(60 + ((i * 7) % 5) * 5, 5)]), exercise('squat', [set(80 + (i % 3) * 10, 5)])]))
+  const from = list[2].start, to = list[7].start
+  const expected = list.filter((s) => s.start >= from && s.start < to).reduce((t, s) => t + newRecords(s, list).length, 0)
+  assert.equal(periodStats(list, from, to).records, expected)
 })
