@@ -79,6 +79,35 @@ test('compartir rutina: ida y vuelta', async () => {
   assert.ok(a.groupId && a.groupId === b.groupId)
 })
 
+test('compartir rutina: viajan la nota, el tempo, la progresión y el TM', async () => {
+  const full = {
+    ...routine, notes: 'Calienta bien los hombros',
+    exercises: [
+      { ...routine.exercises[0], tempo: '3-1-1', progression: 'wave531' as const, trainingMax: 100, percent: 0.8 },
+      { ...routine.exercises[1], progression: 'double' as const },
+    ],
+  }
+  const plan = await decodePlan(await encodePlan([full]), catalog)
+  const [a, b] = plan.routines[0].exercises
+  assert.equal(plan.routines[0].notes, 'Calienta bien los hombros')
+  assert.deepEqual([a.tempo, a.progression, a.trainingMax, a.percent], ['3-1-1', 'wave531', 100, 0.8])
+  assert.ok(a.tmSince && a.tmSince > 0, 'el ciclo 5/3/1 empieza al importar')
+  assert.equal(b.progression, 'double')
+  assert.equal(b.tempo, undefined)
+  // Los enlaces sin nada de esto siguen igual: sin nota ni extras.
+  const plain = await decodePlan(await encodePlan([routine]), catalog)
+  assert.equal(plain.routines[0].notes, '')
+  assert.equal(plain.routines[0].exercises[0].progression, undefined)
+})
+
+test('un enlace manipulado no mete progresiones, TM ni tempos raros', async () => {
+  const forge = (payload: unknown) => 'j' + Buffer.from(JSON.stringify(payload)).toString('base64url')
+  const plan = await decodePlan(forge({ v: 1, r: [{ n: 'x', o: { a: 1 }, x: [['Barbell_Bench_Press', 3, 8, 12, 90, 'weight_reps', 0, 0, { pr: 'hack', tm: 1e9, pc: 5, tp: '9999' }]] }] }), catalog)
+  const e = plan.routines[0].exercises[0]
+  assert.equal(plan.routines[0].notes, '')
+  assert.deepEqual([e.progression, e.trainingMax, e.percent, e.tempo], [undefined, undefined, undefined, undefined])
+})
+
 // Enlaces ya enviados a otras personas: tienen que seguir abriéndose en versiones futuras.
 const OLD_LINKS = {
   compressed: 'zJcxBC4IwHIbxryLv-T1sZVI7Cl3D-xjD5E-ObMomZYjfPaTz8-NZ8YbRRIKxKyIMmiAptsW36MYkIBYYa1G36S7D4GuJXe-bJDmDJSueqQ-K-Eh49LNPMmVQUTtaNEMbn-CRmpqVIubwErA8_fNt9Ncl5Fl2sm94Uc5tbvsB',

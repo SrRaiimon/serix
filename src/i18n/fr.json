@@ -2803,5 +2803,6 @@
 "Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.": "Les notes longues et les objectifs alimentaires élevés ne sont plus coupés quand tu restaures une copie ou passes par QR.",
 "El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "Le titre du rapport retrouve sa taille et supprimer un aliment retire aussi son favori.",
 "Pon un peso de hasta {0} {1}.": "Entre un poids jusqu’à {0} {1}.",
-"El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "L’eau tient sur les écrans étroits, les durées ne passent plus à la ligne, la calculatrice de disques a une limite et la liste d’exercices dit « Récents »."
+"El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "L’eau tient sur les écrans étroits, les durées ne passent plus à la ligne, la calculatrice de disques a une limite et la liste d’exercices dit « Récents ».",
+"Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).": "En partageant une routine par lien, sa note, son tempo et sa progression (y compris le 5/3/1) voyagent aussi."
 }

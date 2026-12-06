@@ -2,29 +2,33 @@ import type { Catalog } from './catalog'
 import { cleanCustomExercise, customToRaw, type CustomExercise } from './customExercises'
 import { uid } from './format'
 import { normalizeGroups } from './groups'
-import { getData, type Routine, type RoutineExercise } from './store'
+import { getData, type Progression, type Routine, type RoutineExercise } from './store'
 import { defaultTracking, type Tracking } from './tracking'
 import { t } from './i18n'
+import { MAX_ROUTINE_NOTES } from './backup'
 
 // Rutinas compartidas por enlace, sin servidor: la rutina va comprimida dentro del propio enlace
 // (#/import/<código>). Solo viajan los identificadores del catálogo y las cifras; los nombres se
 // toman del catálogo al importar.
 
 // group: número de superserie/circuito dentro de la rutina (los enlaces antiguos no lo llevan).
-type SharedExercise = [id: string, sets: number, repsMin: number, repsMax: number, rest: number, tracking?: Tracking, targetSeconds?: number, group?: number]
+// extra: lo que no cabía en las posiciones de antes (progresión, TM del 5/3/1, porcentaje y tempo). Las apps viejas lo ignoran.
+interface SharedExtra { pr?: Progression; tm?: number; pc?: number; tp?: string }
+type SharedExercise = [id: string, sets: number, repsMin: number, repsMax: number, rest: number, tracking?: Tracking, targetSeconds?: number, group?: number, extra?: SharedExtra]
 
 interface Payload {
   v: 1
   /** Nombre del programa, si se comparte uno entero. */
   p?: string
-  r: { n: string; x: SharedExercise[] }[]
+  /** o: la nota de la rutina. */
+  r: { n: string; o?: string; x: SharedExercise[] }[]
   /** Ejercicios propios que usan las rutinas (los demás vienen del catálogo). */
   c?: CustomExercise[]
 }
 
 export interface ImportedPlan {
   programName?: string
-  routines: { name: string; exercises: RoutineExercise[] }[]
+  routines: { name: string; notes: string; exercises: RoutineExercise[] }[]
   /** Ejercicios propios de quien lo comparte que aún no tienes: se crean al guardar. */
   customExercises: CustomExercise[]
   /** Ejercicios que no existen en este catálogo (no debería pasar con la misma versión). */
@@ -79,16 +83,25 @@ export async function encodePlan(routines: Routine[], programName?: string, cust
     ...(c.length ? { c } : {}),
     r: routines.map((r) => ({
       n: r.name,
+      ...(r.notes ? { o: r.notes } : {}),
       x: (() => {
         const groupNumbers = new Map<string, number>()
         return r.exercises.map((e) => {
           const item: SharedExercise = [e.exerciseId, e.sets, e.repsMin, e.repsMax, e.rest]
+          const extra: SharedExtra = {
+            ...(e.progression ? { pr: e.progression } : {}), ...(e.trainingMax ? { tm: e.trainingMax } : {}),
+            ...(e.percent ? { pc: e.percent } : {}), ...(e.tempo ? { tp: e.tempo } : {}),
+          }
+          const hasExtra = Object.keys(extra).length > 0
           if (e.groupId) {
             if (!groupNumbers.has(e.groupId)) groupNumbers.set(e.groupId, groupNumbers.size + 1)
             item.push(e.tracking ?? 'weight_reps', e.targetSeconds ?? 0, groupNumbers.get(e.groupId)!)
-          } else if (e.tracking && e.tracking !== 'weight_reps') {
-            item.push(e.tracking, e.targetSeconds ?? 0)
+          } else if ((e.tracking && e.tracking !== 'weight_reps') || hasExtra) {
+            // Con extra, las posiciones de antes se rellenan: 0 = sin superserie.
+            item.push(e.tracking ?? 'weight_reps', e.targetSeconds ?? 0)
+            if (hasExtra) item.push(0)
           }
+          if (hasExtra) item.push(extra)
           return item
         })
       })(),
@@ -144,7 +157,7 @@ async function decode(code: string, catalog: Catalog): Promise<ImportedPlan> {
   // Topes: un enlace manipulado podía traer miles de rutinas o ejercicios.
   const routines = payload.r.slice(0, 50).map((r) => {
     const groupIds = new Map<number, string>()
-    const exercises = r.x.slice(0, 100).flatMap(([id, sets, repsMin, repsMax, rest, tracking, targetSeconds, group]): RoutineExercise[] => {
+    const exercises = r.x.slice(0, 100).flatMap(([id, sets, repsMin, repsMax, rest, tracking, targetSeconds, group, extra]): RoutineExercise[] => {
       const exercise = lookup(id)
       if (!exercise) {
         skipped++
@@ -158,16 +171,32 @@ async function decode(code: string, catalog: Catalog): Promise<ImportedPlan> {
         tracking: TRACKINGS.find((x) => x === tracking) ?? defaultTracking(exercise),
         ...(targetSeconds ? { targetSeconds: clampInt(targetSeconds, 5, 7200, 45) } : {}),
         ...(group ? { groupId: groupIds.get(group) ?? groupIds.set(group, uid()).get(group)! } : {}),
+        ...sharedExtra(extra),
       }]
     })
     normalizeGroups(exercises)
-    return { name: String(r.n || t('Rutina', 'Routine')).slice(0, 80), exercises }
+    return { name: String(r.n || t('Rutina', 'Routine')).slice(0, 80), notes: typeof r.o === 'string' ? r.o.slice(0, MAX_ROUTINE_NOTES) : '', exercises }
   })
   // Un enlace manipulado podía traer un objeto como nombre y romper Rutinas en cada arranque (la carga normal no sanea).
   return { programName: typeof payload.p === 'string' ? payload.p.slice(0, 80) : undefined, routines, skipped, customExercises: shared.filter((x) => needed.has(x.id)) }
 }
 
 const TRACKINGS = ['weight_reps', 'time', 'distance_time'] as const
+const PROGRESSIONS: Progression[] = ['double', 'linear', 'wave531', 'percent']
+
+/** Progresión, TM, porcentaje y tempo de un enlace: cada cosa validada, un enlace manipulado no mete valores raros. */
+function sharedExtra(x: unknown): Partial<RoutineExercise> {
+  if (typeof x !== 'object' || x === null) return {}
+  const e = x as SharedExtra
+  const tm = Number(e.tm), pc = Number(e.pc)
+  return {
+    ...(PROGRESSIONS.includes(e.pr as Progression) ? { progression: e.pr } : {}),
+    // El TM cuenta desde que lo importas: la semana del ciclo 5/3/1 empieza ahora.
+    ...(Number.isFinite(tm) && tm > 0 && tm <= 2000 ? { trainingMax: tm, tmSince: Date.now() } : {}),
+    ...(Number.isFinite(pc) && pc >= 0.3 && pc <= 1 ? { percent: pc } : {}),
+    ...(typeof e.tp === 'string' && /^\d-\d-\d(-\d)?$/.test(e.tp.trim()) ? { tempo: e.tp.trim() } : {}),
+  }
+}
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
   const n = Math.round(Number(v))
@@ -187,7 +216,7 @@ export function extractCode(text: string): string | undefined {
 }
 
 export function newRoutineFromImport(r: ImportedPlan['routines'][number], order: number, programName?: string): Routine {
-  return { id: uid(), name: r.name, notes: '', programName, order, createdAt: Date.now(), exercises: r.exercises }
+  return { id: uid(), name: r.name, notes: r.notes, programName, order, createdAt: Date.now(), exercises: r.exercises }
 }
 
 /** @param text mensaje que acompaña al enlace (por defecto, «… ábrela en Serix») */

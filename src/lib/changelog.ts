@@ -19,6 +19,7 @@ export const CHANGELOG: Release[] = [
       ['Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.', 'The “Lose fat” (under 18) and recipe messages are tied to their field for screen readers.'],
       ['Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.', 'Long notes and high food goals are no longer cut when you restore a backup or pass them by QR.'],
       ['El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».', 'Water fits narrow screens, durations no longer wrap, the plate calculator has a limit and the exercise list says “Recent”.'],
+      ['Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).', 'Sharing a routine by link now carries its note, tempo and progression (including 5/3/1).'],
       ['El título del informe recupera su tamaño y borrar un alimento quita también su favorito.', 'The report title is back to its size, and deleting a food also removes its favourite.'],
     ],
   },
