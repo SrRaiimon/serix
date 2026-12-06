@@ -334,7 +334,9 @@ function recentRecords(sessions: Session[], now: number): RecentRecord[] {
 /** Peso corporal más reciente (kg). */
 export function latestBodyWeight(data: AppData): number | undefined {
   let best: { date: number; weight: number } | undefined
-  for (const m of data.measurements) if (m.weight !== undefined && (!best || m.date > best.date)) best = { date: m.date, weight: m.weight }
+  // Sin pesos con fecha futura (reloj mal puesto, dato importado): como en el recordatorio de pesarse.
+  const limit = Date.now() + 86400000
+  for (const m of data.measurements) if (m.weight !== undefined && m.date <= limit && (!best || m.date > best.date)) best = { date: m.date, weight: m.weight }
   return best?.weight
 }
 

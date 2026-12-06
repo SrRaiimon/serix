@@ -55,11 +55,20 @@ export function registerServiceWorker() {
   // dos veces). Nunca a mitad de un entrenamiento: en ese caso llega en la siguiente apertura.
   const hadController = !!navigator.serviceWorker.controller
   let reloading = false
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading || activeSession(getData())) return
+  // Si llegó a mitad de entreno, queda anotado: al volver a la app sin entreno en curso se recarga con la nueva.
+  let pendingReload = false
+  const reload = () => {
     reloading = true
     // Primero se guarda (esperando a que termine) y después se recarga.
     void flush().finally(() => location.reload())
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return
+    if (activeSession(getData())) { pendingReload = true; return }
+    reload()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (pendingReload && !reloading && document.visibilityState === 'visible' && !activeSession(getData())) reload()
   })
 
   // Una pantalla que no se había abierto y ya no existe (la versión nueva la renombró): se guarda y se

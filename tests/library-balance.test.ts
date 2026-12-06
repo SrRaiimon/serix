@@ -104,3 +104,9 @@ test('equilibrio: cuenta como «Series por grupo» (los secundarios a medias)', 
   const quadsHams = muscleBalance(sessions, now, secondary).pairs.find((p) => p.id === 'quadsHams')!
   assert.deepEqual(quadsHams.sets, [12, 6])
 })
+
+test('biblioteca: los programas de principiante en gimnasio no llevan sentadilla a fondo, remo con barra ni press de hombros con barra (salvo las pautas cerradas)', () => {
+  const bad = LIBRARY.filter((p) => p.level === 'beginner' && !p.fixed).flatMap((p) => buildLibraryProgram(p, 'gym', catalog).days.flatMap((d) => d.exercises
+    .filter((x) => /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(x.exercise.id)).map((x) => `${p.id} ${d.name}: ${x.exercise.id}`)))
+  assert.deepEqual(bad, [])
+})

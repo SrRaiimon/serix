@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.81',
+    items: [
+      ['En Progreso, «Este mes» ya no parece una caída a principios de mes: dice lo que llevabas el mes pasado a esta altura, sin flechas.', 'In Progress, “This month” no longer looks like a drop early in the month: it shows what you had last month by now, without arrows.'],
+      ['Al cambiar de pantalla con el dedo, el título ya no sale rodeado de un recuadro grande: solo se ve si navegas con teclado.', 'When you change screens with your finger, the title is no longer surrounded by a big box: it only shows if you navigate with a keyboard.'],
+      ['El aviso del modo foco flota sobre la pantalla y, al irse, ya no mueve el contenido.', 'The focus mode notice floats over the screen and, when it goes away, no longer shifts the content.'],
+      ['La primera vez que abres la app, la bienvenida sale casi al instante (en la 0.1.80 el navegador la bloqueaba).', 'The first time you open the app, the welcome appears almost instantly (in 0.1.80 the browser blocked it).'],
+      ['Quien empieza en el gimnasio, también con las rutinas de la biblioteca, no recibe sentadilla a fondo, remo con barra ni press de hombros con barra.', 'Beginners at the gym, also with the library routines, no longer get deep squats, barbell rows or barbell shoulder press.'],
+      ['Si se actualiza la app a mitad de entreno, se carga la versión nueva al volver a ella en cuanto terminas.', 'If the app updates mid-workout, the new version loads when you come back to it once you are done.'],
+      ['Un peso con fecha futura ya no cuenta como tu peso en Amigos y retos.', 'A weight with a future date no longer counts as your weight in Friends and challenges.'],
+    ],
+  },
+  {
     version: '0.1.80',
     items: [
       ['Parar el descanso desde otra pestaña ya no deja sonando el audio del aviso de pantalla bloqueada en la primera.', 'Stopping the rest from another tab no longer leaves the lock-screen alert audio playing in the first one.'],

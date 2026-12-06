@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -97,10 +98,11 @@ function ocrAssets(): Plugin {
  * que solo recibe códigos de barras).
  */
 function contentSecurityPolicy(): Plugin {
-  const policy = [
+  const policyFor = (scriptHashes: string) => [
     "default-src 'self'",
     // 'wasm-unsafe-eval' solo permite compilar WebAssembly propio (el lector de códigos de barras), no eval.
-    "script-src 'self' 'wasm-unsafe-eval'",
+    // `scriptHashes` añade el hash de los scripts en línea del HTML (la bienvenida de la primera visita): sin él, el navegador los bloquea.
+    `script-src 'self' 'wasm-unsafe-eval'${scriptHashes}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     // Open Food Facts: solo para consultar un producto por su código de barras (Comidas).
@@ -114,7 +116,11 @@ function contentSecurityPolicy(): Plugin {
   return {
     name: 'gym-csp',
     apply: 'build',
-    transformIndexHtml: (html) => html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`),
+    transformIndexHtml: (html) => {
+      // Cada <script> en línea (sin src) se permite por su hash, no con 'unsafe-inline'.
+      const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ` 'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join('')
+      return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policyFor(hashes)}" />`)
+    },
   }
 }
 

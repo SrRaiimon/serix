@@ -2160,7 +2160,6 @@
 "tu peso − {0}": "o teu peso − {0}",
 "tú": "tu",
 "viernes": "sexta-feira",
-"vs. mes ant.": "vs. mês ant.",
 "workout imported": "treinos importados",
 "y": "e",
 "y 1 ejercicio más": "e mais 1 exercício",
@@ -2834,5 +2833,13 @@
 "Al importar un CSV, «1,234,567» se lee como miles y no como cero.": "Ao importar um CSV, «1,234,567» é lido como milhares e não como zero.",
 "«Legal y privacidad» tiene su título en la pestaña, y el Informe del mes tiene el mismo tamaño de texto en todas sus partes y explica mejor cuando ningún día cuadra con tu objetivo.": "«Legal e privacidade» tem o seu título no separador, e o relatório do mês usa o mesmo tamanho de texto em todo o lado e explica melhor quando nenhum dia coincide com o teu objetivo.",
 "En el gimnasio, los programas generados ya no llevan ejercicios con bandas ni de suspensión.": "No ginásio, os programas gerados já não incluem exercícios com bandas nem de suspensão.",
-"La primera vez que abres la app, la bienvenida sale casi al instante, sin esperar a que cargue todo.": "Da primeira vez que abres a app, a boas-vindas aparece quase de imediato, sem esperar que tudo carregue."
+"La primera vez que abres la app, la bienvenida sale casi al instante, sin esperar a que cargue todo.": "Da primeira vez que abres a app, a boas-vindas aparece quase de imediato, sem esperar que tudo carregue.",
+"Mes pasado, a esta altura: ": "Mês passado, a esta altura: ",
+"En Progreso, «Este mes» ya no parece una caída a principios de mes: dice lo que llevabas el mes pasado a esta altura, sin flechas.": "Em Progresso, «Este mês» já não parece uma queda no início do mês: mostra o que tinhas no mês passado a esta altura, sem setas.",
+"Al cambiar de pantalla con el dedo, el título ya no sale rodeado de un recuadro grande: solo se ve si navegas con teclado.": "Ao mudar de ecrã com o dedo, o título já não aparece rodeado por uma caixa grande: só se vê se navegas com teclado.",
+"El aviso del modo foco flota sobre la pantalla y, al irse, ya no mueve el contenido.": "O aviso do modo foco flutua sobre o ecrã e, ao desaparecer, já não desloca o conteúdo.",
+"La primera vez que abres la app, la bienvenida sale casi al instante (en la 0.1.80 el navegador la bloqueaba).": "Da primeira vez que abres a app, a boas-vindas aparece quase de imediato (na 0.1.80 o navegador bloqueava-a).",
+"Quien empieza en el gimnasio, también con las rutinas de la biblioteca, no recibe sentadilla a fondo, remo con barra ni press de hombros con barra.": "Quem começa no ginásio, também com as rotinas da biblioteca, já não recebe agachamento profundo, remada com barra nem desenvolvimento de ombros com barra.",
+"Si se actualiza la app a mitad de entreno, se carga la versión nueva al volver a ella en cuanto terminas.": "Se a app atualizar a meio do treino, a versão nova carrega quando voltas a ela depois de acabar.",
+"Un peso con fecha futura ya no cuenta como tu peso en Amigos y retos.": "Um peso com data futura já não conta como o teu peso em Amigos e desafios."
 }

@@ -1,5 +1,5 @@
 import { RecentDiscomfortCard } from '../components/Discomfort'
-import { AlertTriangle, Utensils, ArrowDownRight, ArrowUpRight, Scale, Calendar, ChartColumn, ChartLine, Dumbbell, FileText, Info, PersonStanding, Plus, Search, Sparkles, Target, X, Share2, TrendingDown, Trophy } from 'lucide-react'
+import { AlertTriangle, Utensils, Scale, Calendar, ChartColumn, ChartLine, Dumbbell, FileText, Info, PersonStanding, Plus, Search, Sparkles, Target, X, Share2, TrendingDown, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { BarChart, HBarChart, LineChart } from '../components/charts'
 import { MuscleHeatMap } from '../components/MuscleMap'
@@ -207,18 +207,11 @@ function WeeklyMuscles({ sessions }: { sessions: Session[] }) {
   )
 }
 
-/** Diferencia con el mismo tramo del mes anterior, en texto corto. */
-function Delta({ now, before, format }: { now: number; before: number; format: (v: number) => string }) {
-  if (before === 0 && now === 0) return null
-  const diff = now - before
-  if (Math.abs(diff) < 1e-6) return null
-  const up = diff > 0
-  const Icon = up ? ArrowUpRight : ArrowDownRight
-  return (
-    <span className="tiny row month-delta" style={{ gap: 2, color: up ? 'var(--text)' : 'var(--text-2)', fontWeight: up ? 700 : 400 }}>
-      <Icon size={13} /> {up ? '+' : '−'}{format(Math.abs(diff))} {t('vs. mes ant.', 'vs. last mo.')}
-    </span>
-  )
+/** Lo que llevabas el mes anterior en este mismo tramo, en texto corto. */
+function Delta({ before, format }: { before: number; format: (v: number) => string }) {
+  // El valor del mes pasado a esta altura, sin flecha ni resta: a principios de mes, un «−1» con flecha parecía una caída.
+  if (before === 0) return null
+  return <span className="tiny muted month-delta">{t('Mes pasado, a esta altura: ', 'Last month by now: ')}{format(before)}</span>
 }
 
 function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
@@ -228,7 +221,7 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     <div className="month-stat">
       <span className="bold">{format(current[key])}</span>
       <span className="small muted">{label}</span>
-      <Delta now={current[key]} before={previous[key]} format={format} />
+      <Delta before={previous[key]} format={format} />
     </div>
   )
   // Sin ningún entreno este mes, cuatro ceros enormes no dicen nada: una línea (y la comparación, si el mes pasado sí tuvo).

@@ -196,8 +196,9 @@ function suits(e: Exercise, r: PickRules): boolean {
   // (Sin material es la única forma de trabajar el femoral con peso corporal: ahí el nórdico en el suelo se queda para intermedios.)
   if (r.level !== 'advanced' && /Glute[-_]Ham_Raise/i.test(e.id) && (r.equipment !== 'bodyweight' || /^Floor_/.test(e.id))) return false
   // En el gimnasio, quien empieza aprende con prensa, goblet y remos en polea o máquina: la sentadilla con barra a fondo y el remo
-  // inclinado con barra piden una técnica que se enseña en persona.
-  if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row)$/.test(e.id)) return false
+  // inclinado con barra piden una técnica que se enseña en persona; y el press de hombros de pie con barra, estabilizar la barra sobre la cabeza
+  // (con mancuernas o en máquina se aprende antes).
+  if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(e.id)) return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
   if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_|_Band$|^Suspend/i.test(e.id)) return false
   // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
@@ -1296,7 +1297,8 @@ export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfi
       // juntos es demasiado; sentadilla y rumano, sí), salvo en las pautas cerradas: el 5×5 los junta a propósito.
       (name, variant, chosen, used) => pickOrSubstitute(name, variant, allowed, used, catalog, {
         level: p.level, bar: (p.equipment ?? equipment) === 'gym' || allowed.has('other') || pullupBar, equipment: p.equipment ?? equipment,
-        strict: !(p.extraEquipment ?? []).includes('other'), ...dayRules(chosen), axialUsed: false, bigLiftUsed: !p.fixed && dayRules(chosen).bigLiftUsed,
+        // `generated`: las exclusiones de principiante en gimnasio valen también aquí, salvo en las pautas cerradas (el 5×5 lleva sentadilla a propósito).
+        strict: !(p.extraEquipment ?? []).includes('other'), generated: !p.fixed, ...dayRules(chosen), axialUsed: false, bigLiftUsed: !p.fixed && dayRules(chosen).bigLiftUsed,
       }),
       // La pauta del programa, ajustada al ejercicio que ha tocado con tu material (un 5×5 sin barra no es
       // sentadilla al aire a 5 repeticiones). setsFor es para el ejercicio pensado (el peso muerto 1×5 del 5×5);

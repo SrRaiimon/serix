@@ -20,6 +20,10 @@ document.addEventListener('visibilitychange', () => {
 // Al recargar o cerrar se intenta escribir lo pendiente; no está garantizado si se cierra en el mismo instante.
 window.addEventListener('pagehide', () => void flushPending())
 
+// ¿Se navega con teclado? Solo entonces el título que recibe el foco al cambiar de pantalla enseña su anillo (styles.css).
+document.addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.dataset.kb = '1' }, true)
+document.addEventListener('pointerdown', () => { delete document.documentElement.dataset.kb }, true)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

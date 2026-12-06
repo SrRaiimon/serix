@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { deflateRawSync } from 'node:zlib'
-import { alignWeeks, keepNewest, liveChallenges, saveFriend, newerSnapshot, challengeProgress, challengeResult, challengeStatus, cleanChallenge, cleanSnapshot, settleChallenges, trophyCounts, trophyText, decodeSnapshot, encodeSnapshot, friendKey, invitations, mySnapshot, newChallenge, sameWeek, shareReminderDue, standings, WEEKS } from '../src/lib/friends'
+import { alignWeeks, keepNewest, latestBodyWeight, liveChallenges, saveFriend, newerSnapshot, challengeProgress, challengeResult, challengeStatus, cleanChallenge, cleanSnapshot, settleChallenges, trophyCounts, trophyText, decodeSnapshot, encodeSnapshot, friendKey, invitations, mySnapshot, newChallenge, sameWeek, shareReminderDue, standings, WEEKS } from '../src/lib/friends'
 import { toBase64Url } from '../src/lib/share'
 import { defaultSettings, type AppData } from '../src/lib/store'
 import { exercise, session, set } from './helpers'
@@ -229,4 +229,10 @@ test('retos: los que dejaste no vuelven como invitación, y la clasificación fi
   const forged = cleanSnapshot({ name: 'Mal', at: now, week: { sessions: 1, volume: 1, sets: 1, minutes: 1 }, month: { sessions: 1, volume: 1, sets: 1, minutes: 1 },
     challenges: [{ challenge: { ...mk('zzzz9'), final: [{ name: 'Yo', value: 99, me: true }] }, value: 1 }] })
   assert.equal(forged?.challenges?.[0].challenge.final, undefined)
+})
+
+test('peso corporal compartido: una medida con fecha futura no cuenta', () => {
+  const day = 86400000
+  const data = { measurements: [{ id: 'a', date: Date.now() - 3 * day, weight: 80 }, { id: 'f', date: Date.now() + 60 * day, weight: 99 }] } as unknown as AppData
+  assert.equal(latestBodyWeight(data), 80)
 })
