@@ -2,7 +2,7 @@ import './browser-stubs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { defaultSettings, getData, replaceData, type Session } from '../src/lib/store'
-import { addExercises, replaceSessionExercise, saveAsRoutine, startEmpty, startRoutine } from '../src/lib/workout'
+import { addExercises, repeatSession, replaceSessionExercise, saveAsRoutine, startEmpty, startRoutine } from '../src/lib/workout'
 import { setUnits } from '../src/lib/stats'
 import { shareCardSVG } from '../src/lib/shareCard'
 import type { Exercise } from '../src/lib/catalog'
@@ -50,4 +50,17 @@ test('imagen para compartir: «3 series» en un ejercicio por lados', () => {
   const svg = shareCardSVG({ session: session(0, [exercise('Dumbbell_Lunges', sides(3), { name: 'Zancadas', unilateral: true })]), unit: 'kg', records: [], story: false, secondaryOf: () => [] })
   assert.match(svg, /3 series/)
   assert.doesNotMatch(svg, /6 series/)
+})
+
+test('repetir un entrenamiento conserva la progresión, el porcentaje y el tempo de su rutina', () => {
+  const past = session(-2, [exercise('Barbell_Bench_Press', [set(100, 5), set(100, 5), set(100, 5)], { tempo: '3-1-1' })], { routineId: 'r1' })
+  reset([past])
+  replaceData({ ...getData(), routines: [{ id: 'r1', name: 'Pecho', notes: '', order: 0, createdAt: 0,
+    exercises: [{ exerciseId: 'Barbell_Bench_Press', name: 'Press', muscle: 'chest', sets: 3, repsMin: 5, repsMax: 5, rest: 120, progression: 'percent', percent: 0.8, tempo: '3-1-1' }] }] })
+  repeatSession(past)
+  const e = active().exercises[0]
+  assert.equal(e.tempo, '3-1-1')
+  // Con el porcentaje aplicado (no «los pesos de la última vez»): el trabajo sale a un 80 % del máximo estimado, no a 100 kg.
+  const work = e.sets.filter((s) => !s.warmup).map((s) => s.weight)
+  assert.ok(work.length === 3 && work.every((w) => w < 100), `pesos ${work}`)
 })

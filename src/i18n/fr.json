@@ -2804,5 +2804,9 @@
 "El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "Le titre du rapport retrouve sa taille et supprimer un aliment retire aussi son favori.",
 "Pon un peso de hasta {0} {1}.": "Entre un poids jusqu’à {0} {1}.",
 "El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "L’eau tient sur les écrans étroits, les durées ne passent plus à la ligne, la calculatrice de disques a une limite et la liste d’exercices dit « Récents ».",
-"Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).": "En partageant une routine par lien, sa note, son tempo et sa progression (y compris le 5/3/1) voyagent aussi."
+"Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).": "En partageant une routine par lien, sa note, son tempo et sa progression (y compris le 5/3/1) voyagent aussi.",
+"Repetir un entrenamiento conserva el cálculo por porcentaje o 5/3/1 y el tempo de su rutina.": "En répétant une séance, le calcul par pourcentage ou 5/3/1 et le tempo de sa routine sont conservés.",
+"Una serie sin peso con más de 100 repeticiones o más de 4 horas ya se puede confirmar con «Sí, es correcto».": "Une série sans poids avec plus de 100 répétitions ou plus de 4 heures peut maintenant être confirmée avec « Oui, c’est correct ».",
+"En el modo foco, el calentamiento se cuenta aparte («Calentamiento · 1 de 4») y «1 rep» va en singular.": "En mode focus, l’échauffement se compte à part (« Échauffement · 1 sur 4 ») et « 1 rep » est au singulier.",
+"Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.": "Chaque écran du Profil a son titre dans l’onglet et la durée du rapport ne se coupe plus sur deux lignes."
 }

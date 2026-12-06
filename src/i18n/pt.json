@@ -2804,5 +2804,9 @@
 "El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "O título do relatório recupera o tamanho e apagar um alimento remove também o seu favorito.",
 "Pon un peso de hasta {0} {1}.": "Põe um peso até {0} {1}.",
 "El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "A água cabe em ecrãs estreitos, as durações não quebram em duas linhas, a calculadora de discos tem limite e a lista de exercícios diz «Recentes».",
-"Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).": "Ao partilhar uma rotina por ligação, viajam também a nota, o tempo e a progressão (incluindo o 5/3/1)."
+"Al compartir una rutina por enlace viajan también su nota, el tempo y la progresión (incluido el 5/3/1).": "Ao partilhar uma rotina por ligação, viajam também a nota, o tempo e a progressão (incluindo o 5/3/1).",
+"Repetir un entrenamiento conserva el cálculo por porcentaje o 5/3/1 y el tempo de su rutina.": "Ao repetir um treino, mantêm-se o cálculo por percentagem ou 5/3/1 e o tempo da sua rotina.",
+"Una serie sin peso con más de 100 repeticiones o más de 4 horas ya se puede confirmar con «Sí, es correcto».": "Uma série sem peso com mais de 100 repetições ou mais de 4 horas já se pode confirmar com «Sim, está certo».",
+"En el modo foco, el calentamiento se cuenta aparte («Calentamiento · 1 de 4») y «1 rep» va en singular.": "No modo foco, o aquecimento conta-se à parte («Aquecimento · 1 de 4») e «1 rep» fica no singular.",
+"Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.": "Cada ecrã do Perfil tem o seu título no separador e o tempo do relatório já não se parte em duas linhas."
 }

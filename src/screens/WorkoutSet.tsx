@@ -250,7 +250,9 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
           // Un peso imposible no se puede confirmar: solo corregirlo.
           ...(badWeight ? [] : [{ label: t('Sí, es correcto', 'Yes, it is right'), onSelect: () => {
             // Confirmado «sin peso»: se sigue como si nada (rellenar repeticiones, avisos de peso…).
-            if (set.weight <= 0) { zeroOk.current = true; return toggle() }
+            // Solo si el aviso era el de «sin peso» (el mismo criterio que en toggle): con otro aviso (más de 100 repeticiones,
+            // más de 4 h) y peso 0, volver a toggle() lanzaba el mismo y la serie no se podía confirmar.
+            if (needsWeight && tracking === 'weight_reps' && set.weight <= 0 && !set.warmup && !zeroOk.current) { zeroOk.current = true; return toggle() }
             complete()
           } }]),
           // «Corregirlo» lleva al campo del peso (antes el foco se quedaba en el ○).

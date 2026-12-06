@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.78',
+    items: [
+      ['Repetir un entrenamiento conserva el cálculo por porcentaje o 5/3/1 y el tempo de su rutina.', 'Repeating a workout keeps the percentage or 5/3/1 calculation and the tempo of its routine.'],
+      ['Una serie sin peso con más de 100 repeticiones o más de 4 horas ya se puede confirmar con «Sí, es correcto».', 'A set with no weight and over 100 reps or over 4 hours can now be confirmed with “Yes, it is right”.'],
+      ['En el modo foco, el calentamiento se cuenta aparte («Calentamiento · 1 de 4») y «1 rep» va en singular.', 'In focus mode the warm-up is counted on its own (“Warm-up · 1 of 4”) and “1 rep” is singular.'],
+      ['Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.', 'Each Profile screen has its own tab title, and the report time no longer wraps onto two lines.'],
+    ],
+  },
+  {
     version: '0.1.77',
     items: [
       ['Puedes borrar alimentos propios y recetas de «Mis alimentos».', 'You can delete your own foods and recipes from “My foods”.'],

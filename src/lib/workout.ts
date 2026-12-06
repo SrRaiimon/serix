@@ -359,11 +359,20 @@ export function repeatSession(past: Session) {
       start: Date.now(),
       notes: '',
       // Con el calentamiento, como al empezar una rutina.
-      exercises: withWarmup(past.exercises.map((e) => blockDeload(d, sessionExercise({
-        exerciseId: e.exerciseId, name: e.name, muscle: e.muscle, rest: e.rest, repsMin: e.repsMin, repsMax: e.repsMax,
-        sets: plannedSets(e, d.routines.find((r) => r.id === past.routineId)),
-        tracking: e.tracking, targetSeconds: e.targetSeconds, groupId: e.groupId,
-      }, history), e)), d, history),
+      exercises: withWarmup(past.exercises.map((e) => {
+        // La progresión (doble, 5/3/1, por porcentaje) y el tempo viven en la rutina: sin ellos, repetir daba los pesos de la
+        // última vez sin el cálculo y sin el tempo. La rutina puede haberse borrado o cambiado de ejercicios.
+        const own = d.routines.find((r) => r.id === past.routineId)?.exercises.find((x) => x.exerciseId === e.exerciseId)
+        return blockDeload(d, sessionExercise({
+          exerciseId: e.exerciseId, name: e.name, muscle: e.muscle, rest: e.rest, repsMin: e.repsMin, repsMax: e.repsMax,
+          sets: plannedSets(e, d.routines.find((r) => r.id === past.routineId)),
+          tracking: e.tracking, targetSeconds: e.targetSeconds, groupId: e.groupId,
+          ...(e.tempo ?? own?.tempo ? { tempo: e.tempo ?? own?.tempo } : {}),
+          ...(own?.progression ? { progression: own.progression } : {}),
+          ...(own?.percent ? { percent: own.percent } : {}),
+          ...(own?.trainingMax ? { trainingMax: own.trainingMax, tmSince: own.tmSince } : {}),
+        }, history), own?.progression ? { ...e, progression: own.progression } : e)
+      }), d, history),
     })
   })
   openWorkout()

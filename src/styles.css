@@ -2834,7 +2834,7 @@ textarea { resize: none; }
 .report-brand { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--accent-text); }
 .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .report-grid div { display: flex; flex-direction: column; }
-.report-grid strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.report-grid strong { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; } /* «1 h 50 min» en una línea, con las columnas de abajo para que quepa */
 .report-grid span { font-size: 12px; color: var(--text-2); }
 .report-page table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
 .report-page th { text-align: left; font-size: 11px; color: var(--text-2); font-weight: 700; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--separator); }
@@ -3623,7 +3623,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 .reps-controls { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .month-delta { flex-wrap: wrap; }
 /* Informe del mes: columnas que caben (en francés «7,4 t» salía de la pantalla). */
-.report-grid { grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); }
+.report-grid { grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr)); }
 /* Últimos 7 días: en dos columnas si «cumplidos» no cabe en cuatro. */
 .week-card { container: week-card / inline-size; }
 /* Con la misma fuerza que su regla de auto-fit, que ganaba. */

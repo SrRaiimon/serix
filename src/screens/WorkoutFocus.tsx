@@ -165,7 +165,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
-        <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`Serie ${warmups.indexOf(set) + 1} de ${warmups.length}`, `Set ${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && reps ? ` · ${reps} reps` : ''}</span>
+        <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
