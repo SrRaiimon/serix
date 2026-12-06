@@ -11,6 +11,8 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.79',
     items: [
+      ['Al importar un CSV, los pesos con miles («1.234,5» o «1,234.5») se leen bien en vez de quedar en cero.', 'When importing a CSV, weights with thousands separators (“1.234,5” or “1,234.5”) are read correctly instead of becoming zero.'],
+      ['Copiar un día de comidas a hoy o a mañana se puede deshacer.', 'Copying a day of meals to today or tomorrow can be undone.'],
       ['En pantallas muy estrechas, los días de entreno del Perfil pasan a otra fila en vez de achicarse.', 'On very narrow screens, the training days in Profile wrap to another row instead of shrinking.'],
       ['Buscar «sentadilla completa con barra» sigue encontrando la sentadilla profunda.', 'Searching “sentadilla completa con barra” still finds the deep squat.'],
       ['Quien empieza en el gimnasio ya no recibe sentadilla con barra a fondo, remo inclinado con barra ni press en el suelo: prensa, goblet y remos en polea; y con suspensión hay elevación lateral.', 'Beginners at the gym no longer get deep barbell squats, bent-over barbell rows or floor presses: leg press, goblet squats and cable rows; and suspension programs now have a lateral raise.'],

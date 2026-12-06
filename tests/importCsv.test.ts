@@ -160,3 +160,13 @@ test('Strong y Hevy: el material bonifica sin excluir poleas, peso corporal u ot
     ['Weighted Pull Ups (Weighted)', 'Weighted_Pull_Ups'],
   ]) assert.equal(matchExercise(name, catalog)?.id, expected, name)
 })
+
+test('CSV: números con separador de miles («1.234,5» y «1,234.5») y con coma decimal', () => {
+  const header = 'Date;Workout Name;Duration;Exercise Name;Set Order;Weight;Reps;Distance;Seconds;Notes;Workout Notes;RPE\n'
+  const row = (weight: string) => `2024-03-04 18:30:00;Dia;1h;Squat (Barbell);1;${weight};5;0;0;;;\n`
+  const weightOf = (weight: string) => parseWorkouts(header + row(weight), 'kg').workouts[0].exercises[0].sets[0].weight
+  assert.equal(weightOf('1.234,5'), 1234.5)
+  assert.equal(weightOf('1,234.5'), 1234.5)
+  assert.equal(weightOf('82,5'), 82.5)
+  assert.equal(weightOf('82.5'), 82.5)
+})

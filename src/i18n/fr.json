@@ -2824,5 +2824,7 @@
 "Los programas sin material (y con mancuernas) incluyen deslizamientos de isquios, que antes faltaban.": "Les programmes sans matériel (et avec haltères) incluent des glissés ischio-jambiers, qui manquaient avant.",
 "Quien empieza en el gimnasio ya no recibe sentadilla con barra a fondo, remo inclinado con barra ni press en el suelo: prensa, goblet y remos en polea; y con suspensión hay elevación lateral.": "Les débutants en salle ne reçoivent plus de squat profond à la barre, de rowing penché à la barre ni de développé au sol : presse, squat goblet et tirages à la poulie ; et avec les sangles de suspension il y a une élévation latérale.",
 "Buscar «sentadilla completa con barra» sigue encontrando la sentadilla profunda.": "Chercher « sentadilla completa con barra » trouve toujours le squat profond.",
-"En pantallas muy estrechas, los días de entreno del Perfil pasan a otra fila en vez de achicarse.": "Sur les écrans très étroits, les jours d’entraînement du Profil passent sur une autre ligne au lieu de rétrécir."
+"En pantallas muy estrechas, los días de entreno del Perfil pasan a otra fila en vez de achicarse.": "Sur les écrans très étroits, les jours d’entraînement du Profil passent sur une autre ligne au lieu de rétrécir.",
+"Copiar un día de comidas a hoy o a mañana se puede deshacer.": "Copier une journée de repas vers aujourd’hui ou demain peut être annulé.",
+"Al importar un CSV, los pesos con miles («1.234,5» o «1,234.5») se leen bien en vez de quedar en cero.": "À l’import d’un CSV, les poids avec séparateur de milliers (« 1.234,5 » ou « 1,234.5 ») sont lus correctement au lieu de devenir zéro."
 }

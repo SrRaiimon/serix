@@ -105,3 +105,8 @@ test('discos que no son múltiplos de 0,25: el reparto no se pasa del objetivo',
   // Un disco inválido (0 o negativo) se ignora en vez de romper.
   assert.deepEqual(loadBar(60, 20, 'kg', [20, 0, -5]).perSide, [20])
 })
+
+test('loadBar con un peso que no es un número no falla y no pone discos', () => {
+  for (const bad of [NaN, Infinity, -Infinity]) assert.deepEqual(loadBar(bad, 20, 'kg').perSide, [])
+  assert.deepEqual(loadBar(100, NaN, 'kg').perSide, [])
+})

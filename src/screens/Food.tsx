@@ -88,8 +88,9 @@ export function FoodScreen() {
   const weekdayName = fromDayKey(day).toLocaleDateString(locale(), { weekday: 'long' })
   const typical = entries.length ? undefined : data.nutrition.week?.days[weekday]
   const copyDay = (to: string) => {
-    update((d) => { d.nutrition.entries.push(...entries.map((e, i) => ({ ...e, id: uid(), day: to, at: Date.now() + i }))) })
-    showToast(to === today ? t(`Copiado a hoy: ${entries.length}`, `Copied to today: ${entries.length}`) : t(`Copiado a mañana: ${entries.length}`, `Copied to tomorrow: ${entries.length}`))
+    // Con «Deshacer»: copiar a mañana duplicaba comidas sin forma de quitarlas de golpe.
+    withUndo(to === today ? t(`Copiado a hoy: ${entries.length}`, `Copied to today: ${entries.length}`) : t(`Copiado a mañana: ${entries.length}`, `Copied to tomorrow: ${entries.length}`),
+      () => update((d) => { d.nutrition.entries.push(...entries.map((e, i) => ({ ...e, id: uid(), day: to, at: Date.now() + i }))) }))
   }
   const applyTypical = () => {
     if (!typical) return

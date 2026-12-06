@@ -82,7 +82,14 @@ export interface ImportedWorkout {
 }
 
 const num = (v: string | undefined) => {
-  const n = Number((v ?? '').trim().replace(',', '.'))
+  let text = (v ?? '').trim()
+  // «1.234,5» (miles con punto y decimal con coma) y «1,234.5»: el último separador es el decimal y el otro, de miles.
+  // Un solo separador repetido («1.234.567») también es de miles.
+  const lastComma = text.lastIndexOf(','), lastDot = text.lastIndexOf('.')
+  if (lastComma >= 0 && lastDot >= 0) text = lastComma > lastDot ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '')
+  else if ((text.match(/\./g)?.length ?? 0) > 1) text = text.replace(/\./g, '')
+  else text = text.replace(',', '.')
+  const n = Number(text)
   return Number.isFinite(n) ? n : 0
 }
 const optRpe = (v: string | undefined) => {

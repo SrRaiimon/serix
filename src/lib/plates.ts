@@ -36,8 +36,9 @@ export interface Loading {
  * 15 + 15 llegaba exacto.
  */
 export function loadBar(targetKg: number, barWeight: number, unit: Unit, plates: number[] = PLATES[unit]): Loading {
-  const target = fromKg(targetKg, unit)
-  const side = Math.max(0, (target - barWeight) / 2)
+  // Un peso que no es un número (campo vacío, NaN): sin discos, en vez de un error al repartir.
+  const target = Number.isFinite(targetKg) ? fromKg(targetKg, unit) : 0
+  const side = Number.isFinite(barWeight) ? Math.max(0, (target - barWeight) / 2) : 0
   // Lo habitual primero: de mayor a menor (25 + 10 + 5, no 20 + 20). Solo si así se queda corto se busca una combinación que llegue.
   const greedy = fill(side, plates)
   if (greedy.left < 1e-6) return result(greedy.perSide)
