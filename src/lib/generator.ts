@@ -639,7 +639,7 @@ function weekBalance(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
 type Week = ReturnType<typeof weekBalance>
 
 function balanceGroups(w: Week) {
-  const { days, c, add, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, fits, onlyOne, minutesOf, fullness, roomFor } = w
+  const { days, c, ranges, N, shares, mainGroup, totals, pushExcess, badness, floor, fits, onlyOne, fullness, roomFor } = w
   for (let step = 0; step < 200; step++) {
     const now = totals()
     const base = badness(now)
@@ -693,88 +693,17 @@ function balanceGroups(w: Week) {
         })
       }
     }
-    // Un grupo bajo: añadir un ejercicio suyo (al día de su zona con más tiempo libre) o, si el día no da para más,
-    // en lugar de un accesorio de otro grupo que va sobrado.
-    if (!best) {
-      // Todos los grupos bajos compiten (antes, el primero que encontraba sitio): un grupo a 0 va primero, que el
-      // bíceps y el tríceps se llevaban el hueco y el abdomen se quedaba sin nada.
-      const lows = now.slice(0, N).map((_, g) => g).filter(low)
-      const empties = lows.filter((g) => now[g] === 0)
-      ;(empties.length ? empties : lows).forEach((g) => {
-        const empty = now[g] === 0 ? TIE.emptyGroup : 0
-        // La zona de un día, por los grupos de sus ejercicios: el gemelo o el abdomen no hacen de un día de pierna
-        // uno de torso (salían aperturas en la Pierna A).
-        const leg = isLegGroup(g)
-        const order = days.map((day, d) => ({ d, free: c.minutes + TIME_SLACK - dayMinutes(day.map((p) => p.ex)),
-          zone: g === ABS_GROUP || day.some((p) => { const m = mainGroup(p); return m >= 0 && m !== ABS_GROUP && isLegGroup(m) === leg }),
-          // El abdomen, primero a los días que no tienen (salían dos en un día y ninguno en otro).
-          busy: g === ABS_GROUP && day.some((p) => p.kind === 'core') ? 1 : 0 }))
-          // Nunca un segundo abdomen en un día: si no cabe en otro, el ajuste sube series al que ya hay.
-          .filter((x) => x.zone && !x.busy).sort((a, b) => b.free - a.free)
-        for (const { d } of order) {
-          for (const slot of GROUP_SLOTS[g]) {
-            const p = add(d, slot)
-            if (!p || mainGroup(p) !== g) continue
-            p.ex.sets = 2
-            const at = days[d].findIndex((x) => x.kind === 'conditioning')
-            const where = at < 0 ? days[d].length : at
-            days[d].splice(where, 0, p)
-            const ok = fits(days[d])
-            days[d].splice(where, 1)
-            if (ok) { consider(after([[p, 2]]) + empty, () => { days[d].splice(where, 0, p) }); return }
-            // Sin sitio: una serie menos del bloque de acondicionamiento (no cuenta como volumen). «Perder grasa» de
-            // 3 días y 45 min salía sin abdomen porque los saltos se comían el tiempo.
-            const cond = days[d].find((x) => x.kind === 'conditioning' && x.ex.sets > 2)
-            if (cond) {
-              cond.ex.sets--
-              days[d].splice(where, 0, p)
-              const condOk = fits(days[d])
-              days[d].splice(where, 1)
-              cond.ex.sets++
-              const condGain = after([[p, 2]]) + empty - TIE.condTrim
-              if (condOk && condGain > 0) { consider(condGain, () => { cond.ex.sets--; days[d].splice(where, 0, p) }); return }
-              // Y si aún no cabe, también una o dos series de otro que vaya sobrado de series (no el primero del día, sin
-              // bajar de su mínimo): con bandas, un buenos días y unas dominadas a 5 dejaban «Perder grasa» sin abdomen.
-              for (const k of [1, 2]) {
-                for (const q of days[d]) {
-                  // El primero del día solo si no es un básico (con bandas, el día C empieza con un step-up).
-                  if ((q === days[d][0] && q.kind === 'compound') || q.kind === 'conditioning' || q.ex.sets - k < floor(q)) continue
-                  cond.ex.sets--; q.ex.sets -= k
-                  days[d].splice(where, 0, p)
-                  const bothOk = fits(days[d])
-                  days[d].splice(where, 1)
-                  cond.ex.sets++; q.ex.sets += k
-                  const gain = after([[p, 2], [q, -k]]) + empty - TIE.condAndSet * k
-                  // Solo si compensa: si no, siguen probándose los cambios de abajo.
-                  if (bothOk && gain > 0) { consider(gain, () => { cond.ex.sets--; q.ex.sets -= k; days[d].splice(where, 0, p) }); return }
-                }
-              }
-            }
-            for (const q of days[d].slice(1)) {
-              // Un básico no se cambia, salvo un press por un remo cuando sobra empuje: con 30 minutos salían semanas
-              // de sentadilla y press sin un solo tirón.
-              const pushForPull = pushy && g === BACK_GROUP && PUSH_GROUPS.has(mainGroup(q))
-              // Ni el abdomen del día: otro grupo bajo lo cambiaba por lo suyo y «Perder grasa» de 2 días se quedaba sin él.
-              // Y para el abdomen que no tiene nada, con 2 días, el bloque de saltos de uno (el otro conserva el suyo):
-              // «Perder grasa» de 2 días con peso corporal no tenía hueco para nada más. Con más días no hace falta.
-              const condForCore = c.days <= 2 && g === ABS_GROUP && now[g] === 0 && q.kind === 'conditioning' && days.filter((x) => x.some((y) => y.kind === 'conditioning')).length > 1
-              if ((q.kind === 'compound' && !pushForPull) || (q.kind === 'conditioning' && !condForCore) || q.kind === 'core' || mainGroup(q) === g || onlyOne(days[d], q)) continue
-              const day = days[d]
-              const sets = condForCore ? 2 : Math.min(3, Math.max(2, q.ex.sets))
-              const i = day.indexOf(q)
-              day.splice(i, 1, p)
-              p.ex.sets = sets
-              const swapOk = fits(day)
-              day.splice(i, 1, q)
-              if (swapOk) consider(after([[p, sets], [q, -q.ex.sets]]) + empty - TIE.swap, () => { p.ex.sets = sets; day.splice(day.indexOf(q), 1, p) })
-            }
-          }
-        }
-      })
-    }
+    if (!best) considerAdding(w, now, low, pushy, consider, after)
     if (!best) break
     best.apply()
   }
+  refillRoom(w)
+  fillShortDays(w)
+}
+
+/** Lo que se ha quitado deja tiempo libre: se vuelve a llenar sin sacar ningún grupo de su rango. */
+function refillRoom(w: Week) {
+  const { days, c, ranges, N, shares, mainGroup, totals, minutesOf, roomFor } = w
   // Lo que se ha quitado deja tiempo libre: se vuelve a llenar, pero solo con grupos que aún tienen margen (el que
   // va más holgado primero), sin sacar ninguno de su rango.
   for (let step = 0; step < 200; step++) {
@@ -796,6 +725,11 @@ function balanceGroups(w: Week) {
     if (!best) break
     best.p.ex.sets++
   }
+}
+
+/** Un día que se queda corto recibe un ejercicio de abdomen o de gemelo. */
+function fillShortDays(w: Week) {
+  const { days, c, add, ranges, N, totals, minutesOf, fits } = w
   // Un día que se queda en menos de la mitad del más largo, o en 2 ejercicios con 45 minutos o más (sus grupos ya en el
   // máximo de la semana): un ejercicio de abdomen o de gemelo, que no se pasan de nada. Sin esto, salían Piernas A de 3 ejercicios y 30 minutos en
   // semanas de 90.
@@ -813,6 +747,86 @@ function balanceGroups(w: Week) {
       if (!fits(days[d], c.minutes) || v.slice(0, N).some((x, g) => x > ranges[g][1])) days[d].splice(days[d].indexOf(p), 1)
     }
   }
+}
+
+/** Los cambios que añaden un ejercicio a un grupo que va bajo (o lo cambian por uno que sobra): cada uno entra en `consider` con su ganancia. */
+function considerAdding(w: Week, now: number[], low: (g: number) => boolean, pushy: boolean, consider: (gain: number, apply: () => void) => void, after: (changes: [Picked, number][]) => number) {
+  const { days, c, add, N, mainGroup, floor, fits, onlyOne } = w
+  // Todos los grupos bajos compiten (antes, el primero que encontraba sitio): un grupo a 0 va primero, que el
+  // bíceps y el tríceps se llevaban el hueco y el abdomen se quedaba sin nada.
+  const lows = now.slice(0, N).map((_, g) => g).filter(low)
+  const empties = lows.filter((g) => now[g] === 0)
+  ;(empties.length ? empties : lows).forEach((g) => {
+    const empty = now[g] === 0 ? TIE.emptyGroup : 0
+    // La zona de un día, por los grupos de sus ejercicios: el gemelo o el abdomen no hacen de un día de pierna
+    // uno de torso (salían aperturas en la Pierna A).
+    const leg = isLegGroup(g)
+    const order = days.map((day, d) => ({ d, free: c.minutes + TIME_SLACK - dayMinutes(day.map((p) => p.ex)),
+      zone: g === ABS_GROUP || day.some((p) => { const m = mainGroup(p); return m >= 0 && m !== ABS_GROUP && isLegGroup(m) === leg }),
+      // El abdomen, primero a los días que no tienen (salían dos en un día y ninguno en otro).
+      busy: g === ABS_GROUP && day.some((p) => p.kind === 'core') ? 1 : 0 }))
+      // Nunca un segundo abdomen en un día: si no cabe en otro, el ajuste sube series al que ya hay.
+      .filter((x) => x.zone && !x.busy).sort((a, b) => b.free - a.free)
+    for (const { d } of order) {
+      for (const slot of GROUP_SLOTS[g]) {
+        const p = add(d, slot)
+        if (!p || mainGroup(p) !== g) continue
+        p.ex.sets = 2
+        const at = days[d].findIndex((x) => x.kind === 'conditioning')
+        const where = at < 0 ? days[d].length : at
+        days[d].splice(where, 0, p)
+        const ok = fits(days[d])
+        days[d].splice(where, 1)
+        if (ok) { consider(after([[p, 2]]) + empty, () => { days[d].splice(where, 0, p) }); return }
+        // Sin sitio: una serie menos del bloque de acondicionamiento (no cuenta como volumen). «Perder grasa» de
+        // 3 días y 45 min salía sin abdomen porque los saltos se comían el tiempo.
+        const cond = days[d].find((x) => x.kind === 'conditioning' && x.ex.sets > 2)
+        if (cond) {
+          cond.ex.sets--
+          days[d].splice(where, 0, p)
+          const condOk = fits(days[d])
+          days[d].splice(where, 1)
+          cond.ex.sets++
+          const condGain = after([[p, 2]]) + empty - TIE.condTrim
+          if (condOk && condGain > 0) { consider(condGain, () => { cond.ex.sets--; days[d].splice(where, 0, p) }); return }
+          // Y si aún no cabe, también una o dos series de otro que vaya sobrado de series (no el primero del día, sin
+          // bajar de su mínimo): con bandas, un buenos días y unas dominadas a 5 dejaban «Perder grasa» sin abdomen.
+          for (const k of [1, 2]) {
+            for (const q of days[d]) {
+              // El primero del día solo si no es un básico (con bandas, el día C empieza con un step-up).
+              if ((q === days[d][0] && q.kind === 'compound') || q.kind === 'conditioning' || q.ex.sets - k < floor(q)) continue
+              cond.ex.sets--; q.ex.sets -= k
+              days[d].splice(where, 0, p)
+              const bothOk = fits(days[d])
+              days[d].splice(where, 1)
+              cond.ex.sets++; q.ex.sets += k
+              const gain = after([[p, 2], [q, -k]]) + empty - TIE.condAndSet * k
+              // Solo si compensa: si no, siguen probándose los cambios de abajo.
+              if (bothOk && gain > 0) { consider(gain, () => { cond.ex.sets--; q.ex.sets -= k; days[d].splice(where, 0, p) }); return }
+            }
+          }
+        }
+        for (const q of days[d].slice(1)) {
+          // Un básico no se cambia, salvo un press por un remo cuando sobra empuje: con 30 minutos salían semanas
+          // de sentadilla y press sin un solo tirón.
+          const pushForPull = pushy && g === BACK_GROUP && PUSH_GROUPS.has(mainGroup(q))
+          // Ni el abdomen del día: otro grupo bajo lo cambiaba por lo suyo y «Perder grasa» de 2 días se quedaba sin él.
+          // Y para el abdomen que no tiene nada, con 2 días, el bloque de saltos de uno (el otro conserva el suyo):
+          // «Perder grasa» de 2 días con peso corporal no tenía hueco para nada más. Con más días no hace falta.
+          const condForCore = c.days <= 2 && g === ABS_GROUP && now[g] === 0 && q.kind === 'conditioning' && days.filter((x) => x.some((y) => y.kind === 'conditioning')).length > 1
+          if ((q.kind === 'compound' && !pushForPull) || (q.kind === 'conditioning' && !condForCore) || q.kind === 'core' || mainGroup(q) === g || onlyOne(days[d], q)) continue
+          const day = days[d]
+          const sets = condForCore ? 2 : Math.min(3, Math.max(2, q.ex.sets))
+          const i = day.indexOf(q)
+          day.splice(i, 1, p)
+          p.ex.sets = sets
+          const swapOk = fits(day)
+          day.splice(i, 1, q)
+          if (swapOk) consider(after([[p, sets], [q, -q.ex.sets]]) + empty - TIE.swap, () => { p.ex.sets = sets; day.splice(day.indexOf(q), 1, p) })
+        }
+      }
+    }
+  })
 }
 
 function addDirectArms(w: Week) {
