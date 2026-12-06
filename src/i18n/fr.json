@@ -2183,7 +2183,6 @@
 "{0} días apuntando la comida": "{0} jours à noter tes repas",
 "{0} días con las calorías dentro de tu objetivo (±10 %).": "{0} jours avec les calories dans ton objectif (±10 %).",
 "{0} días cumpliendo la proteína": "{0} jours à atteindre les protéines",
-"{0} días dentro de tu objetivo del día, como lo ves en Comidas.": "{0} jours dans ton objectif du jour, tel que tu le vois dans Repas.",
 "{0} días entrenados": "{0} jours d'entraînement",
 "{0} días entrenados en los últimos 12 meses": "{0} jours d'entraînement sur les 12 derniers mois",
 "{0} días por semana": "{0} jours par semaine",
@@ -2815,7 +2814,11 @@
 "Los programas generados llevan más elevaciones laterales y trabajo de deltoides posterior (hombro) cuando hay material y tiempo.": "Les programmes générés contiennent plus d’élévations latérales et de travail des deltoïdes postérieurs (épaules) quand il y a du matériel et du temps.",
 "La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.": "L’écran ne reste plus allumé en trop après avoir quitté la séance ou le minuteur quand l’autorisation tardait à arriver.",
 "El historial en CSV incluye una columna con la nota de cada ejercicio, si la has escrito.": "L’historique CSV inclut une colonne avec la note de chaque exercice, si tu en as écrit une.",
-"Se abre solo en los entrenos que ya has hecho. Puedes quitarlo en Perfil › Entrenamiento.": "S’ouvre tout seul pour les séances déjà faites. Tu peux le désactiver dans Profil › Entraînement.",
 "La sentadilla «completa» del catálogo pasa a llamarse «Sentadilla profunda con barra», para distinguirla de la «Sentadilla con barra».": "Le squat « complet » du catalogue devient « Squat profond à la barre », pour le distinguer du « Squat à la barre ».",
-"Si el modo foco se abre solo, un aviso unos segundos te dice cómo quitarlo.": "Si le mode focus s’ouvre tout seul, un message de quelques secondes t’explique comment le désactiver."
+"Se abre solo en los entrenos que ya has hecho.": "S’ouvre tout seul pour les séances déjà faites.",
+"No abrirlo solo": "Ne pas l’ouvrir tout seul",
+"Calentamiento {0} de {1}": "Échauffement {0} sur {1}",
+"Si el modo foco se abre solo, un aviso unos segundos te deja desactivarlo con un botón, y el descanso tras un calentamiento dice cuál toca.": "Si le mode focus s’ouvre tout seul, un message de quelques secondes te laisse le désactiver d’un bouton, et le repos après un échauffement dit lequel vient ensuite.",
+"De ellos, {0} dentro de tu objetivo del día, como lo ves en Comidas.": "Parmi eux, {0} dans ton objectif du jour, comme tu le vois dans Repas.",
+"Medidas, Fotos de progreso, Retos con amigos y el Informe tienen su título en la pestaña, y los nombres largos de Rutinas ocupan dos líneas.": "Mesures, Photos de progression, Défis entre amis et le Rapport ont leur titre dans l’onglet, et les longs noms dans Routines tiennent sur deux lignes."
 }

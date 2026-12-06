@@ -146,7 +146,7 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
         {keys.map((key) => (
           <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <h2 className="list-header">
-              <span className="grow clamp-1">{key || t('Mis rutinas', 'My routines')}</span>
+              <span className="grow clamp-2">{key || t('Mis rutinas', 'My routines')}</span>
               {key && key === active && <span className="tag accent">{t('ACTIVO', 'ACTIVE')}</span>}
               {key && <button className="nav-btn" style={{ padding: 0, minHeight: 0, zIndex: 1 }} onClick={() => setProgramMenu(key)} aria-label={t('Opciones del programa', 'Program options')}><Ellipsis size={20} /></button>}
             </h2>
@@ -224,7 +224,7 @@ function RoutineRow({ routine, data, next }: { routine: Routine; data: AppData; 
         {next && <span className="routine-next">{dueToday(data) ? t('Te toca hoy', 'Up next') : t('La siguiente', 'Next one')}</span>}
         <span className="bold">{routine.name}</span>
         {/* Si el nombre ya son sus músculos (rutina sin nombrar), no se repiten debajo. */}
-        {muscleSummary(routine) !== routine.name && <span className="small muted clamp-1">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>}
+        {muscleSummary(routine) !== routine.name && <span className="small muted clamp-2">{routine.exercises.length ? muscleSummary(routine) : t('Sin ejercicios', 'No exercises')}</span>}
         {/* Una sola línea de datos; las series van en la ficha y «sin estrenar» no aportaba nada en cada fila. */}
         <span className="small routine-meta">
           <span>{plural(routine.exercises.length, ['ejercicio', 'ejercicios'], ['exercise', 'exercises'])}</span>
@@ -363,7 +363,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
             <summary>
               <span className="grow">
                 <span className="card-title">{t('Músculos que trabaja', 'Muscles worked')}</span>
-                <span className="small muted clamp-1">{muscleSummary(routine)}</span>
+                <span className="small muted clamp-2">{muscleSummary(routine)}</span>
               </span>
               <ChevronDown size={18} aria-hidden="true" />
             </summary>
@@ -552,6 +552,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
                   <span className="small muted">{t('Segundos bajando-pausa-subiendo, p. ej. 3-1-1. En el entreno, unos pitidos marcan el ritmo.', 'Seconds lowering-pause-lifting, e.g. 3-1-1. During the workout, beeps mark the pace.')}</span>
                 </span>
                 <input className="field" style={{ width: 90 }} placeholder="3-1-1" defaultValue={e.tempo ?? ''} aria-label={t('Tempo', 'Tempo')}
+                  onBlur={(ev) => { ev.target.value = e.tempo ?? ''; ev.target.removeAttribute('aria-invalid') }}
                   onChange={(ev) => {
                     const v = ev.target.value.trim()
                     const valid = /^\d-\d-\d(-\d)?$/.test(v)

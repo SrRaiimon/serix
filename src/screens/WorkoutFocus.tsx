@@ -5,7 +5,7 @@ import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
 import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
 import { loadOf, stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
-import { finishedSessions, getData, type Session, type SetEntry } from '../lib/store'
+import { finishedSessions, getData, updateSettings, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
@@ -85,7 +85,8 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
  */
 export function FocusMode({ session, unit, onClose, onFinish, auto }: { session: Session; unit: Unit; onClose: () => void; onFinish: () => void; auto?: boolean }) {
   useScrollLock()
-  // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos de que se puede quitar.
+  // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos con el botón para quitarlo. La región viva está
+  // montada desde el principio (vacía): muchos lectores no anuncian una que nace ya con texto.
   const [hint, setHint] = useState(!!auto)
   useEffect(() => {
     if (!auto) return
@@ -162,7 +163,10 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   const repsRange = exercise.repsMin === exercise.repsMax ? `${exercise.repsMin}` : `${exercise.repsMin}-${exercise.repsMax}`
   // Lo que toca tras el descanso, para ir cargando la barra.
   const load2 = set.weight ? `${weight(set.weight, unit)}${exercise.assisted ? ` ${t('de ayuda', 'assist')}` : exercise.perHand ? ` ${t('c/u', 'each')}` : ''}` : ''
-  const upNext = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? `${set.reps} reps` : ''].filter(Boolean).join(' × ')
+  // Tras un calentamiento, lo que viene también lo es: se dice cuál (antes solo salía «37,5 kg × 5 reps», sin contexto).
+  const warmTag = set.warmup ? t(`Calentamiento ${warmups.indexOf(set) + 1} de ${warmups.length}`, `Warm-up ${warmups.indexOf(set) + 1} of ${warmups.length}`) : ''
+  const upLoad = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? `${set.reps} reps` : ''].filter(Boolean).join(' × ')
+  const upNext = [warmTag, upLoad].filter(Boolean).join(' · ')
   return (
     <>
       <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
@@ -170,7 +174,12 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
           <span className="small muted">{session.name}</span>
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
-        {hint && <span className="small muted" role="status">{t('Se abre solo en los entrenos que ya has hecho. Puedes quitarlo en Perfil › Entrenamiento.', 'It opens by itself on workouts you have done before. You can turn it off in Profile › Training.')}</span>}
+        <div role="status" className={hint ? 'focus-hint' : 'sr-only'}>
+          {hint && <>
+            <span className="small muted">{t('Se abre solo en los entrenos que ya has hecho.', 'It opens by itself on workouts you have done before.')}</span>
+            <button className="link-btn small" onClick={() => { updateSettings({ focusStart: false }); setHint(false) }}>{t('No abrirlo solo', 'Do not open it by itself')}</button>
+          </>}
+        </div>
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}

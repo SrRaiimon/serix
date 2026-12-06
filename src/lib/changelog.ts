@@ -11,7 +11,8 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.79',
     items: [
-      ['Si el modo foco se abre solo, un aviso unos segundos te dice cómo quitarlo.', 'If focus mode opens by itself, a notice for a few seconds tells you how to turn it off.'],
+      ['Medidas, Fotos de progreso, Retos con amigos y el Informe tienen su título en la pestaña, y los nombres largos de Rutinas ocupan dos líneas.', 'Measurements, Progress photos, Friend challenges and the Report have their own tab title, and long names in Routines take two lines.'],
+      ['Si el modo foco se abre solo, un aviso unos segundos te deja desactivarlo con un botón, y el descanso tras un calentamiento dice cuál toca.', 'If focus mode opens by itself, a notice for a few seconds lets you turn that off with a button, and the rest after a warm-up says which one is next.'],
       ['La sentadilla «completa» del catálogo pasa a llamarse «Sentadilla profunda con barra», para distinguirla de la «Sentadilla con barra».', 'The catalog’s “full” squat is now called “Deep barbell squat”, to tell it apart from the “Barbell squat”.'],
       ['El historial en CSV incluye una columna con la nota de cada ejercicio, si la has escrito.', 'The CSV history includes a column with each exercise’s note, if you wrote one.'],
       ['La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.', 'The screen no longer stays on after leaving the workout or timer when the permission was slow to arrive.'],

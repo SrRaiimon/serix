@@ -26,7 +26,8 @@ const benchName = (n: number) => [
 export function WodScreen() {
   const data = useData()
   const catalog = useCatalog()
-  const today = wodDay()
+  // El día se fija al abrir la pantalla: si pasa la medianoche con un WOD en curso, el resultado va con su día.
+  const [today] = useState(wodDay)
   const [variant, setVariantState] = useState(savedVariant.day === today ? savedVariant.variant : 0)
   const setVariant = (v: number) => { savedVariant = { day: today, variant: v }; setVariantState(v) }
   const wod = useMemo(() => wodOf(today, data.settings.equipment, data.settings.level, variant, catalog), [today, data.settings.equipment, data.settings.level, variant, catalog])

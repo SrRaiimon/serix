@@ -2183,7 +2183,6 @@
 "{0} días apuntando la comida": "{0} dias a registar a comida",
 "{0} días con las calorías dentro de tu objetivo (±10 %).": "{0} dias com as calorias dentro do objetivo (±10 %).",
 "{0} días cumpliendo la proteína": "{0} dias a cumprir a proteína",
-"{0} días dentro de tu objetivo del día, como lo ves en Comidas.": "{0} dias dentro do teu objetivo do dia, tal como o vês em Refeições.",
 "{0} días entrenados": "{0} dias de treino",
 "{0} días entrenados en los últimos 12 meses": "{0} dias de treino nos últimos 12 meses",
 "{0} días por semana": "{0} dias por semana",
@@ -2815,7 +2814,11 @@
 "Los programas generados llevan más elevaciones laterales y trabajo de deltoides posterior (hombro) cuando hay material y tiempo.": "Os programas gerados incluem mais elevações laterais e trabalho de deltoides posteriores (ombros) quando há material e tempo.",
 "La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.": "O ecrã já não fica ligado a mais depois de sair do treino ou do temporizador quando a autorização demorava a chegar.",
 "El historial en CSV incluye una columna con la nota de cada ejercicio, si la has escrito.": "O histórico em CSV inclui uma coluna com a nota de cada exercício, se a escreveste.",
-"Se abre solo en los entrenos que ya has hecho. Puedes quitarlo en Perfil › Entrenamiento.": "Abre sozinho nos treinos que já fizeste. Podes desligá-lo em Perfil › Treino.",
 "La sentadilla «completa» del catálogo pasa a llamarse «Sentadilla profunda con barra», para distinguirla de la «Sentadilla con barra».": "O agachamento «completo» do catálogo passa a chamar-se «Agachamento profundo com barra», para o distinguir do «Agachamento com barra».",
-"Si el modo foco se abre solo, un aviso unos segundos te dice cómo quitarlo.": "Se o modo foco abrir sozinho, um aviso durante uns segundos diz-te como o desligar."
+"Se abre solo en los entrenos que ya has hecho.": "Abre sozinho nos treinos que já fizeste.",
+"No abrirlo solo": "Não abrir sozinho",
+"Calentamiento {0} de {1}": "Aquecimento {0} de {1}",
+"Si el modo foco se abre solo, un aviso unos segundos te deja desactivarlo con un botón, y el descanso tras un calentamiento dice cuál toca.": "Se o modo foco abrir sozinho, um aviso durante uns segundos deixa-te desativá-lo com um botão, e o descanso depois de um aquecimento diz qual vem a seguir.",
+"De ellos, {0} dentro de tu objetivo del día, como lo ves en Comidas.": "Desses, {0} dentro do teu objetivo do dia, como vês em Refeições.",
+"Medidas, Fotos de progreso, Retos con amigos y el Informe tienen su título en la pestaña, y los nombres largos de Rutinas ocupan dos líneas.": "Medidas, Fotos de progresso, Desafios com amigos e o Relatório têm o seu título no separador, e os nomes longos em Rotinas ocupam duas linhas."
 }

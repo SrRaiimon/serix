@@ -126,7 +126,7 @@ export function ReportScreen() {
               <p>
                 {t(`${foodDays} con comida apuntada · media de ${int(r.food.kcal)} kcal y ${int(r.food.p)} g de proteína.`, `${foodDays} with food logged · average ${int(r.food.kcal)} kcal and ${int(r.food.p)} g of protein.`)}
                 {/* El objetivo de cada día (cambia si entrenas), el mismo que se ve en Comidas: no una cifra fija. */}
-                {data.settings.nutrition && ` ${t(`${r.food.met} días dentro de tu objetivo del día, como lo ves en Comidas.`, `${r.food.met} days within that day's goal, as shown in Food.`)}`}
+                {data.settings.nutrition && ` ${t(`De ellos, ${r.food.met} dentro de tu objetivo del día, como lo ves en Comidas.`, `Of those, ${r.food.met} within that day's goal, as shown in Food.`)}`}
               </p>
             </section>
           )}

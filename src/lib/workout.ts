@@ -526,35 +526,38 @@ export function saveAsRoutine(session: Session, name = session.name) {
 }
 
 let wakeLock: WakeLockSentinel | undefined
-/** Lo último que se pidió: si mientras llegaba el permiso se pidió apagarlo, el candado recién llegado se suelta. */
+/** Lo último que se pidió; una sola tarea lo lleva al estado real (un candado), llamen las veces que llamen. */
 let screenWanted = false
-let requesting: Promise<unknown> | undefined
+let syncing = false
+let syncDone: Promise<void> = Promise.resolve()
 
 /**
  * Mantiene la pantalla encendida durante el entrenamiento (si el navegador lo permite). El sistema
  * lo retira al cambiar de app, así que al volver hay que pedirlo otra vez aunque ya se tuviera.
+ * Al pasar de una pantalla a otra (una apaga y la otra enciende en el mismo instante) no se pide un candado de más ni
+ * se deja el nuevo sin él: se suelta o se pide hasta que coincide con lo último pedido.
  */
-export async function keepScreenOn(on: boolean) {
+export function keepScreenOn(on: boolean): Promise<void> {
   screenWanted = on
-  try {
-    if (on && (!wakeLock || wakeLock.released)) {
-      // Dos peticiones a la vez (montar y volver a la app) pedían dos candados y el primero se quedaba sin soltar.
-      if (requesting) return void await requesting
-      const request = navigator.wakeLock?.request('screen')
-      requesting = request
-      try {
-        const lock = await request
-        if (screenWanted) wakeLock = lock
-        else await lock?.release()
-      } finally {
-        requesting = undefined
+  if (syncing) return syncDone
+  syncing = true
+  syncDone = (async () => {
+    try {
+      for (;;) {
+        if (screenWanted && (!wakeLock || wakeLock.released)) {
+          wakeLock = await navigator.wakeLock?.request('screen')
+          if (!wakeLock) return // sin soporte: no insistir
+        } else if (!screenWanted && wakeLock) {
+          const lock = wakeLock
+          wakeLock = undefined
+          await lock.release()
+        } else return
       }
-    }
-    if (!on && wakeLock) {
-      await wakeLock.release()
+    } catch {
       wakeLock = undefined
+    } finally {
+      syncing = false
     }
-  } catch {
-    wakeLock = undefined
-  }
+  })()
+  return syncDone
 }

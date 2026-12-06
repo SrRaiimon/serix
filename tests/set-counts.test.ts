@@ -81,3 +81,29 @@ test('keepScreenOn: si se apaga mientras llega el permiso, el candado se suelta'
     else delete nav.navigator
   }
 })
+
+test('keepScreenOn: apagar y encender a la vez (cambio de pantalla) deja un candado vivo', async () => {
+  let live = 0, asked = 0
+  const nav = globalThis as { navigator?: unknown }
+  const saved = Object.getOwnPropertyDescriptor(nav, 'navigator')
+  Object.defineProperty(nav, 'navigator', { configurable: true, value: { wakeLock: { request: async () => {
+    asked++; live++
+    await new Promise((r) => setTimeout(r, 5))
+    const lock = { released: false, release: async () => { await new Promise((r) => setTimeout(r, 5)); lock.released = true; live-- } }
+    return lock
+  } } } })
+  try {
+    await keepScreenOn(true)
+    assert.equal(live, 1)
+    const off = keepScreenOn(false)
+    const on = keepScreenOn(true)
+    await Promise.all([off, on])
+    assert.equal(live, 1)
+    assert.equal(asked, 2)
+    await keepScreenOn(false)
+    assert.equal(live, 0)
+  } finally {
+    if (saved) Object.defineProperty(nav, 'navigator', saved)
+    else delete nav.navigator
+  }
+})

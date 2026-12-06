@@ -216,8 +216,9 @@ function Main() {
   useEffect(() => {
     const names: Record<string, string> = { home: t('Inicio', 'Home'), routines: t('Rutinas', 'Routines'), exercises: t('Ejercicios', 'Exercises'), food: t('Comidas', 'Food'), progress: t('Progreso', 'Progress'), profile: t('Perfil', 'Profile'), wod: 'WOD', legal: t('Privacidad', 'Privacy'), transfer: t('Pasar datos', 'Transfer data') }
     // Las pantallas de dentro del Perfil, cada una con su nombre (antes todas decían «Perfil · Serix»).
-    const inProfile: Record<string, string> = { general: t('General', 'General'), training: t('Entrenamiento', 'Training'), alerts: t('Avisos y sonido', 'Alerts and sound'), data: t('Tus datos', 'Your data'), help: t('Ayuda y novedades', 'Help and news'), calendar: t('Calendario', 'Calendar'), '1rm': t('Calculadora de 1RM', '1RM calculator'), plates: t('Calculadora de discos', 'Plate calculator') }
-    const page = (route[0] === 'profile' && route[1] ? inProfile[route[1]] : undefined) ?? names[route[0] ?? 'home']
+    const inProfile: Record<string, string> = { general: t('General', 'General'), training: t('Entrenamiento', 'Training'), alerts: t('Avisos y sonido', 'Alerts and sound'), data: t('Tus datos', 'Your data'), help: t('Ayuda y novedades', 'Help and news'), measurements: t('Medidas', 'Measurements'), friends: t('Retos con amigos', 'Friend challenges'), photos: t('Fotos de progreso', 'Progress photos'), calendar: t('Calendario', 'Calendar'), '1rm': t('Calculadora de 1RM', '1RM calculator'), plates: t('Calculadora de discos', 'Plate calculator') }
+    const inProgress = route[1] === 'report' ? t('Informe del mes', 'Monthly report') : undefined
+    const page = (route[0] === 'profile' && route[1] ? inProfile[route[1]] : route[0] === 'progress' ? inProgress : undefined) ?? names[route[0] ?? 'home']
     document.title = page && onboarded ? `${page} · Serix` : 'Serix'
   }, [route, onboarded])
   // Accesos directos del icono (manifest): #/go/free y #/go/next empiezan un entrenamiento; #/go/food
