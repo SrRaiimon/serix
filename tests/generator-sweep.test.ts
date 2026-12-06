@@ -169,3 +169,9 @@ test('barrido: con gimnasio, mancuernas o bandas, 3 días o más y 60 minutos o 
   // El posterior cuenta como empuje en el generador (más exigente que Equilibrio): con el empuje al límite, el tirón no deja sitio.
   assert.ok(noRear.length <= 0.35 * own.length, `${noRear.length} de ${own.length} sin posterior:\n${noRear.slice(0, 6).map(({ tag }) => tag).join('\n')}`)
 })
+
+test('barrido: sin material, con 3 días o más y 60 minutos o más, la mayoría de programas lleva isquios directos (deslizamientos)', () => {
+  const own = all.filter(({ c }) => c.equipment === 'bodyweight' && c.days >= 3 && c.minutes >= 60 && c.goal !== 'strength')
+  const noHam = own.filter(({ p }) => !p.days.some((d) => d.exercises.some((x) => x.exercise.muscle === 'hamstrings' && /Hamstring_Slides|Deadlift|Curl|Glute_Ham/i.test(x.exercise.id))))
+  assert.ok(noHam.length <= 0.2 * own.length, `${noHam.length} de ${own.length} sin isquios directos`)
+})

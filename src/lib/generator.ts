@@ -209,6 +209,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   // Habilidades de pino (wall walk, flexión en pino): solo para avanzados, nunca como press de hombro corriente.
   if (r.level !== 'advanced' && /wall_walk|handstand/i.test(e.id)) return false
   if (r.equipment && r.equipment !== 'bodyweight' && UNLOADED_SQUAT.test(e.id)) return false
+  // Con kettlebells ya hay peso muerto a una pierna y swings para el femoral; el deslizamiento es para quien no tiene carga.
+  if (r.equipment === 'kettlebell' && e.id === 'Platform_Hamstring_Slides') return false
   // Solo con el cuerpo, la sentadilla al aire es para empezar: desde intermedio, búlgara y similares.
   if (r.equipment === 'bodyweight' && r.level !== 'beginner' && /^(Bodyweight_Squat|Wall_Sit)$/.test(e.id)) return false
   if (r.axialUsed && HEAVY_AXIAL.test(e.id)) return false
@@ -219,7 +221,7 @@ function suits(e: Exercise, r: PickRules): boolean {
 }
 
 /** Material casero que no es «peso corporal» en el catálogo, pero que hay en cualquier casa (una toalla, una mochila). */
-const HOME_EXTRAS = new Set(['Towel_Door_Row', 'Backpack_Row', 'Backpack_Curl', 'Backpack_Squat'])
+const HOME_EXTRAS = new Set(['Towel_Door_Row', 'Backpack_Row', 'Backpack_Curl', 'Backpack_Squat', 'Platform_Hamstring_Slides'])
 
 /** ¿Se puede hacer con este material? La misma idea que al generar un programa, y para cambiar de sitio o de ejercicio. */
 export function canDoWith(e: Exercise, equipment: EquipmentProfile, bar: boolean): boolean {

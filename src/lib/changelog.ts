@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.79',
     items: [
+      ['Los programas sin material (y con mancuernas) incluyen deslizamientos de isquios, que antes faltaban.', 'Programs with no equipment (and with dumbbells) include hamstring slides, which were missing before.'],
       ['Medidas, Fotos de progreso, Retos con amigos y el Informe tienen su título en la pestaña, y los nombres largos de Rutinas ocupan dos líneas.', 'Measurements, Progress photos, Friend challenges and the Report have their own tab title, and long names in Routines take two lines.'],
       ['Si el modo foco se abre solo, un aviso unos segundos te deja desactivarlo con un botón, y el descanso tras un calentamiento dice cuál toca.', 'If focus mode opens by itself, a notice for a few seconds lets you turn that off with a button, and the rest after a warm-up says which one is next.'],
       ['La sentadilla «completa» del catálogo pasa a llamarse «Sentadilla profunda con barra», para distinguirla de la «Sentadilla con barra».', 'The catalog’s “full” squat is now called “Deep barbell squat”, to tell it apart from the “Barbell squat”.'],

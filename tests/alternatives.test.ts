@@ -47,7 +47,8 @@ test('cambios: en todos los ejercicios de los programas, el mismo movimiento y n
 
 test('cambios: curl femoral a peso muerto o curl, jalón sin barra a remo, face pull sin material a nada que empuje', () => {
   const first = (id: string, equipment: 'dumbbells' | 'bodyweight') => alternatives(catalog, { exerciseId: id, muscle: catalog.get(id)!.muscle }, equipment, new Set(), { level: 'intermediate', bar: false })[0]
-  assert.match(first('Lying_Leg_Curls', 'dumbbells').id, /Deadlift/i)
+  // El deslizamiento de isquios es del mismo movimiento que el curl (rodilla flexionada) y se hace en casa: vale tanto como el peso muerto.
+  assert.match(first('Lying_Leg_Curls', 'dumbbells').id, /Deadlift|Hamstring_Slides/i)
   assert.match(first('Wide-Grip_Lat_Pulldown', 'dumbbells').id, /Row/i)
   assert.match(first('Seated_Cable_Rows', 'dumbbells').id, /Dumbbell.*Row/i)
   assert.notEqual(first('Face_Pull', 'bodyweight')?.id, 'Pike_Push_Up')
