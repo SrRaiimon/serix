@@ -145,11 +145,11 @@ export function RoutinesScreen({ generate = false }: { generate?: boolean }) {
         {blockOn && <BlockCard />}
         {keys.map((key) => (
           <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="list-header">
+            <h2 className="list-header">
               <span className="grow clamp-1">{key || t('Mis rutinas', 'My routines')}</span>
               {key && key === active && <span className="tag accent">{t('ACTIVO', 'ACTIVE')}</span>}
               {key && <button className="nav-btn" style={{ padding: 0, minHeight: 0, zIndex: 1 }} onClick={() => setProgramMenu(key)} aria-label={t('Opciones del programa', 'Program options')}><Ellipsis size={20} /></button>}
-            </div>
+            </h2>
             <div className="list">
               {groups.get(key)!.map((r) => <RoutineRow key={r.id} routine={r} data={data} next={r.id === next?.id} />)}
             </div>
@@ -325,7 +325,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
           { value: `~${duration.minutes}`, label: duration.measured ? t('Min · lo habitual', 'Min · usual') : t('Minutos', 'Minutes') },
         ]} />
         {routine.notes && <p className="small muted user-note" style={{ margin: 0 }}>{routine.notes}</p>}
-        <div className="list-header"><span className="grow">{t('Ejercicios', 'Exercises')}</span>{routine.exercises.length > 0 && <span>{t('Objetivo', 'Target')}</span>}</div>
+        <h2 className="list-header"><span className="grow">{t('Ejercicios', 'Exercises')}</span>{routine.exercises.length > 0 && <span>{t('Objetivo', 'Target')}</span>}</h2>
         {duration.deload ? (
           <p className="list-footer" style={{ margin: '-6px 4px 0' }}>{t('Semana de descarga: menos series y un 10 % menos de peso para recuperar. La semana que viene vuelves a tus pesos.', 'Deload week: fewer sets and 10% less weight to recover. Next week you go back to your usual weights.')}</p>
         ) : routine.exercises.some((e) => e.progression) && (
@@ -372,7 +372,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
         )}
         {last && (
           <>
-            <div className="list-header">{t('Última vez', 'Last time')}</div>
+            <h2 className="list-header">{t('Última vez', 'Last time')}</h2>
             <div className="list">
               <button className="list-row" onClick={() => navigate('progress', 'session', last.id)}>
                 <span className="grow">
@@ -480,7 +480,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
           ? <div className="list-row"><textarea autoFocus={notes && !routine.notes} onFocus={() => setNotes(true)} className="grow" rows={2} maxLength={MAX_ROUTINE_NOTES} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
           : <button className="list-row small muted" onClick={() => setNotes(true)}><Plus size={18} aria-hidden="true" /> {t('Añadir notas', 'Add notes')}</button>}
       </div>
-      <div className="list-header">{t('Ejercicios', 'Exercises')}</div>
+      <h2 className="list-header">{t('Ejercicios', 'Exercises')}</h2>
       <div className="list">
         {routine.exercises.map((e, i) => {
           const open = expanded === i

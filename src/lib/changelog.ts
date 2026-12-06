@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.79',
     items: [
+      ['El historial en CSV incluye una columna con la nota de cada ejercicio, si la has escrito.', 'The CSV history includes a column with each exercise’s note, if you wrote one.'],
       ['La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.', 'The screen no longer stays on after leaving the workout or timer when the permission was slow to arrive.'],
       ['Los programas generados llevan más elevaciones laterales y trabajo de deltoides posterior (hombro) cuando hay material y tiempo.', 'Generated programs now include more lateral raises and rear-delt work when there is equipment and time.'],
       ['Al terminar un entreno en pareja ya no se pierden las series de tu pareja en un ejercicio donde tú no hiciste ninguna.', 'Finishing a partner workout no longer loses your partner’s sets on an exercise where you did none.'],

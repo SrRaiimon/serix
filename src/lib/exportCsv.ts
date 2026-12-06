@@ -13,7 +13,7 @@ const dateText = (ms: number) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-export function sessionsToCsv(sessions: Session[], unit: Unit): string {
+export function sessionsToCsv(sessions: Session[], unit: Unit, exerciseNotes: Record<string, string> = {}): string {
   const es = lang() !== 'en' // en Europa: punto y coma y coma decimal
   const sep = es ? ';' : ','
   const number = (v: number | undefined) => (v === undefined ? '' : es ? String(Math.round(v * 100) / 100).replace('.', ',') : String(Math.round(v * 100) / 100))
@@ -23,10 +23,14 @@ export function sessionsToCsv(sessions: Session[], unit: Unit): string {
     const v = /^[=+\-@\t\r]/.test(raw) && !/^-?\d+([.,]\d+)?$/.test(raw) ? `'${raw}` : raw
     return /["\n\r;,]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
   }
+  // Las notas por ejercicio (las que se escriben en su ficha) van en una columna más, solo si alguna sale en el historial.
+  const noteOf = (id: string) => (Object.hasOwn(exerciseNotes, id) ? exerciseNotes[id] : '')
+  const withNotes = sessions.some((s) => s.exercises.some((e) => noteOf(e.exerciseId) && e.sets.some((x) => x.done)))
   const header = [
     t('Fecha', 'Date'), t('Entrenamiento', 'Workout'), t('Duración (min)', 'Duration (min)'), t('Ejercicio', 'Exercise'),
     t('Serie', 'Set'), t('Tipo', 'Type'), `${t('Peso', 'Weight')} (${unit})`, t('Repeticiones', 'Reps'),
     t('Tiempo (s)', 'Time (s)'), t('Distancia (km)', 'Distance (km)'), 'RPE', t('Notas', 'Notes'),
+    ...(withNotes ? [t('Nota del ejercicio', 'Exercise note')] : []),
   ]
   const typeText = (warmup: boolean, kind?: string) =>
     warmup ? t('Calentamiento', 'Warm-up') : kind === 'drop' ? 'Drop set' : kind === 'amrap' ? 'AMRAP' : kind === 'failure' ? t('Al fallo', 'To failure') : t('Normal', 'Normal')
@@ -39,6 +43,7 @@ export function sessionsToCsv(sessions: Session[], unit: Unit): string {
     for (const e of s.exercises) {
       const weighted = trackingOf(e) === 'weight_reps'
       let n = 0
+      let exerciseNoteWritten = false
       for (const x of e.sets.filter((x) => x.done)) {
         rows.push([
           dateText(s.start), s.name, number(minutes), e.name,
@@ -48,8 +53,10 @@ export function sessionsToCsv(sessions: Session[], unit: Unit): string {
           [typeText(x.warmup, x.kind), x.side === 'L' ? t('Izquierda', 'Left') : x.side === 'R' ? t('Derecha', 'Right') : ''].filter(Boolean).join(' · '),
           weighted || x.weight ? number(fromKg(e.assisted && x.weight > 0 ? -x.weight : x.weight, unit)) : '', weighted || x.reps ? String(x.reps) : '',
           number(x.duration), number(x.distance), number(x.rpe), notesWritten ? '' : s.notes,
+          ...(withNotes ? [exerciseNoteWritten ? '' : noteOf(e.exerciseId)] : []),
         ])
         notesWritten = true
+        exerciseNoteWritten = true
       }
     }
   }
@@ -57,8 +64,8 @@ export function sessionsToCsv(sessions: Session[], unit: Unit): string {
 }
 
 /** Descarga el CSV (en el móvil se guarda en Archivos o Descargas). */
-export function downloadCsv(sessions: Session[], unit: Unit) {
-  const blob = new Blob([sessionsToCsv(sessions, unit)], { type: 'text/csv;charset=utf-8' })
+export function downloadCsv(sessions: Session[], unit: Unit, exerciseNotes: Record<string, string> = {}) {
+  const blob = new Blob([sessionsToCsv(sessions, unit, exerciseNotes)], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

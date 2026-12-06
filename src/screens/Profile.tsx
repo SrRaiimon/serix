@@ -321,7 +321,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       <div className="list">
         <Row icon={FileUp} label={t('Importar desde Strong o Hevy', 'Import from Strong or Hevy')} onClick={() => csvInput.current?.click()} chevron={false} />
         <Row icon={Table} label={t('Exportar a hoja de cálculo (CSV)', 'Export to spreadsheet (CSV)')} chevron={false}
-          onClick={sessions.length ? () => downloadCsv(sessions, settings.unit) : () => showToast(t('Aún no hay entrenamientos que exportar', 'There are no workouts to export yet'))} />
+          onClick={sessions.length ? () => downloadCsv(sessions, settings.unit, data.exerciseNotes) : () => showToast(t('Aún no hay entrenamientos que exportar', 'There are no workouts to export yet'))} />
       </div>
 
       <OfflineRow />

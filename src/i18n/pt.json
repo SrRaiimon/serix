@@ -2813,5 +2813,6 @@
 "Escribir un tempo en la rutina ya no borra el anterior hasta que está completo, y «Guardar como rutina» conserva el tempo.": "Escrever um tempo na rotina já não apaga o anterior até estar completo, e «Guardar como rotina» mantém o tempo.",
 "Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».": "Quando o exercício pede um número fixo de repetições, o modo foco diz «8 repetições» e não «8-8».",
 "Los programas generados llevan más elevaciones laterales y trabajo de deltoides posterior (hombro) cuando hay material y tiempo.": "Os programas gerados incluem mais elevações laterais e trabalho de deltoides posteriores (ombros) quando há material e tempo.",
-"La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.": "O ecrã já não fica ligado a mais depois de sair do treino ou do temporizador quando a autorização demorava a chegar."
+"La pantalla ya no se queda encendida de más al salir del entreno o del temporizador si el permiso tardaba en llegar.": "O ecrã já não fica ligado a mais depois de sair do treino ou do temporizador quando a autorização demorava a chegar.",
+"El historial en CSV incluye una columna con la nota de cada ejercicio, si la has escrito.": "O histórico em CSV inclui uma coluna com a nota de cada exercício, se a escreveste."
 }

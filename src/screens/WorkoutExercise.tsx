@@ -218,6 +218,8 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   }
   return (
     <section className={`card ex-card ${currentSet && exercise.sets.some((x) => x.id === currentSet) ? 'ex-current' : ''}`} id={`ex-${exercise.id}`}>
+      {/* Para saltar de ejercicio en ejercicio con los encabezados del lector (el nombre visible va dentro de un botón). */}
+      <h2 className="sr-only">{exercise.name}</h2>
       <div className="row">
         <button className="row grow" style={{ textAlign: 'left' }} onClick={on.info}>
           <Thumb exerciseId={exercise.exerciseId} size={44} />

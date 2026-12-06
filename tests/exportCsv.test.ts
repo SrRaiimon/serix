@@ -51,3 +51,13 @@ test('exportar CSV: sin fórmulas de Excel, y la nota del entreno aunque empiece
   const a = session(0, [{ ...exercise('Assisted_Pull-Up', [set(20, 8)]), assisted: true }])
   assert.equal(parseCsv(sessionsToCsv([a], 'kg'))[1][6], '-20')
 })
+
+test('CSV: las notas por ejercicio van en su columna, una vez por ejercicio y entreno', () => {
+  const rows = parseCsv(sessionsToCsv(data, 'kg', { bench: 'Agarre cerrado', constructor: 'no' }))
+  assert.equal(rows[0][12], 'Nota del ejercicio')
+  assert.equal(rows[1][12], 'Agarre cerrado')
+  assert.equal(rows[2][12], '')
+  assert.equal(rows[4][12], '')
+  // Sin notas, la columna no existe.
+  assert.equal(parseCsv(sessionsToCsv(data, 'kg'))[0].length, 12)
+})
