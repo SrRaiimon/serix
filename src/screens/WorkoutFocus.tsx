@@ -220,7 +220,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           </div>
         )}
         {/* 16: el «−» apagado en la barra vacía no se explicaba. */}
-        {!resting && !timed && set.weight > 0 && stepDown(set.weight, load) >= set.weight && <span className="tiny muted focus-floor">{t('Ya es el peso más ligero.', 'This is already the lightest weight.')}</span>}
+        {!resting && !timed && !set.warmup && set.weight > 0 && stepDown(set.weight, load) >= set.weight && <span className="tiny muted focus-floor">{t('Ya es el peso más ligero.', 'This is already the lightest weight.')}</span>}
         {!resting && trackingOf(exercise) === 'time' && (
           <button className="btn primary focus-done" disabled={seconds <= 0}
             onClick={() => { const done = countdownElapsed(set.id); stopCountdown(set.id); setCounting(false); if (done !== undefined) edit({ duration: done }); else if (!set.duration) edit({ duration: seconds }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }}>

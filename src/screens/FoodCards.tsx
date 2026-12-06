@@ -128,8 +128,10 @@ export function WaterCard({ day, goal }: { day: string; goal: number }) {
       <span className="water-dots" aria-hidden="true">
         {Array.from({ length: Math.max(goal, glasses) }, (_, i) => <i key={i} className={i < glasses ? 'on' : ''} />)}
       </span>
-      <button className="icon-btn" disabled={glasses <= 0} onClick={() => set(glasses - 1)} aria-label={t('Un vaso menos', 'One glass fewer')}><Minus size={17} /></button>
-      <button className="icon-btn" disabled={glasses >= 40} onClick={() => set(glasses + 1)} aria-label={t('Un vaso más', 'One more glass')}><Plus size={17} /></button>
+      <span className="water-btns">
+        <button className="icon-btn" disabled={glasses <= 0} onClick={() => set(glasses - 1)} aria-label={t('Un vaso menos', 'One glass fewer')}><Minus size={17} /></button>
+        <button className="icon-btn" disabled={glasses >= 40} onClick={() => set(glasses + 1)} aria-label={t('Un vaso más', 'One more glass')}><Plus size={17} /></button>
+      </span>
     </div>
   )
 }

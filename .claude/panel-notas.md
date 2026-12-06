@@ -47,6 +47,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.74 | 9,3 | 9,2 | 9,0 | 9,3 (sin Lighthouse ni axe) | 9,2 |
 | 0.1.75 | 9,4 | 9,1 | 9,1 | 9,3 (sin Lighthouse ni axe) | 9,2 (9,225) |
 | 0.1.77 (local) | 9,5 | 9,2 | 9,2 | 9,4 (sin Lighthouse ni axe) | 9,3 (9,325) |
+| 0.1.77 (2.ª pasada) | 9,4 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,35) |
 
 ## Rotación de zonas (serix-code)
 
@@ -65,7 +66,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
-| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.51 |
+| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.52 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.53 |
 
@@ -321,6 +322,9 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 
 ## Hecho tras el panel de la 0.1.77 (dentro de la 0.1.77, sin publicar)
 Título del informe (CSS), suplementos con `Object.hasOwn`, copia sin recortar notas (topes 2000 y 5000 también en pantalla) ni descartar macros altos, agua 0,3 ya no guarda 0 vasos, favorito huérfano al borrar un alimento. Sin tocar: generador (series directas de lateral y brazos, pierna en casa), share.ts, CSV, «5-5 repeticiones», agua a 320 px, calentamientos en Foco, lista de Ejercicios.
+
+## Hecho tras la 2.ª pasada del panel de la 0.1.77
+Favorito `off:` al borrar un alimento, notas de sesión sin título con maxLength, tope de peso en la calculadora de discos (1500), «Ya es el peso más ligero» fuera de los calentamientos, botones del agua juntos a 320 px, «1 h 50 min» sin salto de línea, lista de Ejercicios con «Recientes», campo de gramos de la receta a 44 px y aria-describedby solo cuando falta un gramo. Abiertos: generador (series directas de lateral y brazos, pierna en casa, 1x sueltas), share.ts, CSV, «5-5 repeticiones», calentamientos en el Foco (texto «Serie 1 de 4»), LCP de la bienvenida 3,8 s, títulos de pestaña del Perfil, h2 por ejercicio en el entreno, regex de pushPullMuscle sin test de catálogo, `loadBar(NaN)`, `records` doble en progression.ts, referencias de comidas guardadas al borrar un alimento.
 
 ## 0.1.76
 Arreglados: QR y pareja, deltoides posterior en Equilibrio, tarjeta de ajuste de menores, volver con calma, molestias por entreno y hoja de comida a medianoche.

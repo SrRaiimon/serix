@@ -1896,7 +1896,6 @@
 "Tus datos son de una versión más nueva de Serix. Recarga la app para actualizarla; mientras tanto no se guardará nada.": "Tes données viennent d'une version plus récente de Serix. Recharge l'app pour la mettre à jour ; d'ici là, rien ne sera enregistré.",
 "Tus días de entreno en el calendario del móvil, con aviso.": "Tes jours d'entraînement dans le calendrier du téléphone, avec rappel.",
 "Tus días de entreno: Inicio te dirá cuándo toca. Se cambian en Perfil.": "Tes jours d'entraînement : l'Accueil te dira quand c'est le moment. Modifiables dans Profil.",
-"Tus ejercicios": "Tes exercices",
 "Tus intentos": "Tes essais",
 "Tus mejores marcas": "Tes meilleures perfs",
 "Tus metas": "Tes objectifs",
@@ -2802,5 +2801,7 @@
 "Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.": "Les messages « Perdre du gras » (mineurs) et des recettes sont liés à leur champ pour les lecteurs d’écran.",
 "Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.": "Choisis une charge qui te laisse 2 répétitions en réserve ; monte avec + et note les répétitions.",
 "Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.": "Les notes longues et les objectifs alimentaires élevés ne sont plus coupés quand tu restaures une copie ou passes par QR.",
-"El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "Le titre du rapport retrouve sa taille et supprimer un aliment retire aussi son favori."
+"El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "Le titre du rapport retrouve sa taille et supprimer un aliment retire aussi son favori.",
+"Pon un peso de hasta {0} {1}.": "Entre un poids jusqu’à {0} {1}.",
+"El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "L’eau tient sur les écrans étroits, les durées ne passent plus à la ligne, la calculatrice de disques a une limite et la liste d’exercices dit « Récents »."
 }

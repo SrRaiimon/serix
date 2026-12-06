@@ -906,6 +906,8 @@ export function OneRepMaxScreen() {
   )
 }
 
+const MAX_PLATE_TARGET = 1500
+
 export function PlatesScreen() {
   const { unit } = useData().settings
   const [target, setTarget] = useState('')
@@ -917,7 +919,10 @@ export function PlatesScreen() {
         <div className="list">
           <NumberField label={t('Peso objetivo', 'Target weight')} value={target} onChange={setTarget} suffix={unit} />
         </div>
-        {total > 0 && <Card title={t('Discos por lado', 'Plates per side')}><PlatesView weightKg={toKg(total, unit)} showTotal={false} /></Card>}
+        {/* Tope: con un peso absurdo (9999999) se pintaban cientos de miles de discos y la pestaña se colgaba. */}
+        {total > MAX_PLATE_TARGET
+          ? <p className="small muted" role="alert">{t(`Pon un peso de hasta ${MAX_PLATE_TARGET} ${unit}.`, `Enter a weight up to ${MAX_PLATE_TARGET} ${unit}.`)}</p>
+          : total > 0 && <Card title={t('Discos por lado', 'Plates per side')}><PlatesView weightKg={toKg(total, unit)} showTotal={false} /></Card>}
         <PlateInventory />
       </div>
     </>

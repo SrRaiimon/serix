@@ -1896,7 +1896,6 @@
 "Tus datos son de una versión más nueva de Serix. Recarga la app para actualizarla; mientras tanto no se guardará nada.": "Os teus dados são de uma versão mais recente do Serix. Recarrega a app para a atualizar; até lá nada será guardado.",
 "Tus días de entreno en el calendario del móvil, con aviso.": "Os teus dias de treino no calendário do telemóvel, com aviso.",
 "Tus días de entreno: Inicio te dirá cuándo toca. Se cambian en Perfil.": "Os teus dias de treino: o Início dir-te-á quando é. Alteram-se no Perfil.",
-"Tus ejercicios": "Os teus exercícios",
 "Tus intentos": "As tuas tentativas",
 "Tus mejores marcas": "As tuas melhores marcas",
 "Tus metas": "As tuas metas",
@@ -2802,5 +2801,7 @@
 "Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.": "Os avisos de «Perder gordura» (menores) e de receitas ficam ligados ao seu campo para leitores de ecrã.",
 "Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.": "Escolhe um peso que te deixe 2 repetições de reserva; sobe com + e regista as repetições.",
 "Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.": "As notas longas e os objetivos de comida altos já não são cortados ao restaurar uma cópia ou passar por QR.",
-"El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "O título do relatório recupera o tamanho e apagar um alimento remove também o seu favorito."
+"El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "O título do relatório recupera o tamanho e apagar um alimento remove também o seu favorito.",
+"Pon un peso de hasta {0} {1}.": "Põe um peso até {0} {1}.",
+"El agua cabe en pantallas estrechas, el tiempo no se parte en dos líneas, la calculadora de discos tiene tope y la lista de ejercicios dice «Recientes».": "A água cabe em ecrãs estreitos, as durações não quebram em duas linhas, a calculadora de discos tem limite e a lista de exercícios diz «Recentes»."
 }

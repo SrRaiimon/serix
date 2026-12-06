@@ -337,7 +337,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
         <SessionExercises session={session} unit={unit} />
         <PartnerSummary session={session} unit={unit} onCopied={() => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))} />
         <Card title={t('Notas', 'Notes')} icon={StickyNote}>
-          <textarea rows={2} placeholder={t('Añade una nota', 'Add a note')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
+          <textarea rows={2} maxLength={MAX_SESSION_NOTES} placeholder={t('Añade una nota', 'Add a note')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
         </Card>
         <button className="btn secondary" onClick={() => setEditing(true)}><Pencil size={18} /> {t('Editar entrenamiento', 'Edit workout')}</button>
         <button className="btn secondary" onClick={() => repeatSession(session)}><RotateCcw size={18} /> {t('Repetir este entrenamiento', 'Repeat this workout')}</button>

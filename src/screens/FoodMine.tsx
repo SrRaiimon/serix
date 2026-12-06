@@ -115,9 +115,9 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
         {items.map((i, n) => (
           <div key={n} className="list-row">
             <span className="grow clamp-2" style={{ minWidth: 0 }}>{i.name}</span>
-            <input inputMode="decimal" value={i.text} style={{ textAlign: 'right', width: 64, fontSize: 17 }} aria-label={t(`Gramos de ${i.name}`, `Grams of ${i.name}`)}
+            <input inputMode="decimal" value={i.text} style={{ textAlign: 'right', width: 64, minHeight: 44, fontSize: 17 }} aria-label={t(`Gramos de ${i.name}`, `Grams of ${i.name}`)}
               className={(() => { const v = parseDecimal(i.text); return v === null || v <= 0 || v > 5000 ? 'invalid' : '' })()}
-              aria-invalid={(() => { const v = parseDecimal(i.text); return v === null || v <= 0 || v > 5000 || undefined })()} aria-describedby="recipe-missing"
+              aria-invalid={(() => { const v = parseDecimal(i.text); return v === null || v <= 0 || v > 5000 || undefined })()} aria-describedby={missing ? 'recipe-missing' : undefined}
               onChange={(e) => setItems(items.map((x, m) => (m === n ? { ...x, text: e.target.value } : x)))} />
             <span className="muted">g</span>
             <button className="icon-btn proposal-remove" onClick={() => setItems(items.filter((_, m) => m !== n))} aria-label={t(`Quitar ${i.name}`, `Remove ${i.name}`)}><X size={16} /></button>

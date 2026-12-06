@@ -2317,7 +2317,7 @@ html.scroll-locked body {
 /* Resumen del mes (Progreso) */
 .month-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
 .month-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.month-stat .bold { font-family: var(--font-display); font-stretch: 108%; font-size: 22px; font-weight: 800; }
+.month-stat .bold { font-family: var(--font-display); font-stretch: 108%; font-size: 22px; font-weight: 800; white-space: nowrap; } /* «1 h 50 min» no se parte en dos líneas y descuadra la rejilla */
 
 /* Controles de la figura: tocar para pausar y cámara lenta */
 .move-figure { position: relative; }
@@ -3585,6 +3585,8 @@ a.list-row { color: var(--text); text-decoration: none; }
 }
 .water-card { flex-wrap: wrap; justify-content: flex-end; }
 .water-card > .grow { flex: 1 1 130px; }
+/* Los dos botones juntos: a 320 px, si no caben, bajan los dos y no solo el «+». */
+.water-btns { display: flex; gap: 10px; }
 .food-today-head { flex-wrap: wrap; }
 .food-today-head > .grow { flex: 1 0 auto; }
 .stat-poster { container: marks / inline-size; }

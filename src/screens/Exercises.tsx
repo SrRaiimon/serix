@@ -206,7 +206,7 @@ export function ExercisesScreen() {
   }, [catalog, filter, settings.favorites, usage])
   const { shown, sentinel } = useProgressive(results, JSON.stringify(filter))
   const [creating, setCreating] = useState(false)
-  // Sin buscar ni filtrar: arriba, los que ya haces (el más reciente primero).
+  // Sin buscar ni filtrar: arriba, los 8 últimos que has hecho (el más reciente primero); el resto de lo tuyo sale en «Todos» con su última serie.
   const mine = useMemo(() => filtering(filter) ? [] : [...usage.entries()].sort((a, b) => b[1].last - a[1].last).slice(0, 8)
     .map(([id, u]) => ({ exercise: catalog.get(id), usage: u }))
     .filter((x): x is { exercise: Exercise; usage: ExerciseUsage } => Boolean(x.exercise) && (!filter.allowedEquipment || filter.allowedEquipment.includes(x.exercise!.equipment))), [filter, usage, catalog])
@@ -226,7 +226,7 @@ export function ExercisesScreen() {
       <FilterBar filter={filter} setFilter={setFilter} />
       {mine.length > 0 && (
         <>
-          <div className="list-header">{t('Tus ejercicios', 'Your exercises')}</div>
+          <div className="list-header">{t('Recientes', 'Recent')}</div>
           <div className="list">
             {mine.map(({ exercise, usage: u }) => (
               <button key={exercise.id} className="list-row" onClick={() => navigate('exercises', exercise.id)}>

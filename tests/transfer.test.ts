@@ -34,8 +34,6 @@ const comparable = (d: AppData) => JSON.parse(JSON.stringify({
 test('un año de datos cabe en pocos códigos y llega igual en cualquier orden', async () => {
   const data = yearOfData()
   const frames = await encodeTransfer(data)
-  const backupSize = JSON.stringify(data).length
-  console.log(`  ${data.sessions.length} sesiones: copia ${Math.round(backupSize / 1024)} KB → ${frames.length} códigos QR de ${CHUNK} caracteres`)
   assert.ok(frames.length <= 40, `${frames.length} códigos`)
   assert.ok(frames.every((f) => f.length <= CHUNK + 30))
 
