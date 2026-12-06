@@ -233,9 +233,12 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
               onClick={() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
               <Check size={28} /> {t('Hecha', 'Done')}
             </button>
-            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted && exercise.repsMax > 0
+            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted
               // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
-              ? t(`Elige un peso con el que hagas ${exercise.repsMin}-${exercise.repsMax} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${exercise.repsMin}-${exercise.repsMax} times with 2 more left in you; raise it with + and log the reps.`)
+              // En un entreno libre el ejercicio no trae rango de repeticiones: se da el consejo sin cifras.
+              ? (exercise.repsMax > 0
+                ? t(`Elige un peso con el que hagas ${exercise.repsMin}-${exercise.repsMax} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${exercise.repsMin}-${exercise.repsMax} times with 2 more left in you; raise it with + and log the reps.`)
+                : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps.'))
               : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>
         )}
