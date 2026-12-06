@@ -101,7 +101,11 @@ export function muscleSummary(r: { exercises: { muscle: string }[] }) {
   return [...new Set(r.exercises.map((e) => e.muscle))].slice(0, 4).map(muscleLabel).join(', ')
 }
 
-/** Grupos principales (nombre y músculos del catálogo que incluye) para resúmenes por grupo. */
+/**
+ * Grupos principales (nombre y músculos del catálogo que incluye) para resúmenes por grupo.
+ * ¡El orden es parte del formato! Los retos de series por grupo que viajan por enlace llevan el índice (friends.ts): no reordenar
+ * ni insertar en medio; los grupos nuevos, al final (lo vigila tests/main-groups-order.test.ts).
+ */
 export const MAIN_GROUPS: [[es: string, en: string], string[]][] = [
   [['Pecho', 'Chest'], ['pectorals']], [['Espalda', 'Back'], ['lats', 'upper-back']], [['Hombros', 'Shoulders'], ['delts']],
   [['Bíceps', 'Biceps'], ['biceps']], [['Tríceps', 'Triceps'], ['triceps']], [['Cuádriceps', 'Quads'], ['quads']],

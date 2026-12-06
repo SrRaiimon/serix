@@ -408,3 +408,9 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - `balanceWeek` ~560 líneas; rutina «Principiante» de la biblioteca con sentadilla profunda y remo con barra; `controllerchange` con sesión activa sin marcar recarga pendiente; `latestBodyWeight` (friends.ts:335) sin ignorar fechas futuras; bienvenida estática con Shift+recarga y en inglés a francés/portugués; dos `speak` en <60 ms solapan; `Band_Assisted_Pull-Up` excluido en gimnasio. Amigos y retos: solo fallos bajos (amigo por nombre, índice de `MAIN_GROUPS` en retos por enlace, «esta semana» tras medianoche).
 ### serix-coach (9,4)
 - «Perder grasa» en gimnasio sin lateral ni posterior (Face_Pull/Reverse_Flyes cortos), abdomen 4 y pecho 9,5; principiante de gimnasio 3 d con 2 series de rumano como único isquios, un solo lateral y press de hombros con barra; Pierna A de 24 series en 5 días; isquios > cuádriceps con mancuernas 4 d; kettlebell y peso corporal sin lateral/posterior (catálogo).
+
+### Medido con Lighthouse y axe (0.1.81 local, scratchpad lh82; instalados con permiso del usuario)
+- Lighthouse móvil sobre `dist` servido con gzip: con throttling aplicado (devtools) rendimiento 100, accesibilidad 100, buenas prácticas 100, SEO 100, FCP 0,8 s, LCP 0,8 s, TBT 0, CLS 0. Con el throttling simulado por defecto sale LCP 3,2 s (rendimiento 93) porque en localhost React pinta antes que el HTML estático y la simulación estima el LCP del elemento de React: artefacto, no se ve en red real.
+- LCP real por CDP (4G lento, CPU 4×): 0,85 s, elemento el párrafo estático (el párrafo estático va a 18 px a propósito para que el de React no lo supere en área).
+- axe (wcag2a/aa, 2.1, 2.2 AA y best-practice), 13 pantallas × claro/oscuro × 375/320 px: 56 pantallas, 0 violaciones.
+

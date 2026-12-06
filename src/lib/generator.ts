@@ -1105,6 +1105,22 @@ function addDirectShoulders(w: Week) {
       days.flat().forEach((p, i) => { p.ex.sets = sets[i] })
       return false
     }
+    /** Diferencia de series entre bíceps y tríceps en cada día (la regla de «brazos del mismo día»: a una serie como mucho). */
+    const armGaps = () => days.map((day) => {
+      const sum = (m: string) => day.reduce((n, q) => n + (q.kind !== 'conditioning' && q.ex.exercise.muscle === m ? q.ex.sets : 0), 0)
+      return Math.abs(sum('biceps') - sum('triceps'))
+    })
+    /** Sube una serie a un ejercicio de cada grupo que haya quedado bajo su mínimo (o el de antes). */
+    const compensate = (before: number[]) => {
+      for (let g = 0; g < N; g++) {
+        if (g === ABS_GROUP || ARM_GROUPS.has(g)) continue
+        for (let k = 0; k < 3 && totals()[g] < Math.min(before[g], ranges[g][0]) - 1e-9; k++) {
+          const raised = days.some((d2) => d2.some((q) => q.kind !== 'conditioning' && mainGroup(q) === g && q.ex.sets < setCap(q.kind, c.level) && tryRaise(d2, q, before, -2, 1)))
+          if (!raised) return false
+        }
+      }
+      return true
+    }
     for (const target of targets) {
       for (let k = 0; k < 6; k++) {
         const have = days.reduce((n, day) => n + day.reduce((m, p) => m + (p.kind !== 'conditioning' && target.is(p.ex.exercise) ? p.ex.sets : 0), 0), 0)
@@ -1134,10 +1150,12 @@ function addDirectShoulders(w: Week) {
             // ejercicio del día ni baje de su mínimo: lo comprueba el intento).
             for (const q of day.filter((x) => x.kind === 'accessory' && !targets.some((o) => o.is(x.ex.exercise)) && !onlyOne(day, x))) {
               if (attempt(() => {
+                const gaps = armGaps()
                 const at = day.indexOf(q)
                 p.ex.sets = Math.max(2, Math.min(q.ex.sets, 3))
                 day.splice(at, 1, p)
-                return fits(day) && withinAll(before, 1)
+                // Si el accesorio que cede era de un grupo justo en su mínimo (el fly de cable, el pecho de «Perder grasa»), se le sube una serie a su ejercicio principal.
+                return fits(day) && withinAll(before, 1) && compensate(before) && armGaps().every((g, i) => g <= Math.max(1, gaps[i]))
               })) { done = true; break }
             }
             if (done) break

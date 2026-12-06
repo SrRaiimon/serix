@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.81',
     items: [
+      ['«Perder grasa» y otros programas de gimnasio llevan elevaciones laterales en más casos, sin quitarle series al pecho.', '“Fat loss” and other gym programs include lateral raises in more cases, without taking sets away from the chest.'],
       ['Dos avisos por voz seguidos ya no se pisan: suena solo el último.', 'Two voice alerts in a row no longer overlap: only the latest plays.'],
       ['La bienvenida de la primera visita solo sale en español o inglés y no a quien ya usa la app.', 'The first-visit welcome only appears in Spanish or English and not for people already using the app.'],
       ['En Progreso, «Este mes» ya no parece una caída a principios de mes: dice lo que llevabas el mes pasado a esta altura, sin flechas.', 'In Progress, “This month” no longer looks like a drop early in the month: it shows what you had last month by now, without arrows.'],
