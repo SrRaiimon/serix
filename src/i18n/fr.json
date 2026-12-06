@@ -2811,5 +2811,6 @@
 "Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.": "Choisis une charge avec laquelle tu fais {0} répétitions en gardant 2 en réserve ; monte avec + et note les répétitions.",
 "Al terminar un entreno en pareja ya no se pierden las series de tu pareja en un ejercicio donde tú no hiciste ninguna.": "En terminant une séance à deux, les séries de ton partenaire ne se perdent plus sur un exercice où tu n’en as fait aucune.",
 "Escribir un tempo en la rutina ya no borra el anterior hasta que está completo, y «Guardar como rutina» conserva el tempo.": "Saisir un tempo dans la routine n’efface plus l’ancien tant qu’il n’est pas complet, et « Enregistrer comme routine » garde le tempo.",
-"Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».": "Quand l’exercice demande un nombre fixe de répétitions, le mode focus dit « 8 répétitions » et non « 8-8 »."
+"Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».": "Quand l’exercice demande un nombre fixe de répétitions, le mode focus dit « 8 répétitions » et non « 8-8 ».",
+"Los programas generados llevan más elevaciones laterales y trabajo de deltoides posterior (hombro) cuando hay material y tiempo.": "Les programmes générés contiennent plus d’élévations latérales et de travail des deltoïdes postérieurs (épaules) quand il y a du matériel et du temps."
 }

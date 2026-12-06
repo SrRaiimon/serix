@@ -365,3 +365,6 @@ Arreglados: QR y pareja, deltoides posterior en Equilibrio, tarjeta de ajuste de
 
 ## 0.1.77
 Borrar alimentos y recetas, tanda de textos, Liga a 320, foco sin historial y accesibilidad (titulo, h2, avisos). El generador no se toca: sus programas cumplen los rangos propios; los «6-10 directas» del entrenador quedan como idea.
+
+## Generador (0.1.79, tercer intento, este sí)
+Pasada final en `balanceWeek` (antes del equilibrio de brazos): mínimos de series directas de lateral (3, principiante 2) y deltoides posterior (2), con holgura de +1 sobre el máximo del grupo, y si el día no tiene sitio el nuevo sustituye a un accesorio de otro grupo. Cada intento se deshace entero si deja algún grupo por debajo de su mínimo (los donantes cuentan de rebote). Medido en gimnasio/mancuernas/bandas, ≥3 días y ≥60 min: sin lateral 104/432 → 13/432; sin posterior bastante menos (≤35 %, limitado por empuje/tirón). Sigue sin hacer: brazos directos (probado: rompe «brazos del mismo día»), cadena posterior en casa, 1x sueltas.

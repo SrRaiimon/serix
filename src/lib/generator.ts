@@ -512,6 +512,9 @@ const TIE = {
 
 /** Empuje como mucho 1,2 veces el tirón en un programa nuevo (Progreso avisa a partir de 1,5). */
 const PUSH_PULL_MAX = 1.2
+/** Elevaciones laterales y ejercicios de deltoides posterior (como los huecos lateralRaise y rearDelt del generador). */
+const DIRECT_LATERAL = /^(?!.*press).*(lateral|side|deltoid.?raise)/i
+const DIRECT_REAR = /rear|reverse.?fly|face.?pull|pull.?apart|back.?fly/i
 const BACK_GROUP = MAIN_GROUPS.findIndex(([, muscles]) => muscles.includes('lats'))
 /** Pecho y hombro: lo que se baja si el empuje se pasa (el tríceps no: el torso se quedaba sin brazos). */
 const PUSH_GROUPS = new Set(MAIN_GROUPS.flatMap(([, muscles], g) => (muscles.includes('pectorals') || muscles.includes('delts') ? [g] : [])))
@@ -914,12 +917,12 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   // min): una serie más a su ejercicio o, si ninguno admite más, uno nuevo a 2 series en un día de su zona. Para hacer sitio se
   // quita antes una serie de acondicionamiento; y si así el empuje pasara de 1,5 veces el tirón, se sube también un tirón.
   // Nada de esto puede pasar un grupo de su máximo ni dejar un día fuera de su tiempo.
-  const withinAll = (before: number[]) => {
+  const withinAll = (before: number[], slack = 0) => {
     const v = totals()
     const pushOk = v[N] <= 1.5 * v[N + 1] + 1e-9 || v[N] <= before[N] + 1e-9
-    return pushOk && v.slice(0, N).every((x, g) => x <= ranges[g][1] + 1e-9 || x <= before[g] + 1e-9)
+    return pushOk && v.slice(0, N).every((x, g) => x <= ranges[g][1] + slack + 1e-9 || x <= before[g] + 1e-9)
   }
-  const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p)): boolean => {
+  const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p), slack = 0): boolean => {
     p.ex.sets++
     // Sitio en el día: primero series de acondicionamiento (hasta dejar 1); si no basta, una serie de otro ejercicio del día cuyo
     // grupo vaya sobrado (sin bajarlo de su mínimo ni al ejercicio de su mínimo de series).
@@ -935,14 +938,14 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
       donor.ex.sets--; undo.push(donor)
     }
     const restore = () => { for (const q of undo) q.ex.sets++ }
-    if (fits(day) && withinAll(before)) return true
+    if (fits(day) && withinAll(before, slack)) return true
     // Con el empuje al límite, una serie de tirón (en cualquier día donde quepa) lo compensa.
     if (fits(day)) {
       for (const d2 of days) {
         const pull = d2.find((q) => q.kind !== 'conditioning' && mainGroup(q) === BACK_GROUP && q.ex.sets < setCap(q.kind, c.level))
         if (!pull) continue
         pull.ex.sets++
-        if (fits(d2) && withinAll(before)) return true
+        if (fits(d2) && withinAll(before, slack)) return true
         pull.ex.sets--
       }
     }
@@ -1029,6 +1032,71 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
         break
       }
       other.ex.sets--
+    }
+  }
+  // Series directas: el hombro lateral y posterior salían casi sin series propias (el hombro se llena de rebote con los
+  // press, y el balanceo por grupo no lo ve). Cada uno tiene su mínimo de series de su ejercicio: una serie más a uno que ya haya o, si no hay, uno nuevo a 2 series en un día de torso (o cuerpo completo),
+  // con las mismas condiciones que el paso anterior: nada pasa de su máximo ni se sale del tiempo del día.
+  if (c.days >= 3 && c.minutes >= 45) {
+    const beginner = c.level === 'beginner'
+    const targets: { slots: SlotName[]; min: number; is: (e: Exercise) => boolean }[] = [
+      { slots: ['lateralRaise'], min: beginner ? 2 : 3, is: (e) => e.muscle === 'delts' && DIRECT_LATERAL.test(e.id) },
+      { slots: ['rearDelt'], min: 2, is: (e) => e.muscle === 'delts' && DIRECT_REAR.test(e.id) },
+    ]
+    // Un intento que deja algún grupo por debajo de su mínimo (los donantes también cuentan de rebote: una sentadilla
+    // menos baja el glúteo) se deshace entero: días, ejercicios y series.
+    const attempt = (run: () => boolean) => {
+      const before = totals()
+      const saved = days.map((day) => [...day])
+      const sets = days.flat().map((p) => p.ex.sets)
+      if (run()) {
+        const v = totals()
+        if (v.slice(0, N).every((x, g) => g === ABS_GROUP || x >= Math.min(before[g], ranges[g][0]) - 1e-9)) return true
+      }
+      days.forEach((day, i) => day.splice(0, day.length, ...saved[i]))
+      days.flat().forEach((p, i) => { p.ex.sets = sets[i] })
+      return false
+    }
+    for (const target of targets) {
+      for (let k = 0; k < 6; k++) {
+        const have = days.reduce((n, day) => n + day.reduce((m, p) => m + (p.kind !== 'conditioning' && target.is(p.ex.exercise) ? p.ex.sets : 0), 0), 0)
+        if (have >= target.min) break
+        const before = totals()
+        let done = false
+        for (const day of days) {
+          for (const p of day.filter((q) => q.kind !== 'conditioning' && target.is(q.ex.exercise) && q.ex.sets < setCap(q.kind, c.level))) {
+            if (attempt(() => tryRaise(day, p, before, -2, 1))) { done = true; break }
+          }
+          if (done) break
+        }
+        if (done) continue
+        for (let d = 0; d < days.length && !done; d++) {
+          const day = days[d]
+          if (!day.some((q) => { const m = mainGroup(q); return m >= 0 && m !== ABS_GROUP && !isLegGroup(m) })) continue
+          for (const slot of target.slots) {
+            const p = add(d, slot)
+            if (!p || !target.is(p.ex.exercise) || day.some((q) => q.ex.exercise.id === p.ex.exercise.id)) continue
+            if (attempt(() => {
+              p.ex.sets = 1
+              const at = day.findIndex((q) => q.kind === 'conditioning')
+              day.splice(at < 0 ? day.length : at, 0, p)
+              return tryRaise(day, p, before, -2, 1)
+            })) { done = true; break }
+            // Y si el día no tiene sitio: el nuevo ocupa el lugar de un accesorio de otro grupo (que no se quede sin su único
+            // ejercicio del día ni baje de su mínimo: lo comprueba el intento).
+            for (const q of day.filter((x) => x.kind === 'accessory' && !targets.some((o) => o.is(x.ex.exercise)) && !onlyOne(day, x))) {
+              if (attempt(() => {
+                const at = day.indexOf(q)
+                p.ex.sets = Math.max(2, Math.min(q.ex.sets, 3))
+                day.splice(at, 1, p)
+                return fits(day) && withinAll(before, 1)
+              })) { done = true; break }
+            }
+            if (done) break
+          }
+        }
+        if (!done) break
+      }
     }
   }
 }

@@ -158,3 +158,14 @@ test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan alg
 test('barrido: ningún ejercicio a una sola serie salvo el acondicionamiento de «Perder grasa» (que es lo que promete el objetivo)', () => {
   fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Jump|Burpee|Swing|Rope/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
 })
+
+test('barrido: con gimnasio, mancuernas o bandas, 3 días o más y 60 minutos o más, casi todos los programas tienen elevación lateral y muchos deltoides posterior', () => {
+  // El hombro se llena de rebote con los press: sin esta regla, la mayoría salía sin una sola serie directa de lateral.
+  const own = all.filter(({ c }) => ['gym', 'dumbbells', 'bands'].includes(c.equipment) && c.days >= 3 && c.minutes >= 60)
+  const direct = (p: GeneratedProgram, re: RegExp) => p.days.some((d) => d.exercises.some((x) => x.exercise.muscle === 'delts' && re.test(x.exercise.id) && !/press/i.test(x.exercise.id)))
+  const noLateral = own.filter(({ p }) => !direct(p, /lateral|side|deltoid.?raise/i))
+  const noRear = own.filter(({ p }) => !direct(p, /rear|reverse.?fly|face.?pull|pull.?apart|back.?fly/i))
+  assert.ok(noLateral.length <= 0.1 * own.length, `${noLateral.length} de ${own.length} sin lateral:\n${noLateral.slice(0, 6).map(({ tag }) => tag).join('\n')}`)
+  // El posterior cuenta como empuje en el generador (más exigente que Equilibrio): con el empuje al límite, el tirón no deja sitio.
+  assert.ok(noRear.length <= 0.35 * own.length, `${noRear.length} de ${own.length} sin posterior:\n${noRear.slice(0, 6).map(({ tag }) => tag).join('\n')}`)
+})
