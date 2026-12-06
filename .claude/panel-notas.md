@@ -49,6 +49,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.77 (local) | 9,5 | 9,2 | 9,2 | 9,4 (sin Lighthouse ni axe) | 9,3 (9,325) |
 | 0.1.77 (2.ª pasada) | 9,4 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,35) |
 | 0.1.77 (publicada) | 9,5 | 9,3 | 9,2 | 9,5 (sin Lighthouse ni axe) | 9,4 (9,375) |
+| 0.1.79 (local) | 9,6 | 9,4 | 9,3 | 9,6 (sin Lighthouse ni axe) | 9,5 (9,475) |
 
 ## Rotación de zonas (serix-code)
 
@@ -69,7 +70,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
-| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.53 |
+| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.79 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
 
@@ -368,3 +369,14 @@ Borrar alimentos y recetas, tanda de textos, Liga a 320, foco sin historial y ac
 
 ## Generador (0.1.79, tercer intento, este sí)
 Pasada final en `balanceWeek` (antes del equilibrio de brazos): mínimos de series directas de lateral (3, principiante 2) y deltoides posterior (2), con holgura de +1 sobre el máximo del grupo, y si el día no tiene sitio el nuevo sustituye a un accesorio de otro grupo. Cada intento se deshace entero si deja algún grupo por debajo de su mínimo (los donantes cuentan de rebote). Medido en gimnasio/mancuernas/bandas, ≥3 días y ≥60 min: sin lateral 104/432 → 13/432; sin posterior bastante menos (≤35 %, limitado por empuje/tirón). Sigue sin hacer: brazos directos (probado: rompe «brazos del mismo día»), cadena posterior en casa, 1x sueltas.
+
+## Pendientes tras 0.1.79 local (global 9,5; ux 9,6, code 9,4, coach 9,3, perf 9,6 sin Lighthouse ni axe)
+
+### serix-coach (9,3)
+- Brazos directos cortos en 60-80 % de programas (bíceps 4 / tríceps 2 en principiante de gimnasio 3 d); «Perder grasa» sin lateral ni posterior (la pasada no aplica) y cuádriceps inflados; casa sin material: isquios 0 en 36 %, cuádriceps 5, bíceps 2; principiante de gimnasio con sentadilla profunda y remo con barra, día B de 8 ejercicios; kettlebell y suspensión sin lateral, bandas casi sin posterior.
+### serix-ux (9,6)
+- Informe: tamaños de texto distintos en Comida y Cuerpo y «0 días dentro de tu objetivo» con 6 apuntados; aviso del Foco sin botón; descanso tras calentamiento sin contexto; toast «Entrenamiento descartado» persiste al cambiar de pestaña; nombre del programa activo recortado; títulos de pestaña de Medidas, Fotos, Retos e Informe; días de la rutina sin h2.
+### serix-code (9,4)
+- Media-baja: carrera de `keepScreenOn` al apagar y encender en el mismo tick (workout.ts); tempo con `defaultValue` desajustado (falta onBlur); `wodDay()` en cada render (Wod.tsx:29); aviso del Foco sin región viva montada; buscar «sentadilla completa» ya no encuentra la profunda; `balanceWeek` > 550 líneas. Zona Fechas y semanas (0.1.79): sin fallos altos ni medios.
+### serix-perf-a11y (9,6)
+- Chips de día a 320 px (37×44); `clamp-1` recorta títulos y músculos en Rutinas, barra mini e informe; LCP real y Lighthouse/axe sin medir (sin herramientas).
