@@ -11,12 +11,12 @@ import { g, nb, useFoodName } from './FoodParts'
 
 // Tarjetas y hojas de Comidas (suplementos, ayuno, hábitos, agua, aviso de ajuste, comidas, compra y mes). Salieron de Food.tsx para partirlo.
 
-/** Suplementos del día: un toque para marcar cada uno, con los días seguidos. */
 /** Los suplementos se guardan con su nombre en español: se enseñan en el idioma de la app. */
 const SUPPLEMENTS: Record<string, [string, string]> = { Creatina: ['Creatina', 'Creatine'], Proteína: ['Proteína', 'Protein'], 'Vitamina D': ['Vitamina D', 'Vitamin D'], 'Omega 3': ['Omega 3', 'Omega-3'], Magnesio: ['Magnesio', 'Magnesium'] }
 // hasOwn: un suplemento propio llamado «constructor» o «toString» no es uno de los traducidos.
 const suppLabel = (name: string) => (Object.hasOwn(SUPPLEMENTS, name) ? t(...SUPPLEMENTS[name]) : name)
 
+/** Suplementos del día: un toque para marcar cada uno, con los días seguidos. */
 export function SupplementsCard({ day, onEdit }: { day: string; onEdit: () => void }) {
   const data = useData()
   const log = data.nutrition.supplements

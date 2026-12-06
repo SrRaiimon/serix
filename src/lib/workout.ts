@@ -526,14 +526,30 @@ export function saveAsRoutine(session: Session, name = session.name) {
 }
 
 let wakeLock: WakeLockSentinel | undefined
+/** Lo último que se pidió: si mientras llegaba el permiso se pidió apagarlo, el candado recién llegado se suelta. */
+let screenWanted = false
+let requesting: Promise<unknown> | undefined
 
 /**
  * Mantiene la pantalla encendida durante el entrenamiento (si el navegador lo permite). El sistema
  * lo retira al cambiar de app, así que al volver hay que pedirlo otra vez aunque ya se tuviera.
  */
 export async function keepScreenOn(on: boolean) {
+  screenWanted = on
   try {
-    if (on && (!wakeLock || wakeLock.released)) wakeLock = await navigator.wakeLock?.request('screen')
+    if (on && (!wakeLock || wakeLock.released)) {
+      // Dos peticiones a la vez (montar y volver a la app) pedían dos candados y el primero se quedaba sin soltar.
+      if (requesting) return void await requesting
+      const request = navigator.wakeLock?.request('screen')
+      requesting = request
+      try {
+        const lock = await request
+        if (screenWanted) wakeLock = lock
+        else await lock?.release()
+      } finally {
+        requesting = undefined
+      }
+    }
     if (!on && wakeLock) {
       await wakeLock.release()
       wakeLock = undefined

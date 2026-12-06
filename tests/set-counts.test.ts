@@ -2,7 +2,7 @@ import './browser-stubs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { defaultSettings, getData, replaceData, type Session } from '../src/lib/store'
-import { addExercises, repeatSession, replaceSessionExercise, saveAsRoutine, startEmpty, startRoutine } from '../src/lib/workout'
+import { addExercises, repeatSession, replaceSessionExercise, saveAsRoutine, startEmpty, startRoutine, keepScreenOn } from '../src/lib/workout'
 import { setUnits } from '../src/lib/stats'
 import { shareCardSVG } from '../src/lib/shareCard'
 import type { Exercise } from '../src/lib/catalog'
@@ -63,4 +63,21 @@ test('repetir un entrenamiento conserva la progresión, el porcentaje y el tempo
   // Con el porcentaje aplicado (no «los pesos de la última vez»): el trabajo sale a un 80 % del máximo estimado, no a 100 kg.
   const work = e.sets.filter((s) => !s.warmup).map((s) => s.weight)
   assert.ok(work.length === 3 && work.every((w) => w < 100), `pesos ${work}`)
+})
+
+test('keepScreenOn: si se apaga mientras llega el permiso, el candado se suelta', async () => {
+  let released = 0
+  const nav = globalThis as { navigator?: unknown }
+  const saved = Object.getOwnPropertyDescriptor(nav, 'navigator')
+  Object.defineProperty(nav, 'navigator', { configurable: true, value: { wakeLock: { request: async () => { await new Promise((r) => setTimeout(r, 10)); return { released: false, release: async () => { released++ } } } } } })
+  try {
+    const first = keepScreenOn(true)
+    const second = keepScreenOn(true) // no pide otro
+    await keepScreenOn(false)
+    await Promise.all([first, second])
+    assert.equal(released, 1)
+  } finally {
+    if (saved) Object.defineProperty(nav, 'navigator', saved)
+    else delete nav.navigator
+  }
 })
