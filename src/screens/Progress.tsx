@@ -150,7 +150,7 @@ function BalanceCard({ sessions }: { sessions: Session[] }) {
   return (
     <Card title={span >= 1.5 ? t(`Equilibrio muscular (${weeks} semanas)`, `Muscle balance (${weeks} weeks)`) : t('Equilibrio muscular', 'Muscle balance')} icon={Scale}>
       {/* En series por semana, como «Series por grupo» de arriba: así las cifras de las dos tarjetas se comparan. */}
-      <span className="small muted">{span >= 1.5 ? t(`Series por semana (media de ${weeks} semanas), contadas igual que arriba.`, `Sets per week (${weeks}-week average), counted the same way as above.`) : t('Series por semana, contadas igual que arriba.', 'Sets per week, counted the same way as above.')}</span>
+      <span className="small muted">{span >= 1.5 ? t(`Series por semana (media de ${weeks} semanas). El face pull y los pájaros cuentan como tirón.`, `Sets per week (${weeks}-week average). Face pulls and rear delt flyes count as pulling.`) : t('Series por semana. El face pull y los pájaros cuentan como tirón.', 'Sets per week. Face pulls and rear delt flyes count as pulling.')}</span>
       {balance.pairs.map((p) => {
         const [a, b] = p.sets
         const total = a + b

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { online } from '../lib/offline'
 import { Segmented, Sheet } from '../components/ui'
 import { editable, int, parseDecimal, uid } from '../lib/format'
-import { dataLang, t } from '../lib/i18n'
+import { dataLang, plural, t } from '../lib/i18n'
 import { amountOf, favoriteKey, stem, doubtfulValues, portionLabel, suspectValue, dayTotals, entryTotals, fold, loadBasicFoods, matches, mealLabel, quickEntryAmount, recentFoods, searchOff, AESAN_SOURCE, loadAesan, searchAesan, type AesanProduct, type BasicFood, type FoodEntry, type MealKey, type MyFood, type NutritionGoals, type Per100, type Portion, type ScannedProduct } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
 import { MealPicker, SugarSalt, fromBasic, fromMine, g, nb, type Pickable, useFoodName } from './FoodParts'
@@ -93,6 +93,13 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
       extra={<>
         {mealPicker}
         {recipe && <button className="list-row card-row accent" onClick={() => setView({ kind: 'recipe', initial: recipe })}><ChefHat size={19} /> {t('Ver o cambiar la receta', 'View or edit the recipe')}</button>}
+        {/* Sin esto, lo propio y las recetas solo crecían. Lo ya apuntado en el diario no cambia. */}
+        {source && data.nutrition.foods.some((x) => x.id === source.id) && (
+          <button className="nav-btn" style={{ color: 'var(--red-text)', alignSelf: 'flex-start' }} onClick={() => {
+            withUndo(t(`Borrado de Mis alimentos: ${source.name}`, `Removed from My foods: ${source.name}`), () => update((d) => { d.nutrition.foods = d.nutrition.foods.filter((x) => x.id !== source.id) }))
+            setView({ kind: 'list' })
+          }}><Trash2 size={16} /> {recipe ? t('Borrar la receta', 'Delete the recipe') : t('Borrar de Mis alimentos', 'Delete from My foods')}</button>
+        )}
       </>} />
   }
   if (view.kind === 'recipe') {
@@ -234,7 +241,7 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
                 <div key={m.id} className="list-row quick-row">
                   <button className="quick-main" onClick={() => setEditMeal(m.id)} aria-label={t(`Ver o cambiar ${m.name}`, `View or edit ${m.name}`)}>
                     <span className="bold clamp-2" style={{ display: 'block', fontSize: 15 }}>{m.name}</span>
-                    <span className="small muted">{[t(`${m.items.length} alimentos`, `${m.items.length} foods`), ...(proteinOnly ? [] : [`${int(v.kcal)} kcal`]), `${g(v.p)} ${t('g prot.', 'g prot.')}`].map(nb).join(' · ')}</span>
+                    <span className="small muted">{[plural(m.items.length, ['alimento', 'alimentos'], ['food', 'foods']), ...(proteinOnly ? [] : [`${int(v.kcal)} kcal`]), `${g(v.p)} ${t('g prot.', 'g prot.')}`].map(nb).join(' · ')}</span>
                   </button>
                   <button className="icon-btn" onClick={() => addMeal(m.id)} aria-label={t(`Añadir ${m.name}`, `Add ${m.name}`)}><Plus size={19} /></button>
                 </div>

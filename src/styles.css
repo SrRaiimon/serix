@@ -2824,7 +2824,7 @@ textarea { resize: none; }
 /* Informe del mes (Progreso → Informe): en pantalla como una hoja; al imprimir, solo la hoja. */
 .report-page { display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--separator); }
 .report-page header { display: flex; flex-direction: column; gap: 2px; }
-.report-page h1 { margin: 0; font-size: 26px; }
+.report-page :where(h1, h2) { margin: 0; font-size: 26px; }
 .report-page h2 { margin: 0 0 8px; font-size: 17px; }
 .report-page p { margin: 0 0 6px; }
 .report-brand { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--accent-text); }

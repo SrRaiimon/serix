@@ -197,7 +197,7 @@ function Timelapse({ list, onClose }: { list: Photo[]; onClose: () => void }) {
         <NavBar title={day(photo.date)} left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>} />
         <div className="photo-viewer-img">{url && <img src={url} alt={`${poseLabel(photo.pose)}, ${day(photo.date)}`} />}</div>
         <div className="photo-viewer-bar">
-          <input type="range" min={0} max={list.length - 1} value={index} aria-label={t('Elegir foto', 'Choose photo')} aria-valuetext={day(photo.date)}
+          <input type="range" min={0} max={list.length - 1} value={index} aria-label={t('Elegir foto', 'Choose photo')} aria-valuetext={day(photo.date)} style={{ minHeight: 44 }}
             onChange={(e) => { setPlaying(false); setIndex(Number(e.target.value)) }} />
           <button className="btn secondary" onClick={() => setPlaying(!playing)}>
             {playing ? <><Pause size={18} /> {t('Pausar', 'Pause')}</> : <><Play size={18} /> {t('Reproducir', 'Play')}</>}

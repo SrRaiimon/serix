@@ -319,3 +319,6 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 
 ## 0.1.76
 Arreglados: QR y pareja, deltoides posterior en Equilibrio, tarjeta de ajuste de menores, volver con calma, molestias por entreno y hoja de comida a medianoche.
+
+## 0.1.77
+Borrar alimentos y recetas, tanda de textos, Liga a 320, foco sin historial y accesibilidad (titulo, h2, avisos). El generador no se toca: sus programas cumplen los rangos propios; los «6-10 directas» del entrenador quedan como idea.

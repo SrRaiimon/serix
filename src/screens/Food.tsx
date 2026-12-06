@@ -219,11 +219,11 @@ export function FoodScreen() {
         const yesterdaySums = dayTotals(yesterdayItems)
         return (
           <section key={meal} className="meal">
-            <div className="list-header">
+            <h2 className="list-header">
               <span className="grow">{mealLabel(meal)}</span>
               {items.length > 0 && <span className="meal-total">{proteinOnly ? nb(`${g(sums.p)} ${t('g prot.', 'g prot.')}`) : nb(`${int(sums.kcal)} kcal`)}</span>}
               <button className="meal-more" onClick={() => setMealMenu(meal)} aria-label={t(`Opciones de ${mealLabel(meal)}`, `${mealLabel(meal)} options`)}><Ellipsis size={20} /></button>
-            </div>
+            </h2>
             <div className="list">
               {items.map((e) => {
                 const v = entryTotals(e)

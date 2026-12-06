@@ -125,7 +125,7 @@ function LeagueCard({ mine, friends }: { mine: FriendSnapshot; friends: FriendSn
       {rows.map((r, i) => (
         <div key={r.me ? '__me' : friendKey(r.name)} className={`rank-row ${r.me ? 'me' : ''}`}>
           <span className="rank-pos">{i + 1}</span>
-          <span className="grow">
+          <span className="grow" style={{ minWidth: 0 }}>
             <span className="bold clamp-1">{r.me ? `${r.name || t('Tú', 'You')} (${t('tú', 'you')})` : r.name}</span>
             <span className="tiny muted" style={{ display: 'block' }}>
               {[plural(r.sessions, ['entreno', 'entrenos'], ['workout', 'workouts']), plural(r.sets, ['serie', 'series'], ['set', 'sets']), r.prs ? plural(r.prs, ['récord', 'récords'], ['PR', 'PRs']) : '', r.streak >= 4 ? t(`racha ${r.streak}`, `streak ${r.streak}`) : ''].filter(Boolean).join(' · ')}
@@ -162,7 +162,7 @@ function Ranking({ title, rows, unit, pick }: { title: string; rows: Row[]; unit
       {sorted.map((r, i) => (
         <div key={r.me ? '__me' : friendKey(r.name)} className={`rank-row ${r.me ? 'me' : ''}`}>
           <span className="rank-pos">{i + 1}</span>
-          <span className="grow">
+          <span className="grow" style={{ minWidth: 0 }}>
             <span className="bold clamp-1">{r.me ? `${r.name} (${t('tú', 'you')})` : r.name}</span>
             {r.trophies && <span className="tiny" style={{ display: 'block' }}>{trophyText(r.trophies)}</span>}
           </span>
@@ -224,7 +224,7 @@ export function FriendsScreen() {
                   <FriendCells key={r.me ? '__me' : friendKey(r.name)} r={r} unit={unit} />
                 ))}
               </div>
-              <span className="small muted">{t('Semanas seguidas entrenando y mejor máximo estimado. Toca un amigo para ver la comparativa completa.', 'Weeks in a row training and best estimated max. Tap a friend to see the full comparison.')}</span>
+              <span className="small muted">{t(`Semanas seguidas entrenando y mejor máximo estimado, en ${unit}. Toca un amigo para ver la comparativa completa.`, `Weeks in a row training and best estimated max, in ${unit}. Tap a friend to see the full comparison.`)}</span>
             </Card>
             <label className="list-row card-row">
               <span className="grow small">
@@ -266,7 +266,7 @@ function DuoBars({ labels, a, b, format }: { labels: string[]; a: number[]; b: (
             <span className="duo-bar me" style={{ height: `${(a[i] / max) * 100}%` }} />
             <span className={`duo-bar friend ${b[i] === undefined ? 'none' : ''}`} style={{ height: `${((b[i] ?? 0) / max) * 100}%` }} />
           </div>
-          <span className="tiny muted">{i % 2 === 1 ? l : ''}</span>
+          <span className="tiny muted">{i % 2 === 1 ? l : '\u00a0'}</span>
         </div>
       ))}
     </div>

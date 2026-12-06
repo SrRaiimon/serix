@@ -220,7 +220,7 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
           </div>
         )}
         {/* 16: el «−» apagado en la barra vacía no se explicaba. */}
-        {!resting && !timed && set.weight > 0 && stepDown(set.weight, load) >= set.weight && <span className="tiny muted focus-floor">{t('No baja de tu barra (o del peso más ligero).', 'It does not go below your bar (or the lightest weight).')}</span>}
+        {!resting && !timed && set.weight > 0 && stepDown(set.weight, load) >= set.weight && <span className="tiny muted focus-floor">{t('Ya es el peso más ligero.', 'This is already the lightest weight.')}</span>}
         {!resting && trackingOf(exercise) === 'time' && (
           <button className="btn primary focus-done" disabled={seconds <= 0}
             onClick={() => { const done = countdownElapsed(set.id); stopCountdown(set.id); setCounting(false); if (done !== undefined) edit({ duration: done }); else if (!set.duration) edit({ duration: seconds }); window.setTimeout(() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click(), 80) }}>
@@ -233,7 +233,10 @@ export function FocusMode({ session, unit, onClose, onFinish }: { session: Sessi
               onClick={() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
               <Check size={28} /> {t('Hecha', 'Done')}
             </button>
-            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
+            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted && exercise.repsMax > 0
+              // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
+              ? t(`Elige un peso con el que hagas ${exercise.repsMin}-${exercise.repsMax} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${exercise.repsMin}-${exercise.repsMax} times with 2 more left in you; raise it with + and log the reps.`)
+              : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>
         )}
         {/* En pareja, su turno es tu descanso: si acabas de cerrar un ejercicio, aún le toca la última de ese. */}

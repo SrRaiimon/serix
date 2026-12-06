@@ -212,6 +212,12 @@ function Main() {
     }, 50)
     return () => clearInterval(id)
   }, [place])
+  // El título de la pestaña y del historial dice dónde estás (antes siempre «Serix»).
+  useEffect(() => {
+    const names: Record<string, string> = { home: t('Inicio', 'Home'), routines: t('Rutinas', 'Routines'), exercises: t('Ejercicios', 'Exercises'), food: t('Comidas', 'Food'), progress: t('Progreso', 'Progress'), profile: t('Perfil', 'Profile'), wod: 'WOD', legal: t('Privacidad', 'Privacy'), transfer: t('Pasar datos', 'Transfer data') }
+    const page = names[route[0] ?? 'home']
+    document.title = page && onboarded ? `${page} · Serix` : 'Serix'
+  }, [route, onboarded])
   // Accesos directos del icono (manifest): #/go/free y #/go/next empiezan un entrenamiento; #/go/food
   // abre el buscador de la comida que toca.
   useEffect(() => {

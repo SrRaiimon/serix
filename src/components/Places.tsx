@@ -74,6 +74,7 @@ export function PlaceBar({ session }: { session: Session }) {
     if (to) used.add(to.id)
     return [{ e, to }]
   })
+  const doable = swaps.filter((x) => x.to).length
   return (
     <div className="place-bar">
       <div className="chip-row wrap" role="group" aria-label={t('Dónde estás', 'Where you are')}>
@@ -82,7 +83,9 @@ export function PlaceBar({ session }: { session: Session }) {
       </div>
       {swaps.length > 0 && (
         <div className="row between" style={{ gap: 8 }}>
-          <button className="btn plain btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>{plural(swaps.length, ['cambio', 'cambios'], ['swap', 'swaps'])} {t(`para ${place!.name}`, `for ${place!.name}`)} · {open ? t('Ocultar', 'Hide') : t('Ver', 'View')}</button>
+          <button className="btn plain btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>{doable > 0
+            ? <>{plural(doable, ['cambio', 'cambios'], ['swap', 'swaps'])} {t(`para ${place!.name}`, `for ${place!.name}`)}</>
+            : <>{plural(swaps.length, ['ejercicio sin alternativa', 'ejercicios sin alternativa'], ['exercise with no alternative', 'exercises with no alternative'])} {t(`en ${place!.name}`, `at ${place!.name}`)}</>} · {open ? t('Ocultar', 'Hide') : t('Ver', 'View')}</button>
           {swaps.filter((x) => x.to).length > 1 && <button className="btn small secondary" onClick={() => withUndo(t('Ejercicios cambiados', 'Exercises swapped'), () => { for (const { e, to } of swaps) if (to) replaceSessionExercise(session.id, e.id, to) })}>{t('Cambiar todos', 'Swap all')}</button>}
         </div>
       )}

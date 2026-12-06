@@ -179,7 +179,7 @@ export function Challenges({ data, onNew }: { data: AppData; onNew: () => void }
     if (result === 'copied') showToast(copiedToast())
   }
   return (
-    <Card title={t('Retos', 'Challenges')} icon={Flag}>
+    <Card title={t('Tus retos', 'Your challenges')} icon={Flag}>
       {live.length === 0 && invites.length === 0 && (
         <span className="small muted">{t('Crea un reto con objetivo y fecha —quién entrena más este mes, 12 entrenamientos en 4 semanas…— e invita a tus amigos.',
           'Create a challenge with a goal and a deadline —who trains the most this month, 12 workouts in 4 weeks…— and invite your friends.')}</span>
@@ -209,10 +209,10 @@ export function Challenges({ data, onNew }: { data: AppData; onNew: () => void }
 
 export const METRIC_OPTIONS: { value: ChallengeMetric; label: () => string }[] = [
   { value: 'sessions', label: () => t('Entrenos', 'Workouts') },
-  { value: 'volume', label: () => t('Peso', 'Weight') },
+  { value: 'volume', label: () => t('Volumen', 'Volume') },
   { value: 'sets', label: () => t('Series', 'Sets') },
-  { value: 'reps', label: () => t('Reps', 'Reps') },
-  { value: 'logDays', label: () => t('Apuntar', 'Logging') },
+  { value: 'reps', label: () => t('Repeticiones', 'Repetitions') },
+  { value: 'logDays', label: () => t('Apuntar comida', 'Food logging') },
   { value: 'proteinDays', label: () => t('Proteína', 'Protein') },
   { value: 'improve', label: () => t('Mejora', 'Progress') },
 ]

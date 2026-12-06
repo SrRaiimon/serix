@@ -62,7 +62,7 @@ export function ReportScreen() {
         <article className="report-page">
           <header>
             <span className="report-brand">SERIX</span>
-            <h1>{t(`Informe de ${monthText}`, `Report for ${month}`)}</h1>
+            <h2>{t(`Informe de ${monthText}`, `Report for ${month}`)}</h2>
             {data.settings.name && <span className="muted">{data.settings.name}</span>}
           </header>
 

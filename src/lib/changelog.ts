@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.77',
+    items: [
+      ['Puedes borrar alimentos propios y recetas de «Mis alimentos».', 'You can delete your own foods and recipes from “My foods”.'],
+      ['Textos más claros: «lo habitual», «Volumen», «Tus retos», «ejercicios sin alternativa», suplementos en tu idioma y kg en Rachas.', 'Clearer wording: “usual”, “Volume”, “Your challenges”, “no alternative” swaps, supplements in your language and units in Streaks.'],
+      ['La Liga se ve bien en pantallas estrechas y la gráfica de 8 semanas alinea las columnas.', 'The league fits narrow screens and the 8-week chart lines up its columns.'],
+      ['El modo foco te dice cómo elegir el peso la primera vez.', 'Focus mode tells you how to pick your first weight.'],
+      ['Cada pantalla tiene su título en la pestaña y las comidas y el informe llevan sus encabezados.', 'Each screen has its own tab title, and meals and the report have proper headings.'],
+      ['Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.', 'The “Lose fat” (under 18) and recipe messages are tied to their field for screen readers.'],
+    ],
+  },
+  {
     version: '0.1.76',
     items: [
       ['Al pasar tus datos por QR, las series de tu pareja siguen en su ejercicio.', 'When moving your data by QR, your partner’s sets stay with their exercise.'],

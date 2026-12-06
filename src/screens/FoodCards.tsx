@@ -12,6 +12,10 @@ import { g, nb, useFoodName } from './FoodParts'
 // Tarjetas y hojas de Comidas (suplementos, ayuno, hábitos, agua, aviso de ajuste, comidas, compra y mes). Salieron de Food.tsx para partirlo.
 
 /** Suplementos del día: un toque para marcar cada uno, con los días seguidos. */
+/** Los suplementos se guardan con su nombre en español: se enseñan en el idioma de la app. */
+const SUPPLEMENTS: Record<string, [string, string]> = { Creatina: ['Creatina', 'Creatine'], Proteína: ['Proteína', 'Protein'], 'Vitamina D': ['Vitamina D', 'Vitamin D'], 'Omega 3': ['Omega 3', 'Omega-3'], Magnesio: ['Magnesio', 'Magnesium'] }
+const suppLabel = (name: string) => (SUPPLEMENTS[name] ? t(...SUPPLEMENTS[name]) : name)
+
 export function SupplementsCard({ day, onEdit }: { day: string; onEdit: () => void }) {
   const data = useData()
   const log = data.nutrition.supplements
@@ -28,7 +32,7 @@ export function SupplementsCard({ day, onEdit }: { day: string; onEdit: () => vo
           const streak = supplementStreak(log, name, day)
           return (
             <Chip key={name} active={on} onClick={() => update((d) => { d.nutrition.supplements = toggleSupplement(d.nutrition.supplements, name, day) })}
-              label={`${on ? '✓ ' : ''}${name}${streak >= 2 ? ` · ${streak} ${t('días', 'days')}` : ''}`} />
+              label={`${on ? '✓ ' : ''}${suppLabel(name)}${streak >= 2 ? ` · ${streak} ${t('días', 'days')}` : ''}`} />
           )
         })}
       </div>
@@ -82,8 +86,8 @@ export function HabitsSheet({ onClose }: { onClose: () => void }) {
       footer={<button className="btn primary block" onClick={save}>{t('Guardar', 'Save')}</button>}>
       <div className="list-header">{t('Suplementos', 'Supplements')}</div>
       <div className="chip-row" style={{ flexWrap: 'wrap' }}>
-        {list.map((x) => <Chip key={x} label={`${x} ✕`} onClick={() => setList(list.filter((y) => y !== x))} />)}
-        {['Creatina', 'Proteína', 'Vitamina D', 'Omega 3', 'Magnesio'].filter((x) => !list.includes(x)).map((x) => <Chip key={x} label={`+ ${x}`} onClick={() => setList([...list, x])} />)}
+        {list.map((x) => <Chip key={x} label={`${suppLabel(x)} ✕`} onClick={() => setList(list.filter((y) => y !== x))} />)}
+        {['Creatina', 'Proteína', 'Vitamina D', 'Omega 3', 'Magnesio'].filter((x) => !list.includes(x)).map((x) => <Chip key={x} label={`+ ${suppLabel(x)}`} onClick={() => setList([...list, x])} />)}
       </div>
       <div className="row" style={{ gap: 8 }}>
         <input className="field grow" value={name} maxLength={30} placeholder={t('Otro (p. ej. «Cafeína»)', 'Other (e.g. "Caffeine")')} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add() }} aria-label={t('Nuevo suplemento', 'New supplement')} />

@@ -122,14 +122,14 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div className="list-header">{t('Objetivo', 'Goal')}</div>
           <div className="list">
             {AIMS.map((x) => (
-              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id} disabled={underAge && x.id === 'lose'}>
+              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id} disabled={underAge && x.id === 'lose'} aria-describedby={underAge && x.id === 'lose' ? 'under-age-note' : undefined}>
                 <span className="grow"><span className="bold" style={{ display: 'block' }}>{x.label()}</span><span className="small muted">{x.detail()}</span></span>
                 {aim === x.id && <span className="check">✓</span>}
               </button>
             ))}
           </div>
           {/* Junto a la opción desactivada: al final de la hoja quedaba tapado por el botón de guardar. */}
-          {underAge && <p className="list-footer" style={{ margin: 0 }}><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></p>}
+          {underAge && <p id="under-age-note" className="list-footer" style={{ margin: 0 }}><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></p>}
           <div className="list-header">{t('Proteína por kilo de peso', 'Protein per kg of body weight')}</div>
           <Segmented value={String(perKgValue)} onChange={(v) => setPerKg(Number(v))}
             options={PROTEIN_PER_KG.map((x) => ({ value: String(x), label: `${editable(x)} g` }))} />

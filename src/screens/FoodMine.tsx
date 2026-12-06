@@ -110,12 +110,14 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
         <label className="list-row"><input className="grow" style={{ fontSize: 17 }} value={name} placeholder={t('Nombre (p. ej. «Lentejas de mi madre»)', 'Name (e.g. "Mum\'s lentils")')} onChange={(e) => setName(e.target.value)} aria-label={t('Nombre de la receta', 'Recipe name')} /></label>
       </div>
       <div className="list-header">{t('Ingredientes, tal como los pesas', 'Ingredients, as you weigh them')}</div>
-      {missing && <p className="small muted" role="status" style={{ margin: 0 }}>{t('Pon los gramos de cada ingrediente (hasta 5000) o quítalo con la X.', 'Enter the grams for each ingredient (up to 5000) or remove it with the X.')}</p>}
+      {missing && <p id="recipe-missing" className="small muted" role="alert" style={{ margin: 0 }}>{t('Pon los gramos de cada ingrediente (hasta 5000) o quítalo con la X.', 'Enter the grams for each ingredient (up to 5000) or remove it with the X.')}</p>}
       <div className="list">
         {items.map((i, n) => (
           <div key={n} className="list-row">
             <span className="grow clamp-2" style={{ minWidth: 0 }}>{i.name}</span>
             <input inputMode="decimal" value={i.text} style={{ textAlign: 'right', width: 64, fontSize: 17 }} aria-label={t(`Gramos de ${i.name}`, `Grams of ${i.name}`)}
+              className={(() => { const v = parseDecimal(i.text); return v === null || v <= 0 || v > 5000 ? 'invalid' : '' })()}
+              aria-invalid={(() => { const v = parseDecimal(i.text); return v === null || v <= 0 || v > 5000 || undefined })()} aria-describedby="recipe-missing"
               onChange={(e) => setItems(items.map((x, m) => (m === n ? { ...x, text: e.target.value } : x)))} />
             <span className="muted">g</span>
             <button className="icon-btn proposal-remove" onClick={() => setItems(items.filter((_, m) => m !== n))} aria-label={t(`Quitar ${i.name}`, `Remove ${i.name}`)}><X size={16} /></button>
