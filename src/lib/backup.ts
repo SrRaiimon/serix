@@ -21,6 +21,9 @@ import { ALL_MEALS, clampPer100, optionals, type FoodEntry, type FoodRef, type M
 
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024
 const MAX_TEXT = 500
+// Las notas largas: los mismos topes que pone la pantalla (maxLength), para que la copia no recorte en silencio lo que se pudo escribir.
+export const MAX_ROUTINE_NOTES = 2000
+export const MAX_SESSION_NOTES = 5000
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown, fallback = '', max = MAX_TEXT) => (typeof v === 'string' ? v.slice(0, max) : fallback)
@@ -99,7 +102,7 @@ function routineExercise(v: unknown): RoutineExercise | undefined {
 function routine(v: unknown): Routine | undefined {
   if (!isObj(v)) return undefined
   return {
-    id: str(v.id, uid(), 50), name: str(v.name, 'Rutina', 100), notes: str(v.notes),
+    id: str(v.id, uid(), 50), name: str(v.name, 'Rutina', 100), notes: str(v.notes, '', MAX_ROUTINE_NOTES),
     programName: typeof v.programName === 'string' ? v.programName.slice(0, 100) : undefined,
     order: num(v.order, 0, 10000, 0), createdAt: num(v.createdAt, EPOCH_MIN, EPOCH_MAX, Date.now()),
     exercises: list(v.exercises, routineExercise, 100),
@@ -175,7 +178,7 @@ function session(v: unknown): Session | undefined {
   const start = num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now())
   return {
     id: str(v.id, uid(), 50), name: str(v.name, 'Entrenamiento', 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
-    start, end: optNum(v.end, start, EPOCH_MAX), notes: str(v.notes, '', 2000), exercises: list(v.exercises, sessionExercise, 100),
+    start, end: optNum(v.end, start, EPOCH_MAX), notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
     readiness: readiness(v.readiness),
     partner: partner(v.partner),
     placeId: typeof v.placeId === 'string' ? v.placeId.slice(0, 50) : undefined,
@@ -425,7 +428,7 @@ function week(v: unknown): NutritionData['week'] {
 function water(v: unknown): Record<string, number> | undefined {
   if (!isObj(v)) return undefined
   const out: Record<string, number> = {}
-  for (const [day, n] of Object.entries(v).slice(-2000)) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && typeof n === 'number' && n > 0) out[day] = Math.min(40, Math.round(n))
+  for (const [day, n] of Object.entries(v).slice(-2000)) if (/^\d{4}-\d{2}-\d{2}$/.test(day) && typeof n === 'number' && Math.round(n) > 0) out[day] = Math.min(40, Math.round(n))
   return Object.keys(out).length ? out : undefined
 }
 
@@ -444,7 +447,7 @@ function planPrefs(v: unknown): PlanPrefs | undefined {
 
 function nutritionGoals(v: unknown): NutritionGoals | undefined {
   if (!isObj(v)) return undefined
-  const kcal = optNum(v.kcal, 500, 10000), protein = optNum(v.protein, 0, 600), carbs = optNum(v.carbs, 0, 1500), fat = optNum(v.fat, 0, 600)
+  const kcal = optNum(v.kcal, 500, 10000), protein = optNum(v.protein, 0, 1000), carbs = optNum(v.carbs, 0, 1500), fat = optNum(v.fat, 0, 1000)
   if (kcal === undefined || protein === undefined || carbs === undefined || fat === undefined) return undefined
   return {
     kcal, protein, carbs, fat,

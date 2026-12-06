@@ -17,6 +17,8 @@ export const CHANGELOG: Release[] = [
       ['El modo foco te dice cómo elegir el peso la primera vez.', 'Focus mode tells you how to pick your first weight.'],
       ['Cada pantalla tiene su título en la pestaña y las comidas y el informe llevan sus encabezados.', 'Each screen has its own tab title, and meals and the report have proper headings.'],
       ['Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.', 'The “Lose fat” (under 18) and recipe messages are tied to their field for screen readers.'],
+      ['Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.', 'Long notes and high food goals are no longer cut when you restore a backup or pass them by QR.'],
+      ['El título del informe recupera su tamaño y borrar un alimento quita también su favorito.', 'The report title is back to its size, and deleting a food also removes its favourite.'],
     ],
   },
   {

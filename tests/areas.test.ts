@@ -90,5 +90,4 @@ test('equilibrio: solo el deltoides posterior tira, en todo el catálogo ningún
   const pulls = all.filter((e) => e.muscle === 'delts' && pushPullMuscle(e.muscle, e.id) !== 'delts').map((e) => e.id)
   assert.ok(pulls.includes('Face_Pull') && pulls.includes('Reverse_Flyes') && pulls.includes('Band_Pull_Apart'))
   assert.deepEqual(pulls.filter((id) => /press|side_lateral|y_raise|jerk|clean/i.test(id)), [])
-  console.log(pulls.join(' '))
 })

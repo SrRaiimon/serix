@@ -96,7 +96,11 @@ export function AddFoodSheet({ day, meal: initialMeal, goals, onClose, onAdded }
         {/* Sin esto, lo propio y las recetas solo crecían. Lo ya apuntado en el diario no cambia. */}
         {source && data.nutrition.foods.some((x) => x.id === source.id) && (
           <button className="nav-btn" style={{ color: 'var(--red-text)', alignSelf: 'flex-start' }} onClick={() => {
-            withUndo(t(`Borrado de Mis alimentos: ${source.name}`, `Removed from My foods: ${source.name}`), () => update((d) => { d.nutrition.foods = d.nutrition.foods.filter((x) => x.id !== source.id) }))
+            withUndo(t(`Borrado de Mis alimentos: ${source.name}`, `Removed from My foods: ${source.name}`), () => update((d) => {
+              d.nutrition.foods = d.nutrition.foods.filter((x) => x.id !== source.id)
+              // Sin esto el favorito quedaba huérfano, invisible pero ocupando uno de los 60 huecos.
+              if (d.nutrition.favorites) d.nutrition.favorites = d.nutrition.favorites.filter((k) => k !== `mine:${source.id}`)
+            }))
             setView({ kind: 'list' })
           }}><Trash2 size={16} /> {recipe ? t('Borrar la receta', 'Delete the recipe') : t('Borrar de Mis alimentos', 'Delete from My foods')}</button>
         )}

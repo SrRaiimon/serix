@@ -1,5 +1,6 @@
 import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon, Pencil, RotateCcw, Share2, StickyNote, Trash2, Trophy, Utensils } from 'lucide-react'
 import { shows } from '../lib/features'
+import { MAX_SESSION_NOTES } from '../lib/backup'
 import { useEffect, useMemo, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Segmented, Sheet, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import { day, duration, int, shortDay, time, tons, weight, type Unit } from '../lib/format'
@@ -296,7 +297,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
       <SessionExercises session={session} unit={unit} />
       <PartnerSummary session={session} unit={unit} onCopied={() => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))} />
       <Card title={t('Notas', 'Notes')} icon={StickyNote}>
-        <textarea rows={3} placeholder={t('¿Cómo te has sentido?', 'How did it feel?')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
+        <textarea rows={3} maxLength={MAX_SESSION_NOTES} placeholder={t('¿Cómo te has sentido?', 'How did it feel?')} value={session.notes} onChange={(e) => setNotes(session.id, e.target.value)} />
       </Card>
       {!saved && (
         <button className="btn secondary" onClick={() => setNaming(true)}>

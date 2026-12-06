@@ -2828,6 +2828,8 @@ textarea { resize: none; }
 .report-page header { display: flex; flex-direction: column; gap: 2px; }
 .report-page :where(h1, h2) { margin: 0; font-size: 26px; }
 .report-page h2 { margin: 0 0 8px; font-size: 17px; }
+/* El título del informe es un h2 dentro del header: más específico que la regla de arriba, si no sale a 17 px. */
+.report-page header h2 { margin: 0; font-size: 26px; }
 .report-page p { margin: 0 0 6px; }
 .report-brand { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--accent-text); }
 .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }

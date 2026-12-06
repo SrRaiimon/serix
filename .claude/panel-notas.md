@@ -46,6 +46,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.73 | 9,2 | 9,1 | 8,9 | 9,3 (sin Lighthouse ni axe) | 9,1 (9,125) |
 | 0.1.74 | 9,3 | 9,2 | 9,0 | 9,3 (sin Lighthouse ni axe) | 9,2 |
 | 0.1.75 | 9,4 | 9,1 | 9,1 | 9,3 (sin Lighthouse ni axe) | 9,2 (9,225) |
+| 0.1.77 (local) | 9,5 | 9,2 | 9,2 | 9,4 (sin Lighthouse ni axe) | 9,3 (9,325) |
 
 ## Rotación de zonas (serix-code)
 
@@ -63,7 +64,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.64 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
-| Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.50 |
+| Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.51 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.52 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.53 |
@@ -291,31 +292,35 @@ tabla de arriba sigue mandando en la rotación; esto es para no repetir lo ya vi
 - Quedan: «Parar» deja el tiempo hecho como nuevo objetivo (a propósito: es lo que se apunta), catálogo de ejercicios y alimentos en inglés dentro del francés (23), Inicio y Progreso largos (gusto, 24).
 - 13.ª revisión (cuarto barrido): 9,4; el agente recomienda publicar. Corregido: «20 kg» sin pegar y «1–10» en una línea en la tabla de repeticiones, «Tus datos» sin montarse a 320, nombre de Perfil sin asomo de tercera línea. Pendiente: si la cuenta atrás acaba estando en otra pantalla, no suena ni marca hasta volver al entreno; catálogo en inglés en francés; probar en móvil real (sonido, vibración, pantalla bloqueada, offline).
 
-## Pendientes tras 0.1.75 (global 9,2; ux 9,4, code 9,1, coach 9,1, perf 9,3 sin Lighthouse ni axe)
+## Pendientes tras 0.1.77 (global 9,3; ux 9,5, code 9,2, coach 9,2, perf 9,4 sin Lighthouse ni axe)
 
 ### Graves o que más pesan
-- QR (transfer.ts slim): se pierde el id de cada ejercicio de sesión y las series de la pareja quedan desvinculadas (antiguo).
-- Fallo de la 0.1.75: pushPullMuscle cuenta como tirón presses sobre la cabeza y laterales con espalda de secundario (Z press, push press, lateral en polea, Y raise).
-- Menor con objetivo antiguo: la tarjeta de ajuste usa el objetivo sin withoutDeficit y su botón no cambia nada.
-- Volver con calma quita el drop set y baja un ejercicio ya en descarga; molestias «3 en 14 días» salta con un solo entreno.
+- Informe: el título pasó a h2 y pierde contra `.report-page h2` (styles.css ~2829): sale a 17 px en vez de 26 (arreglo: `.report-page header h2`).
+- Copia de seguridad pierde texto en silencio: notas de rutina (tope 500) y de sesión (2000) se truncan al restaurar o pasar por QR, y la interfaz no las limita; objetivo de comidas con más de 600 g de proteína o grasa se descarta entero (backup.ts:447, recortar en vez de descartar). Falta un test que cruce topes de la interfaz con los de backup.ts.
+- Generador (no se tocó): pocas series directas de hombro lateral y brazos (intermedio 5d: laterales 1 vez, 3 series, sin deltoides posterior; bíceps directo 5); pierna desequilibrada en mancuernas 4d/60 (isquios 19, pecho 10) y en casa principiante (sin isquios directos, pike push-up 2 veces); perder grasa 4d/45 con 1x15-20 suelto.
+- Suplemento propio llamado `constructor`/`toString`/`__proto__` rompe Comidas (FoodCards.tsx:17, usar `Object.hasOwn`).
 
 ### Medios
+- Agua a 320 px: el «+» cae a otra línea bajo el «−».
+- Foco con historial: calentamientos mezclados con la numeración «Serie 1 de 4» y el contador «Series de hoy: 0 de 18»; «Ya es el peso más ligero.» en un calentamiento; 4 calentamientos antes de 4 series.
+- Ejercicios: «TUS EJERCICIOS» solo lista 8; los demás con historial caen en «TODOS»; conviven «Sentadilla con barra» y «Sentadilla completa con barra».
 - Enlace de rutina pierde nota, tempo y progresión (share.ts); importar CSV pierde las notas por ejercicio.
-- Hoja de añadir comida abierta al pasar la medianoche apunta en el día nuevo.
-- Cambios sin patrón: remo al mentón y elevación en Y pasan a press; patada de glúteo a swing; face pull sin material no ofrece ángeles de nieve; Bradford press primero del press militar; el test salta los sin patrón.
-- No se borran «Mis alimentos» ni recetas.
-- Liga a 320 px se rompe; gráfica de 8 semanas del amigo con líneas base distintas.
-- «1 cambio» que solo dice «aquí no tienes con qué»; Equilibrio dice «contadas igual que arriba».
-- Generador: sin isquios directos en casa principiante; mancuernas 4d/60; perder grasa 4d/45; abdomen intermedio 5d; Alternating_Floor_Press en gimnasio.
+- Cambios sin patrón: remo al mentón, patada de glúteo, face pull sin material.
 
 ### Bajos
-- CSV: «1.234,5» pasa a 0, comilla suelta se traga filas, pareja por lados incompleta; compartir sin copiar si falla; recetas homónimas.
-- «tu media», «No baja de tu barra», fichas de reto, «Retos» repetido, «1 alimentos», rachas sin kg, suplementos solo en español, campo de gramos invisible, «Guardar objetivo» sin motivo, modo foco sin propuesta, tarjeta sin series sin pareja.
-- kJ con separador de millares, mealPlan con 0 kcal, decimales con punto, FoodScan tras Atrás, copiar a mañana sin deshacer.
-- Accesibilidad: document.title, h2 en Rutinas, Comidas y entreno, dos h1 en informe, aria-describedby en «Perder grasa» y receta, deslizador 16 px, segmentado 40 px, letra en px, barra activa a 320 px.
+- Títulos de pestaña iguales en las subpantallas del Perfil («Perfil · Serix»); sin h2 en Rutinas; h2 de Comidas se leen «Desayuno450 kcal» sin separador.
+- Favorito «mine:id» de alimento borrado queda huérfano; consejo del Foco con rango 5-5 dice «5-5 repeticiones»; `console.log` suelto en tests/areas.test.ts; la regex del test deja pasar `Bent_Over_Low-Pulley_Side_Lateral`.
+- Copia: ids de ejercicio repetidos en una sesión; agua 0,3 queda en 0 vasos; tope de peso de pareja 1000 frente a 2000; exportBackup apunta «Última» aunque la descarga falle.
+- Progreso, «Tiempo»: «1 h 50 min» salta de línea y descuadra la rejilla; «+20 kg» flotando entre filas en el primer entreno; «0 días dentro de tu objetivo» sin definir «dentro»; objetivo de kcal sube 250 con un entreno en curso sin explicarlo.
+- LCP de la bienvenida 3,8 s en simulación lenta (precargar tipografía, partir el JS del índice).
+- Del CSV y comidas: «1.234,5» pasa a 0, comilla suelta se traga filas, pareja por lados incompleta, kJ con separador de millares, mealPlan con 0 kcal, decimales con punto, FoodScan tras Atrás, copiar a mañana sin deshacer.
+- Sin hacer de la lista vieja: rachas sin kg, letra en px, segmentado de 40 px, barra activa a 320 px, dos h1 en Inicio.
 
 ### Sin medir
-- Lighthouse, axe (instalar requiere permiso), lector de pantalla y móvil real.
+- Lighthouse y axe (instalar requiere permiso), lector de pantalla, móvil real; informe y entreno en curso para accesibilidad.
+
+## Hecho tras el panel de la 0.1.77 (dentro de la 0.1.77, sin publicar)
+Título del informe (CSS), suplementos con `Object.hasOwn`, copia sin recortar notas (topes 2000 y 5000 también en pantalla) ni descartar macros altos, agua 0,3 ya no guarda 0 vasos, favorito huérfano al borrar un alimento. Sin tocar: generador (series directas de lateral y brazos, pierna en casa), share.ts, CSV, «5-5 repeticiones», agua a 320 px, calentamientos en Foco, lista de Ejercicios.
 
 ## 0.1.76
 Arreglados: QR y pareja, deltoides posterior en Equilibrio, tarjeta de ajuste de menores, volver con calma, molestias por entreno y hoja de comida a medianoche.

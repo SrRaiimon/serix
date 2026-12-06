@@ -23,6 +23,7 @@ import { ExercisePicker, ExerciseSheet } from './Exercises'
 import { QrSheet } from '../components/Qr'
 import { RoutineMuscleMap } from '../components/MuscleMap'
 import { plural, t, colon } from '../lib/i18n'
+import { MAX_ROUTINE_NOTES } from '../lib/backup'
 
 // El dibujo del cuerpo (frente y espalda) de cada rutina: se carga después de pintar la lista.
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
@@ -476,7 +477,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
       <div className="list">
         <div className="list-row"><input className="grow field-plain" style={{ fontSize: 17 }} value={routine.name} placeholder={t('Nombre de la rutina', 'Routine name')} onFocus={(e) => { if (e.target.value === unnamed) e.target.select() }} onChange={(e) => edit((r) => { r.name = e.target.value })} /></div>
         {routine.notes || notes
-          ? <div className="list-row"><textarea autoFocus={notes && !routine.notes} onFocus={() => setNotes(true)} className="grow" rows={2} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
+          ? <div className="list-row"><textarea autoFocus={notes && !routine.notes} onFocus={() => setNotes(true)} className="grow" rows={2} maxLength={MAX_ROUTINE_NOTES} value={routine.notes} placeholder={t('Notas (opcional)', 'Notes (optional)')} onChange={(e) => edit((r) => { r.notes = e.target.value })} /></div>
           : <button className="list-row small muted" onClick={() => setNotes(true)}><Plus size={18} aria-hidden="true" /> {t('Añadir notas', 'Add notes')}</button>}
       </div>
       <div className="list-header">{t('Ejercicios', 'Exercises')}</div>

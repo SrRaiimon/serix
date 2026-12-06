@@ -2800,5 +2800,7 @@
 "El modo foco te dice cómo elegir el peso la primera vez.": "O modo foco explica como escolher o primeiro peso.",
 "Cada pantalla tiene su título en la pestaña y las comidas y el informe llevan sus encabezados.": "Cada ecrã tem o seu título no separador, e as refeições e o relatório têm os seus cabeçalhos.",
 "Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.": "Os avisos de «Perder gordura» (menores) e de receitas ficam ligados ao seu campo para leitores de ecrã.",
-"Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.": "Escolhe um peso que te deixe 2 repetições de reserva; sobe com + e regista as repetições."
+"Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.": "Escolhe um peso que te deixe 2 repetições de reserva; sobe com + e regista as repetições.",
+"Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.": "As notas longas e os objetivos de comida altos já não são cortados ao restaurar uma cópia ou passar por QR.",
+"El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "O título do relatório recupera o tamanho e apagar um alimento remove também o seu favorito."
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { MAX_BACKUP_BYTES, parseBackup } from '../src/lib/backup'
+import { MAX_BACKUP_BYTES, MAX_ROUTINE_NOTES, MAX_SESSION_NOTES, parseBackup } from '../src/lib/backup'
 import { DATA_VERSION, defaultSettings, type AppData, type Settings } from '../src/lib/store'
 import { exercise, session, set } from './helpers'
 
@@ -115,4 +115,19 @@ test('ids repetidos en sesiones y rutinas: ninguna se pierde, la segunda recibe 
   assert.notEqual(parsed.routines[0].id, parsed.routines[1].id)
   assert.equal(parsed.settings.trainingTime, undefined)
   assert.equal(parseBackup(JSON.stringify({ ...data, settings: { ...data.settings, trainingTime: '07:30' } })).settings.trainingTime, '07:30')
+})
+
+test('la copia no recorta lo que la pantalla deja escribir', () => {
+  const data = sample()
+  data.routines[0]!.notes = 'r'.repeat(MAX_ROUTINE_NOTES)
+  data.sessions[0]!.notes = 's'.repeat(MAX_SESSION_NOTES)
+  data.settings.nutrition = { kcal: 3000, protein: 900, carbs: 900, fat: 900 }
+  data.nutrition.water = { '2026-01-05': 0.3, '2026-01-06': 2 }
+  const back = parseBackup(JSON.stringify(data))
+  assert.equal(back.routines[0]!.notes.length, MAX_ROUTINE_NOTES)
+  assert.equal(back.sessions[0]!.notes.length, MAX_SESSION_NOTES)
+  // Un macro alto se guarda tal cual: antes se descartaba el objetivo entero.
+  assert.equal(back.settings.nutrition?.protein, 900)
+  // Medio vaso redondea a 0: no se guarda un día con 0 vasos.
+  assert.deepEqual(back.nutrition.water, { '2026-01-06': 2 })
 })
