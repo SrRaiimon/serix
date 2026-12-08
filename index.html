@@ -43,6 +43,7 @@
       var lang = (chosen || navigator.language || 'es').slice(0, 2).toLowerCase()
       if (!seen && (lang === 'es' || lang === 'en') && (!navigator.serviceWorker || !navigator.serviceWorker.controller)) {
         var en = lang === 'en'
+        document.documentElement.lang = lang
         var root = document.getElementById('root')
         // Mismas medidas que la bienvenida de React (.onb-hero, .onb-title, .onb-lead): tipografía de títulos, tamaño del título según el ancho y relleno, para que el cambio no se note.
         root.innerHTML = '<div style="height:100vh;overflow:hidden;box-sizing:border-box;padding:124px 16px 16px;font:17px/1.4 -apple-system,BlinkMacSystemFont,\'SF Pro Text\',\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif"><div class="s-c" style="display:grid;gap:14px;padding:22px 18px 20px;border-radius:20px;container-type:inline-size"><img src="icons/serix.svg" width="72" height="72" alt="" style="border-radius:18px" /><h1 class="s-t" style="margin:0;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-stretch:108%;font-size:min(40px,13.5cqw);line-height:.98;letter-spacing:-.02em"></h1><p class="s-p" style="margin:0;font-size:17px;line-height:1.43"></p></div></div>'

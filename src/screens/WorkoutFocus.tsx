@@ -87,9 +87,10 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   useScrollLock()
   // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos con el botón para quitarlo. La región viva está
   // montada desde el principio (vacía): muchos lectores no anuncian una que nace ya con texto.
-  const [hint, setHint] = useState(!!auto)
+  const [hint, setHint] = useState(false)
   useEffect(() => {
     if (!auto) return
+    setHint(true)
     const id = window.setTimeout(() => setHint(false), 6000)
     return () => window.clearTimeout(id)
   }, [auto])

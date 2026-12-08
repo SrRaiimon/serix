@@ -60,11 +60,14 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
 // MARK: Estado en memoria (para la interfaz)
 
 let photos: Photo[] | undefined
+/** No se pudieron leer: se dice, en vez de enseñar «sin fotos» como si se hubieran borrado. */
+let failed = false
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
 async function reload() {
   const all = (await run<Photo[]>('readonly', (s) => s.getAll())) ?? []
+  failed = false
   photos = all.sort((a, b) => b.date - a.date)
   emit()
   // Fecha de la última foto en los ajustes: Inicio recuerda hacer otra sin tener que cargar las fotos.
@@ -74,10 +77,15 @@ async function reload() {
   if (s.lastPhotoAt !== last || s.firstPhotoAt !== first) updateSettings({ lastPhotoAt: last, firstPhotoAt: first })
 }
 
+export const usePhotosFailed = () => useSyncExternalStore((l) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}, () => failed)
+
 /** Fotos de la más reciente a la más antigua (`undefined` mientras cargan). */
 export function usePhotos(): Photo[] | undefined {
   useEffect(() => {
-    if (!photos) void reload().catch(() => { photos = []; emit() })
+    if (!photos) void reload().catch(() => { failed = true; emit() })
   }, [])
   return useSyncExternalStore((l) => {
     listeners.add(l)
@@ -142,8 +150,9 @@ export async function addPhoto(file: Blob, date: number, pose: Pose): Promise<vo
 }
 
 export async function updatePhoto(id: string, changes: Partial<Pick<Photo, 'date' | 'pose'>>): Promise<void> {
-  const photo = photos?.find((p) => p.id === id)
-  if (!photo) return
+  // De la base, no de memoria: una borrada en otra pestaña volvía a aparecer al cambiarle la postura.
+  const photo = await run<Photo | undefined>('readonly', (s) => s.get(id))
+  if (!photo) return void await reload()
   await run('readwrite', (s) => s.put({ ...photo, ...changes }))
   await reload()
 }

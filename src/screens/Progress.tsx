@@ -358,7 +358,7 @@ function WeightFoodCard() {
       )}
       <span className="small">
         {capitalize([
-          fed.length ? t(`En estas semanas comes de media ${int(avg)} kcal al día`, `Over these weeks you eat ${int(avg)} kcal a day on average`) : '',
+          fed.length ? t(`En las semanas con comida apuntada comes de media ${int(avg)} kcal al día`, `In the weeks with food logged you eat ${int(avg)} kcal a day on average`) : '',
           change === undefined ? '' : Math.abs(change) < 0.2 ? t('tu peso se mantiene', 'your weight is stable')
             : change < 0 ? t(`has bajado ${kg(change)}`, `you have lost ${kg(change)}`) : t(`has subido ${kg(change)}`, `you have gained ${kg(change)}`),
         ].filter(Boolean).join(t(' y ', ' and ')) + '.')}

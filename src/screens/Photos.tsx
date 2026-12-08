@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useDialog, useScrollLock, useToast } from '../components/ui'
 import { dayKey, dateYear, day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
 import { plural, t } from '../lib/i18n'
-import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose, StorageError } from '../lib/photos'
+import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, usePhotosFailed, type Photo, type Pose, StorageError } from '../lib/photos'
 import { useData, type Measurement } from '../lib/store'
 import { beforeAfterImage } from '../lib/photoCard'
 import { shareImage } from '../lib/shareCard'
@@ -75,9 +75,12 @@ function GuidedCamera({ photos, onClose, onShot }: { photos: Photo[]; onClose: (
     const id = setTimeout(() => setCount(count - 1), 1000)
     return () => clearTimeout(id)
   }, [count])
+  // Como las demás hojas: «atrás» la cierra y lo de debajo queda inerte.
+  const dialog = useRef<HTMLDivElement>(null)
+  useDialog(dialog, onClose)
   return (
     <Overlay>
-      <div className="guided-camera">
+      <div className="guided-camera" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('Hacer foto con guía', 'Take a guided photo')}>
         <div className="row between" style={{ padding: '0 16px' }}>
           <button className="btn small secondary" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>
           <button className="btn small secondary" onClick={() => setFacing(facing === 'user' ? 'environment' : 'user')}>{t('Girar cámara', 'Flip camera')}</button>
@@ -266,7 +269,7 @@ function Viewer({ photo, unit, measurements, onClose }: { photo: Photo; unit: Un
           right={<button className="nav-btn" style={{ color: "var(--red-text)" }} onClick={() => setConfirm(true)} aria-label={t('Borrar foto', 'Delete photo')}><Trash2 size={20} /></button>} />
         <div className="photo-viewer-img">{url && <img src={url} alt={`${poseLabel(photo.pose)}, ${day(photo.date)}`} />}</div>
         <div className="photo-viewer-bar">
-          <Segmented value={photo.pose} onChange={(pose) => void updatePhoto(photo.id, { pose })} options={POSES.map((p) => ({ value: p, label: poseLabel(p) }))} />
+          <Segmented value={photo.pose} onChange={(pose) => void updatePhoto(photo.id, { pose }).catch(() => showToast(t('No se ha podido guardar el cambio', 'The change could not be saved')))} options={POSES.map((p) => ({ value: p, label: poseLabel(p) }))} />
           {w !== undefined && <span className="small muted">{t(`Peso por esas fechas: ${weight(w, unit)}`, `Weight around then: ${weight(w, unit)}`)}</span>}
         </div>
       </div>
@@ -335,6 +338,7 @@ export function PhotosScreen() {
   const [allShown, setAllShown] = useState(false)
   const data = useData()
   const photos = usePhotos()
+  const failed = usePhotosFailed()
   const [filter, setFilter] = useState<Pose | 'all'>('all')
   const [file, setFile] = useState<File>()
   const [shotPose, setShotPose] = useState<Pose>()
@@ -361,6 +365,8 @@ export function PhotosScreen() {
       a.download = `serix-fotos-${toInputDate(Date.now())}.zip`
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 10000)
+    } catch {
+      showToast(t('No se han podido exportar las fotos', 'The photos could not be exported'))
     } finally {
       setBusy(false)
     }
@@ -388,6 +394,7 @@ export function PhotosScreen() {
       <div className="screen with-nav">
         <button className="btn primary" onClick={() => setGuided(true)}><Camera size={18} /> {t('Hacer foto con guía', 'Take a guided photo')}</button>
         <p className="small muted row" style={{ margin: 0, gap: 6 }}><Lock size={14} /> {t('Las fotos solo se guardan en este móvil. No van en la copia de seguridad y solo salen si tú las compartes o exportas.', 'Photos are only stored on this phone. They are not in the backup and only leave it if you share or export them.')}</p>
+        {failed && photos === undefined && <p className="muted" role="alert">{t('No se han podido leer las fotos. Cierra la app y vuelve a abrirla; no se han borrado.', 'The photos could not be read. Close the app and open it again; they have not been deleted.')}</p>}
         {photos === undefined ? null : photos.length === 0 ? (
           <Empty icon={ImagePlus} title={t('Sin fotos todavía', 'No photos yet')}
             message={t('Hazte una foto de frente, de perfil y de espalda cada pocas semanas y compara cómo cambias.', 'Take a front, side and back photo every few weeks and compare how you change.')}

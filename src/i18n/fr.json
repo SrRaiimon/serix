@@ -730,7 +730,6 @@
 "En el menú de imprimir, elige «Guardar como PDF» para mandarlo por correo o WhatsApp.": "Dans le menu d'impression, choisis « Enregistrer en PDF » pour l'envoyer par e-mail ou WhatsApp.",
 "En el móvil que tiene los datos abre Serix → Perfil → «Pasar a otro móvil» → «Enviar».": "Sur le téléphone qui a les données, ouvre Serix → Profil → « Transférer vers un autre téléphone » → « Envoyer ».",
 "En el otro móvil abre Serix → Perfil → «Pasar a otro móvil» → «Recibir» (o, si es nuevo, «¿Vienes de otro móvil?» al empezar) y apunta la cámara aquí. Los códigos van pasando solos; da igual el orden. {0} en total.": "Sur l'autre téléphone, ouvre Serix → Profil → « Transférer vers un autre téléphone » → « Recevoir » (ou, s'il est neuf, « Tu viens d'un autre téléphone ? » au démarrage) et vise ici avec la caméra. Les codes défilent seuls ; l'ordre n'a pas d'importance. {0} au total.",
-"En estas semanas comes de media {0} kcal al día": "Ces semaines-ci, tu manges en moyenne {0} kcal par jour",
 "En gramos": "En grammes",
 "En iPhone no suena con el modo silencio activado": "Sur iPhone, aucun son en mode silencieux",
 "En iPhone, aviso claro: instálala para que Safari no borre tus datos.": "Sur iPhone, un avertissement clair : installe-la pour que Safari n'efface pas tes données.",
@@ -2863,7 +2862,6 @@
 "Los amigos que añades con QR también llevan identificador, como los del enlace.": "Les amis ajoutés par QR portent aussi un identifiant, comme ceux du lien.",
 "Un nombre de comida guardada largo ya no corta un emoji por la mitad.": "Un long nom de repas enregistré ne coupe plus un emoji en deux.",
 "De ellos, {0} con las calorías a ±10 % de tu objetivo del día.": "Dont {0} avec des calories à ±10 % de ton objectif du jour.",
-"Ningún día quedó con las calorías a ±10 % de tu objetivo; en Comidas ves cuánto te faltó cada día.": "Aucun jour n’a eu des calories à ±10 % de ton objectif ; dans Repas, tu vois ce qu’il t’a manqué chaque jour.",
 "El informe dice qué es un día «dentro de tu objetivo»: calorías a ±10 % del objetivo.": "Le rapport précise ce qu’est un jour « dans ton objectif » : calories à ±10 % de l’objectif.",
 "El «¡Bien!» a un amigo renombrado como «Carlos (2)» le llega con su nombre real.": "Le « Bravo ! » envoyé à un ami affiché comme « Carlos (2) » lui arrive sous son vrai nom.",
 "Quien empieza en casa con bandas, suspensión o mancuernas tampoco recibe ya las flexiones más duras.": "Les débutants à la maison avec élastiques, sangles ou haltères ne reçoivent plus non plus les pompes les plus dures.",
@@ -2880,5 +2878,16 @@
 "Al borrar una medida de peso, dominadas y fondos dejan de contarla.": "En supprimant une pesée, les tractions et les dips ne la comptent plus.",
 "Al editar un entreno, los ejercicios asistidos, por mano o por lados se apuntan como toca, con izquierda y derecha.": "En modifiant une séance, les exercices assistés, par main ou par côté sont notés correctement, avec gauche et droite.",
 "Ver un programa generado ya no cambia tu material ni tu perfil hasta que lo guardas.": "Voir un programme généré ne change plus ton matériel ni ton profil tant que tu ne l’enregistres pas.",
-"El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.": "L’avis « Annuler » ne cache plus les demandes de confirmation, et la progression des succès se lit mieux."
+"El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.": "L’avis « Annuler » ne cache plus les demandes de confirmation, et la progression des succès se lit mieux.",
+"¿Descartar los cambios?": "Abandonner les modifications ?",
+"En las semanas con comida apuntada comes de media {0} kcal al día": "Les semaines où tu notes tes repas, tu manges en moyenne {0} kcal par jour",
+"Los datos se han borrado, pero las fotos no. Bórralas desde Fotos de progreso.": "Les données ont été effacées, mais pas les photos. Supprime-les depuis Photos de progression.",
+"Ningún día quedó con las calorías a ±10 % de tu objetivo; en Comidas ves cuánto te desviaste cada día.": "Aucun jour n’a eu des calories à ±10 % de ton objectif ; dans Repas, tu vois de combien tu t’en es écarté chaque jour.",
+"No se ha podido guardar el cambio": "Impossible d’enregistrer la modification",
+"No se han podido exportar las fotos": "Impossible d’exporter les photos",
+"No se han podido leer las fotos. Cierra la app y vuelve a abrirla; no se han borrado.": "Impossible de lire les photos. Ferme l’application et rouvre-la ; elles n’ont pas été supprimées.",
+"Al editar un entreno, si tienes cambios sin guardar, se pregunta antes de descartarlos.": "Quand tu modifies une séance avec des changements non enregistrés, on te demande avant de les abandonner.",
+"Si las fotos de progreso no se pueden leer o exportar, la app lo dice.": "Si les photos de progression ne peuvent pas être lues ou exportées, l’application le dit.",
+"En los programas generados, el abdomen va al final del día y no salen dos aperturas de pecho juntas.": "Dans les programmes générés, les abdos viennent en fin de séance et il n’y a plus deux écartés le même jour.",
+"Pequeños arreglos: el modo foco en pantallas bajas, lectores de pantalla y la fecha prevista de las metas muy lejanas.": "Petites corrections : le mode focus sur les écrans bas, les lecteurs d’écran et la date prévue des objectifs très lointains."
 }

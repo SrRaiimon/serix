@@ -104,6 +104,8 @@ export function goalStatus(goal: LiftGoal, sessions: Session[], now = Date.now()
   // decía siempre hoy.
   if (reached || current >= goal.kg) return { current, progress: 1, doneAt: reached?.date ?? record?.date ?? now }
   const slope = e1rmSlope(points, now)
-  const eta = slope && slope > 0.005 ? now + ((goal.kg - current) / slope) * DAY : undefined
+  // Como en la meta de peso: pasados 5 años no se da fecha.
+  const days = slope && slope > 0.005 ? (goal.kg - current) / slope : undefined
+  const eta = days !== undefined && days <= 5 * 365 ? now + days * DAY : undefined
   return { current, progress, eta, ...(goal.by ? { onTrack: eta !== undefined && eta <= goal.by } : {}) }
 }

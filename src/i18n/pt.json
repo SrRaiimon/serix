@@ -730,7 +730,6 @@
 "En el menú de imprimir, elige «Guardar como PDF» para mandarlo por correo o WhatsApp.": "No menu de imprimir, escolhe «Guardar como PDF» para o enviar por email ou WhatsApp.",
 "En el móvil que tiene los datos abre Serix → Perfil → «Pasar a otro móvil» → «Enviar».": "No telemóvel que tem os dados abre o Serix → Perfil → «Passar para outro telemóvel» → «Enviar».",
 "En el otro móvil abre Serix → Perfil → «Pasar a otro móvil» → «Recibir» (o, si es nuevo, «¿Vienes de otro móvil?» al empezar) y apunta la cámara aquí. Los códigos van pasando solos; da igual el orden. {0} en total.": "No outro telemóvel abre o Serix → Perfil → «Passar para outro telemóvel» → «Receber» (ou, se for novo, «Vens de outro telemóvel?» ao começar) e aponta a câmara para aqui. Os códigos vão passando sozinhos; a ordem não importa. {0} no total.",
-"En estas semanas comes de media {0} kcal al día": "Nestas semanas comes em média {0} kcal por dia",
 "En gramos": "Em gramas",
 "En iPhone no suena con el modo silencio activado": "No iPhone não toca com o modo silêncio ativado",
 "En iPhone, aviso claro: instálala para que Safari no borre tus datos.": "No iPhone, aviso claro: instala-a para o Safari não apagar os teus dados.",
@@ -2863,7 +2862,6 @@
 "Los amigos que añades con QR también llevan identificador, como los del enlace.": "Os amigos que adicionas por QR também levam identificador, como os da ligação.",
 "Un nombre de comida guardada largo ya no corta un emoji por la mitad.": "Um nome longo de refeição guardada já não corta um emoji ao meio.",
 "De ellos, {0} con las calorías a ±10 % de tu objetivo del día.": "Desses, {0} com as calorias a ±10 % do teu objetivo do dia.",
-"Ningún día quedó con las calorías a ±10 % de tu objetivo; en Comidas ves cuánto te faltó cada día.": "Nenhum dia ficou com as calorias a ±10 % do teu objetivo; em Refeições vês quanto te faltou cada dia.",
 "El informe dice qué es un día «dentro de tu objetivo»: calorías a ±10 % del objetivo.": "O relatório explica o que é um dia «dentro do teu objetivo»: calorias a ±10 % do objetivo.",
 "El «¡Bien!» a un amigo renombrado como «Carlos (2)» le llega con su nombre real.": "O «Boa!» a um amigo mostrado como «Carlos (2)» chega-lhe com o seu nome real.",
 "Quien empieza en casa con bandas, suspensión o mancuernas tampoco recibe ya las flexiones más duras.": "Quem começa em casa com elásticos, suspensão ou halteres também já não recebe as flexões mais difíceis.",
@@ -2880,5 +2878,16 @@
 "Al borrar una medida de peso, dominadas y fondos dejan de contarla.": "Ao apagar uma medida de peso, elevações e fundos deixam de a contar.",
 "Al editar un entreno, los ejercicios asistidos, por mano o por lados se apuntan como toca, con izquierda y derecha.": "Ao editar um treino, os exercícios assistidos, por mão ou por lados são registados como deve ser, com esquerda e direita.",
 "Ver un programa generado ya no cambia tu material ni tu perfil hasta que lo guardas.": "Ver um programa gerado já não muda o teu material nem o teu perfil até o guardares.",
-"El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.": "O aviso «Anular» já não tapa as perguntas de confirmação, e o avanço das conquistas lê-se melhor."
+"El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.": "O aviso «Anular» já não tapa as perguntas de confirmação, e o avanço das conquistas lê-se melhor.",
+"¿Descartar los cambios?": "Descartar as alterações?",
+"En las semanas con comida apuntada comes de media {0} kcal al día": "Nas semanas com comida registada, comes em média {0} kcal por dia",
+"Los datos se han borrado, pero las fotos no. Bórralas desde Fotos de progreso.": "Os dados foram apagados, mas as fotos não. Apaga-as em Fotos de progresso.",
+"Ningún día quedó con las calorías a ±10 % de tu objetivo; en Comidas ves cuánto te desviaste cada día.": "Nenhum dia ficou com as calorias a ±10 % do teu objetivo; em Refeições vês quanto te desviaste em cada dia.",
+"No se ha podido guardar el cambio": "Não foi possível guardar a alteração",
+"No se han podido exportar las fotos": "Não foi possível exportar as fotos",
+"No se han podido leer las fotos. Cierra la app y vuelve a abrirla; no se han borrado.": "Não foi possível ler as fotos. Fecha a app e volta a abri-la; não foram apagadas.",
+"Al editar un entreno, si tienes cambios sin guardar, se pregunta antes de descartarlos.": "Ao editar um treino com alterações por guardar, é-te perguntado antes de as descartar.",
+"Si las fotos de progreso no se pueden leer o exportar, la app lo dice.": "Se não for possível ler ou exportar as fotos de progresso, a app avisa.",
+"En los programas generados, el abdomen va al final del día y no salen dos aperturas de pecho juntas.": "Nos programas gerados, o abdómen fica no fim do dia e não há duas aberturas de peito no mesmo dia.",
+"Pequeños arreglos: el modo foco en pantallas bajas, lectores de pantalla y la fecha prevista de las metas muy lejanas.": "Pequenas correções: o modo foco em ecrãs baixos, os leitores de ecrã e a data prevista de metas muito distantes."
 }

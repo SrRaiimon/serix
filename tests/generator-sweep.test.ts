@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Catalog, type RawExercise } from '../src/lib/catalog'
 import { dayMinutes, equipmentProfiles, generate, levels, type GeneratedProgram, type GeneratorConfig } from '../src/lib/generator'
+import { slots } from '../src/lib/generatorSlots'
 import { MAIN_GROUPS } from '../src/lib/labels'
 import { ABS_GROUP, countsForVolume, groupRange, groupShares, PUSH_MUSCLES, pushPullShares } from '../src/lib/volume'
 import { isIsolation } from '../src/lib/isolation'
@@ -220,4 +221,26 @@ test('barrido: sin flexiones fuera de sitio (limpiaparabrisas a principiantes, i
       || (/handstand/i.test(x.exercise.id) && x.repsMax > 8)
     return bad ? [`${tag}: ${x.exercise.id} ${x.repsMin}-${x.repsMax}`] : []
   }))))
+})
+
+// El acondicionamiento va el último, aunque en el catálogo conste como fuerza (la sentadilla con salto).
+const engine = new Set([slots.conditioning, slots.fnEngine, slots.hiit].flatMap((s) => s.preferred))
+test('barrido: tras el abdomen no queda ningún ejercicio de fuerza (solo acondicionamiento)', () => {
+  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => {
+    const first = d.exercises.findIndex((x) => x.exercise.muscle === 'abs' && countsForVolume(x.exercise.id, x.exercise.category))
+    const after = first < 0 ? [] : d.exercises.slice(first + 1).filter((x) => x.exercise.muscle !== 'abs' && x.exercise.category === 'strength' && !engine.has(x.exercise.id))
+    return after.length ? [`${tag} ${d.name}: ${after.map((x) => x.exercise.id).join(', ')}`] : []
+  })))
+})
+
+test('barrido: como mucho una apertura de pecho por día', () => {
+  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => {
+    const flys = d.exercises.filter((x) => x.exercise.muscle === 'pectorals' && /fly|flye|crossover|butterfly/i.test(x.exercise.id))
+    return flys.length > 1 ? [`${tag} ${d.name}: ${flys.map((x) => x.exercise.id).join(', ')}`] : []
+  })))
+})
+
+test('barrido: el aviso de «no llega» sale con poco tiempo y material, no en un programa de gimnasio normal', () => {
+  assert.ok(all.some(({ c, p }) => c.minutes === 30 && c.days === 2 && p.warning))
+  fails(all.flatMap(({ c, p, tag }) => (c.equipment === 'gym' && c.days >= 4 && c.minutes >= 60 && p.warning ? [tag] : [])))
 })

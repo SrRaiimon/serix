@@ -784,7 +784,6 @@ function fillShortDays(w: Week) {
   }
 }
 
-/** Los cambios que añaden un ejercicio a un grupo que va bajo (o lo cambian por uno que sobra): cada uno entra en `consider` con su ganancia. */
 type Consider = (gain: number, apply: () => void) => void
 /** Un ejercicio nuevo (p) para un grupo bajo (g) en el día d, y lo que hace falta para puntuarlo. */
 interface Candidate { w: Week; d: number; g: number; p: Picked; empty: number; consider: Consider; after: (changes: [Picked, number][]) => number }
@@ -857,6 +856,7 @@ function considerSwaps({ w, d, g, p, empty, consider, after }: Candidate, now: n
   }
 }
 
+/** Los cambios que añaden un ejercicio a un grupo que va bajo (o lo cambian por uno que sobra): cada uno entra en `consider` con su ganancia. */
 function considerAdding(w: Week, now: number[], low: (g: number) => boolean, pushy: boolean, consider: (gain: number, apply: () => void) => void, after: (changes: [Picked, number][]) => number) {
   const { days, c, add, N, mainGroup } = w
   // Todos los grupos bajos compiten (antes, el primero que encontraba sitio): un grupo a 0 va primero, que el
@@ -1001,15 +1001,19 @@ function addPresses(w: Week) {
   }
 }
 
-function tidyDays(w: Week) {
-  const { days, c, ranges, N, shares, mainGroup, totals, floor, fits } = w
-  // El abdomen, al final del día, y el acondicionamiento detrás de todo: lo que añadía el ajuste quedaba entre la
-  // sentadilla y la extensión de cuádriceps, y los escaladores, antes de los gemelos.
+function coreLast(days: Picked[][]) {
   for (const day of days) {
     const core = day.filter((p) => p.kind === 'core')
     const rest = day.filter((p) => p.kind !== 'core' && p.kind !== 'conditioning')
     day.splice(0, day.length, ...rest, ...core, ...day.filter((p) => p.kind === 'conditioning'))
   }
+}
+
+function tidyDays(w: Week) {
+  const { days, c, ranges, N, shares, mainGroup, totals, floor, fits } = w
+  // El abdomen, al final del día, y el acondicionamiento detrás de todo: lo que añadía el ajuste quedaba entre la
+  // sentadilla y la extensión de cuádriceps, y los escaladores, antes de los gemelos.
+  coreLast(days)
   // Empuje y tirón también dentro de cada día: un Torso B salía con 9 series de press y 3 de remo, aunque la semana
   // cuadrara. Mientras el empuje del día pase de 1,5 veces el tirón, una serie pasa de un press (no el primero) a un
   // tirón, o el tirón sube una si cabe; sin sacar ningún grupo de su rango.
@@ -1122,7 +1126,7 @@ function evenOut(w: Week) {
     }
     return false
   }
-  // Pecho muy por detrás del hombro o del cuádriceps: una apertura más en un día de pecho donde quepa sin quitar nada
+  // Pecho muy por detrás del hombro o del cuádriceps: una apertura más en un día de pecho donde quepa (si hace falta, con series que sobren a otro)
   // (en las plantillas va al final y el tiempo la dejaba fuera).
   const chest = groupOf('pectorals')
   const addFly = () => {
@@ -1130,7 +1134,8 @@ function evenOut(w: Week) {
     if (before[chest] >= CHEST_SHARE * Math.max(before[groupOf('delts')], before[groupOf('quads')]) || before[chest] + 2 > ranges[chest][1]) return
     for (let d = 0; d < days.length; d++) {
       const day = days[d]
-      if (!day.some((p) => mainGroup(p) === chest)) continue
+      // Sin una segunda apertura el mismo día.
+      if (!day.some((p) => mainGroup(p) === chest) || day.some((p) => mainGroup(p) === chest && slots.chestFly.match.test(p.ex.exercise.id))) continue
       const p = add(d, 'chestFly')
       if (!p || mainGroup(p) !== chest || day.some((q) => q.ex.exercise.id === p.ex.exercise.id)) continue
       p.ex.sets = 2
@@ -1335,6 +1340,8 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   evenOut(w)
   tidySingleSets(w)
   addDirectShoulders(w)
+  // Otra vez: lo que añaden las últimas fases quedaba detrás del abdomen.
+  coreLast(days)
 }
 
 /**

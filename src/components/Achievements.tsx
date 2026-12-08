@@ -29,7 +29,7 @@ function Badge({ a }: { a: AchievementState }) {
           <span className="tiny badge-date">{t('Conseguido el', 'Unlocked on')} {shortDay(a.unlockedAt!)}</span>
         ) : a.progress ? (
           <span className="badge-progress" role="meter" aria-valuemin={0} aria-valuemax={a.progress[1]} aria-valuenow={Math.min(a.progress[0], a.progress[1])}
-            aria-label={`${Math.min(a.progress[0], a.progress[1])} / ${a.progress[1]}`}>
+            aria-label={`${t(...a.title)}: ${Math.min(a.progress[0], a.progress[1])} / ${a.progress[1]}`}>
             <span style={{ width: `${Math.min(100, (a.progress[0] / a.progress[1]) * 100)}%` }} />
             <em className="tiny">{Math.min(a.progress[0], a.progress[1]).toLocaleString()} / {a.progress[1].toLocaleString()}</em>
           </span>

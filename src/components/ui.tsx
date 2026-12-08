@@ -341,7 +341,7 @@ export function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () 
 }
 
 /** Hoja modal a pantalla casi completa, como las de iOS. */
-export function Sheet({ title, label, left, right, footer, children, onClose, scrollKey }: {
+export function Sheet({ title, label, left, right, footer, children, onClose, onDismiss = onClose, scrollKey }: {
   title: string
   /** Nombre para el lector cuando la hoja no lleva título visible (el resumen del entreno). */
   label?: string
@@ -350,6 +350,8 @@ export function Sheet({ title, label, left, right, footer, children, onClose, sc
   footer?: ReactNode
   children: ReactNode
   onClose: () => void
+  /** Lo que hace tocar fuera, si no es cerrar sin más (p. ej. preguntar). */
+  onDismiss?: () => void
   /** Al cambiar (p. ej. un filtro), el contenido vuelve arriba. */
   scrollKey?: string
 }) {
@@ -362,7 +364,7 @@ export function Sheet({ title, label, left, right, footer, children, onClose, sc
   useDialog(dialog, onClose)
   return (
     <Overlay>
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop" onClick={onDismiss}>
       <div className="sheet" ref={dialog} role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <NavBar title={title} left={left} right={right} sheet />
         <div className="sheet-body" ref={body}>{children}</div>

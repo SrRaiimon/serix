@@ -434,7 +434,7 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 ## Pendientes tras 0.1.84 publicada (global 9,5 (9,475); ux 9,7, code 9,2, coach 9,4, perf 9,6)
 
-**Hecho en la 0.1.85 (local, sin publicar):** hueco de «Tus mejores marcas», foto de hoy, `Isometric_Wipers`/pino/flexión inclinada y preferidos en `pressForChest`, borrar medida, editor con modos y lados, «Deshacer» al guardar entreno, vista previa sin cambiar el perfil, aviso «Deshacer» con diálogo abierto, contraste de Logros. Las listas de abajo son del panel, sin quitar lo hecho.
+**Hecho en la 0.1.85 (local, sin publicar):** hueco de «Tus mejores marcas», foto de hoy, `Isometric_Wipers`/pino/flexión inclinada y preferidos en `pressForChest`, borrar medida, editor con modos y lados, «Deshacer» al guardar entreno, vista previa sin cambiar el perfil, aviso «Deshacer» con diálogo abierto, contraste de Logros; y de los bajos: nombre de la barra de logros, `lang` de la bienvenida, aviso del modo foco (región y pantallas bajas), cámara guiada como diálogo, errores de fotos visibles, descartar cambios del editor, textos del informe y de Progreso, fecha de metas lejanas, emoji en nombres e iniciales, abdomen al final, una apertura por día y molino detrás del crunch en polea. Las listas de abajo son del panel, sin quitar lo hecho.
 
 ### serix-ux (9,7)
 - **Media:** el aviso «Apuntado… Deshacer» tapa la confirmación de «Terminar y guardar» (primer entreno, antes de 6 s).

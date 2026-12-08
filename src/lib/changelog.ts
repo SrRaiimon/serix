@@ -18,6 +18,10 @@ export const CHANGELOG: Release[] = [
       ['Ver un programa generado ya no cambia tu material ni tu perfil hasta que lo guardas.', 'Previewing a generated program no longer changes your equipment or profile until you save it.'],
       ['El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.', 'The “Undo” notice no longer covers confirmation questions, and achievement progress is easier to read.'],
       ['«Tus mejores marcas» ya no deja un hueco vacío cuando aún no hay evolución que mostrar.', '“Your best lifts” no longer leaves an empty gap when there is no progress to show yet.'],
+      ['Al editar un entreno, si tienes cambios sin guardar, se pregunta antes de descartarlos.', 'When editing a workout with unsaved changes, you are asked before they are discarded.'],
+      ['Si las fotos de progreso no se pueden leer o exportar, la app lo dice.', 'If progress photos cannot be read or exported, the app says so.'],
+      ['En los programas generados, el abdomen va al final del día y no salen dos aperturas de pecho juntas.', 'In generated programs, abs come at the end of the day and there are no two chest flys on the same day.'],
+      ['Pequeños arreglos: el modo foco en pantallas bajas, lectores de pantalla y la fecha prevista de las metas muy lejanas.', 'Small fixes: focus mode on short screens, screen readers and the estimated date of very distant goals.'],
     ],
   },
   {

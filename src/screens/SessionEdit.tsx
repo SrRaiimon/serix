@@ -1,6 +1,6 @@
 import { Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
-import { Sheet } from '../components/ui'
+import { ActionSheet, Sheet } from '../components/ui'
 import { fillBodyweights } from '../lib/bodyweight'
 import type { Exercise } from '../lib/catalog'
 import { editable, fromKg, parseDecimal, toKg, uid } from '../lib/format'
@@ -34,6 +34,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   const [clock, setClock] = useState(timeText(session.start))
   const [minutes, setMinutes] = useState(String(Math.max(1, Math.round(((session.end ?? session.start) - session.start) / 60000))))
   const [picking, setPicking] = useState(false)
+  const [discarding, setDiscarding] = useState(false)
   // Campos con un valor que no se puede guardar (pasa del tope, pegado raro): cada uno avisa al montarse y al cambiar.
   const [badFields, setBadFields] = useState<ReadonlySet<string>>(new Set())
   const markBad = useCallback((id: string, bad: boolean) => setBadFields((prev) => {
@@ -56,6 +57,11 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       : mins === null || mins < 1 || mins > 600 ? t('La duración tiene que estar entre 1 y 600 minutos.', 'Duration must be between 1 and 600 minutes.')
         : badFields.size ? t('Hay un valor de una serie que no se puede guardar (en rojo).', 'A set has a value that cannot be saved (in red).')
           : !cleaned.some((e) => e.sets.length) ? t('Añade al menos un ejercicio con una serie.', 'Add at least one exercise with a set.') : undefined
+
+  // Con cambios, «Cancelar» y tocar fuera preguntan antes (se perdía todo con un toque sin querer).
+  const dirty = JSON.stringify(draft) !== JSON.stringify(session) || date !== dateText(session.start) || clock !== timeText(session.start)
+    || minutes !== String(Math.max(1, Math.round(((session.end ?? session.start) - session.start) / 60000)))
+  const dismiss = () => (dirty ? setDiscarding(true) : onClose())
 
   const save = () => {
     if (problem) return
@@ -87,7 +93,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
 
   return (
     <Sheet title={isNew ? t('Apuntar entrenamiento', 'Log a workout') : t('Editar entrenamiento', 'Edit workout')} onClose={onClose}
-      left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}
+      onDismiss={dismiss} left={<button className="nav-btn" onClick={dismiss}>{t('Cancelar', 'Cancel')}</button>}
       footer={<>
         {problem && <span className="small muted" style={{ textAlign: 'center' }}>{problem}</span>}
         <button className="btn primary block" disabled={!!problem} onClick={save}>{t('Guardar', 'Save')}</button>
@@ -152,6 +158,8 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
         )
       })}
       <button className="btn secondary" onClick={() => setPicking(true)}><Plus size={18} /> {t('Añadir ejercicio', 'Add exercise')}</button>
+      {discarding && <ActionSheet title={t('¿Descartar los cambios?', 'Discard the changes?')} onClose={() => setDiscarding(false)}
+        options={[{ label: t('Descartar', 'Discard'), destructive: true, onSelect: onClose }]} />}
     </Sheet>
   )
 }

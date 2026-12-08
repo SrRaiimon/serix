@@ -53,7 +53,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   const csvInput = useRef<HTMLInputElement>(null)
   const [csv, setCsv] = useState<string>()
   const lastWeight = [...data.measurements].sort((a, b) => b.date - a.date).find((m) => m.weight !== undefined)?.weight
-  const initials = settings.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || t('Tú', 'You')
+  const initials = settings.name.split(' ').filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase() || t('Tú', 'You')
 
   const [storage, setStorage] = useState<StorageState>()
   useEffect(() => { void storageState().then(setStorage) }, [])
@@ -410,7 +410,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
           options={[
             { label: t('Borrar todo', 'Delete everything'), destructive: true, onSelect: () => withUndo(t('Datos borrados', 'Data deleted'), resetData) },
             // Las fotos van en su propio almacén y no se pueden deshacer: aparte, para quien quiere irse sin dejar nada.
-            { label: t('Borrar todo y también las fotos', 'Delete everything, photos too'), destructive: true, onSelect: () => { void resetData(); void import('../lib/photos').then((m) => m.deleteAllPhotos()) } },
+            { label: t('Borrar todo y también las fotos', 'Delete everything, photos too'), destructive: true, onSelect: () => { void resetData(); void import('../lib/photos').then((m) => m.deleteAllPhotos()).catch(() => alert(t('Los datos se han borrado, pero las fotos no. Bórralas desde Fotos de progreso.', 'Your data was deleted, but not the photos. Delete them from Progress photos.'))) } },
           ]} />
       )}
       {/* Fuera de las pantallas: también se abren desde «Ayuda y novedades». */}

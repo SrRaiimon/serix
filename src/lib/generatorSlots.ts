@@ -39,7 +39,7 @@ export const slots = {
   triceps: { kind: 'accessory', muscles: ['triceps'], match: /tricep|dip|skull|kickback|pushdown|close/i, preferred: ['Triceps_Pushdown', 'Lying_Triceps_Press', 'Standing_Dumbbell_Triceps_Extension', 'Band_Skull_Crusher', 'Dips_-_Triceps_Version', 'Push-Ups_-_Close_Triceps_Position', 'Bench_Dips'] },
   // Glúteo directo: solo lo añade el equilibrado semanal (balanceWeek) cuando las piernas no llegan.
   glute: { kind: 'accessory', muscles: ['glutes'], match: /hip thrust|bridge|kickback|hip extension|hip lift/i, preferred: ['Barbell_Hip_Thrust', 'Barbell_Glute_Bridge', 'One-Legged_Cable_Kickback', 'Hip_Extension_with_Bands', 'Single_Leg_Glute_Bridge', 'Butt_Lift_Bridge'] },
-  core: { kind: 'core', muscles: ['abs'], preferred: ['Hanging_Leg_Raise', 'Dead_Bug', 'Crunches', 'Russian_Twist', 'Plank', 'Kettlebell_Windmill', 'Cable_Crunch'] },
+  core: { kind: 'core', muscles: ['abs'], preferred: ['Hanging_Leg_Raise', 'Dead_Bug', 'Crunches', 'Russian_Twist', 'Plank', 'Cable_Crunch', 'Kettlebell_Windmill'] },
   // Acondicionamiento: se elige por tipo (cardio o pliometría), no por músculo.
   conditioning: { kind: 'conditioning', muscles: [], preferred: ['Mountain_Climbers', 'Rope_Jumping', 'One-Arm_Kettlebell_Swings', 'Box_Jump_Multiple_Response', 'Freehand_Jump_Squat', 'Battling_Ropes'] },
   // Funcional (estilo box): movimientos completos, gimnásticos y «motor» (remo, bici, comba).

@@ -134,7 +134,7 @@ export function FoodScreen() {
     const name = prompt(t('Nombre de la comida (p. ej. «Desayuno de siempre»):', 'Meal name (e.g. "Usual breakfast"):'), Array.from(`${mealLabel(meal)} · ${items[0]?.name ?? ''}`).slice(0, 60).join(''))
     if (!name?.trim()) return
     update((d) => {
-      d.nutrition.meals.push({ id: uid(), name: name.trim().slice(0, 80), items: items.map(({ name, grams, per100, ref }) => ({ name, grams, per100, ref })) })
+      d.nutrition.meals.push({ id: uid(), name: Array.from(name.trim()).slice(0, 80).join(''), items: items.map(({ name, grams, per100, ref }) => ({ name, grams, per100, ref })) })
     })
     showToast(t('Comida guardada: la tienes al añadir', 'Meal saved: find it when adding'))
   }
