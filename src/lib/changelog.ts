@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.84',
+    items: [
+      ['Programas generados con más pecho: si se quedaba muy atrás, un press de hombro de la semana pasa a ser de pecho.', 'Generated programs have more chest work: if it lagged far behind, one weekly shoulder press becomes a chest press.'],
+    ],
+  },
+  {
     version: '0.1.83',
     items: [
       ['En el modo foco, el aviso «Se abre solo…» ya no tapa el botón «Hecha».', 'In focus mode, the “Opens by itself…” notice no longer covers the “Done” button.'],

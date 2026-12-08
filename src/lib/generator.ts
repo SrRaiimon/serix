@@ -558,6 +558,10 @@ const BICEPS_GROUP = groupOf('biceps')
  * por encima del cuádriceps; y desde cuántas series de bíceps se recorta. */
 const LEG_GAP = 3
 const BICEPS_MANY = 18
+/** Y el pecho, al menos esta parte del mayor entre hombro y cuádriceps. */
+const CHEST_SHARE = 0.75
+/** Desde qué proporción de empuje sobre tirón se corrige. */
+const PUSH_PULL_EVEN = 1.35
 /** Huecos con los que se puede añadir un ejercicio para un grupo (orden de MAIN_GROUPS) que no llega. */
 /** Huecos de empuje, del más general al más concreto: los que pone un día de cuerpo completo que se ha quedado sin press. */
 const PUSH_SLOTS: SlotName[] = ['chestPress', 'inclinePress', 'shoulderPress']
@@ -1094,7 +1098,7 @@ function raiseLowGroups(w: Week) {
 /** Reparto dentro de los rangos: ni el femoral muy por encima del cuádriceps, ni
  * el bíceps disparado. Primero sube lo corto (si cabe) y, si no, quita series de lo que sobra sin dejar nada bajo mínimos. */
 function evenOut(w: Week) {
-  const { days, c, ranges, N, shares, mainGroup, totals, floor, tryRaise, withinAll } = w
+  const { days, c, add, ranges, N, shares, mainGroup, totals, floor, fits, tryRaise, withinAll } = w
   const raise = (g: number) => {
     const before = totals()
     if (before[g] + 1 > ranges[g][1]) return false
@@ -1114,10 +1118,60 @@ function evenOut(w: Week) {
     }
     return false
   }
+  // Pecho muy por detrás del hombro o del cuádriceps: una apertura más en un día de pecho donde quepa sin quitar nada
+  // (en las plantillas va al final y el tiempo la dejaba fuera).
+  const chest = groupOf('pectorals')
+  const addFly = () => {
+    const before = totals()
+    if (before[chest] >= CHEST_SHARE * Math.max(before[groupOf('delts')], before[groupOf('quads')]) || before[chest] + 2 > ranges[chest][1]) return
+    for (let d = 0; d < days.length; d++) {
+      const day = days[d]
+      if (!day.some((p) => mainGroup(p) === chest)) continue
+      const p = add(d, 'chestFly')
+      if (!p || mainGroup(p) !== chest || day.some((q) => q.ex.exercise.id === p.ex.exercise.id)) continue
+      p.ex.sets = 2
+      const at = day.findIndex((q) => q.kind === 'conditioning')
+      const where = at < 0 ? day.length : at
+      day.splice(where, 0, p)
+      p.ex.sets = 1
+      // tryRaise hace sitio con series que sobren a otro; si con eso el empuje se dispara, no se pone.
+      const sets = day.map((q) => q.ex.sets)
+      if (tryRaise(day, p, before)) {
+        if (totals()[N] <= PUSH_PULL_MAX * totals()[N + 1]) return
+        day.forEach((q, i) => { q.ex.sets = sets[i] })
+      }
+      day.splice(where, 1)
+    }
+  }
+  // Con dos press de hombro o más en la semana y el pecho muy atrás, el último pasa a ser de pecho: el hombro ya
+  // trabaja en los press de pecho.
+  const pressForChest = () => {
+    const before = totals()
+    const delts = groupOf('delts')
+    if (before[chest] >= CHEST_SHARE * before[delts]) return
+    const presses = days.flatMap((day, d) => day.map((q, i) => ({ q, d, i })).filter(({ q }) => q.kind === 'compound' && mainGroup(q) === delts))
+    if (presses.length < 2) return
+    for (const { q, d, i } of presses.reverse()) {
+      // Con material, un press de verdad: salía una flexión declinada en un gimnasio completo.
+      const loaded = c.equipment === 'gym' || c.equipment === 'dumbbells'
+      const p = [add(d, 'inclinePress'), add(d, 'chestPress')].find((x) => x && !(loaded && /push.?up/i.test(x.ex.exercise.id)))
+      if (!p || mainGroup(p) !== chest || days[d].some((x) => x.ex.exercise.id === p.ex.exercise.id)) continue
+      p.ex.sets = q.ex.sets
+      days[d].splice(i, 1, p)
+      const v = totals()
+      if (fits(days[d]) && withinAll(before) && v[delts] >= ranges[delts][0] && v[groupOf('triceps')] <= ranges[groupOf('triceps')][1]) return
+      days[d].splice(i, 1, q)
+    }
+  }
+  pressForChest()
+  addFly()
+  addFly()
   for (let k = 0; k < 12; k++) {
     const v = totals()
     const done = (v[HAM_GROUP] > v[QUAD_GROUP] + LEG_GAP && (raise(QUAD_GROUP) || lower(HAM_GROUP)))
       || (v[BICEPS_GROUP] > BICEPS_MANY && lower(BICEPS_GROUP))
+      // Empuje claramente por delante del tirón: más remo si cabe y, si no, menos hombro, tríceps o pecho.
+      || (v[N] > PUSH_PULL_EVEN * v[N + 1] && (raise(BACK_GROUP) || lower(groupOf('delts')) || lower(groupOf('triceps')) || lower(groupOf('pectorals'))))
     if (!done) break
   }
 }
