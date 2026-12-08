@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.85',
+    items: [
+      ['«Tus mejores marcas» ya no deja un hueco vacío cuando aún no hay evolución que mostrar.', '“Your best lifts” no longer leaves an empty gap when there is no progress to show yet.'],
+    ],
+  },
+  {
     version: '0.1.84',
     items: [
       ['Programas generados con más pecho: si se quedaba muy atrás, un press de hombro de la semana pasa a ser de pecho.', 'Generated programs have more chest work: if it lagged far behind, one weekly shoulder press becomes a chest press.'],

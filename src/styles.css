@@ -3336,6 +3336,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .workout-now { color: var(--text-2); display: block; }
 .best-lifts .spark { margin-top: auto; }
 .stat-poster .best-lifts span.clamp-2 { min-height: 2.6em; }
+/* Con una sola marca no hay columnas que alinear. */
+.stat-poster .best-lifts.n1 span.clamp-2 { min-height: 0; }
 .best-lifts em { display: block; min-height: 1.3em; }
 .routine-main .routine-meta { display: block; font-weight: 600; }
 .routine-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

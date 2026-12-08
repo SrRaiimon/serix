@@ -477,6 +477,9 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     }
   }, [sessions])
   if (!top.length) return null
+  const gain = (r: (typeof top)[number]) => r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)
+  // La línea de la mejora solo se reserva (en blanco, para alinear) si alguna columna la tiene: si no, quedaba un hueco.
+  const anyGain = top.some((r) => gain(r) >= 0.5)
   return (
     // Cartel oscuro, como el siguiente entreno de Inicio: lo primero de Progreso son tus números, grandes.
     <div className="card stat-poster">
@@ -490,9 +493,9 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             <span className="clamp-2">{r.name}{r.added !== undefined && <span className="muted"> · {r.added > 0
               ? t(`con tu peso, +${int(fromKg(r.added, unit))} ${unit}`, `incl. bodyweight, +${int(fromKg(r.added, unit))} ${unit}`)
               : t('con tu peso', 'incl. bodyweight')}</span>}</span>
-            {(r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)) >= 0.5 ? (
+            {gain(r) >= 0.5 ? (
               <em title={t('Mejora en los últimos 30 días', 'Gain in the last 30 days')}>+{int(fromKg(r.e1rm - before.get(r.exerciseId)!, unit))} {unit} · 30 d</em>
-            ) : <em aria-hidden="true">{'\u00a0'}</em>}
+            ) : anyGain && <em aria-hidden="true">{'\u00a0'}</em>}
             <Spark values={exerciseHistory(r.exerciseId, sessions).slice(-8).map((p) => p.e1rm)} />
           </button>
         ))}
