@@ -261,3 +261,7 @@ test('barrido: «Otra propuesta» no rompe empuje frente a tirón ni deja un dí
 test('barrido: el pino solo sin material', () => {
   fails(all.filter(({ c }) => c.equipment !== 'bodyweight').flatMap(({ p, tag }) => (p.days.some((d) => d.exercises.some((x) => x.exercise.id === 'Handstand_Push-Ups')) ? [tag] : [])))
 })
+
+test('barrido: con mancuernas, bandas o kettlebell, no más de dos flexiones el mismo día', () => {
+  fails(all.filter(({ c }) => ['dumbbells', 'bands', 'kettlebell'].includes(c.equipment)).flatMap(({ p, tag }) => (p.days.some((d) => d.exercises.filter((x) => /push.?up/i.test(x.exercise.id)).length > 2) ? [tag] : [])))
+})

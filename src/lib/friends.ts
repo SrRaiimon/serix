@@ -542,7 +542,9 @@ export const newerSnapshot = (list: FriendSnapshot[], f: FriendSnapshot) =>
  */
 export function keepNewest(list: FriendSnapshot[], f: FriendSnapshot): FriendSnapshot[] {
   if (newerSnapshot(list, f)) return list
-  const rest = list.filter((x) => !samePerson(x, f))
+  // Si ya hay alguien con su identificador, solo se sustituye ese: otro del mismo nombre sin identificador es otra persona.
+  const byId = !!f.id && list.some((x) => x.id === f.id)
+  const rest = list.filter((x) => (byId ? x.id !== f.id : !samePerson(x, f)))
   // Otro amigo con el mismo nombre pero distinto identificador: se guarda como «Carlos (2)» para que no se pisen.
   let name = f.name
   for (let n = 2; rest.some((x) => friendKey(x.name) === friendKey(name)); n++) name = `${f.name.slice(0, 36)} (${n})`

@@ -30,6 +30,8 @@ export function bodyweightAt(d: Pick<AppData, 'measurements' | 'settings'>, at: 
 
 /** Quita de los entrenos el peso corporal copiado de una medida que se borra o se corrige. */
 export function forgetBodyweight(d: AppData, kg: number) {
+  // Sin ninguna pesada y con ese mismo peso en el objetivo de Comidas, los entrenos lo tomaron de ahí (o vale igual): se queda.
+  if (d.settings.nutrition?.weightKg === kg && !d.measurements.some((m) => m.weight !== undefined)) return
   for (const s of d.sessions) for (const e of s.exercises) if (e.bodyweight === kg) delete e.bodyweight
 }
 

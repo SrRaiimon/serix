@@ -710,12 +710,12 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
         else m.bodyFat = next
       } else if (m.bodyFat === undefined && estimate !== undefined && !cleared && (!entry || tape)) m.bodyFat = estimate
       // Un peso corregido también se corrige en las dominadas y fondos que lo habían copiado.
-      if (entry?.weight !== undefined && m.weight !== entry.weight) {
-        forgetBodyweight(d, entry.weight)
-      }
+      const corrected = entry?.weight !== undefined && m.weight !== entry.weight ? entry.weight : undefined
       const i = d.measurements.findIndex((x) => x.id === m.id)
       if (i >= 0) d.measurements[i] = m
       else d.measurements.push(m)
+      // Después de guardar la nueva: cuenta como pesada.
+      if (corrected !== undefined) forgetBodyweight(d, corrected)
     })
     // Con el peso ya conocido, las dominadas y fondos que no lo tenían pasan a contarlo.
     fillBodyweights()

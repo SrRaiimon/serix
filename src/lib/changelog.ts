@@ -15,6 +15,7 @@ export const CHANGELOG: Release[] = [
       ['«Otra propuesta» ya no da programas descompensados, y la flexión en pino solo sale sin material.', '“Another one” no longer gives unbalanced programs, and handstand push-ups only appear without equipment.'],
       ['En un gimnasio, para cambiar un ejercicio se proponen antes pesas y poleas que bandas.', 'In a gym, weights and cables are now suggested before bands when swapping an exercise.'],
       ['Detalles: el título del entreno no deja la letra sola y no salen botones de subir peso con el peso a cero.', 'Details: the workout title no longer leaves the letter alone, and no add-weight buttons appear at zero weight.'],
+      ['También: borrar la única pesada no quita el peso que dice Comidas, se avisa si un amigo se reconoce solo por el nombre, no salen tres flexiones el mismo día teniendo material y los días del alta se tocan mejor en móviles pequeños.', 'Also: deleting your only weigh-in keeps the weight set in Food, you are warned when a friend is matched by name only, no three push-up variations in a day when you have equipment, and the setup days are easier to tap on small phones.'],
     ],
   },
   {

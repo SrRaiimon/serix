@@ -196,12 +196,18 @@ interface PickRules {
   hingeUsed?: boolean
   /** Ya hay un hip thrust o un puente de glúteo ese día. */
   bridgeUsed?: boolean
+  /** Ya hay dos variantes de flexión ese día. */
+  pushupsFull?: boolean
 }
+
+/** Cualquier variante de flexión. */
+const PUSHUP = /push.?up/i
 
 /** Lo que el día ya lleva y cambia lo que encaja en él (un básico de columna, una dominada, una bisagra). */
 function dayRules(chosen: GeneratedExercise[]): PickRules {
   const has = (re: RegExp) => chosen.some((x) => re.test(x.exercise.id))
-  return { axialUsed: has(HEAVY_AXIAL), bigLiftUsed: has(BIG_LIFT), pullupUsed: has(PULLUP), hingeUsed: has(HINGE), bridgeUsed: has(BRIDGE) }
+  return { axialUsed: has(HEAVY_AXIAL), bigLiftUsed: has(BIG_LIFT), pullupUsed: has(PULLUP), hingeUsed: has(HINGE), bridgeUsed: has(BRIDGE),
+    pushupsFull: chosen.filter((x) => PUSHUP.test(x.exercise.id)).length >= 2 }
 }
 
 function suits(e: Exercise, r: PickRules): boolean {
@@ -226,6 +232,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   if (r.generated && r.equipment === 'gym' && e.muscle === 'pectorals' && /push.?up/i.test(e.id)) return false
   // El pino pide mucho aunque seas avanzado: habiendo algo que cargar, el hombro va con ello.
   if (r.generated && r.equipment !== 'bodyweight' && e.id === 'Handstand_Push-Ups') return false
+  // Con material hay otro empuje que no sea una tercera flexión el mismo día (sin material o en suspensión, no).
+  if (r.generated && r.pushupsFull && (r.equipment === 'kettlebell' || r.equipment === 'bands' || r.equipment === 'dumbbells') && PUSHUP.test(e.id)) return false
   // La flexión inclinada es la regresión para empezar: quien ya hace flexiones en el suelo no saca nada de ella.
   if (r.generated && r.level !== 'beginner' && e.id === 'Incline_Push-Up') return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.

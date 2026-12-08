@@ -444,6 +444,8 @@ export function FriendImportScreen({ code }: { code: string }) {
   }, [code])
   const known = friend && data.friends.some((f) => samePerson(f, friend))
   const newer = friend ? newerSnapshot(data.friends, friend) : undefined
+  // Con un enlace de antes (sin identificador) solo queda el nombre: se avisa antes de sustituir.
+  const byName = !!friend && !data.friends.some((f) => !!f.id && f.id === friend.id) && data.friends.some((f) => samePerson(f, friend) && !(f.id && friend.id))
   // ¿Tu propio enlace (para probarlo o reenviado)? Con tu nombre te verías dos veces en la liga. Solo un
   // aviso: un amigo puede llamarse igual que tú.
   const own = !!friend && !known && (friend.id && mine.id ? friend.id === mine.id : friendKey(friend.name) === friendKey(mine.name))
@@ -496,6 +498,7 @@ export function FriendImportScreen({ code }: { code: string }) {
               </div>
             </Card>
             {own && <p className="small muted" style={{ margin: 0 }}>{t('Lleva tu mismo nombre: si es tu propio resumen, no hace falta añadirlo; mándaselo a tus amigos.', 'It has your same name: if it is your own summary, there is no need to add it; send it to your friends.')}</p>}
+            {byName && !newer && <p className="small muted" style={{ margin: 0 }}>{t(`Se reconoce por el nombre: sustituirá al ${friend.name} que ya tienes. Si es otra persona, cambiad uno de los dos nombres.`, `Matched by name: it will replace the ${friend.name} you already have. If it is someone else, one of you should change names.`)}</p>}
             {newer ? (
               <>
                 <p className="small muted" style={{ margin: 0 }}>

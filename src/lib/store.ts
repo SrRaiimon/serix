@@ -15,7 +15,7 @@ import type { WodRecord } from './wod'
 import type { TrainingBlock } from './block'
 import type { CustomExercise } from './customExercises'
 import type { Challenge, FriendSnapshot } from './friends'
-import { emptyNutrition, setMealSettings, type MealKey, type NutritionData, type NutritionGoals } from './nutrition'
+import { emptyNutrition, setMealSettings, type MealKey, type FoodEntry, type NutritionData, type NutritionGoals } from './nutrition'
 
 // Immer no congela los datos: congelar decenas de miles de series al arrancar cuesta y la app no lo
 // necesita (los datos solo se cambian con update).
@@ -688,12 +688,13 @@ export function migrateData(stored: unknown): AppData | 'newer' | undefined {
   return {
     ...empty, ...(d as Partial<AppData>), version: DATA_VERSION,
     // Una medida sin fecha válida (antes se podía guardar con la fecha vacía) rompía las gráficas: fuera.
-    routines: list(d.routines, empty.routines), sessions: list<Session>(d.sessions, empty.sessions).map((s) => ({ ...fix(fix(s, 'name', isText, ''), 'notes', isText, ''),
+    routines: list<Routine>(d.routines, empty.routines).map((r) => ({ ...fix(fix(r, 'name', isText, ''), 'notes', isText, ''), ...(r.exercises === undefined ? {} : { exercises: list<RoutineExercise>(r.exercises, []).map((e) => fix(e, 'name', isText, '')) }) })), sessions: list<Session>(d.sessions, empty.sessions).map((s) => ({ ...fix(fix(s, 'name', isText, ''), 'notes', isText, ''),
       exercises: list<SessionExercise>(s.exercises, []).map((e) => ({ ...fix(e, 'name', isText, ''), sets: list<SetEntry>(e.sets, []).map(cleanSet), discomfort: cleanDiscomfort(e.discomfort) })),
-    })), measurements: list<Measurement>(d.measurements, empty.measurements).filter((m) => Number.isFinite(m.date)),
+    })), measurements: list<Measurement>(d.measurements, empty.measurements).filter((m) => Number.isFinite(m.date))
+      .map((m) => fix(fix(m, 'weight', Number.isFinite, undefined), 'bodyFat', Number.isFinite, undefined)),
     friends: list<AppData['friends'][number]>(d.friends, empty.friends).filter((f) => typeof f.name === 'string' && Number.isFinite(f.at) && isObject(f.week) && isObject(f.month)), challenges: list(d.challenges, empty.challenges), customExercises: list(d.customExercises, empty.customExercises),
     exerciseNotes: obj(d.exerciseNotes, empty.exerciseNotes),
-    nutrition: { ...empty.nutrition, ...nutrition, entries: list(nutrition.entries, []), foods: list(nutrition.foods, []), meals: list(nutrition.meals, []) },
+    nutrition: { ...empty.nutrition, ...nutrition, entries: list<FoodEntry>(nutrition.entries, []).filter((e) => (e.day === undefined || isText(e.day)) && (e.grams === undefined || Number.isFinite(e.grams)) && (e.per100 === undefined || isObject(e.per100))), foods: list(nutrition.foods, []), meals: list(nutrition.meals, []) },
     settings: { ...defaultSettings, ...obj<Partial<Settings>>(d.settings, {}) },
   }
 }

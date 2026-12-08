@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { weeklyGroupSets } from '../src/lib/autoreg'
+import { forgetBodyweight } from '../src/lib/bodyweight'
 import { goalStatus } from '../src/lib/goals'
 import { MAIN_GROUPS } from '../src/lib/labels'
 import { clampAdjust, computeGoals, underweight, withoutDeficit } from '../src/lib/nutrition'
 import { weeklyGoalChange } from '../src/lib/programs'
-import type { Session } from '../src/lib/store'
+import { migrateData, type Session } from '../src/lib/store'
 
 test('bajo peso: sin déficit al calcular, en lo guardado ni en el ajuste', () => {
   const input = { sex: 'f' as const, age: 22, heightCm: 168, weightKg: 46, activity: 1.55 }
@@ -45,4 +46,20 @@ test('metas de fuerza: sin fecha prevista a más de 5 años', () => {
   const status = goalStatus({ id: 'g', exerciseId: 'Barbell_Squat', name: 'Sentadilla', kg: 300, from: 100, createdAt: now - 9 * week }, sessions, now)
   assert.equal(status.eta, undefined)
   assert.ok(goalStatus({ id: 'g', exerciseId: 'Barbell_Squat', name: 'Sentadilla', kg: 101, from: 100, createdAt: now - 9 * week }, sessions, now).eta)
+})
+
+test('borrar la única pesada no quita el peso que Comidas sigue diciendo', () => {
+  const d = migrateData({ version: 1, sessions: [{ id: 's', name: 's', start: 1, notes: '', exercises: [{ id: 'e', exerciseId: 'Pullups', name: 'D', muscle: 'lats', bodyweight: 80, sets: [] }] }], settings: { nutrition: { kcal: 2000, weightKg: 80 } } })
+  assert.ok(d && d !== 'newer')
+  forgetBodyweight(d, 80)
+  assert.equal(d.sessions[0].exercises[0].bodyweight, 80)
+})
+
+test('datos con tipos erróneos: nombres de rutina, pesadas y comidas', () => {
+  const d = migrateData({ version: 1, routines: [{ id: 'r', name: 7, notes: '', exercises: 'x' }], measurements: [{ id: 'm', date: 1, weight: '80' }], nutrition: { entries: [{ id: 'f', day: '2026-01-01', grams: 'mucho' }] } })
+  assert.ok(d && d !== 'newer')
+  assert.equal(d.routines[0].name, '')
+  assert.deepEqual(d.routines[0].exercises, [])
+  assert.equal(d.measurements[0].weight, undefined)
+  assert.equal(d.nutrition.entries.length, 0)
 })

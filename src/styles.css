@@ -3067,6 +3067,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 /* Días del cuestionario: zona táctil de 44 px aunque el botón se dibuje algo más estrecho. */
 .onb-week button { position: relative; }
 .onb-week button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+/* A 320 px los siete días no llegaban a 44: sin casi hueco y aprovechando el margen, sí. */
+@media (max-width: 360px) { .onb-week { gap: 1px; margin-inline: -14px; } }
 .onb-screen-title:focus { outline: none; }
 
 /* Molestias: botones amplios y avisos discretos, sin añadir pasos al marcar series. */
