@@ -435,7 +435,9 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 ## Pendientes tras 0.1.85 publicada (global 9,5 (9,475); ux 9,6, code 9,4, coach 9,5, perf 9,4)
 
-**Hecho en la 0.1.86 (local, sin publicar):** bajo peso sin déficit y aviso en la meta de peso; cámara guiada en claro, su aviso, cuenta atrás y foco; Atrás y Escape preguntan en el editor («Seguir editando»); año en la fecha de las metas y de la foto; saltos fuera de Progreso y Equilibrio; meta semanal al guardar programas; editor con AYUDA/LASTRE/C-U, «0·D» y pie; dos frases en «Calorías y peso»; foco en dominadas; «Peso movido» en la imagen; «te sube el peso» solo con peso; pecho (356 → 280 de 1800), sin flexiones de pecho en gimnasio ni `Isometric_Wipers`; `.focus-hint` hasta 700 px. Las listas de abajo son del panel, sin quitar lo hecho.
+**Hecho en la 0.1.87 (local, sin publicar):** subtítulo del alta, «A» sola, botones de peso a 0, nota de 90 min de principiante, bandas al final en gimnasio, «Otra propuesta» con reglas, pino solo sin material, renombrado «(2)» duplicado, `slots` tapada, test de la ETA. Quedan: tres flexiones el mismo día, isquios/pecho del generador, peso de Comidas al borrar medida, `migrateData`, `samePerson`, días del alta a 320 px, chunk de entrada.
+
+**Hecho en la 0.1.86 (publicada):** bajo peso sin déficit y aviso en la meta de peso; cámara guiada en claro, su aviso, cuenta atrás y foco; Atrás y Escape preguntan en el editor («Seguir editando»); año en la fecha de las metas y de la foto; saltos fuera de Progreso y Equilibrio; meta semanal al guardar programas; editor con AYUDA/LASTRE/C-U, «0·D» y pie; dos frases en «Calorías y peso»; foco en dominadas; «Peso movido» en la imagen; «te sube el peso» solo con peso; pecho (356 → 280 de 1800), sin flexiones de pecho en gimnasio ni `Isometric_Wipers`; `.focus-hint` hasta 700 px. Las listas de abajo son del panel, sin quitar lo hecho.
 
 ### serix-ux (9,6)
 - **Media:** editar entreno: «atrás» y Escape descartan sin preguntar (`SessionEdit.tsx`; al arreglarlo, reponer la entrada del historial en `useBackLayer`).

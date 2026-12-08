@@ -274,8 +274,8 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
         onStop={(done) => change({ duration: done })}
         onFinish={(total) => { change({ duration: total }); complete() }} />
     )}
-    {/* Sin lastre (peso corporal a 0), los botones de ±2,5 kg sobran. */}
-    {current && !set.done && tracking === 'weight_reps' && !set.warmup && !(bodyweight && set.weight <= 0) && (
+    {/* Con el peso a 0 sobran: sin lastre no hay nada que subir, y sin peso aún, se escribe (un «+2,5 kg» suelto no ayudaba). */}
+    {current && !set.done && tracking === 'weight_reps' && !set.warmup && set.weight > 0 && (
       <div className="weight-steps">
         {[-1, 1].map((sign) => {
           // Al peso que existe justo por debajo o por encima (escalera de pesos): con mancuernas, de 22 a 24, no a 24,5.

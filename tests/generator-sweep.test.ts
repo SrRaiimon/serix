@@ -248,3 +248,16 @@ test('barrido: el aviso de «no llega» sale con poco tiempo y material, no en u
 test('barrido: en el gimnasio, el pecho va con carga o máquina, no con flexiones', () => {
   fails(all.filter(({ c }) => c.equipment === 'gym').flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.exercise.muscle === 'pectorals' && /push.?up/i.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
 })
+
+test('barrido: «Otra propuesta» no rompe empuje frente a tirón ni deja un día de cuerpo completo sin empuje', () => {
+  const bad = all.filter(({ c }) => c.days >= 3 && c.minutes === 45 && c.level !== 'advanced').flatMap(({ c, tag }) => [3, 5].flatMap((variation) => {
+    const p = generate(c, catalog, variation)
+    const v = weekly(p)
+    return v[MAIN_GROUPS.length] > 1.5 * v[MAIN_GROUPS.length + 1] ? [`${tag} v${variation}`] : []
+  }))
+  fails(bad)
+})
+
+test('barrido: el pino solo sin material', () => {
+  fails(all.filter(({ c }) => c.equipment !== 'bodyweight').flatMap(({ p, tag }) => (p.days.some((d) => d.exercises.some((x) => x.exercise.id === 'Handstand_Push-Ups')) ? [tag] : [])))
+})

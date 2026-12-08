@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.87',
+    items: [
+      ['El generador explica por qué, empezando, los días salen más cortos que el tiempo elegido.', 'The generator explains why, for beginners, days come out shorter than the chosen time.'],
+      ['«Otra propuesta» ya no da programas descompensados, y la flexión en pino solo sale sin material.', '“Another one” no longer gives unbalanced programs, and handstand push-ups only appear without equipment.'],
+      ['En un gimnasio, para cambiar un ejercicio se proponen antes pesas y poleas que bandas.', 'In a gym, weights and cables are now suggested before bands when swapping an exercise.'],
+      ['Detalles: el título del entreno no deja la letra sola y no salen botones de subir peso con el peso a cero.', 'Details: the workout title no longer leaves the letter alone, and no add-weight buttons appear at zero weight.'],
+    ],
+  },
+  {
     version: '0.1.86',
     items: [
       ['Con bajo peso ya no se propone comer menos de lo que gastas, y se avisa si la meta de peso baja de ahí.', 'With a low body weight the app no longer suggests eating less than you burn, and warns if your weight goal goes below that.'],

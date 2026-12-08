@@ -461,7 +461,7 @@ function Header({ title, subtitle, step, autoNext }: { title: string; subtitle: 
     <div className="onb-head">
       {step !== undefined && <span className="small muted onb-step">{t(`Paso ${step} de ${LAST}`, `Step ${step} of ${LAST}`)}</span>}
       <h1 className="onb-question" tabIndex={-1}>{title}</h1>
-      <p className="muted" style={{ margin: 0 }}>{subtitle}{autoNext && ` ${t('Al elegir, pasas a la siguiente pregunta.', 'Choosing one takes you to the next question.')}`}</p>
+      <p className="muted" style={{ margin: 0 }}>{subtitle}{autoNext && ` ${t('Al elegir una pasas a la siguiente; «Continuar» deja la marcada.', 'Choosing one moves on; “Continue” keeps the one already selected.')}`}</p>
     </div>
   )
 }

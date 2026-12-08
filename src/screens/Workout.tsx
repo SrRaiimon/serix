@@ -35,9 +35,11 @@ function WorkoutName({ session }: { session: Session }) {
     return () => ro?.disconnect()
   }, [])
   return (
-    <textarea ref={ref} className="workout-name" rows={1} aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80} value={session.name}
+    <textarea ref={ref} className="workout-name" rows={1} aria-label={t('Nombre del entrenamiento', 'Workout name')} maxLength={80}
+      // La letra final («… completo A») va pegada a su palabra: se quedaba sola en la segunda línea.
+      value={session.name.replace(/ ([A-C])$/, '\u00a0$1')}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-      onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value.replace(/\n/g, ' ') })}
+      onChange={(e) => editSession(session.id, (s) => { s.name = e.target.value.replace(/[\n\u00a0]/g, ' ') })}
       onBlur={() => editSession(session.id, (s) => { s.name = s.name.trim() || t('Entrenamiento', 'Workout') })} />
   )
 }

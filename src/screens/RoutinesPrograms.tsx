@@ -99,11 +99,7 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
 
   const add = () => {
     if (!program) return
-    // Si ya tienes uno con ese nombre, se añade con otro para no mezclarlos.
-    const taken = new Set(data.routines.map((r) => r.programName))
-    let name = program.name
-    for (let n = 2; taken.has(name); n++) name = `${program.name} (${n})`
-    saveProgram({ ...program, name }, chosen!.days)
+    saveProgram(program, chosen!.days)
     onClose()
     navigate('routines')
   }

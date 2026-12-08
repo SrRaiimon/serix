@@ -103,7 +103,9 @@ export function alternatives(
     const harder = (re: RegExp) => re.test(e.nameEn) && !(base && re.test(base.nameEn))
     const awkward = e.level === 'expert' || /jump|salto|saltando/i.test(`${e.nameEn} ${e.nameEs}`) || (base && overhead(e) && !overhead(base))
       || harder(/renegade|one.?leg|single.?leg/i)
-    return same + shared * 10 + loaded + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
+    // En un gimnasio, bandas y suspensión quedan para el final: proponía «Jalón con banda» teniendo polea.
+    const homeOnly = equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id) ? 60 : 0
+    return same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
   }
   // Con otro movimiento reconocido vale cualquier músculo de la misma familia (jalón → remo, curl femoral → peso muerto).
   const fits = (e: Exercise) => {

@@ -65,6 +65,8 @@ export interface GeneratedProgram {
   days: { name: string; exercises: GeneratedExercise[] }[]
   /** Cuando con ese tiempo no se llega: se dice antes de guardar el programa, no a las dos semanas en Progreso. */
   warning?: string
+  /** Cuando los días salen bastante más cortos que el tiempo elegido: por qué. */
+  note?: string
 }
 
 export { STAPLES } from './generatorSlots'
@@ -222,6 +224,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   if (r.generated && e.id === 'Isometric_Wipers') return false
   // En un gimnasio, el press de pecho es con carga: salía una flexión como único pecho del día habiendo banco y máquinas.
   if (r.generated && r.equipment === 'gym' && e.muscle === 'pectorals' && /push.?up/i.test(e.id)) return false
+  // El pino pide mucho aunque seas avanzado: habiendo algo que cargar, el hombro va con ello.
+  if (r.generated && r.equipment !== 'bodyweight' && e.id === 'Handstand_Push-Ups') return false
   // La flexión inclinada es la regresión para empezar: quien ya hace flexiones en el suelo no saca nada de ella.
   if (r.generated && r.level !== 'beginner' && e.id === 'Incline_Push-Up') return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
@@ -947,10 +951,10 @@ function addPresses(w: Week) {
     const anyPush = (p: Picked) => countsForVolume(p.ex.exercise.id, p.ex.exercise.category) && shares(p)[N] > 0
     const wanted = full ? anyPush : pushes
     if (!fullBody[d] || day.some(wanted)) return
-    const slots = full ? LIGHT_PUSH_SLOTS : PUSH_SLOTS
+    const pushSlots = full ? LIGHT_PUSH_SLOTS : PUSH_SLOTS
     // Primero uno que no esté ya en la semana; si no hay, puede repetir un press de otro día (sin material no hay
     // tantos y ya estaban todos usados). Repitiendo de entrada salía el mismo press en días seguidos.
-    for (const [slot, repeat] of [...slots.map((s) => [s, false] as const), ...slots.map((s) => [s, true] as const)]) {
+    for (const [slot, repeat] of [...pushSlots.map((s) => [s, false] as const), ...pushSlots.map((s) => [s, true] as const)]) {
       const p = add(d, slot, repeat)
       if (!p || !wanted(p)) continue
       // Sin alargar el día más de lo que ya estaba (algunos ya pasaban un poco del tiempo).
@@ -1362,7 +1366,29 @@ function dayName(templates: Template[], index: number): string {
 }
 
 /** `variation` desplaza la elección en cada hueco para obtener una alternativa al mismo plan. */
+/** Las reglas que la primera propuesta cumple siempre y alguna variación no (sin ningún press un día, mucho más empuje que tirón). */
+function sound(p: GeneratedProgram, c: GeneratorConfig): boolean {
+  const v = new Array<number>(MAIN_GROUPS.length + 2).fill(0)
+  for (const d of p.days) for (const x of d.exercises) {
+    if (countsForVolume(x.exercise.id, x.exercise.category)) [...groupShares(x.exercise.muscle, x.exercise.secondaryMuscles), ...pushPullShares(x.exercise.muscle, x.exercise.secondaryMuscles)].forEach((s, g) => { v[g] += s * x.sets })
+  }
+  const long = c.minutes >= 45
+  if (long && c.days >= 3 && v[MAIN_GROUPS.length] > 1.5 * v[MAIN_GROUPS.length + 1]) return false
+  if (long && v.slice(0, MAIN_GROUPS.length).some((x, g) => x > groupRange(c.goal, c.level, g)[1] + 2)) return false
+  return p.days.every((d) => (!long || d.exercises.length > 2) && (!/completo|full/i.test(d.name) || d.exercises.some((x) => PUSH_MUSCLES.includes(x.exercise.muscle))))
+}
+
+/** `variation` > 0 es «Otra propuesta»: si sale una que rompe las reglas, se prueba otra y, en último caso, la primera. */
 export function generate(c: GeneratorConfig, catalog: Catalog, variation = 0): GeneratedProgram {
+  const tries = variation ? [variation, variation + 7, variation + 13] : []
+  for (const v of tries) {
+    const p = build(c, catalog, v)
+    if (sound(p, c)) return p
+  }
+  return build(c, catalog, 0)
+}
+
+function build(c: GeneratorConfig, catalog: Catalog, variation: number): GeneratedProgram {
   const [splitName, templates] = split(c)
   const n = exerciseCount(c.minutes)
   const allowed = new Set(equipmentInfo(c.equipment).allowed)
@@ -1419,6 +1445,10 @@ export function generate(c: GeneratorConfig, catalog: Catalog, variation = 0): G
     days,
     ...(shortGroups(days, c) >= SHORT_GROUPS_WARNING
       ? { warning: t('Con este tiempo, varios grupos quedan por debajo de las series recomendadas. Con más minutos o un día más, el programa mejora.', 'With this much time, several muscle groups stay below the recommended sets. More minutes or one more day would improve the program.') }
+      : {}),
+    // A quien empieza se le ponen menos series: con 90 minutos elegidos salían días de 60 sin decir por qué.
+    ...(c.level === 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 20)
+      ? { note: t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) }
       : {}),
   }
 }

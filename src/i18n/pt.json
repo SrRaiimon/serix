@@ -170,7 +170,6 @@
 "Al corregir los valores de un alimento se conservan su fibra, sus azúcares y su sal.": "Ao corrigir os valores de um alimento conservam-se a fibra, os açúcares e o sal.",
 "Al crear un alimento con calorías imposibles, la app te explica qué revisar.": "Ao criares um alimento com calorias impossíveis, a app explica-te o que rever.",
 "Al elegir días y minutos ves qué semana te saldrá («Torso / Pierna») y cuántos ejercicios por sesión, y cada tipo de material explica qué incluye.": "Ao escolher dias e minutos vês que semana te vai sair («Tronco / Pernas») e quantos exercícios por sessão, e cada tipo de material explica o que inclui.",
-"Al elegir, pasas a la siguiente pregunta.": "Ao escolher, passas à pergunta seguinte.",
 "Al empezar cada minuto, haz el ejercicio que toca (van rotando) y descansa lo que sobre del minuto.": "No início de cada minuto, faz o exercício que calha (vão rodando) e descansa o que sobrar do minuto.",
 "Al escanear varios productos seguidos se avisa si las kcal de alguno no cuadran, y la cámara ya no se vuelve a encender al salir.": "Ao ler vários produtos seguidos avisa-se se as kcal de algum não batem certo, e a câmara já não volta a ligar-se ao sair.",
 "Al estilo de un box: un básico con barra o mancuernas, gimnásticos (dominadas, pies a la barra) y un bloque de motor (remo, bici, comba). Hazlo seguido, con poco descanso.": "Ao estilo de uma box: um básico com barra ou halteres, ginásticos (elevações, pés à barra) e um bloco de motor (remo, bicicleta, corda). Faz seguido, com pouco descanso.",
@@ -2904,5 +2903,11 @@
 "Los saltos y el cardio ya no cuentan como series de fuerza en Progreso.": "Os saltos e o cardio já não contam como séries de força em Progresso.",
 "Al guardar un programa, tu meta semanal se ajusta a sus días.": "Ao guardar um programa, a tua meta semanal ajusta-se aos seus dias.",
 "Programas generados con algo más de pecho y, en gimnasio, con press de verdad en vez de flexiones.": "Programas gerados com um pouco mais de peito e, no ginásio, com presses a sério em vez de flexões.",
-"Fecha prevista de las metas con su año, y el editor de entrenos dice si el peso es ayuda, lastre o por mancuerna.": "A data prevista das metas mostra o ano, e o editor de treinos indica se o peso é ajuda, lastro ou por haltere."
+"Fecha prevista de las metas con su año, y el editor de entrenos dice si el peso es ayuda, lastre o por mancuerna.": "A data prevista das metas mostra o ano, e o editor de treinos indica se o peso é ajuda, lastro ou por haltere.",
+"Al elegir una pasas a la siguiente; «Continuar» deja la marcada.": "Ao escolher uma passas à seguinte; «Continuar» mantém a marcada.",
+"Los días salen más cortos que los {0} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.": "Os dias saem mais curtos do que os {0} minutos escolhidos: a começar, estas séries chegam, e mais não fariam progredir mais depressa.",
+"El generador explica por qué, empezando, los días salen más cortos que el tiempo elegido.": "O gerador explica porque, a começar, os dias saem mais curtos do que o tempo escolhido.",
+"«Otra propuesta» ya no da programas descompensados, y la flexión en pino solo sale sin material.": "«Outra proposta» já não dá programas desequilibrados, e a flexão em pino só aparece sem material.",
+"En un gimnasio, para cambiar un ejercicio se proponen antes pesas y poleas que bandas.": "Num ginásio, para trocar um exercício propõem-se primeiro pesos e polias antes das bandas.",
+"Detalles: el título del entreno no deja la letra sola y no salen botones de subir peso con el peso a cero.": "Pormenores: o título do treino já não deixa a letra sozinha e não aparecem botões para subir o peso com o peso a zero."
 }
