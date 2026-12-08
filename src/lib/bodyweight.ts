@@ -28,6 +28,11 @@ export function bodyweightAt(d: Pick<AppData, 'measurements' | 'settings'>, at: 
   return before?.weight ?? after?.weight ?? (measuredOnly ? undefined : d.settings.nutrition?.weightKg)
 }
 
+/** Quita de los entrenos el peso corporal copiado de una medida que se borra o se corrige. */
+export function forgetBodyweight(d: AppData, kg: number) {
+  for (const s of d.sessions) for (const e of s.exercises) if (e.bodyweight === kg) delete e.bodyweight
+}
+
 /**
  * Pone el peso corporal a las dominadas y fondos que no lo tienen (los de antes de esta función o
  * de cuando aún no se sabía el peso). Se llama al abrir la app; no hace nada si no falta ninguno.

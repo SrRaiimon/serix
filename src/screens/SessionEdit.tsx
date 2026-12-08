@@ -8,7 +8,7 @@ import { t } from '../lib/i18n'
 import { navigate } from '../lib/router'
 import { update, useData, withUndo, type Session, type SetEntry } from '../lib/store'
 import { defaultTracking, SET_LIMITS, trackingOf } from '../lib/tracking'
-import { editedExercises } from '../lib/workout'
+import { addedSets, editedExercises, loggedExercise } from '../lib/workout'
 import { ExercisePicker } from './Exercises'
 
 // Corregir un entrenamiento ya terminado (pesos, repeticiones, series, ejercicios, fecha y hora) o apuntar
@@ -65,13 +65,13 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       // Las horas de cada serie se mueven con el entrenamiento (para que sigan dentro de él).
       exercises: cleaned.map((e) => ({ ...e, sets: e.sets.map((x) => ({ ...x, done: true, doneAt: x.doneAt !== undefined && !isNew ? x.doneAt + shift : start })) })),
     }
-    withUndo(isNew ? t('Entrenamiento apuntado', 'Workout logged') : t('Cambios guardados', 'Changes saved'), () => update((d) => {
+    // El peso corporal, dentro del mismo cambio: puesto después, anulaba el «Deshacer».
+    withUndo(isNew ? t('Entrenamiento apuntado', 'Workout logged') : t('Cambios guardados', 'Changes saved'), () => { update((d) => {
       const i = d.sessions.findIndex((s) => s.id === next.id)
       if (i >= 0) d.sessions[i] = next
       else d.sessions.push(next)
       d.sessions.sort((a, b) => a.start - b.start)
-    }))
-    fillBodyweights()
+    }); fillBodyweights() })
     onClose()
     if (isNew) navigate('progress', 'session', next.id)
   }
@@ -79,11 +79,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   const addExercises = (list: Exercise[]) => edit((s) => {
     for (const x of list) {
       const tracking = defaultTracking(x)
-      s.exercises.push({
-        id: uid(), exerciseId: x.id, name: x.name, muscle: x.muscle, rest: settings.defaultRest, repsMin: 0, repsMax: 0,
-        ...(tracking !== 'weight_reps' ? { tracking } : {}),
-        sets: [{ id: uid(), weight: 0, reps: 0, done: true, warmup: false }],
-      })
+      s.exercises.push(loggedExercise({ exerciseId: x.id, name: x.name, muscle: x.muscle, rest: settings.defaultRest, ...(tracking !== 'weight_reps' ? { tracking } : {}) }))
     }
   })
 
@@ -133,7 +129,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             </div>
             {e.sets.map((x, si) => (
               <div key={x.id} className="edit-set-grid">
-                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup).length}</span>
+                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
                 {tracking === 'weight_reps' && <>
                   <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
                   <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
@@ -150,8 +146,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
               </div>
             ))}
             <button className="nav-btn" style={{ alignSelf: 'flex-start' }} onClick={() => edit((s) => {
-              const last = s.exercises[ei].sets.at(-1)
-              s.exercises[ei].sets.push({ ...(last ?? { weight: 0, reps: 0, warmup: false }), id: uid(), done: true, warmup: false, kind: undefined, rpe: undefined, note: undefined } as SetEntry)
+              s.exercises[ei].sets.push(...addedSets(s.exercises[ei].sets))
             })}><Plus size={17} /> {t('Añadir serie', 'Add set')}</button>
           </section>
         )

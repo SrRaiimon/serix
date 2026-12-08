@@ -66,7 +66,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
       <Sheet title={t('Vista previa', 'Preview')} onClose={onClose}
         left={<button className="nav-btn" onClick={() => setProgram(undefined)}>{t('Atrás', 'Back')}</button>}
         right={<button aria-label={t('Otra propuesta', 'Another one')} className="nav-btn" onClick={() => { setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> <span className="alt-text">{t('Otra propuesta', 'Another one')}</span></button>}
-        footer={<button className="btn primary block" onClick={() => { saveProgram(program); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
+        footer={<button className="btn primary block" onClick={() => { updateSettings(config); saveProgram(program); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
         <ProgramPreview program={program} />
       </Sheet>
     )
@@ -77,7 +77,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
       left={<button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>}
       footer={
         <button className="btn primary block" onClick={() => {
-          updateSettings(config)
+          // Los ajustes se guardan al guardar el programa: solo mirar uno «con bandas» cambiaba tu material.
           setVariation(0)
           setProgram(generate(config, catalog, 0))
         }}><WandSparkles size={19} /> {t('Generar programa', 'Generate program')}</button>

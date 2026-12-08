@@ -11,6 +11,12 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.85',
     items: [
+      ['Una foto de progreso de hoy ya se puede guardar también antes de las 12:00.', 'A progress photo dated today can now be saved before 12:00 too.'],
+      ['El generador ya no pone flexiones muy duras a quien empieza, ni la flexión en pino a 12-20 repeticiones, ni la inclinada a quien ya tiene nivel.', 'The generator no longer gives very hard push-ups to beginners, handstand push-ups for 12-20 reps, or incline push-ups to experienced users.'],
+      ['Al borrar una medida de peso, dominadas y fondos dejan de contarla.', 'Deleting a body weight entry now removes it from pull-ups and dips too.'],
+      ['Al editar un entreno, los ejercicios asistidos, por mano o por lados se apuntan como toca, con izquierda y derecha.', 'When editing a workout, assisted, per-hand and one-side exercises are logged correctly, with left and right.'],
+      ['Ver un programa generado ya no cambia tu material ni tu perfil hasta que lo guardas.', 'Previewing a generated program no longer changes your equipment or profile until you save it.'],
+      ['El aviso de «Deshacer» ya no tapa las preguntas de confirmación, y el avance de los logros se lee mejor.', 'The “Undo” notice no longer covers confirmation questions, and achievement progress is easier to read.'],
       ['«Tus mejores marcas» ya no deja un hueco vacío cuando aún no hay evolución que mostrar.', '“Your best lifts” no longer leaves an empty gap when there is no progress to show yet.'],
     ],
   },

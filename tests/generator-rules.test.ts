@@ -71,7 +71,7 @@ test('generador: kipping y nórdico fuera, y la pauta se ajusta al ejercicio', (
         const where = `${c.goal}/${c.level}/${c.equipment}: ${x.exercise.id}`
         assert.ok(!/kipping/i.test(x.exercise.id), where)
         if (c.level === 'beginner') assert.ok(!/Glute_Ham|Glute-Ham|Wall_Walk/.test(x.exercise.id), where)
-        if (x.exercise.equipment !== 'barbell' && x.exercise.category === 'strength' && !/Glute.?Ham/.test(x.exercise.id)) assert.ok(x.repsMin >= 6, `${where} a ${x.repsMin}-${x.repsMax}`)
+        if (x.exercise.equipment !== 'barbell' && x.exercise.category === 'strength' && !/Glute.?Ham|Handstand/.test(x.exercise.id)) assert.ok(x.repsMin >= 6, `${where} a ${x.repsMin}-${x.repsMax}`)
       }
       // Con la misma cuenta de minutos que enseña la app (y los 3 min de margen al recortar).
       assert.ok(dayMinutes(day.exercises) <= c.minutes + 3, `${c.minutes} min: ${Math.round(dayMinutes(day.exercises))} min en ${day.name}`)

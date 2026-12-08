@@ -126,8 +126,8 @@ test('barrido: hipertrofia con 2 días y 45 minutos o más lleva algún curl o e
 })
 
 test('barrido: con banda, a 12-20 también los aislamientos; con el material «Bandas», todo el día salvo las excepciones dichas', () => {
-  // Excepciones: dominadas (a 6-10), negativas y nórdico (a 3-6) y las flexiones y remos fáciles de principiante.
-  const exempt = /pull-?up|chin-?up|negative|glute.?ham|^(Pushups|Push-Up_Wide|Decline_Push-Up|Push-Ups_-_Close_Triceps_Position|Inverted_Row)$/i
+  // Excepciones: dominadas (a 6-10), negativas y nórdico (a 3-6), la flexión en pino (a 3-8) y las flexiones y remos fáciles de principiante.
+  const exempt = /pull-?up|chin-?up|negative|glute.?ham|handstand|^(Pushups|Push-Up_Wide|Decline_Push-Up|Push-Ups_-_Close_Triceps_Position|Inverted_Row)$/i
   fails(all.flatMap(({ c, p, tag }) => p.days.flatMap((d) => d.exercises.flatMap((x) => {
     const band = x.exercise.equipment === 'band'
     if (!band && c.equipment !== 'bands') return []
@@ -211,4 +211,13 @@ test('barrido: con 45 minutos o más y 3 días o más, el femoral rara vez pasa 
   // Los que quedan son de material escaso, sin nada que subir al cuádriceps ni que quitar al femoral.
   fails(big.flatMap(({ p, tag }) => (weekly(p)[ham] > weekly(p)[quad] + 3 ? [tag] : [])), 25)
   fails(big.flatMap(({ p, tag }) => (weekly(p)[biceps] > 19 ? [`${tag}: ${weekly(p)[biceps]}`] : [])))
+})
+
+test('barrido: sin flexiones fuera de sitio (limpiaparabrisas a principiantes, inclinada por encima de principiante, pino a muchas repeticiones)', () => {
+  fails(all.flatMap(({ c, p, tag }) => p.days.flatMap((d) => d.exercises.flatMap((x) => {
+    const bad = (c.level === 'beginner' && x.exercise.id === 'Isometric_Wipers')
+      || (c.level !== 'beginner' && x.exercise.id === 'Incline_Push-Up')
+      || (/handstand/i.test(x.exercise.id) && x.repsMax > 8)
+    return bad ? [`${tag}: ${x.exercise.id} ${x.repsMin}-${x.repsMax}`] : []
+  }))))
 })

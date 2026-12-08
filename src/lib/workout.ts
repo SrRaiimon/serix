@@ -91,6 +91,26 @@ function interleave(left: SetEntry[], right: SetEntry[]): SetEntry[] {
   return left.flatMap((l) => (l.warmup ? [l] : [{ ...l, side: 'L' as const }, { ...(r[i++] ?? l), id: uid(), side: 'R' as const }]))
 }
 
+/** Un ejercicio añadido al apuntar o editar un entreno hecho: con sus modos (asistida, por mano, por lados), como en directo. */
+export function loggedExercise(ex: Pick<SessionExercise, 'exerciseId' | 'name' | 'muscle' | 'rest' | 'tracking'>): SessionExercise {
+  const mode = getData().settings.exerciseModes?.[ex.exerciseId] ?? {}
+  const set: SetEntry = { id: uid(), weight: 0, reps: 0, done: true, warmup: false }
+  return {
+    ...(mode.assisted ? { assisted: true } : {}),
+    ...(mode.perHand ? { perHand: true } : {}),
+    ...(mode.unilateral ? { unilateral: true } : {}),
+    ...ex, id: uid(), repsMin: 0, repsMax: 0,
+    sets: mode.unilateral ? [{ ...set, side: 'L' }, { ...set, id: uid(), side: 'R' }] : [set],
+  }
+}
+
+/** Otra serie copiando la última; por lados, la pareja entera (con una sola quedaba una derecha suelta). */
+export function addedSets(sets: SetEntry[]): SetEntry[] {
+  const last = sets.at(-1)
+  const copy = (x: SetEntry | undefined, side?: 'L' | 'R'): SetEntry => ({ ...(x ?? { weight: 0, reps: 0 }), id: uid(), done: true, warmup: false, kind: undefined, rpe: undefined, note: undefined, side })
+  return last?.side ? [copy(sets.findLast((x) => x.side === 'L') ?? last, 'L'), copy(sets.findLast((x) => x.side === 'R') ?? last, 'R')] : [copy(last)]
+}
+
 function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = getData().settings.unit): SessionExercise {
   const mode = getData().settings.exerciseModes?.[ex.exerciseId] ?? {}
   // Por lados: la última vez se apuntó cada serie dos veces; para copiarla basta un lado.

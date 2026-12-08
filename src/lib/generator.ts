@@ -157,7 +157,7 @@ const NEEDS_BAR = /pull[-_]?up|chin[-_]?up|chest_to_bar|hanging|muscle.?up|toes.
 /** Flexiones más duras que la normal (pies elevados, pica, manos juntas). */
 const HARD_PUSHUP = /^(Decline_Push-Up|Pike_Push_Up|Push-Ups_With_Feet_Elevated|Push-Ups_-_Close_Triceps_Position|Archer_Push_Up)$/
 /** Demasiado para empezar aunque el catálogo los ponga de nivel básico: dominadas, nórdico, pistol, pino. */
-const HARD_START = /^(Pullups|Chin-Up|Kipping_Pull_Up|Chest_To_Bar_Pull_Up|Floor_Glute-Ham_Raise|Natural_Glute_Ham_Raise|Pistol_Squat|Handstand_Push-Ups|Wall_Walk)$/
+const HARD_START = /^(Isometric_Wipers|Pullups|Chin-Up|Kipping_Pull_Up|Chest_To_Bar_Pull_Up|Floor_Glute-Ham_Raise|Natural_Glute_Ham_Raise|Pistol_Squat|Handstand_Push-Ups|Wall_Walk)$/
 /** Con carga a mano, la sentadilla o el puente sin peso no son un básico (se quedan para quien entrena solo con su cuerpo). */
 const UNLOADED_SQUAT = /^(Bodyweight_Squat|Wall_Sit|Single_Leg_Glute_Bridge)$/
 /** Básicos pesados que cargan la columna: uno por día como mucho. */
@@ -218,6 +218,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   // Quien empieza en casa (sin material, bandas, mancuernas…) no hace flexiones con los pies elevados, en pica ni cerradas (de nivel «principiante» en el
   // catálogo, pero mucho más duras que la normal): flexión normal o inclinada, que se puede bajar de altura.
   if (r.generated && r.level === 'beginner' && r.equipment !== 'gym' && HARD_PUSHUP.test(e.id)) return false
+  // La flexión inclinada es la regresión para empezar: quien ya hace flexiones en el suelo no saca nada de ella.
+  if (r.generated && r.level !== 'beginner' && e.id === 'Incline_Push-Up') return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
   if (r.generated && r.equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id)) return false
   // El press en el suelo es para quien no tiene banco: en un gimnasio hay banco.
@@ -335,6 +337,8 @@ function fitScheme(e: Exercise, kind: Kind, s: { sets: number; repsMin: number; 
   // Peso muerto convencional: a más de 8 repeticiones la técnica se degrada con la fatiga (la espalda baja es lo
   // primero que cede). A 5-8, el volumen lo ponen otros ejercicios.
   else if (/^(Barbell_Deadlift|Sumo_Deadlift)$/.test(e.id) && out.repsMax > 8) Object.assign(out, { repsMin: 5, repsMax: 8, rest: Math.max(out.rest, 150) })
+  // En pino, muy pocas pueden pasar de 8: sin esta línea, con «bandas» salía a 12-20.
+  else if (/handstand/i.test(e.id)) Object.assign(out, { repsMin: 3, repsMax: 8, rest: Math.max(out.rest, 120) })
   // La negativa es solo la bajada, lenta: pocas y bien hechas.
   else if (/negative/i.test(e.id)) Object.assign(out, { repsMin: 3, repsMax: 6, rest: Math.max(out.rest, 90) })
   // Dominadas estrictas: a 6-10 aunque ocupen un hueco de accesorio (unas supinas a 10-15 son para muy pocos).
@@ -1154,7 +1158,12 @@ function evenOut(w: Week) {
     for (const { q, d, i } of presses.reverse()) {
       // Con material, un press de verdad: salía una flexión declinada en un gimnasio completo.
       const loaded = c.equipment === 'gym' || c.equipment === 'dumbbells'
-      const p = [add(d, 'inclinePress'), add(d, 'chestPress')].find((x) => x && !(loaded && /push.?up/i.test(x.ex.exercise.id)))
+      // Solo los preferidos del hueco (buscando en todo el catálogo entraban flexiones rarísimas), repitiendo el de otro día si hace falta.
+      const usual = (slot: 'inclinePress' | 'chestPress', repeat: boolean) => {
+        const x = add(d, slot, repeat)
+        return x && slots[slot].preferred.includes(x.ex.exercise.id) && !(loaded && /push.?up/i.test(x.ex.exercise.id)) ? x : undefined
+      }
+      const p = usual('inclinePress', false) ?? usual('chestPress', false) ?? usual('inclinePress', true) ?? usual('chestPress', true)
       if (!p || mainGroup(p) !== chest || days[d].some((x) => x.ex.exercise.id === p.ex.exercise.id)) continue
       p.ex.sets = q.ex.sets
       days[d].splice(i, 1, p)

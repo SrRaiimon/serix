@@ -1,7 +1,7 @@
 import { Camera, Download, ImagePlus, Lock, Pause, Play, Share2, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Card, Empty, NavBar, Overlay, Segmented, Sheet, useDialog, useScrollLock, useToast } from '../components/ui'
-import { dateYear, day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
+import { dayKey, dateYear, day, shortDay, startOfDay, weight, type Unit } from '../lib/format'
 import { plural, t } from '../lib/i18n'
 import { addPhoto, deleteAllPhotos, deletePhoto, exportPhotos, importPhotos, photosSize, POSES, updatePhoto, usePhotos, type Photo, type Pose, StorageError } from '../lib/photos'
 import { useData, type Measurement } from '../lib/store'
@@ -299,12 +299,13 @@ function AddSheet({ file, initialPose, onClose }: { file: File; initialPose?: Po
       const [y, m, d] = date.split('-').map(Number)
       const at = new Date(y, m - 1, d, 12).getTime()
       // Un año de 1-2 cifras se guardaba como 19xx y una fecha futura retrasaba el aviso de fotos sin límite.
-      if (!Number.isFinite(at) || y < 2000 || at > Date.now()) {
+      // La fecha futura se mira por días: una foto de hoy antes de las 12:00 se rechazaba.
+      if (!Number.isFinite(at) || y < 2000 || date > dayKey()) {
         setSaving(false)
         setError(t('Revisa la fecha: tiene que ser de 2000 en adelante y no futura.', 'Check the date: it must be from 2000 onwards and not in the future.'))
         return
       }
-      await addPhoto(file, at, pose)
+      await addPhoto(file, Math.min(at, Date.now()), pose)
       onClose()
     } catch (e) {
       setSaving(false)

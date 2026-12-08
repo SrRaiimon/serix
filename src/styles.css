@@ -1037,6 +1037,8 @@ a.list-row:active {
   font-weight: 700;
 }
 
+/* Con una pregunta abierta, el «Deshacer» le tapaba el texto y el botón de confirmar. */
+body:has(.dialog-backdrop) .undo-toast { display: none; }
 .undo-toast {
   position: fixed;
   z-index: 75;
@@ -2360,7 +2362,7 @@ html.scroll-locked body {
 .badge-date { color: var(--text); font-weight: 700; display: block; margin-top: 4px; }
 .badge-progress { position: relative; display: block; height: 18px; margin-top: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
 .badge-progress > span { display: block; height: 100%; background: var(--line-strong); }
-.badge-progress em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; color: var(--text-2); }
+.badge-progress em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; color: var(--text); }
 
 .mm-pick { cursor: pointer; }
 .mm-light { stroke: var(--mm-p2); stroke-width: 1; }
@@ -2804,6 +2806,8 @@ textarea { resize: none; }
 /* Editar un entrenamiento terminado. */
 .sess-field { text-align: right; max-width: 60%; font-size: 16px; background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--text); }
 .edit-exercise { gap: 10px; }
+/* La duración, estrecha: con el ancho de serie de un input, «min» caía a otra línea a 320 px. */
+.sess-field[inputmode='numeric'] { width: 4em; }
 .edit-set-grid { display: grid; grid-template-columns: 40px 1fr 1fr 40px; gap: 8px; align-items: center; text-align: center; }
 .edit-set-head { font-size: 11px; font-weight: 700; color: var(--text-2); }
 .weight-steps { display: flex; gap: 8px; justify-content: flex-end; margin: -2px 0 2px; }

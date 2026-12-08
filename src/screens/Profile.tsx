@@ -13,7 +13,7 @@ import { e1rm, sessionDuration, sessionVolume } from '../lib/stats'
 import { MAX_BACKUP_BYTES, parseBackup } from '../lib/backup'
 import { downloadCsv } from '../lib/exportCsv'
 import { migrateCatalog } from '../lib/migrate'
-import { fillBodyweights } from '../lib/bodyweight'
+import { fillBodyweights, forgetBodyweight } from '../lib/bodyweight'
 import { FeedbackSheet } from '../components/Feedback'
 import type { FeedbackKind } from '../lib/feedback'
 import { NewsSheet } from '../components/News'
@@ -652,7 +652,14 @@ export function MeasurementsScreen() {
           label: t('Editar registro', 'Edit entry'), onSelect: () => setEditing(selected),
         }, {
           label: t('Eliminar registro', 'Delete entry'), destructive: true,
-          onSelect: () => withUndo(t('Medida eliminada', 'Measurement deleted'), () => update((d) => { d.measurements = d.measurements.filter((m) => m.id !== selected.id) })),
+          onSelect: () => withUndo(t('Medida eliminada', 'Measurement deleted'), () => {
+            update((d) => {
+              d.measurements = d.measurements.filter((m) => m.id !== selected.id)
+              // El peso que dominadas y fondos copiaron de esta medida se quita con ella (si no, un 180 por 80 inflaba las marcas).
+              if (selected.weight !== undefined) forgetBodyweight(d, selected.weight)
+            })
+            fillBodyweights()
+          }),
         }]} />
       )}
     </>
@@ -704,7 +711,7 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
       } else if (m.bodyFat === undefined && estimate !== undefined && !cleared && (!entry || tape)) m.bodyFat = estimate
       // Un peso corregido también se corrige en las dominadas y fondos que lo habían copiado.
       if (entry?.weight !== undefined && m.weight !== entry.weight) {
-        for (const s of d.sessions) for (const e of s.exercises) if (e.bodyweight === entry.weight) delete e.bodyweight
+        forgetBodyweight(d, entry.weight)
       }
       const i = d.measurements.findIndex((x) => x.id === m.id)
       if (i >= 0) d.measurements[i] = m

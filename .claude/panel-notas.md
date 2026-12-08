@@ -54,6 +54,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.80 (publicada) | 9,6 | 9,4 | 9,4 | 9,3 (LCP 3,5 s sin mejora; sin Lighthouse ni axe) | 9,4 (9,425) |
 | 0.1.81 (publicada) | 9,6 | 9,5 | 9,4 | 9,6 (LCP 0,9 s; Lighthouse 100/100/100/100; axe 0 en 72 pantallas) | 9,5 (9,525) |
 | 0.1.82 (publicada) | 9,7 | 9,5 | 9,5 | 9,6 (LCP real 0,9 s; Lighthouse 99-100 en 5 pasadas; axe 0 en 80 pantallas) | 9,6 (9,575) |
+| 0.1.84 (publicada) | 9,7 | 9,2 | 9,4 | 9,6 (LCP real 0,9 s; Lighthouse 99 en 3 pasadas; axe 4 fallos de contraste en 108 pantallas) | 9,5 (9,475) |
 
 ## Rotación de zonas (serix-code)
 
@@ -68,7 +69,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
-| Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.64 |
+| Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
@@ -431,30 +432,26 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - Fila de récord en Progreso (`BUTTON.row` 305×42); contraste del párrafo estático en claro (~3,5:1); LCP en Lighthouse simulado 2,1-2,3 s (margen pequeño).
 
 
-## Pendientes tras 0.1.82 publicada (global 9,6 (9,575); ux 9,7, code 9,5, coach 9,5, perf 9,6)
+## Pendientes tras 0.1.84 publicada (global 9,5 (9,475); ux 9,7, code 9,2, coach 9,4, perf 9,6)
 
-Hecho en la 0.1.82 y confirmado por el panel: bienvenida estática sin salto y con contraste 7:1, agua a 320 px, filas de récord a 44 px, vocabulario de «récord(s) batido(s)», `monthToDate`, asistidas, fechas futuras, tope de `yearFacts.longest`, `periodStats` en una pasada, `shareImage`, `pendingReload` con `liveSession`, `balanceGroups` partido, «Perder grasa» de 3 días con abdomen 5, flexiones de principiante sin material, ejercicio nuevo `Kettlebell_Lateral_Raise`, amigos con `friendId`.
-
-**Hecho en la 0.1.83 (aún sin publicar):** aviso del modo foco, nota de «Este mes», texto del Informe, «N amigos» en Perfil, subrayado de «Fibra…», QR con id, «¡Bien!» a «Carlos (2)», ETA con tope, emoji, nombre invisible, `figures.ts`, comentarios, pestañas y kg/lb a 44 px, HARD_PUSHUP en casa, femoral/cuádriceps y bíceps en el generador, aviso cuando no da el tiempo, datos dañados en `migrateData`, idioma de la bienvenida, `considerAdding` partido. «Solo quiero entrenar» comprobado: funciona. **Abierto:** pecho corto frente a hombro y piernas (probado: ajuste final y subir su mínimo rompen otras reglas; pide rehacer plantillas), empuje/tirón en algunos perfiles, abdomen en 2 días.
+**Hecho en la 0.1.85 (local, sin publicar):** hueco de «Tus mejores marcas», foto de hoy, `Isometric_Wipers`/pino/flexión inclinada y preferidos en `pressForChest`, borrar medida, editor con modos y lados, «Deshacer» al guardar entreno, vista previa sin cambiar el perfil, aviso «Deshacer» con diálogo abierto, contraste de Logros. Las listas de abajo son del panel, sin quitar lo hecho.
 
 ### serix-ux (9,7)
-- **Media-alta:** modo foco con historial: el aviso «Se abre solo en los entrenos que ya has hecho» tapa la parte de arriba de «Hecha».
-- Nota de «Este mes» a 375 px en 3 líneas (la última cifra se parte «2 h 45 / min.»): una línea o cada cifra con su diferencia; «0 récords batidos» (Informe, este mes) frente a «+3 kg · 30 d» (Progreso) se leen como contradictorias.
-- Media-baja: Informe «Ningún día quedó dentro de tu objetivo» frente a Comidas con 79 % y proteína cumplida; «Retos con amigos 1» con 2 retos; «Fibra, azúcares y sal» sin subrayado junto a «Marcar entreno de hoy» (subrayado); «Solo quiero entrenar» sin respuesta a clic sintético (probable artefacto, confirmar en móvil); texto del alta «pasas a la siguiente pregunta» con botón «Continuar»; «+2,5 kg» con peso 0 en el primer entreno.
-- Sin comprobar: amigos con id, filas de récord a 44 px, flexiones de principiante.
+- **Media:** el aviso «Apuntado… Deshacer» tapa la confirmación de «Terminar y guardar» (primer entreno, antes de 6 s).
+- **Media:** previsualizar un programa cambia el perfil sin guardarlo (`RoutinesPrograms.tsx:80`, `updateSettings(config)`).
+- Bajas: informe «cuánto te faltó» también si te pasaste (`Report.tsx:131`); Cuerpo completo B termina en Crunch y luego aperturas invertidas; subtítulo del alta junto a «Continuar»; «+2,5 kg» con peso 0; título del entreno deja la «A» sola; «Más estadísticas» mezcla 12 semanas de peso con 3 de comida; generador de Rutinas con 90 min devuelve 60 sin explicarlo.
 
-### serix-code (9,5)
-- Sin fallos altos ni medios. Abierto: ETA de la meta de peso sin tope (`goals.ts:61`, cientos de años con 0,02 kg/semana); `weekBalance` devuelve campos sin uso; `considerAdding` ~85 líneas con 5 niveles; parpadeo en inglés con navegador en inglés y app en español.
-- Nuevos bajos (míos): el QR no crea `friendId` (solo `shareMine`, `Friends.tsx:94`): primer QR sin id y puede pisar a un amigo sin id del mismo nombre; «¡Bien!» a «Carlos (2)» lleva ese nombre y no coincide con el nombre real; `samePerson` compara por nombre si a uno le falta el id; `figures.ts:3514` entrada pegada en la línea de `Dumbbell_One_Arm_Snatch`; comentario de `HARD_START` encima de `HARD_PUSHUP`; `slice(0, 60)` puede partir un emoji.
-- Zona Guardado y varias pestañas (leída entera, 0.1.82): sin fallos altos ni medios; `migrateData` no valida el interior de amigos ni sesiones; nombre de ejercicio propio con solo caracteres de ancho cero parece vacío.
-- Zona más antigua ahora: Pantallas de edición (0.1.64).
+### serix-code (9,2)
+- Zona Pantallas de edición (leída entera, 0.1.84). **Alta:** foto de hoy rechazada antes de las 12:00 (`Photos.tsx:300-302`, desde 0.1.65).
+- **Media:** borrar una medida no quita el `bodyweight` copiado a dominadas y fondos (`Profile.tsx:655`); el editor de entrenos ignora `exerciseModes` al añadir ejercicio (`SessionEdit.tsx:79-88`); series por lados sin L/R y «Añadir serie» crea una derecha suelta (`SessionEdit.tsx:136,154`).
+- Bajas: «Deshacer» anulado por `fillBodyweights` (`SessionEdit.tsx:68-74`); cerrar el editor descarta sin preguntar; fallo al leer fotos parece «Sin fotos»; postura de foto borrada en otra pestaña la resucita; sin `catch` en postura/exportar/borrar; cámara guiada sin `useDialog`; iniciales parten emoji; comentarios de `considerAdding` y `addFly` desajustados; `addFly`/`pressForChest`/`warning` sin test; ETA de metas de fuerza sin tope (`goals.ts:107`); `slice(0,80)` en `Food.tsx:137`; `migrateData` parcial; `samePerson` por nombre sin id.
 
-### serix-coach (9,5)
-- Pecho corto frente a hombros y piernas en 180 de 432 combinaciones (p. ej. hipertrofia principiante gimnasio 4 d/90: pecho 6, hombros 13, cuádriceps 16; mancuernas intermedio 4 d/60: pecho 10); isquios > cuádriceps + 3 en 65 (kettlebell intermedio 5 d/45: 18,5/10; rumano en las dos piernas con mancuernas); bíceps 19,5 en hipertrofia de 5 d.
-- Regla HARD_PUSHUP solo cubre «sin material»: con bandas (45 combinaciones), suspensión (más de 45, hasta dos Decline en un programa) y mancuernas (5) el principiante sigue con Decline_Push-Up o Pike_Push_Up. Ampliarla subía los repetidos en días seguidos (barrido con tope de 300).
-- Hipertrofia intermedio 3 d/45 min en gimnasio: casi todo bajo mínimo y abdomen 0 (avisar al usuario); empuje/tirón descompensado en 39 casos (gimnasio 5 d/45: 46,5/33,5; kettlebell 4 d/45: 30,5/20,5); bíceps 13,5 frente a tríceps 7,5 en 6 d/45.
-- Conocido: abdomen < 4 en ~54 de 480 programas «Perder grasa»/«Estar en forma» ≥ 45 min (casi todos de 2 días); sin lateral con peso corporal (catálogo).
+### serix-coach (9,4)
+- **Alta (regresión 0.1.84):** `pressForChest` mete `Isometric_Wipers` (6 → 32 programas, 26 principiantes). Usar solo preferidos del hueco y permitir repetir press de otro día.
+- **Alta (antiguo):** `Handstand_Push-Ups` a 12-20 en «bandas» avanzado (`fitScheme`, 43 programas).
+- Media: flexión inclinada como relleno en avanzados (30 → 72); pecho corto donde no hay press (mancuernas 43 casos, gimnasio 16).
+- Bajas: 12 días con dos aperturas; molino con kettlebell como abdomen en gimnasio; isquios > cuádriceps con kettlebell (45). Abdomen < 4 en 54 de 720 (conocido).
 
 ### serix-perf-a11y (9,6)
-- Lighthouse móvil publicada 99, 100, 99, 99, 100 (LCP simulado 2,3 / 0,9 / 2,1 / 2,1 / 1,1 s; ruido de la simulación); LCP real 0,91-0,93 s; axe 0 en 80 pantallas, claro/oscuro, 375/320 px.
-- Bajos de zona táctil: pestañas de Progreso 36 px de alto con área real de 40 px (el `overflow:auto` de `.tabs-scroll` recorta el `::after`, `styles.css` ~2926-2956); botones kg/lb del paso «material» de la alta (56×30, fuera de `.segmented button`). Margen del LCP simulado y chunk de entrada.
+- **Media (AA):** contraste de `.badge-progress em` en Logros: 3,27 oscuro, 4,38 claro (`styles.css:2361`).
+- Bajas: `.focus-hint` tapa −/+ a 320×568; barra de logro sin nombre en `aria-label`; bienvenida estática en inglés con `lang="es"`; `role="status"` del foco nace con texto; días del alta 37×44 a 320 px; chunk de entrada.
