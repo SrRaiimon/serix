@@ -628,7 +628,9 @@ export function computeGoals(input: { sex: Sex; age: number; heightCm: number; w
 
 /** Valores de una cantidad en gramos. */
 export function amountOf(per100: Per100, grams: number): Per100 {
-  const k = grams / 100
+  // Una comida dañada (sin valores o sin gramos) cuenta cero en vez de romper la pantalla.
+  if (!per100) return { kcal: 0, p: 0, c: 0, f: 0 }
+  const k = (grams || 0) / 100
   return { kcal: per100.kcal * k, p: per100.p * k, c: per100.c * k, f: per100.f * k, ...optionals(per100, k) }
 }
 

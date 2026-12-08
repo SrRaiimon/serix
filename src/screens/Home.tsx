@@ -265,7 +265,8 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
           // Si ya la has hecho, es tu duración real (la mediana de las últimas veces), no una estimación.
           `~${duration.minutes} ${duration.measured ? t('min · lo habitual', 'min · usual') : t('minutos', 'minutes')}`,
           `${duration.sets} ${duration.deload ? t('series · descarga', 'sets · deload') : t('series', 'sets')}`,
-        ].join(' · ')}
+        // Cada dato entero: «14» se quedaba al final de una línea y «series» sola en la siguiente.
+        ].map((x) => x.replace(/ /g, '\u00a0')).join(' · ')}
       </span>
       {(daysOff !== undefined && daysOff >= 3) || forgotten ? (
         <span className="small hero-note">

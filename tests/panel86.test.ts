@@ -4,7 +4,7 @@ import { weeklyGroupSets } from '../src/lib/autoreg'
 import { forgetBodyweight } from '../src/lib/bodyweight'
 import { goalStatus } from '../src/lib/goals'
 import { MAIN_GROUPS } from '../src/lib/labels'
-import { clampAdjust, computeGoals, dayGoalOptions, dayKey, goalsForDay, underweight, withoutDeficit } from '../src/lib/nutrition'
+import { clampAdjust, computeGoals, dayGoalOptions, dayKey, dayTotals, goalsForDay, underweight, withoutDeficit } from '../src/lib/nutrition'
 import { weeklyGoalChange } from '../src/lib/programs'
 import { migrateData, type Session } from '../src/lib/store'
 
@@ -71,4 +71,9 @@ test('bajo peso: manda la última pesada, no el peso de cuando se calculó el ob
   const today = goalsForDay(goals, [], dayKey(Date.now()), opts)
   assert.ok(today.kcal > goals.kcal, `${today.kcal} frente a ${goals.kcal}`)
   assert.equal(today.aim, 'keep')
+})
+
+test('comida dañada: sin valores o sin gramos cuenta cero', () => {
+  const total = dayTotals([{ grams: 100 }, { per100: { kcal: 100, p: 1, c: 1, f: 1 } }] as unknown as Parameters<typeof dayTotals>[0])
+  assert.equal(total.kcal, 0)
 })

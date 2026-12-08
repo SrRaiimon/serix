@@ -358,7 +358,8 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
   const fiber = dayFiber(entries)
   // Hoy sin entreno todavía: se puede marcar que vas a entrenar para tener ya el objetivo de entreno.
   const mark = (on: boolean) => update((d) => {
-    const keep = shiftDay(dayKey(), -60)
+    // Más de un año: con 60 días, marcar uno cambiaba el resumen de los meses anteriores.
+    const keep = shiftDay(dayKey(), -400)
     d.nutrition.trainingDays = [...(d.nutrition.trainingDays ?? []).filter((x) => x !== day && x >= keep), ...(on ? [day] : [])]
   })
   const left = goals.kcal - totals.kcal

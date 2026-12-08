@@ -194,3 +194,11 @@ test('entrenador: lo que añade sigue las reglas de los programas (repeticiones,
   const e = d.routines[0].exercises.at(-1)!
   if (/glute.?ham|handstand/i.test(e.exerciseId)) assert.ok(e.repsMax <= 8, `${e.exerciseId} ${e.repsMin}-${e.repsMax}`)
 })
+
+test('entrenador: con pesas rusas, el femoral es el peso muerto a una pierna (a quien empieza, el swing)', () => {
+  const routines = [routine('a', [ex('Plank', 'abs', 3)])]
+  const hams = (level: Settings['level']) => coachTips({ routines, sessions: history(), settings: { ...settings, weeklyGoal: 1, equipment: 'kettlebell', level }, catalog, now: NOW }, 20)
+    .flatMap((x) => (x.kind === 'addExercise' && x.exercise.muscle === 'hamstrings' ? [x.exercise.id] : []))
+  assert.deepEqual(hams('intermediate'), ['Kettlebell_One-Legged_Deadlift'])
+  assert.deepEqual(hams('beginner'), ['One-Arm_Kettlebell_Swings'])
+})

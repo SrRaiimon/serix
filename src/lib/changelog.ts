@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.89',
     items: [
+      ['Detalles: ejes de las gráficas más claros, «Pocas series» en vez de «Poco volumen», los días del alta caben en móviles pequeños y el aviso de récord ya no tapa el modo foco.', 'Details: clearer chart axes, “Few sets” instead of “Low volume”, setup days fit small phones and the record notice no longer overlaps focus mode.'],
       ['El objetivo diario usa tu última pesada: ya no apunta como de hoy un peso antiguo, y si llegas a bajo peso deja de restar calorías.', 'The daily goal uses your latest weigh-in: it no longer logs an old weight as today’s, and stops cutting calories if you become underweight.'],
       ['En dominadas y fondos, pesar más ya no cuenta como récord.', 'On pull-ups and dips, weighing more no longer counts as a record.'],
       ['Lo que añade «Tu entrenador» llega con sus repeticiones y respeta tu nivel.', 'What “Your coach” adds now comes with fitting reps and respects your level.'],

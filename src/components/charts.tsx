@@ -8,7 +8,8 @@ function niceMax(v: number) {
   if (v <= 0) return 1
   const p = Math.pow(10, Math.floor(Math.log10(v)))
   const n = v / p
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p
+  // Con escalones intermedios: 2100 kcal ponía el eje en 5000 y las barras quedaban a menos de la mitad.
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6 ? 6 : n <= 8 ? 8 : 10) * p
 }
 
 export function BarChart({ data, height = 170, color = 'var(--chart-bar)', tick = num, average = false, reference, currentLabel }: {
@@ -100,6 +101,8 @@ export function LineChart({ points, trend, height = 180, color = 'var(--ink)', z
   const lo = zeroBased ? 0 : Math.floor((min - span * 0.05) / unit) * unit
   min = min >= 0 ? Math.max(0, lo) : lo
   max = Math.ceil((max + span * 0.05) / unit) * unit
+  // Un número par de pasos: la cifra del medio también sale redonda (salía «71,25»).
+  if (Math.round((max - min) / unit) % 2) max += unit
   const xs = points.map((p) => p.x)
   const x0 = Math.min(...xs)
   const x1 = Math.max(...xs) === x0 ? x0 + 1 : Math.max(...xs)

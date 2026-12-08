@@ -1092,6 +1092,9 @@ body:has(.dialog-backdrop) .undo-toast { display: none; }
   animation: fade 0.2s ease;
 }
 
+/* Con un récord a la vista, el aviso flotante del modo foco se aparta: se tapaban. */
+body:has(.toast-record) .focus-hint { visibility: hidden; }
+
 /* Récord: borde y trofeo dorados, un salto al entrar y un brillo que cruza una vez. */
 .toast-record {
   display: flex;
@@ -3067,9 +3070,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 /* Días del cuestionario: zona táctil de 44 px aunque el botón se dibuje algo más estrecho. */
 .onb-week button { position: relative; }
 .onb-week button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-/* A 320 px no caben siete de 44 sin salirse de la tarjeta: sin casi hueco y aprovechando el margen quedan en 40
-   (por encima del mínimo de 24 px de WCAG). */
-@media (max-width: 360px) { .onb-week { gap: 1px; margin-inline: -14px; } }
+/* A 320 px no caben siete de 44 en una fila: van en dos (cuatro y tres). */
+@media (max-width: 360px) { .onb-week { grid-template-columns: repeat(4, 1fr); } }
 .onb-screen-title:focus { outline: none; }
 
 /* Molestias: botones amplios y avisos discretos, sin añadir pasos al marcar series. */

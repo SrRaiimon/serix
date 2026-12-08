@@ -1212,7 +1212,6 @@
 "Movilidad y activación antes de entrenar: cada movimiento con su explicación y 5 s para cambiar al siguiente. Sin material.": "Mobilidade e ativação antes de treinar: cada movimento com a explicação e 5 s para mudar para o seguinte. Sem material.",
 "Mucho cuádriceps y poco isquiotibial: añade peso muerto rumano, curl femoral o buenos días.": "Muito quadríceps e pouco isquiotibial: adiciona peso morto romeno, curl femoral ou good mornings.",
 "Mucho isquiotibial y poco cuádriceps: añade sentadilla, prensa o zancadas.": "Muito isquiotibial e pouco quadríceps: adiciona agachamento, prensa ou afundos.",
-"Mucho volumen de {0}": "Muito volume de {0}",
 "Mujer": "Mulher",
 "Multipower (Smith)": "Multipower (Smith)",
 "Muslo": "Coxa",
@@ -1444,7 +1443,6 @@
 "Pocas y controladas; con las rodillas apoyadas si hace falta.": "Poucas e controladas; com os joelhos apoiados se for preciso.",
 "Poco activo": "Pouco ativo",
 "Poco trabajo directo de {0}": "Pouco trabalho direto de {0}",
-"Poco volumen de {0}": "Pouco volume de {0}",
 "Polea": "Polia",
 "Por 100 g": "Por 100 g",
 "Por 100 g (lo pone la etiqueta)": "Por 100 g (vem no rótulo)",
@@ -2926,5 +2924,8 @@
 "En dominadas y fondos, pesar más ya no cuenta como récord.": "Em elevações e fundos, pesar mais já não conta como recorde.",
 "Lo que añade «Tu entrenador» llega con sus repeticiones y respeta tu nivel.": "O que «O teu treinador» adiciona vem com as repetições certas e respeita o teu nível.",
 "Salir de una receta o un alimento a medias pregunta antes de descartarlo.": "Sair de uma receita ou alimento a meio pergunta antes de descartar.",
-"Detalles: se dice qué falta para guardar el objetivo, no sale «−-0 kcal» y arreglos en favoritos, escáner, series por lados y textos.": "Detalhes: diz o que falta para guardar o objetivo, já não aparece «−-0 kcal» e há correções nos favoritos, no leitor, nas séries por lado e nos textos."
+"Detalles: se dice qué falta para guardar el objetivo, no sale «−-0 kcal» y arreglos en favoritos, escáner, series por lados y textos.": "Detalhes: diz o que falta para guardar o objetivo, já não aparece «−-0 kcal» e há correções nos favoritos, no leitor, nas séries por lado e nos textos.",
+"Pocas series de {0}": "Poucas séries de {0}",
+"Muchas series de {0}": "Muitas séries de {0}",
+"Detalles: ejes de las gráficas más claros, «Pocas series» en vez de «Poco volumen», los días del alta caben en móviles pequeños y el aviso de récord ya no tapa el modo foco.": "Detalhes: eixos dos gráficos mais claros, «Poucas séries» em vez de «Pouco volume», os dias da configuração cabem em telemóveis pequenos e o aviso de recorde já não tapa o modo foco."
 }

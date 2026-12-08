@@ -84,8 +84,9 @@ export interface CoachInput {
 const GYM_LOADS = new Set(['barbell', 'dumbbell', 'cable', 'machine', 'ez-bar', 'smith'])
 /** Los básicos pesados no se proponen para «añade 2 series de lo que falta» si hay otro de siempre. */
 const HEAVY_ADD = /^(Barbell_(Full_)?Squat|Front_Barbell_Squat|Barbell_Deadlift|Sumo_Deadlift)$/
-/** Solo si no hay otra cosa: casi no cargan (ángeles en el suelo) o son de potencia (el swing como femoral). */
-const LAST_ADD = /^Reverse_Snow_Angels$|swing/i
+/** Solo si no hay otra cosa: casi no cargan (ángeles en el suelo), son de potencia (swing, cargadas) piden un compañero
+ * (femoral «manual») o son una zancada apuntada como femoral. Con pesas rusas, desde intermedio sale el peso muerto a una pierna. */
+const LAST_ADD = /^(Reverse_Snow_Angels|Lunge_Pass_Through)$|swing|clean|manual/i
 const STAPLE_ORDER = new Map([...STAPLES].map((id, i) => [id, i]))
 
 /** Para añadir un grupo que falta: primero los de siempre, en el orden en que los elige el generador (por el nombre más
