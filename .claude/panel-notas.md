@@ -435,6 +435,8 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 Hecho en la 0.1.82 y confirmado por el panel: bienvenida estática sin salto y con contraste 7:1, agua a 320 px, filas de récord a 44 px, vocabulario de «récord(s) batido(s)», `monthToDate`, asistidas, fechas futuras, tope de `yearFacts.longest`, `periodStats` en una pasada, `shareImage`, `pendingReload` con `liveSession`, `balanceGroups` partido, «Perder grasa» de 3 días con abdomen 5, flexiones de principiante sin material, ejercicio nuevo `Kettlebell_Lateral_Raise`, amigos con `friendId`.
 
+**Hecho en la 0.1.83 (aún sin publicar):** aviso del modo foco, nota de «Este mes», texto del Informe, «N amigos» en Perfil, subrayado de «Fibra…», QR con id, «¡Bien!» a «Carlos (2)», ETA con tope, emoji, nombre invisible, `figures.ts`, comentarios, pestañas y kg/lb a 44 px, HARD_PUSHUP en casa, femoral/cuádriceps y bíceps en el generador, aviso cuando no da el tiempo, datos dañados en `migrateData`, idioma de la bienvenida, `considerAdding` partido. «Solo quiero entrenar» comprobado: funciona. **Abierto:** pecho corto frente a hombro y piernas (probado: ajuste final y subir su mínimo rompen otras reglas; pide rehacer plantillas), empuje/tirón en algunos perfiles, abdomen en 2 días.
+
 ### serix-ux (9,7)
 - **Media-alta:** modo foco con historial: el aviso «Se abre solo en los entrenos que ya has hecho» tapa la parte de arriba de «Hecha».
 - Nota de «Este mes» a 375 px en 3 líneas (la última cifra se parte «2 h 45 / min.»): una línea o cada cifra con su diferencia; «0 récords batidos» (Informe, este mes) frente a «+3 kg · 30 d» (Progreso) se leen como contradictorias.

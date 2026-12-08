@@ -44,8 +44,8 @@ export function ProgramPreview({ program }: { program: GeneratedProgram }) {
       <section className="program-hero">
         <span className="hero-ribbon" aria-hidden="true" />
         <span className="small muted">{program.summary}</span>
-        {program.warning && <span className="small program-warning">{program.warning}</span>}
         <strong className="program-hero-name">{program.name}</strong>
+        {program.warning && <span className="small program-warning">{program.warning}</span>}
       </section>
       <StatBand items={[
         { value: program.days.length, label: t('días', 'days') },
