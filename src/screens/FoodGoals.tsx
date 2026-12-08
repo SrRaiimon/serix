@@ -1,9 +1,9 @@
 import { HeartPulse } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Segmented, Sheet } from '../components/ui'
 import { editable, fromKg, int, parseDecimal, startOfDay, uid } from '../lib/format'
 import { t } from '../lib/i18n'
-import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, underweight, trainingShift, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
+import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, underweight, trainingShift, latestWeight, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
 import { update, updateSettings, useData } from '../lib/store'
 import { fillBodyweights } from '../lib/bodyweight'
 import { reminderTime } from '../lib/foodReminders'
@@ -13,17 +13,17 @@ import { reminderTime } from '../lib/foodReminders'
 export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const data = useData()
   const saved = data.settings.nutrition
-  const lastWeight = useMemo(() => {
-    let best: { date: number; weight: number } | undefined
-    for (const m of data.measurements) if (m.weight !== undefined && (!best || m.date > best.date)) best = { date: m.date, weight: m.weight }
-    return best?.weight
-  }, [data.measurements])
   const defaultAim: Aim = data.settings.goal === 'fatLoss' ? 'lose' : data.settings.goal === 'hypertrophy' ? 'gain' : 'keep'
   // Sin elegir de entrada: es un dato tuyo y no se da por hecho.
   const [sex, setSex] = useState<Sex | undefined>(saved?.sex)
   const [age, setAge] = useState(saved?.age ? String(saved.age) : '')
   const [height, setHeight] = useState(saved?.heightCm ? String(saved.heightCm) : '')
-  const [weightText, setWeightText] = useState(saved?.weightKg ? editable(saved.weightKg) : lastWeight ? editable(Math.round(fromKg(lastWeight, 'kg') * 10) / 10) : '')
+  // Primero la última pesada: con el peso del cálculo anterior, «Guardar» apuntaba como de hoy uno antiguo.
+  const [initialWeight] = useState(() => {
+    const last = latestWeight(data.measurements) ?? saved?.weightKg
+    return last ? editable(Math.round(fromKg(last, 'kg') * 10) / 10) : ''
+  })
+  const [weightText, setWeightText] = useState(initialWeight)
   const [activity, setActivity] = useState(saved?.activity ?? 1.55)
   const [chosenAim, setAim] = useState<Aim>(saved?.aim ?? defaultAim)
   const [manual, setManual] = useState(!!saved && saved.sex === undefined)
@@ -69,7 +69,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
     if (!result) return
     updateSettings({ nutrition: { ...result, ...(proteinOnly ? { proteinOnly: true } : {}) }, nutritionCarryOver: carry, nutritionTrainingSplit: split, nutritionBurned: (split && burned) || undefined, foodReminders: remind || undefined })
     // El peso escrito aquí cuenta como la pesada de hoy: antes Inicio lo volvía a preguntar un minuto después.
-    if (!manual && ready && w !== null) {
+    if (!manual && ready && w !== null && weightText !== initialWeight) {
       const today = startOfDay(Date.now()).getTime()
       update((d) => {
         if (!d.measurements.some((m) => m.weight !== undefined && m.date >= today)) d.measurements.push({ id: uid(), date: Date.now(), weight: w })
@@ -89,7 +89,11 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t('Objetivo diario', 'Daily goal')} onClose={onClose}
       left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}
-      footer={<button className="btn primary block" disabled={!result} onClick={save}>{t('Guardar objetivo', 'Save goal')}</button>}>
+      footer={<>
+        {/* Con todo relleno menos esto, el botón se quedaba apagado sin decir por qué. */}
+        {!manual && sex === undefined && a !== null && h !== null && w !== null && <p className="tiny muted" style={{ margin: '0 0 6px', textAlign: 'center' }}>{t('Falta elegir Hombre o Mujer.', 'Choose Male or Female.')}</p>}
+        <button className="btn primary block" disabled={!result} onClick={save}>{t('Guardar objetivo', 'Save goal')}</button>
+      </>}>
       <p className="food-health small" style={{ margin: 0 }}>
         <HeartPulse size={16} />
         <span>{t('Es una estimación, no una pauta médica. Si estás embarazada, tienes una enfermedad o tienes o has tenido un trastorno de la conducta alimentaria, consúltalo antes con un profesional sanitario.',

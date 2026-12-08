@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.89',
+    items: [
+      ['El objetivo diario usa tu última pesada: ya no apunta como de hoy un peso antiguo, y si llegas a bajo peso deja de restar calorías.', 'The daily goal uses your latest weigh-in: it no longer logs an old weight as today’s, and stops cutting calories if you become underweight.'],
+      ['En dominadas y fondos, pesar más ya no cuenta como récord.', 'On pull-ups and dips, weighing more no longer counts as a record.'],
+      ['Lo que añade «Tu entrenador» llega con sus repeticiones y respeta tu nivel.', 'What “Your coach” adds now comes with fitting reps and respects your level.'],
+      ['Salir de una receta o un alimento a medias pregunta antes de descartarlo.', 'Leaving a half-written recipe or food now asks before discarding it.'],
+      ['Detalles: se dice qué falta para guardar el objetivo, no sale «−-0 kcal» y arreglos en favoritos, escáner, series por lados y textos.', 'Details: it tells you what is missing to save the goal, no more “−-0 kcal”, plus fixes for favourites, the scanner, per-side sets and wording.'],
+    ],
+  },
+  {
     version: '0.1.88',
     items: [
       ['«Tu entrenador» propone ejercicios más lógicos cuando falta un grupo: en un gimnasio, con peso en vez de flexiones o aguantar contra la pared.', '“Your coach” now suggests more sensible exercises for a missing muscle group: in a gym, weighted ones instead of push-ups or wall sits.'],

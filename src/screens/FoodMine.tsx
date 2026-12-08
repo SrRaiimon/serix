@@ -1,6 +1,6 @@
 import { Camera, Check, Minus, Plus, Search, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Sheet } from '../components/ui'
+import { ActionSheet, Sheet } from '../components/ui'
 import { editable, int, parseDecimal, uid } from '../lib/format'
 import { t } from '../lib/i18n'
 import { cleanFoodName, invalidFoodCalories, amountOf, optionals, recipeValues, type Recipe, type RecipeItem, suspectValue, dayTotals, loadBasicFoods, matches, type BasicFood, type MyFood, type SavedMeal } from '../lib/nutrition'
@@ -8,6 +8,21 @@ import { update, useData, withUndo } from '../lib/store'
 import { ShareFoodButton, g, nb, fromBasic, fromMine, type Pickable, useFoodName } from './FoodParts'
 
 // Comidas · mis alimentos: comidas guardadas, recetas y alimentos propios.
+
+/** Con algo escrito, salir pregunta: tocar fuera, Atrás o Escape se llevaban la receta a medias. */
+function useDiscard(dirty: boolean) {
+  const [go, setGo] = useState<{ run: () => void }>()
+  return {
+    leave: (run: () => void) => () => {
+      if (!dirty) return run()
+      setGo({ run })
+      return 'keep' as const
+    },
+    // La pregunta se desmonta primero: si no, el foco no puede volver a la hoja de debajo.
+    question: go && <ActionSheet title={t('¿Descartar los cambios?', 'Discard the changes?')} onClose={() => setGo(undefined)} cancelLabel={t('Seguir editando', 'Keep editing')}
+      options={[{ label: t('Descartar', 'Discard'), destructive: true, onSelect: () => setTimeout(go.run) }]} />,
+  }
+}
 
 /** Comida guardada: nombre, cantidades y alimentos (se quitan aquí; para añadir, guárdala de nuevo desde el día). */
 export function SavedMealSheet({ meal, onBack, onClose, onAdd }: { meal: SavedMeal; onBack: () => void; onClose: () => void; onAdd: () => void }) {
@@ -62,6 +77,9 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
   const [cooked, setCooked] = useState(initial?.recipe?.cookedG ? editable(initial.recipe.cookedG) : '')
   const [query, setQuery] = useState('')
   const [basic, setBasic] = useState<BasicFood[]>()
+  const written = JSON.stringify([name, items.map((i) => [i.name, i.text]), servings, cooked])
+  const [startedWith] = useState(written)
+  const { leave, question } = useDiscard(written !== startedWith)
   useEffect(() => { loadBasicFoods().then(setBasic, () => {}) }, [])
   const q = query.trim()
   const found: Pickable[] = q.length < 2 ? [] : [
@@ -103,8 +121,8 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
     onSaved(food)
   }
   return (
-    <Sheet title={initial ? t('Receta', 'Recipe') : t('Nueva receta', 'New recipe')} onClose={onClose}
-      left={<button className="nav-btn" onClick={onBack}>{t('Atrás', 'Back')}</button>} right={initial && <ShareFoodButton food={initial} />}
+    <Sheet title={initial ? t('Receta', 'Recipe') : t('Nueva receta', 'New recipe')} onClose={onClose} onDismiss={leave(onClose)}
+      left={<button className="nav-btn" onClick={leave(onBack)}>{t('Atrás', 'Back')}</button>} right={initial && <ShareFoodButton food={initial} />}
       footer={<button className="btn primary block" disabled={!ok} onClick={save}>{t('Guardar receta', 'Save recipe')}</button>}>
       <div className="list">
         <label className="list-row"><input className="grow" style={{ fontSize: 17 }} value={name} placeholder={t('Nombre (p. ej. «Lentejas de mi madre»)', 'Name (e.g. "Mum\'s lentils")')} onChange={(e) => setName(e.target.value)} aria-label={t('Nombre de la receta', 'Recipe name')} /></label>
@@ -160,6 +178,7 @@ export function RecipeSheet({ initial, initialName, onBack, onClose, onSaved }: 
           </div>
         </>
       )}
+      {question}
     </Sheet>
   )
 }
@@ -194,6 +213,9 @@ export function MyFoodSheet({ barcode: newBarcode, initialName, initial, onBack,
   const [values, setValues] = useState({ kcal: fmt(initial?.per100.kcal), p: fmt(initial?.per100.p), c: fmt(initial?.per100.c), f: fmt(initial?.per100.f), portion: fmt(initial?.portion?.g) })
   const parsed = { kcal: parseDecimal(values.kcal), p: parseDecimal(values.p), c: parseDecimal(values.c), f: parseDecimal(values.f) }
   const badCalories = invalidFoodCalories(values.kcal)
+  const written = JSON.stringify([name.trim(), values])
+  const [startedWith] = useState(written)
+  const { leave, question } = useDiscard(written !== startedWith)
   const valid = parsed.kcal !== null && parsed.kcal >= 0 && parsed.kcal <= 1000 && [parsed.p, parsed.c, parsed.f].every((x) => x !== null && x >= 0 && x <= 100)
   // En 100 g no caben más de 100 g de proteína, hidratos y grasa juntos (50 + 50 + 50 se guardaba).
   const overWeight = valid && parsed.p! + parsed.c! + parsed.f! > 100.5
@@ -214,6 +236,8 @@ export function MyFoodSheet({ barcode: newBarcode, initialName, initial, onBack,
       const i = d.nutrition.foods.findIndex((x) => x.id === food.id || (barcode && x.barcode === barcode))
       if (i >= 0) d.nutrition.foods[i] = food
       else d.nutrition.foods.push(food)
+      // El favorito de un producto de supermercado pasa a la versión corregida (salía apagado y luego repetido).
+      if (barcode && d.nutrition.favorites?.includes(`off:${barcode}`)) d.nutrition.favorites = [...new Set(d.nutrition.favorites.map((k) => (k === `off:${barcode}` ? `mine:${food.id}` : k)))]
     })
     onSaved(food)
   }
@@ -230,8 +254,8 @@ export function MyFoodSheet({ barcode: newBarcode, initialName, initial, onBack,
     </label>
   )
   return (
-    <Sheet title={initial ? t('Corregir valores', 'Fix values') : t('Nuevo alimento', 'New food')} onClose={onClose}
-      left={<button className="nav-btn" onClick={onBack}>{t('Atrás', 'Back')}</button>} right={initial && <ShareFoodButton food={initial} />}
+    <Sheet title={initial ? t('Corregir valores', 'Fix values') : t('Nuevo alimento', 'New food')} onClose={onClose} onDismiss={leave(onClose)}
+      left={<button className="nav-btn" onClick={leave(onBack)}>{t('Atrás', 'Back')}</button>} right={initial && <ShareFoodButton food={initial} />}
       footer={<button className="btn primary block" disabled={!ok} onClick={save}>{t('Guardar', 'Save')}</button>}>
       {initial && <p className="small muted" style={{ margin: 0 }}>{t('Copia los valores por 100 g de la etiqueta. Se guarda en «Mis alimentos» con lo que escribas.', 'Copy the per 100 g values from the label. It is saved in "My foods" with what you type.')}</p>}
       {barcode && !initial && <p className="small muted" style={{ margin: 0 }}>{t(`El código ${barcode} no está en Open Food Facts. Copia los valores de la etiqueta y lo tendrás guardado para la próxima vez.`, `Code ${barcode} is not on Open Food Facts. Copy the values from the label and it will be saved for next time.`)}</p>}
@@ -269,6 +293,7 @@ export function MyFoodSheet({ barcode: newBarcode, initialName, initial, onBack,
         ? <p className="food-health doubt small" style={{ margin: 0 }}><TriangleAlert size={16} aria-hidden="true" /> <span>{t(`Con estos valores salen unas ${int(calc)} kcal, no ${int(check.kcal)}. Compara las cuatro cifras con la etiqueta; la que más se aleja parece ${labels[suspect]}.`, `These values give about ${int(calc)} kcal, not ${int(check.kcal)}. Compare all four numbers with the label; the one furthest off seems to be ${labels[suspect]}.`)}</span></p>
         : <p className="small muted" style={{ margin: 0 }}>{t(`Cuadra: sus macros dan unas ${int(calc)} kcal.`, `Adds up: its macros give about ${int(calc)} kcal.`)}</p>)}
       <div className="list">{field('portion', t('Una ración pesa', 'One serving weighs'), 'g')}</div>
+      {question}
     </Sheet>
   )
 }

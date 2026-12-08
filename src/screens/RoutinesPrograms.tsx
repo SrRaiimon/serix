@@ -52,6 +52,9 @@ export function GeneratorForm({ config, onChange }: { config: GeneratorConfig; o
   )
 }
 
+/** Material al que la app no puede subirle kilos. */
+const UNLOADED = new Set(['bodyweight', 'band', 'suspension', 'exercise-ball', 'other', 'foam-roll'])
+
 export function GeneratorSheet({ onClose }: { onClose: () => void }) {
   const catalog = useCatalog()
   const { settings } = useData()
@@ -138,7 +141,8 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
             ))}
           </Card>
         ))}
-        {program.days.some((d) => d.exercises.some((g) => defaultTracking(g.exercise) === 'weight_reps')) && <p className="small muted" style={{ margin: 0 }}>{t('Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.', 'When you complete every rep, the app raises the weight for you next session. You can swap any exercise later, like in any routine.')}</p>}
+        {/* Solo si hay algo con peso: las flexiones también apuntan peso y repeticiones, y en casa sin material salía la frase. */}
+        {program.days.some((d) => d.exercises.some((g) => defaultTracking(g.exercise) === 'weight_reps' && !UNLOADED.has(g.exercise.equipment))) && <p className="small muted" style={{ margin: 0 }}>{t('Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.', 'When you complete every rep, the app raises the weight for you next session. You can swap any exercise later, like in any routine.')}</p>}
       </Sheet>
     )
   }

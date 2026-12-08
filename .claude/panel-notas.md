@@ -56,6 +56,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.82 (publicada) | 9,7 | 9,5 | 9,5 | 9,6 (LCP real 0,9 s; Lighthouse 99-100 en 5 pasadas; axe 0 en 80 pantallas) | 9,6 (9,575) |
 | 0.1.84 (publicada) | 9,7 | 9,2 | 9,4 | 9,6 (LCP real 0,9 s; Lighthouse 99 en 3 pasadas; axe 4 fallos de contraste en 108 pantallas) | 9,5 (9,475) |
 | 0.1.85 (publicada) | 9,6 | 9,4 | 9,5 | 9,4 (LCP real 0,9 s; Lighthouse 99-100 en 3 pasadas; axe 0 en 108 pantallas; 3 fallos en la cámara guiada en claro) | 9,5 (9,475) |
+| 0.1.88 (publicada) | 9,7 | 9,3 | 9,6 | 9,7 (LCP real 0,9 s; Lighthouse 100/100/100/100; axe 0 en 108 pantallas) | 9,6 (9,575) |
 
 ## Rotación de zonas (serix-code)
 
@@ -65,7 +66,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 
 | Zona | Archivos | Revisada a fondo |
 |---|---|---|
-| Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.74 |
+| Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.88 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.80 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
@@ -435,7 +436,7 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 ## Pendientes tras 0.1.85 publicada (global 9,5 (9,475); ux 9,6, code 9,4, coach 9,5, perf 9,4)
 
-**Hecho en la 0.1.88 (local, sin publicar):** sin barra de dominadas, el día de 2 ejercicios (kettlebell, 6 días de 45 min) se completa; el barrido del generador cubre también «sin barra»; «Tu entrenador» propone con carga y básicos de siempre al añadir un grupo (antes, por nombre más corto).
+**Hecho en la 0.1.88 (publicada):** sin barra de dominadas, el día de 2 ejercicios (kettlebell, 6 días de 45 min) se completa; el barrido del generador cubre también «sin barra»; «Tu entrenador» propone con carga y básicos de siempre al añadir un grupo (antes, por nombre más corto).
 
 **Hecho en la 0.1.87 (publicada):** aviso en el programa cuando con menos de 60 min el pecho o el femoral quedan bajo mínimo (mover series no cabe sin romper la estructura); subtítulo del alta, «A» sola, botones de peso a 0, nota de 90 min de principiante, bandas al final en gimnasio, «Otra propuesta» con reglas, pino solo sin material, renombrado «(2)» duplicado, `slots` tapada, test de la ETA. Segunda tanda: peso de Comidas al borrar la única pesada, `migrateData` (rutinas, pesadas, comidas), aviso y `keepNewest` con amigos del mismo nombre, días del alta a 320 px, máximo dos flexiones con material. No se tocan: pecho e isquios (bajo mínimo en 17 y 15 de 1152 programas de 3+ días y 45+ min) ni el chunk de entrada (203 de 324 kB son react-dom).
 
@@ -461,3 +462,26 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - **Alta (antiguo):** cámara guiada en tema claro: «Cancelar» y «Girar cámara» a 1,15:1, ayuda a 2,67:1 y foco invisible (`.guided-camera`).
 - Media: «¿Descartar los cambios?» se salta con Atrás y Escape.
 - Bajas: cámara: foco a `body` al disparar, `.guided-error` sin `role="alert"`, cuenta atrás que nace con texto; foco a `body` tras «Descartar»; `.focus-hint` a 320×658; días del alta 37×44 (sabido); chunk de entrada.
+
+## Pendientes tras 0.1.88 publicada (global 9,6 (9,575); ux 9,7, code 9,3, coach 9,6, perf 9,7)
+
+**Hecho en la 0.1.89 (local, sin publicar):** última pesada en el objetivo diario y en el bajo peso; récords de peso corporal; lo que añade el entrenador (repeticiones, principiantes, remo antes que ángeles); «−-0», «falta Hombre o Mujer», descartar receta o alimento, favorito, escáner, textos al importar, decimales; «te sube el peso», series por lados y «Corps entier». No se tocan: `migrateData` con entradas sin `per100`, días de entreno de más de 60 días, días del alta a 320 (no caben a 44 sin salirse de la tarjeta), chunk de entrada, swing como único femoral con kettlebell, aviso de días cortos solo de pecho y femoral, aviso de récord sobre el foco, «Volumen», eje de «Calorías y peso», «series» sola en Inicio.
+
+### serix-code (9,3): zona Comidas leída entera
+- **Alta (antiguo):** `FoodGoals.tsx:26` y `:72-77`: el peso se rellena con `saved.weightKg` antes que con la última pesada y «Guardar» lo apunta como pesada de hoy. Usar la última y apuntar solo si se edita el campo.
+- Media: «−-0 kcal» en días sin entreno (`Food.tsx:406-409`); receta o alimento a medias se pierde al tocar fuera, Atrás o Escape (`FoodMine.tsx:106`).
+- Media-baja: `noCut` usa `goals.weightKg`, no la última pesada (`nutrition.ts:537`).
+- Bajas: «te sube el peso» sigue en `home-bodyweight` y `home-hiit` (`RoutinesPrograms.tsx:141`); series por lados mal numeradas en el editor (`SessionEdit.tsx:146`); `sound()` no reconoce «Corps entier» (`generator.ts:1400`); `migrateData` deja entradas sin `per100`/`grams`; favorito duplicado (`FoodParts.tsx:96`); escáner salta al producto tras Atrás; «3.5 g» y «1 raciones» al importar alimento; marcar un día de entreno borra los de más de 60 días.
+
+### serix-coach (9,6)
+- Media (salud): quien llega al bajo peso haciendo dieta sigue en déficit sin aviso (`goalsForDay`, `withoutDeficit`, `clampAdjust`).
+- Media-baja: el ejercicio que añade el entrenador sale a 3×8-12 (nórdico, pino); pino en suspensión.
+- Bajas: `addRank` da `Reverse_Snow_Angels` para espalda sin material y press militar con barra a principiantes; swing como femoral con kettlebell; el aviso de días cortos solo nombra pecho y femoral; femoral > cuádriceps (65 de 1800).
+
+### serix-ux (9,7)
+- Media: récord de repeticiones falso al subir de peso corporal (`stats.ts` `repRecordBeaten`).
+- Media-baja: «5.5 series» con punto (`Coach.tsx:32` y `:46`); «Guardar objetivo» desactivado sin decir que falta Hombre o Mujer.
+- Bajas: aviso de récord tapa el texto del foco; «Volumen» significa kilos o series; eje de «Calorías y peso»; «series» sola en la tarjeta de Inicio.
+
+### serix-perf-a11y (9,7)
+- Bajas: días del alta 40×44 a 320 px (`styles.css:3070`); chunk de entrada; `.focus-hint` a 320×701.

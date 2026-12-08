@@ -300,6 +300,16 @@ export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean
     && (level !== 'beginner' || !/One-Legged_Deadlift/i.test(e.id))
 }
 
+/** Para un ejercicio que se añade a tu programa (el entrenador): además, las reglas de los programas generados. */
+export function suitsAdd(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel): boolean {
+  return suitsSwap(e, equipment, bar, level) && suits(e, { level, equipment, bar: equipment === 'gym' || bar, strict: true, generated: true })
+}
+
+/** Series, repeticiones y descanso de un ejercicio añadido, con lo que piden los suyos (nórdico, pino, bandas…). */
+export function addedScheme(e: Exercise, rest: number, level: TrainingLevel, equipment: EquipmentProfile) {
+  return fitScheme(e, 'accessory', { sets: 3, repsMin: 8, repsMax: 12, rest }, level, equipment)
+}
+
 function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<string>, catalog: Catalog, rules: PickRules = {}): Exercise | undefined {
   // La goblet del catálogo es con kettlebell, pero con una mancuerna es igual (y es la sentadilla de casa por excelencia).
   const usable = (e: Exercise) => allowed.has(e.equipment) || (rules.equipment !== undefined && rules.equipment !== 'gym' && HOME_EXTRAS.has(e.id))
@@ -1397,7 +1407,7 @@ function sound(p: GeneratedProgram, c: GeneratorConfig): boolean {
   const long = c.minutes >= 45
   if (long && c.days >= 3 && v[MAIN_GROUPS.length] > 1.5 * v[MAIN_GROUPS.length + 1]) return false
   if (long && v.slice(0, MAIN_GROUPS.length).some((x, g) => x > groupRange(c.goal, c.level, g)[1] + 2)) return false
-  return p.days.every((d) => (!long || d.exercises.length > 2) && (!/completo|full/i.test(d.name) || d.exercises.some((x) => PUSH_MUSCLES.includes(x.exercise.muscle))))
+  return p.days.every((d) => (!long || d.exercises.length > 2) && (!/completo|full|entier|inteiro/i.test(d.name) || d.exercises.some((x) => PUSH_MUSCLES.includes(x.exercise.muscle))))
 }
 
 /** `variation` > 0 es «Otra propuesta»: si sale una que rompe las reglas, se prueba otra y, en último caso, la primera. */

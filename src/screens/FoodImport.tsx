@@ -1,7 +1,7 @@
 import { Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Card, Empty, NavBar } from '../components/ui'
-import { uid } from '../lib/format'
+import { num, uid } from '../lib/format'
 import { decodeFood } from '../lib/foodShare'
 import { t } from '../lib/i18n'
 import { recipeValues, type MyFood } from '../lib/nutrition'
@@ -41,12 +41,12 @@ export function FoodImportScreen({ code }: { code: string }) {
         <h1 style={{ margin: 0 }}>{food.name}</h1>
         {food.brand && <span className="muted">{food.brand}</span>}
         <Card title={t('Por 100 g', 'Per 100 g')}>
-          <span>{t(`${Math.round(v.kcal)} kcal · ${v.p} g proteína · ${v.c} g hidratos · ${v.f} g grasa`, `${Math.round(v.kcal)} kcal · ${v.p} g protein · ${v.c} g carbs · ${v.f} g fat`)}</span>
+          <span>{t(`${Math.round(v.kcal)} kcal · ${num(v.p)} g proteína · ${num(v.c)} g hidratos · ${num(v.f)} g grasa`, `${Math.round(v.kcal)} kcal · ${num(v.p)} g protein · ${num(v.c)} g carbs · ${num(v.f)} g fat`)}</span>
           {food.portion && <span className="small muted">{t(`Ración: ${food.portion.label || ''} ${food.portion.g} g`, `Portion: ${food.portion.label || ''} ${food.portion.g} g`)}</span>}
         </Card>
         {food.recipe && recipe && (
-          <Card title={t(`Ingredientes (${food.recipe.servings} raciones)`, `Ingredients (${food.recipe.servings} servings)`)}>
-            {food.recipe.items.map((i, n) => <span key={n} className="small">{i.name}: {i.grams} g</span>)}
+          <Card title={food.recipe.servings === 1 ? t('Ingredientes (1 ración)', 'Ingredients (1 serving)') : t(`Ingredientes (${food.recipe.servings} raciones)`, `Ingredients (${food.recipe.servings} servings)`)}>
+            {food.recipe.items.map((i, n) => <span key={n} className="small">{i.name}: {num(i.grams)} g</span>)}
             <span className="small muted">{t(`Total: ${Math.round(recipe.total.kcal)} kcal · ración de ${Math.round(recipe.portionG)} g`, `Total: ${Math.round(recipe.total.kcal)} kcal · ${Math.round(recipe.portionG)} g serving`)}</span>
           </Card>
         )}

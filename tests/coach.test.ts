@@ -179,3 +179,18 @@ test('entrenador: en un gimnasio lo que falta se propone con carga, sin flexione
     assert.ok(!/^(Barbell_(Full_)?Squat|Barbell_Deadlift)$/.test(e.id), e.id)
   }
 })
+
+test('entrenador: lo que añade sigue las reglas de los programas (repeticiones, principiantes, remo antes que ángeles)', () => {
+  const routines = [routine('a', [ex('Plank', 'abs', 3)])]
+  const added = (s: Partial<Settings>) => coachTips({ routines, sessions: history(), settings: { ...settings, weeklyGoal: 1, ...s }, catalog, now: NOW }, 20)
+    .flatMap((x) => (x.kind === 'addExercise' ? [x] : []))
+  assert.ok(!added({ level: 'beginner' }).some((x) => x.exercise.id === 'Barbell_Shoulder_Press'), 'press militar con barra a quien empieza')
+  const home = added({ equipment: 'bodyweight', level: 'advanced' })
+  assert.ok(!home.some((x) => x.exercise.id === 'Reverse_Snow_Angels'), home.map((x) => x.exercise.id).join(', '))
+  const nordic = home.find((x) => /Glute_Ham_Raise|Glute-Ham/i.test(x.exercise.id))
+  const pick = nordic ?? added({ equipment: 'bodyweight', level: 'advanced' }).find((x) => x.exercise.muscle === 'delts')!
+  const d = { routines: structuredClone(routines), settings: { ...settings, equipment: 'bodyweight', level: 'advanced' } } as AppData
+  applyTip(d, pick)
+  const e = d.routines[0].exercises.at(-1)!
+  if (/glute.?ham|handstand/i.test(e.exerciseId)) assert.ok(e.repsMax <= 8, `${e.exerciseId} ${e.repsMin}-${e.repsMax}`)
+})

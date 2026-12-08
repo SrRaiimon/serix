@@ -137,6 +137,23 @@ export function repRecords(exerciseId: string, sessions: Session[]): (RepRecord 
  * ¿La serie bate un récord de repeticiones? Devuelve el mayor número de repeticiones cuyo récord
  * supera (solo si ya había uno: la primera vez no cuenta como récord).
  */
+/**
+ * En dominadas y fondos la marca lleva tu peso corporal, así que pesar más ya parecía un récord. Solo lo es si ninguna
+ * serie anterior llevaba tanto lastre (o tan poca ayuda) con al menos esas repeticiones. `added`: lastre (+) o ayuda (−).
+ * `repTarget`: de qué número de repeticiones es récord de lastre, si lo es de alguno.
+ */
+export function bodyweightRecord(exerciseId: string, added: number, reps: number, sessions: Session[]): { fresh: boolean; repTarget?: number } {
+  const before = sessions.flatMap((s) => s.exercises.filter((e) => e.exerciseId === exerciseId && e.bodyweight !== undefined)
+    .flatMap((e) => e.sets.filter((x) => x.done && !x.warmup).map((x) => ({ added: e.assisted ? -x.weight : x.weight, reps: x.reps }))))
+  if (before.some((x) => x.added >= added - 0.01 && x.reps >= reps)) return { fresh: false }
+  let repTarget: number | undefined
+  for (const target of REP_TARGETS) {
+    const with_ = before.filter((x) => x.reps >= target)
+    if (reps >= target && with_.length && with_.every((x) => added > x.added + 0.01)) repTarget = target
+  }
+  return { fresh: true, repTarget }
+}
+
 export function repRecordBeaten(weight: number, reps: number, before: (RepRecord | undefined)[]): number | undefined {
   let beaten: number | undefined
   REP_TARGETS.forEach((target, i) => {

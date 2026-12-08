@@ -143,7 +143,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             </div>
             {e.sets.map((x, si) => (
               <div key={x.id} className="edit-set-grid">
-                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && (x.side === 'R' ? y.side === 'R' : y.side !== 'R')).length}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
+                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length || 1}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
                 {tracking === 'weight_reps' && <>
                   <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
                   <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />

@@ -63,7 +63,12 @@ export function ScanSheet({ meal, onBack, onClose, onFound, onMissing, onBatch }
     stream.current?.getTracks().forEach((x) => x.stop())
     stream.current = null
   }
-  useEffect(() => () => { clearTimeout(restart.current); stop(); abort.current?.abort() }, [])
+  // Si sales mientras se busca (la base de AESAN tarda la primera vez), al terminar no salta al producto.
+  const gone = useRef(false)
+  useEffect(() => {
+    gone.current = false
+    return () => { gone.current = true; clearTimeout(restart.current); stop(); abort.current?.abort() }
+  }, [])
 
   const lookup = async (code: string) => {
     stop()
@@ -73,6 +78,7 @@ export function ScanSheet({ meal, onBack, onClose, onFound, onMissing, onBatch }
     setState({ kind: 'looking', code })
     // Primero la base de datos de la AESAN (productos vendidos en España; funciona sin conexión una vez cargada).
     const shop = await findAesan(code).catch(() => undefined)
+    if (gone.current) return
     if (shop) return found({ id: uid(), name: shop.name, ...(shop.brand ? { brand: shop.brand } : {}), barcode: shop.barcode, per100: shop.per100, ...(shop.portion ? { portion: shop.portion } : {}), source: 'aesan' })
     abort.current = new AbortController()
     let product: ScannedProduct | undefined | 'offline'

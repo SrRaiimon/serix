@@ -1,7 +1,7 @@
 import './browser-stubs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { repRecordBeaten, repRecords, sessionSets, sessionVolume, setCount, workingSets } from '../src/lib/stats'
+import { bodyweightRecord, repRecordBeaten, repRecords, sessionSets, sessionVolume, setCount, workingSets } from '../src/lib/stats'
 import { sessionsToCsv } from '../src/lib/exportCsv'
 import { activeSession, defaultSettings, getData, replaceData, type AppData } from '../src/lib/store'
 import { fromSides, startRoutine, toSides } from '../src/lib/workout'
@@ -98,4 +98,12 @@ test('CSV: la ayuda de las máquinas asistidas va en negativo y el lado en el ti
   assert.match(csv, /Dominadas;1;Normal;-20;8/)
   assert.match(csv, /Zancadas;1;Normal · Izquierda;12;10/)
   assert.match(csv, /Zancadas;1;Normal · Derecha;12;10/)
+})
+
+test('dominadas: pesar más no es un récord; más lastre o más repeticiones con el mismo, sí', () => {
+  const before = [session(0, [exercise('Pullups', [set(0, 8), set(10, 5)], { bodyweight: 70 })])]
+  assert.deepEqual(bodyweightRecord('Pullups', 0, 5, before), { fresh: false })
+  assert.deepEqual(bodyweightRecord('Pullups', 10, 5, before), { fresh: false })
+  assert.equal(bodyweightRecord('Pullups', 12.5, 5, before).repTarget, 5)
+  assert.equal(bodyweightRecord('Pullups', 0, 10, before).fresh, true)
 })

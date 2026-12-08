@@ -4,7 +4,7 @@ import { weeklyGroupSets } from '../src/lib/autoreg'
 import { forgetBodyweight } from '../src/lib/bodyweight'
 import { goalStatus } from '../src/lib/goals'
 import { MAIN_GROUPS } from '../src/lib/labels'
-import { clampAdjust, computeGoals, underweight, withoutDeficit } from '../src/lib/nutrition'
+import { clampAdjust, computeGoals, dayGoalOptions, dayKey, goalsForDay, underweight, withoutDeficit } from '../src/lib/nutrition'
 import { weeklyGoalChange } from '../src/lib/programs'
 import { migrateData, type Session } from '../src/lib/store'
 
@@ -62,4 +62,13 @@ test('datos con tipos erróneos: nombres de rutina, pesadas y comidas', () => {
   assert.deepEqual(d.routines[0].exercises, [])
   assert.equal(d.measurements[0].weight, undefined)
   assert.equal(d.nutrition.entries.length, 0)
+})
+
+test('bajo peso: manda la última pesada, no el peso de cuando se calculó el objetivo', () => {
+  const goals = computeGoals({ sex: 'm', age: 22, heightCm: 168, weightKg: 55, activity: 1.55, aim: 'lose' })
+  const opts = dayGoalOptions({ sessions: [], nutrition: {}, measurements: [{ date: Date.now() - 86400000, weight: 48 }], settings: { weeklyGoal: 3 } })
+  assert.equal(opts.weightNow, 48)
+  const today = goalsForDay(goals, [], dayKey(Date.now()), opts)
+  assert.ok(today.kcal > goals.kcal, `${today.kcal} frente a ${goals.kcal}`)
+  assert.equal(today.aim, 'keep')
 })

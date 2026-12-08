@@ -29,7 +29,7 @@ function tipText(tip: CoachTip): { title: string; detail: string; action: string
     case 'moreSets':
       return {
         title: t(`Poco volumen de ${groupName(tip.group)}`, `Low ${groupName(tip.group)} volume`),
-        detail: t(`Tu programa le da unas ${tip.planned} series a la semana; para tu objetivo conviene al menos ${tip.min}.`, `Your program gives it about ${tip.planned} sets a week; for your goal aim for at least ${tip.min}.`),
+        detail: t(`Tu programa le da unas ${num(tip.planned)} series a la semana; para tu objetivo conviene al menos ${tip.min}.`, `Your program gives it about ${num(tip.planned)} sets a week; for your goal aim for at least ${tip.min}.`),
         action: t(`Una serie más en ${tip.exerciseName}`, `One more set of ${tip.exerciseName}`),
       }
     case 'addExercise':
@@ -43,7 +43,7 @@ function tipText(tip: CoachTip): { title: string; detail: string; action: string
     case 'fewerSets':
       return {
         title: t(`Mucho volumen de ${groupName(tip.group)}`, `High ${groupName(tip.group)} volume`),
-        detail: t(`Unas ${tip.planned} series a la semana; más de ${tip.max} suele cansar sin dar más resultado.`, `About ${tip.planned} sets a week; more than ${tip.max} tends to tire you without extra results.`),
+        detail: t(`Unas ${num(tip.planned)} series a la semana; más de ${tip.max} suele cansar sin dar más resultado.`, `About ${num(tip.planned)} sets a week; more than ${tip.max} tends to tire you without extra results.`),
         action: t(`Una serie menos en ${tip.exerciseName}`, `One set less of ${tip.exerciseName}`),
       }
   }

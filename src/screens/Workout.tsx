@@ -8,7 +8,7 @@ import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick
 import { groupKind, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
 import { t, colon } from '../lib/i18n'
-import { e1rm, lastSets, loadSets, records, repRecordBeaten, repRecords, setLoad, setUnits, stall, workingSets } from '../lib/stats'
+import { bodyweightRecord, e1rm, lastSets, loadSets, records, repRecordBeaten, repRecords, setLoad, setUnits, stall, workingSets } from '../lib/stats'
 import { finishedSessions, rpeOn, useData, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { adjustRestForEffort, prepareAudio } from '../lib/timer'
 import { trackingOf } from '../lib/tracking'
@@ -82,8 +82,10 @@ export function WorkoutScreen({ session }: { session: Session }) {
     const shown = e.bodyweight === undefined ? liftText(set, unit, addsLoad(e)) : bodyweightText(e.assisted ? -set.weight : set.weight, unit)
     // Récord real de repeticiones (p. ej. el mayor peso a 5): frente al historial y a lo ya hecho hoy.
     const today = session.exercises.filter((x) => x.exerciseId === e.exerciseId).flatMap(workingSets).filter((x) => x.id !== set.id)
-    const before = repRecords(e.exerciseId, [...history, { ...session, exercises: [{ ...e, sets: today }] }])
-    const repRecord = repRecordBeaten(load, set.reps, before)
+    const earlier = [...history, { ...session, exercises: [{ ...e, sets: today }] }]
+    const own = e.bodyweight === undefined ? undefined : bodyweightRecord(e.exerciseId, e.assisted ? -set.weight : set.weight, set.reps, earlier)
+    if (own && !own.fresh) return
+    const repRecord = own ? own.repTarget : repRecordBeaten(load, set.reps, repRecords(e.exerciseId, earlier))
     if (value <= best + 0.01 && repRecord !== undefined) {
       showToast(t(`Récord de ${repRecord} repeticiones en ${e.name}: ${shown}`, `${repRecord}-rep record on ${e.name}: ${shown}`), 'record')
       navigator.vibrate?.([60, 60, 120])

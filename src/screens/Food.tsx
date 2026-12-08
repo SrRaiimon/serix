@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, useRef } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { dataLang, locale, t } from '../lib/i18n'
-import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit } from '../lib/nutrition'
+import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit, atCurrentWeight, underweight } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
 import { dueMeals, takePendingAdd } from '../lib/foodReminders'
 import { useRoute } from '../lib/router'
@@ -55,11 +55,12 @@ export function FoodScreen() {
   const goalOpts = useMemo(() => dayGoalOptions(data), [data.sessions, data.nutrition.trainingDays, data.settings, data.measurements, today])
   const target = baseGoals && goalsForDay(baseGoals, data.nutrition.entries, day, goalOpts)
   // El consejo y lo que aplica, sobre el objetivo ya corregido (el de un menor guardado con déficit).
-  const adviceGoals = baseGoals && withoutDeficit(baseGoals)
+  const adviceGoals = baseGoals && withoutDeficit(atCurrentWeight(baseGoals, goalOpts.weightNow))
+  const nowUnderweight = baseGoals?.aim === 'lose' && underweight({ weightKg: goalOpts.weightNow, heightCm: baseGoals.heightCm })
   const advice = useMemo(() => {
     if (!baseGoals || day !== today || (data.settings.nutritionAdviceAt ?? 0) > Date.now() - 14 * 86400000) return undefined
-    return weightAdvice(data.measurements, withoutDeficit(baseGoals), data.nutrition.entries, Date.now(), data.settings.nutritionAdviceAt ?? 0)
-  }, [baseGoals, day, today, data.settings.nutritionAdviceAt, data.measurements, data.nutrition.entries])
+    return weightAdvice(data.measurements, withoutDeficit(atCurrentWeight(baseGoals, goalOpts.weightNow)), data.nutrition.entries, Date.now(), data.settings.nutritionAdviceAt ?? 0)
+  }, [baseGoals, day, today, data.settings.nutritionAdviceAt, data.measurements, data.nutrition.entries, goalOpts.weightNow])
   const proteinOnly = target?.proteinOnly === true
   const [month, setMonth] = useState(false)
   // Menú propuesto (hoy y mañana): platos base de la lista básica y platos tuyos.
@@ -154,6 +155,7 @@ export function FoodScreen() {
         <button className="icon-btn" disabled={day >= tomorrow} onClick={() => setDay(shiftDay(day, 1))} aria-label={t('Día siguiente', 'Next day')}><ChevronRight size={20} /></button>
       </div>
 
+      {nowUnderweight && <p className="card small" role="status" style={{ margin: 0 }}>{t('Con tu última pesada estás por debajo del peso saludable para tu altura: ya no restamos calorías. Si te preocupa tu peso o tu forma de comer, háblalo con tu médico.', 'With your latest weigh-in you are below the healthy weight for your height: we no longer subtract calories. If your weight or the way you eat worries you, talk to a doctor.')}</p>}
       {advice && baseGoals && <WeightAdviceCard advice={advice} goals={adviceGoals!} />}
       {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={!!goalOpts.training && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
         // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.
@@ -394,11 +396,14 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
         {goals.training !== undefined && (
           <span className="day-kind small">
             {/* Respecto a qué: el objetivo de un día normal (el que pusiste), no solo «−200». */}
-            <span className="muted">{goals.training
-              // Con «Lo que gastas», un entreno corto puede quedar por debajo de tu gasto medio: «+-200» no tenía sentido.
-              ? Math.abs(goals.shift ?? 0) < 30
+            <span className="muted">{Math.abs(goals.shift ?? 0) < 30
+              // Sin diferencia: salía «−-0 kcal» en los días sin entreno.
+              ? goals.training
                 ? t(`Día de entreno: sin cambio sobre tus ${int(base.kcal)} kcal`, `Training day: no change from your ${int(base.kcal)} kcal`)
-                : (goals.shift ?? 0) >= 0
+                : t(`Día sin entreno: sin cambio sobre tus ${int(base.kcal)} kcal`, `No workout: no change from your ${int(base.kcal)} kcal`)
+              : goals.training
+              // Con «Lo que gastas», un entreno corto puede quedar por debajo de tu gasto medio: «+-200» no tenía sentido.
+              ? (goals.shift ?? 0) >= 0
                 ? t(`Día de entreno: +${int(goals.shift ?? 0)} kcal sobre tus ${int(base.kcal)}`, `Training day: +${int(goals.shift ?? 0)} kcal over your ${int(base.kcal)}`)
                 : t(`Día de entreno: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Training day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)
               : day === dayKey()

@@ -212,6 +212,8 @@ export function trainingShift(kcal: number, perWeek: number, maxDown = Infinity)
 }
 
 export interface DayGoalOptions {
+  /** Tu última pesada (kg): el bajo peso se mira con ella, no con el peso de cuando se calculó el objetivo. */
+  weightNow?: number
   /** Restar al día siguiente lo que te pasas. */
   carryOver: boolean
   /** Más calorías los días de entreno: qué días entrenaste (o marcaste) y cuántos días entrenas a la semana. */
@@ -264,8 +266,9 @@ function baseForDay(goals: NutritionGoals, day: string, opts: DayGoalOptions): N
  * Se compara con el objetivo base del día anterior, no con el ya rebajado, para no encadenar recortes.
  */
 export function goalsForDay(goals: NutritionGoals, entries: FoodEntry[], day: string, opts: DayGoalOptions): NutritionGoals & { carried: number; training?: boolean; shift: number } {
-  // Menores: ni compensar ni repartir entreno y descanso (los dos dejaban días por debajo de lo que gastan).
-  if (noCut(goals)) return { ...withoutDeficit(goals), carried: 0, shift: 0 }
+  // Menores y bajo peso: ni compensar ni repartir entreno y descanso (los dos dejaban días por debajo de lo que gastan).
+  const now = atCurrentWeight(goals, opts.weightNow)
+  if (noCut(now)) return { ...withoutDeficit(now), carried: 0, shift: 0 }
   const base = baseForDay(goals, day, opts)
   // Quien quiere ganar músculo no recorta tras un día de más: anularía el superávit.
   if (!opts.carryOver || goals.proteinOnly || goals.aim === 'gain') return { ...base, carried: 0 }
@@ -287,8 +290,9 @@ export function dayGoalOptions(data: {
   measurements?: { date: number; weight?: number }[]
   settings: { nutritionCarryOver?: boolean; nutritionTrainingSplit?: boolean; nutritionBurned?: boolean; weeklyGoal: number; trainingDays?: number[]; nutrition?: { weightKg?: number } }
 }, now = Date.now()): DayGoalOptions {
-  const carryOver = data.settings.nutritionCarryOver !== false
-  if (data.settings.nutritionTrainingSplit === false) return { carryOver }
+  const weightNow = latestWeight(data.measurements, now)
+  const common = { carryOver: data.settings.nutritionCarryOver !== false, ...(weightNow ? { weightNow } : {}) }
+  if (data.settings.nutritionTrainingSplit === false) return common
   // Sin días marcados, hoy cuenta ya como de entreno si es tu costumbre: 3 de las 4 últimas semanas entrenaste este
   // mismo día. Si no, un lunes de entreno restaba 360 kcal hasta pulsar Empezar (y saltaba 630 al empezar).
   const today = dayKey(now)
@@ -313,7 +317,7 @@ export function dayGoalOptions(data: {
     // con días marcados, hoy era de descanso hasta terminar el entreno.
     const marked = data.settings.trainingDays?.includes((new Date(now).getDay() + 6) % 7)
     if ((usual || marked) && !burned.has(today)) burned.set(today, perSession)
-    return { carryOver, burned, burnedDaily: (perSession * data.settings.weeklyGoal) / 7 }
+    return { ...common, burned, burnedDaily: (perSession * data.settings.weeklyGoal) / 7 }
   }
   const days = new Set(data.nutrition.trainingDays ?? [])
   for (const s of data.sessions) days.add(dayKey(s.start))
@@ -325,14 +329,19 @@ export function dayGoalOptions(data: {
     const [y, m, d] = day.split('-').map(Number)
     if (data.settings.trainingDays.includes((new Date(y, m - 1, d).getDay() + 6) % 7)) days.add(day)
   }
-  return { carryOver, training: { days, perWeek: data.settings.weeklyGoal } }
+  return { ...common, training: { days, perWeek: data.settings.weeklyGoal } }
 }
 
 /** Peso corporal (kg) en una fecha: la última medida de antes o, si no hay, el del objetivo. */
 function weightOn(data: { measurements?: { date: number; weight?: number }[]; settings: { nutrition?: { weightKg?: number } } }, at: number): number | undefined {
+  return latestWeight(data.measurements, at) ?? data.settings.nutrition?.weightKg
+}
+
+/** La última pesada hasta esa fecha (las de fecha futura no cuentan). */
+export function latestWeight(measurements: { date: number; weight?: number }[] | undefined, at = Date.now()): number | undefined {
   let best: { date: number; weight: number } | undefined
-  for (const m of data.measurements ?? []) if (m.weight && m.date <= at && (!best || m.date > best.date)) best = { date: m.date, weight: m.weight }
-  return best?.weight ?? data.settings.nutrition?.weightKg
+  for (const m of measurements ?? []) if (m.weight && m.date <= at && (!best || m.date > best.date)) best = { date: m.date, weight: m.weight }
+  return best?.weight
 }
 
 // MARK: Semanas
@@ -535,6 +544,11 @@ const minor = (g: { age?: number }) => g.age !== undefined && g.age < ADULT
 export const MIN_BMI = 18.5
 export const underweight = (g: { weightKg?: number; heightCm?: number }) => !!g.weightKg && !!g.heightCm && g.weightKg / (g.heightCm / 100) ** 2 < MIN_BMI
 const noCut = (g: { age?: number; weightKg?: number; heightCm?: number }) => minor(g) || underweight(g)
+
+/** El objetivo con tu peso de ahora si ya es bajo peso: quien llegaba a él haciendo dieta seguía en déficit. */
+export function atCurrentWeight<T extends { weightKg?: number; heightCm?: number }>(goals: T, weightNow?: number): T {
+  return weightNow && underweight({ weightKg: weightNow, heightCm: goals.heightCm }) ? { ...goals, weightKg: weightNow } : goals
+}
 
 /** El objetivo guardado de un menor o de alguien con bajo peso, nunca por debajo de lo que gasta (los de antes llevaban el −20 %). */
 export function withoutDeficit(goals: NutritionGoals): NutritionGoals {
