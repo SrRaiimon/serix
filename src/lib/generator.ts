@@ -798,12 +798,13 @@ function fillShortDays(w: Week) {
   // máximo de la semana): un ejercicio de abdomen o de gemelo, que no se pasan de nada. Sin esto, salían Piernas A de 3 ejercicios y 30 minutos en
   // semanas de 90.
   for (let d = 0; d < days.length; d++) {
-    for (const slot of ['core', 'calves'] as SlotName[]) {
+    // Primero uno que no esté en la semana y, si no queda (sin barra y con pesas rusas, un solo gemelo), repitiendo el de otro día.
+    for (const [slot, repeat] of [['core', false], ['calves', false], ['core', true], ['calves', true]] as [SlotName, boolean][]) {
       const longest = Math.max(...days.map(minutesOf))
       if (minutesOf(days[d]) >= longest * 0.5 && (c.minutes < 45 || days[d].length >= 3)) break
       if (slot === 'core' && days[d].some((p) => p.kind === 'core')) continue
-      const p = add(d, slot)
-      if (!p) continue
+      const p = add(d, slot, repeat)
+      if (!p || days[d].some((x) => x.ex.exercise.id === p.ex.exercise.id)) continue
       p.ex.sets = 3
       const at = days[d].findIndex((x) => x.kind === 'conditioning')
       days[d].splice(at < 0 ? days[d].length : at, 0, p)

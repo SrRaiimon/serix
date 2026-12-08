@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.88',
+    items: [
+      ['Sin barra de dominadas, los días cortos de un programa se completan en vez de quedarse en dos ejercicios.', 'Without a pull-up bar, short program days are now filled in instead of ending up with just two exercises.'],
+    ],
+  },
+  {
     version: '0.1.87',
     items: [
       ['Si con días cortos el pecho o el femoral se quedan algo cortos, el programa lo dice.', 'If short days leave chest or hamstrings a bit low, the program now says so.'],

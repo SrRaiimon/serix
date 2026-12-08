@@ -18,6 +18,12 @@ for (const goal of goals) for (const { id: level } of levels) for (const { id: e
   all.push({ c, p: generate(c, catalog), tag: `${goal}/${level}/${equipment}/${days}d/${minutes}` })
 }
 
+// Sin barra de dominadas, aparte (en el gimnasio la hay siempre): las pruebas solo miraban con barra y se escapaban fallos.
+const noBar = all.filter(({ c }) => c.equipment !== 'gym').map(({ c, tag }) => {
+  const without = { ...c, pullupBar: false }
+  return { c: without, p: generate(without, catalog), tag: `${tag}/sin barra` }
+})
+
 const weekly = (p: GeneratedProgram) => {
   const v = new Array<number>(MAIN_GROUPS.length + 2).fill(0)
   for (const d of p.days) for (const x of d.exercises) {
@@ -128,8 +134,8 @@ test('barrido: hipertrofia con 2 días y 45 minutos o más lleva algún curl o e
 
 test('barrido: con banda, a 12-20 también los aislamientos; con el material «Bandas», todo el día salvo las excepciones dichas', () => {
   // Excepciones: dominadas (a 6-10), negativas y nórdico (a 3-6), la flexión en pino (a 3-8) y las flexiones y remos fáciles de principiante.
-  const exempt = /pull-?up|chin-?up|negative|glute.?ham|handstand|^(Pushups|Push-Up_Wide|Decline_Push-Up|Push-Ups_-_Close_Triceps_Position|Inverted_Row)$/i
-  fails(all.flatMap(({ c, p, tag }) => p.days.flatMap((d) => d.exercises.flatMap((x) => {
+  const exempt = /pull-?up|chin-?up|negative|glute.?ham|handstand|^(Pushups|Push-Up_Wide|Decline_Push-Up|Push-Ups_-_Close_Triceps_Position|Inverted_Row|Towel_Door_Row|Backpack_Row)$/i
+  fails([...all, ...noBar].flatMap(({ c, p, tag }) => p.days.flatMap((d) => d.exercises.flatMap((x) => {
     const band = x.exercise.equipment === 'band'
     if (!band && c.equipment !== 'bands') return []
     if (x.exercise.category !== 'strength' || x.repsMin >= 12 || (!band && exempt.test(x.exercise.id))) return []
@@ -279,4 +285,29 @@ test('barrido: con menos de 60 minutos, lo que se queda corto de pecho o femoral
     if (short(q, longer, chest) || short(q, longer, hams)) bad.push(`${tag}: con 60 tampoco llega`)
   }
   fails(bad)
+})
+
+test('barrido sin barra: ningún grupo pasa de su máximo + 2, hay tirón y ningún día se queda en dos ejercicios', () => {
+  const bad: string[] = []
+  for (const { c, p, tag } of noBar) {
+    const v = weekly(p)
+    const [push, pull] = v.slice(MAIN_GROUPS.length)
+    if (!pull) bad.push(`${tag}: sin tirón`)
+    if (c.days >= 3 && c.minutes >= 45 && push > 1.5 * pull + 1e-9) bad.push(`${tag}: empuje ${push} / tirón ${pull}`)
+    if (c.minutes >= 45) {
+      MAIN_GROUPS.forEach((_, g) => { if (v[g] > groupRange(c.goal, c.level, g)[1] + 2 + 1e-9) bad.push(`${tag}: grupo ${g} con ${v[g]}`) })
+      for (const d of p.days) if (d.exercises.length <= 2) bad.push(`${tag} ${d.name}: ${d.exercises.length} ejercicios`)
+    }
+  }
+  fails(bad)
+})
+
+test('barrido sin barra: los repetidos en días seguidos son sobre todo el único remo que hay', () => {
+  // Con pesas rusas, correas o mochila casi no hay otro remo sin barra: eso se admite; el resto, con tope.
+  const onlyRow = /^(Two-Arm_Kettlebell_Row|Suspended_Row|Backpack_Row|Towel_Door_Row|Band_Row|Band_Lat_Pulldown|Bent_Over_Two-Dumbbell_Row|One-Arm_Dumbbell_Row)$/
+  const repeats = noBar.flatMap(({ p, tag }) => p.days.slice(1).flatMap((d, i) => {
+    const prev = new Set(p.days[i].exercises.map((x) => x.exercise.id))
+    return d.exercises.filter((x) => prev.has(x.exercise.id) && !onlyRow.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`)
+  }))
+  fails(repeats, 300)
 })
