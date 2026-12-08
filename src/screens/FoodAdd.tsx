@@ -445,6 +445,7 @@ function AmountSheet({ food, title, initialGrams, onBack, onClose, onSave, onDel
         <span className="muted" style={{ minWidth: 14 }}>{mode === 'portion' ? '×' : 'g'}</span>
         <button className="icon-btn" onClick={() => nudge(1)} aria-label={mode === 'portion' ? t('Media ración más', 'Half a serving more') : t(`Añadir ${step} g`, `Add ${step} g`)}><Plus size={17} /></button>
       </div>
+      {grams > 5000 && <p className="small muted" role="alert" style={{ marginTop: -6 }}>{t('Pon una cantidad de hasta 5000 g.', 'Enter an amount up to 5000 g.')}</p>}
       {mode === 'portion' && valid && <span className="small muted" style={{ marginTop: -6 }}>{t(`${g(grams)} g en total`, `${g(grams)} g in total`)}</span>}
       {portion && mode === 'g' && (
         <div className="chips amount-chips">

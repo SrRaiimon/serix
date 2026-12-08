@@ -1092,8 +1092,8 @@ body:has(.dialog-backdrop) .undo-toast { display: none; }
   animation: fade 0.2s ease;
 }
 
-/* Con un récord a la vista, el aviso flotante del modo foco se aparta: se tapaban. */
-body:has(.toast-record) .focus-hint { visibility: hidden; }
+/* Con otro aviso a la vista, el flotante del modo foco se aparta: se tapaban. */
+body:has(.toast) .focus-hint { visibility: hidden; }
 
 /* Récord: borde y trofeo dorados, un salto al entrar y un brillo que cruza una vez. */
 .toast-record {
@@ -3777,3 +3777,24 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .hero-poster h2#next-workout { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hero-line { font-size: 15px; font-weight: 700; padding-top: 10px; border-top: 1px solid var(--separator); }
 .week-streak { gap: 6px; }
+
+/* MARK: Letra grande y poco ancho (0.1.90) */
+/* El aviso del foco flota sobre «Hecha» contando con la letra normal: con la grande tapaba las repeticiones y el descanso. */
+html[style*='zoom'] .focus-hint { position: static; }
+/* La última marca baja de línea antes de dejar el nombre en «Prensa de…». */
+:is(.list-row, .list-row > .row, .alt-list > .row):not(.ex-plan):has(> .ex-last) { flex-wrap: wrap; row-gap: 4px; }
+:is(.list-row, .list-row > .row, .alt-list > .row):not(.ex-plan):has(> .ex-last) > .grow { flex: 1 1 min(130px, calc(100% - 72px)); }
+:is(.list-row, .list-row > .row, .alt-list > .row):not(.ex-plan) > .ex-last { margin-left: auto; }
+/* Entreno del día: sin sitio, fuera el dibujo, que el nombre salía cortado. */
+.wod-moves { container: wod / inline-size; }
+@container wod (max-width: 230px) {
+  .wod-move .thumb { display: none; }
+  .wod-amount { min-width: 36px; }
+}
+/* Inicio: el dibujo del cartel dejaba el día en «CUERPO COMPLET…», sin la letra que lo distingue. */
+@media (max-width: 359px) {
+  html[style*='zoom: 1.25'] .hero-poster:not(.routines-empty) .poster-body { grid-template-columns: minmax(0, 1fr); }
+  html[style*='zoom: 1.25'] .hero-poster:not(.routines-empty) .poster-figure { display: none; }
+  /* La barra del entreno en curso: sin los iconos, que el nombre se quedaba en «Dí…». */
+  html[style*='zoom: 1.25'] .active-bar > svg { display: none; }
+}

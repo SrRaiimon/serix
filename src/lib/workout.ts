@@ -20,6 +20,8 @@ import { blockWeek } from './block'
 interface WorkoutUI {
   open: boolean
   summaryId?: string
+  /** Aviso que la pantalla del entreno enseña al abrirse. */
+  notice?: string
 }
 
 let ui: WorkoutUI = { open: false }
@@ -43,6 +45,12 @@ export function useWorkoutUI(): WorkoutUI {
 export const openWorkout = () => setUI({ ...ui, open: true })
 export const minimizeWorkout = () => setUI({ ...ui, open: false })
 export const closeSummary = () => setUI({ ...ui, summaryId: undefined })
+export const clearNotice = () => setUI({ ...ui, notice: undefined })
+
+/** Pedir otro entreno con uno abierto devuelve al abierto: se avisa, que si no parece que la app se ha equivocado de rutina. */
+function resumeActive(active: Session, same: boolean) {
+  setUI({ ...ui, open: true, notice: same ? undefined : t(`Ya tienes «${active.name}» en curso. Termínalo antes de empezar otro.`, `“${active.name}” is still in progress. Finish it before starting another.`) })
+}
 
 interface PlannedExercise {
   exerciseId: string
@@ -337,7 +345,8 @@ export function withWarmup(list: SessionExercise[], d: AppData, history = finish
 }
 
 export function startRoutine(routine: Routine) {
-  if (activeSession(getData())) return openWorkout()
+  const active = activeSession(getData())
+  if (active) return resumeActive(active, active.routineId === routine.id)
   update((d) => {
     const history = finishedSessions(d)
     d.sessions.push({
@@ -370,7 +379,8 @@ export function plannedSets(e: SessionExercise, routine?: Routine): number {
 }
 
 export function repeatSession(past: Session) {
-  if (activeSession(getData())) return openWorkout()
+  const active = activeSession(getData())
+  if (active) return resumeActive(active, !!past.routineId && active.routineId === past.routineId)
   update((d) => {
     const history = finishedSessions(d)
     d.sessions.push({
@@ -400,7 +410,8 @@ export function repeatSession(past: Session) {
 }
 
 export function startEmpty() {
-  if (activeSession(getData())) return openWorkout()
+  const active = activeSession(getData())
+  if (active) return resumeActive(active, !active.routineId)
   update((d) => {
     d.sessions.push({ id: uid(), name: t('Entrenamiento libre', 'Free workout'), start: Date.now(), notes: '', exercises: [] })
   })

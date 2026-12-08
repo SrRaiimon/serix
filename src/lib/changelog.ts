@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.90',
+    items: [
+      ['Si empiezas un entreno con otro abierto, ahora se avisa de cuál tienes en curso.', 'Starting a workout while another is open now tells you which one is in progress.'],
+      ['Con letra muy grande en móviles pequeños: se leen los nombres de los ejercicios y nada tapa el descanso.', 'With very large text on small phones: exercise names are readable and nothing covers the rest timer.'],
+      ['Se explica por qué una cantidad o un peso imposible no vale, y se avisa si tu ejercicio repite nombre.', 'It now explains why an impossible amount or weight is rejected, and warns if your exercise reuses a name.'],
+    ],
+  },
+  {
     version: '0.1.89',
     items: [
       ['Detalles: ejes de las gráficas más claros, «Pocas series» en vez de «Poco volumen», los días del alta caben en móviles pequeños y el aviso de récord ya no tapa el modo foco.', 'Details: clearer chart axes, “Few sets” instead of “Low volume”, setup days fit small phones and the record notice no longer overlaps focus mode.'],

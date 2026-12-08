@@ -870,7 +870,9 @@ export function OneRepMaxScreen() {
   const { unit } = useData().settings
   const [w, setW] = useState('')
   const [reps, setReps] = useState(5)
-  const value = e1rm(parseDecimal(w) ?? 0, reps)
+  const lifted = parseDecimal(w) ?? 0
+  // El mismo tope que la calculadora de discos: 999999 kg daba un «1RM» de más de un millón.
+  const value = lifted > MAX_PLATE_TARGET ? 0 : e1rm(lifted, reps)
   const hint = (pct: number) =>
     pct >= 95 ? '~2 reps' : pct >= 90 ? '~3-4 reps' : pct >= 85 ? '~5-6 reps' : pct >= 80 ? '~7-8 reps' : pct >= 75 ? '~9-10 reps' : pct >= 70 ? '~11-12 reps' : t('calentamiento / técnica', 'warm-up / technique')
   return (
@@ -889,6 +891,7 @@ export function OneRepMaxScreen() {
           </div>
         </div>
         <p className="list-footer">{t('Fórmula de Epley. Es más fiable con series de 10 repeticiones o menos.', 'Epley formula. It is most reliable with sets of 10 reps or fewer.')}</p>
+        {lifted > MAX_PLATE_TARGET && <p className="small muted" role="alert">{t(`Pon un peso de hasta ${MAX_PLATE_TARGET} ${unit}.`, `Enter a weight up to ${MAX_PLATE_TARGET} ${unit}.`)}</p>}
         {value > 0 && (
           <>
             <Card>

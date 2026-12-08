@@ -430,12 +430,12 @@ export function ActionSheet({ title, message, options, cancelLabel, onClose }: {
 }
 
 /** Aviso breve. Los de récord llevan trofeo, duran más y entran con un pequeño salto: es un momento que se celebra. */
-export function useToast(): [ReactNode, (text: string, kind?: 'record') => void] {
-  const [toast, setToast] = useState<{ text: string; kind?: 'record' }>()
+export function useToast(): [ReactNode, (text: string, kind?: 'record' | 'long') => void] {
+  const [toast, setToast] = useState<{ text: string; kind?: 'record' | 'long' }>()
   useEffect(() => {
     if (!toast) return
     announce(toast.text)
-    const t = setTimeout(() => setToast(undefined), toast.kind === 'record' ? 3500 : 2000)
+    const t = setTimeout(() => setToast(undefined), toast.kind ? 3500 : 2000)
     return () => clearTimeout(t)
   }, [toast])
   // Lo anuncia `announce` (una zona creada ya con el texto no se lee en muchos lectores); el aviso que se ve va

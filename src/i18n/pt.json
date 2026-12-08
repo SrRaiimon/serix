@@ -1777,7 +1777,6 @@
 "Superserie con el siguiente": "Supersérie com o seguinte",
 "Suplementos": "Suplementos",
 "Suplementos y ayuno": "Suplementos e jejum",
-"Sus datos actuales se sustituirán": "Os dados atuais serão substituídos",
 "Sus récords recientes": "Os recordes recentes dele",
 "Suspensión (TRX)": "Suspensão (TRX)",
 "Sustituir": "Substituir",
@@ -2927,5 +2926,12 @@
 "Detalles: se dice qué falta para guardar el objetivo, no sale «−-0 kcal» y arreglos en favoritos, escáner, series por lados y textos.": "Detalhes: diz o que falta para guardar o objetivo, já não aparece «−-0 kcal» e há correções nos favoritos, no leitor, nas séries por lado e nos textos.",
 "Pocas series de {0}": "Poucas séries de {0}",
 "Muchas series de {0}": "Muitas séries de {0}",
-"Detalles: ejes de las gráficas más claros, «Pocas series» en vez de «Poco volumen», los días del alta caben en móviles pequeños y el aviso de récord ya no tapa el modo foco.": "Detalhes: eixos dos gráficos mais claros, «Poucas séries» em vez de «Pouco volume», os dias da configuração cabem em telemóveis pequenos e o aviso de recorde já não tapa o modo foco."
+"Detalles: ejes de las gráficas más claros, «Pocas series» en vez de «Poco volumen», los días del alta caben en móviles pequeños y el aviso de récord ya no tapa el modo foco.": "Detalhes: eixos dos gráficos mais claros, «Poucas séries» em vez de «Pouco volume», os dias da configuração cabem em telemóveis pequenos e o aviso de recorde já não tapa o modo foco.",
+"Ya tienes «{0}» en curso. Termínalo antes de empezar otro.": "«{0}» ainda está em curso. Termina-o antes de começares outro.",
+"Pon una cantidad de hasta 5000 g.": "Indica uma quantidade até 5000 g.",
+"Ya hay un ejercicio con ese nombre. Si es otro, añade algo que lo distinga.": "Já existe um exercício com esse nome. Se for outro, acrescenta algo que o distinga.",
+"Si empiezas un entreno con otro abierto, ahora se avisa de cuál tienes en curso.": "Se começares um treino com outro aberto, a app avisa qual tens em curso.",
+"Con letra muy grande en móviles pequeños: se leen los nombres de los ejercicios y nada tapa el descanso.": "Com letra muito grande em telemóveis pequenos: os nomes dos exercícios leem-se e nada tapa o descanso.",
+"Se explica por qué una cantidad o un peso imposible no vale, y se avisa si tu ejercicio repite nombre.": "A app explica porque não aceita uma quantidade ou um peso impossível e avisa se o nome do exercício já existe.",
+"Los datos que ya tenga se sustituirán": "Os dados que tiver serão substituídos"
 }

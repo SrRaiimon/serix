@@ -13,7 +13,7 @@ import { finishedSessions, rpeOn, useData, type Session, type SessionExercise, t
 import { adjustRestForEffort, prepareAudio } from '../lib/timer'
 import { trackingOf } from '../lib/tracking'
 import { clearRpeLater, peekRpeLater } from '../lib/countdowns'
-import { addExercises, deloadWeek, setProgress, discardSession, editSession, finishSession, keepScreenOn, minimizeWorkout } from '../lib/workout'
+import { addExercises, deloadWeek, setProgress, discardSession, editSession, finishSession, keepScreenOn, minimizeWorkout, clearNotice, useWorkoutUI } from '../lib/workout'
 import { ExercisePicker, ExerciseSheet } from './Exercises'
 import { BARS } from '../lib/plates'
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
@@ -58,6 +58,12 @@ export function WorkoutScreen({ session }: { session: Session }) {
   const [confirm, setConfirm] = useState<'finish' | 'discard'>()
   const [detail, setDetail] = useState<string>()
   const [toast, showToast] = useToast()
+  const { notice } = useWorkoutUI()
+  useEffect(() => {
+    if (!notice) return
+    showToast(notice, 'long')
+    clearNotice()
+  }, [notice, showToast])
   // Serie cuyo RPE se está preguntando (la última marcada).
   // Se lee sin consumirlo (la pantalla puede montarse dos veces) y se borra ya montada.
   const [rpeFor, setRpeFor] = useState<string | undefined>(() => (rpeOn(data.settings) ? peekRpeLater() : undefined))

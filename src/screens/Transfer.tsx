@@ -30,7 +30,7 @@ export function TransferScreen({ mode }: { mode?: string }) {
           </button>
           <button className="option-card" onClick={() => navigate('transfer', 'receive')}>
             <span className="icon"><Camera size={22} /></span>
-            <span className="grow"><strong style={{ display: 'block' }}>{t('Recibir en este móvil', 'Receive on this phone')}</strong><span className="small muted">{t('Sus datos actuales se sustituirán', 'Its current data will be replaced')}</span></span>
+            <span className="grow"><strong style={{ display: 'block' }}>{t('Recibir en este móvil', 'Receive on this phone')}</strong><span className="small muted">{t('Los datos que ya tenga se sustituirán', 'Its current data will be replaced')}</span></span>
           </button>
         </>
       )}
