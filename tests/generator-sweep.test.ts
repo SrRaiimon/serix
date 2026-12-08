@@ -265,3 +265,18 @@ test('barrido: el pino solo sin material', () => {
 test('barrido: con mancuernas, bandas o kettlebell, no más de dos flexiones el mismo día', () => {
   fails(all.filter(({ c }) => ['dumbbells', 'bands', 'kettlebell'].includes(c.equipment)).flatMap(({ p, tag }) => (p.days.some((d) => d.exercises.filter((x) => /push.?up/i.test(x.exercise.id)).length > 2) ? [tag] : [])))
 })
+
+test('barrido: con menos de 60 minutos, lo que se queda corto de pecho o femoral se dice, y con 60 llega', () => {
+  const [chest, hams] = ['pectorals', 'hamstrings'].map((m) => MAIN_GROUPS.findIndex(([, ms]) => ms.includes(m)))
+  const short = (p: GeneratedProgram, c: GeneratorConfig, g: number) => weekly(p)[g] < groupRange(c.goal, c.level, g)[0] - 1e-9
+  const bad: string[] = []
+  for (const { c, p, tag } of all) {
+    if (c.days < 3 || c.minutes >= 60 || (!short(p, c, chest) && !short(p, c, hams))) continue
+    if (!p.warning && !p.note) bad.push(`${tag}: sin decirlo`)
+    if (!p.note) continue
+    const longer = { ...c, minutes: 60 }
+    const q = generate(longer, catalog)
+    if (short(q, longer, chest) || short(q, longer, hams)) bad.push(`${tag}: con 60 tampoco llega`)
+  }
+  fails(bad)
+})

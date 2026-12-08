@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.87',
     items: [
+      ['Si con días cortos el pecho o el femoral se quedan algo cortos, el programa lo dice.', 'If short days leave chest or hamstrings a bit low, the program now says so.'],
       ['El generador explica por qué, empezando, los días salen más cortos que el tiempo elegido.', 'The generator explains why, for beginners, days come out shorter than the chosen time.'],
       ['«Otra propuesta» ya no da programas descompensados, y la flexión en pino solo sale sin material.', '“Another one” no longer gives unbalanced programs, and handstand push-ups only appear without equipment.'],
       ['En un gimnasio, para cambiar un ejercicio se proponen antes pesas y poleas que bandas.', 'In a gym, weights and cables are now suggested before bands when swapping an exercise.'],

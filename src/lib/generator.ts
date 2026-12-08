@@ -74,13 +74,26 @@ export { STAPLES } from './generatorSlots'
 /** Desde cuántos grupos por debajo de su mínimo se avisa (sin contar el abdomen). */
 const SHORT_GROUPS_WARNING = 4
 
-/** Grupos que se quedan por debajo de su mínimo semanal. */
+/** Grupos (índices de MAIN_GROUPS) que se quedan por debajo de su mínimo semanal. */
 function shortGroups(days: GeneratedProgram['days'], c: GeneratorConfig) {
   const v = new Array<number>(MAIN_GROUPS.length).fill(0)
   for (const d of days) for (const x of d.exercises) {
     if (countsForVolume(x.exercise.id, x.exercise.category)) groupShares(x.exercise.muscle, x.exercise.secondaryMuscles).forEach((s, g) => { v[g] += s * x.sets })
   }
-  return v.filter((x, g) => g !== ABS_GROUP && x < groupRange(c.goal, c.level, g)[0] - 1e-9).length
+  return v.flatMap((x, g) => (g !== ABS_GROUP && x < groupRange(c.goal, c.level, g)[0] - 1e-9 ? [g] : []))
+}
+
+/** Con menos de 60 minutos y 3 días o más, el pecho o el femoral pueden quedar algo cortos sin llegar al aviso
+ * general: se dice, para que no lo descubra luego en Progreso. Con 60 minutos llegan (lo comprueba el barrido). */
+function shortNote(days: GeneratedProgram['days'], c: GeneratorConfig): string | undefined {
+  if (c.minutes >= 60 || c.days < 3) return undefined
+  const short = shortGroups(days, c).map((g) => MAIN_GROUPS[g][1])
+  const chest = short.some((m) => m.includes('pectorals'))
+  const hams = short.some((m) => m.includes('hamstrings'))
+  if (chest && hams) return t('Con este tiempo, el pecho y el femoral quedan algo por debajo de las series recomendadas. Con días de 60 minutos llegan.', 'With this much time, chest and hamstrings stay a bit below the recommended sets. With 60-minute days they get there.')
+  if (chest) return t('Con este tiempo, el pecho queda algo por debajo de las series recomendadas. Con días de 60 minutos llega.', 'With this much time, chest stays a bit below the recommended sets. With 60-minute days it gets there.')
+  if (hams) return t('Con este tiempo, el femoral queda algo por debajo de las series recomendadas. Con días de 60 minutos llega.', 'With this much time, hamstrings stay a bit below the recommended sets. With 60-minute days they get there.')
+  return undefined
 }
 
 function split(c: GeneratorConfig): [string, Template[]] {
@@ -1446,14 +1459,18 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
   }, templates.map((x) => [fullBodyA, fullBodyB, fullBodyC].includes(x)))
   const days = templates.map((_, index) => ({ name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(templates, index)}`, exercises: picked[index].map((p) => p.ex) }))
 
+  const warned = shortGroups(days, c).length >= SHORT_GROUPS_WARNING
+  const short = warned ? undefined : shortNote(days, c)
+
   return {
     name: `${splitName} · ${goalInfo(c.goal).short}`,
     // Sin «unos 60 min»: al lado sale la duración calculada (~63′) y eran dos cifras para lo mismo.
     summary: `${t(`${c.days} días por semana`, `${c.days} days a week`)} · ${levelInfo(c.level).label} · ${equipmentInfo(c.equipment).label}`,
     days,
-    ...(shortGroups(days, c) >= SHORT_GROUPS_WARNING
+    ...(warned
       ? { warning: t('Con este tiempo, varios grupos quedan por debajo de las series recomendadas. Con más minutos o un día más, el programa mejora.', 'With this much time, several muscle groups stay below the recommended sets. More minutes or one more day would improve the program.') }
       : {}),
+    ...(short ? { note: short } : {}),
     // A quien empieza se le ponen menos series: con 90 minutos elegidos salían días de 60 sin decir por qué.
     ...(c.level === 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 20)
       ? { note: t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) }
