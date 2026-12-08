@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.88',
     items: [
+      ['«Tu entrenador» propone ejercicios más lógicos cuando falta un grupo: en un gimnasio, con peso en vez de flexiones o aguantar contra la pared.', '“Your coach” now suggests more sensible exercises for a missing muscle group: in a gym, weighted ones instead of push-ups or wall sits.'],
       ['Sin barra de dominadas, los días cortos de un programa se completan en vez de quedarse en dos ejercicios.', 'Without a pull-up bar, short program days are now filled in instead of ending up with just two exercises.'],
     ],
   },

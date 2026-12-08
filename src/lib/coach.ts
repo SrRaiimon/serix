@@ -2,7 +2,7 @@ import { alternatives } from './alternatives'
 import { blockWeek } from './block'
 import type { Catalog, Exercise } from './catalog'
 import { startOfWeek } from './format'
-import { equipmentInfo, STAPLES } from './generator'
+import { STAPLES, suitsSwap } from './generator'
 import { MAIN_GROUPS } from './labels'
 import { readinessScore } from './readiness'
 import { stalls, streakWeeks } from './stats'
@@ -80,6 +80,19 @@ export interface CoachInput {
 }
 
 /** Los consejos de esta semana, del más importante al menos (como mucho `max`). */
+/** Lo que se carga de verdad en un gimnasio: lo demás se propone solo si no hay nada de esto. */
+const GYM_LOADS = new Set(['barbell', 'dumbbell', 'cable', 'machine', 'ez-bar', 'smith'])
+/** Los básicos pesados no se proponen para «añade 2 series de lo que falta» si hay otro de siempre. */
+const HEAVY_ADD = /^(Barbell_(Full_)?Squat|Front_Barbell_Squat|Barbell_Deadlift|Sumo_Deadlift)$/
+const STAPLE_ORDER = new Map([...STAPLES].map((id, i) => [id, i]))
+
+/** Para añadir un grupo que falta: primero los de siempre, en el orden en que los elige el generador (por el nombre más
+ * corto salían flexiones para el pecho y la sentadilla isométrica contra la pared en un gimnasio completo). */
+function addRank(e: Exercise, settings: Settings): number {
+  const light = settings.equipment === 'gym' && !GYM_LOADS.has(e.equipment) ? 10_000 : 0
+  return light + (HEAVY_ADD.test(e.id) ? 2_000 : 0) + (STAPLE_ORDER.get(e.id) ?? 5_000)
+}
+
 export function coachTips({ routines: all, sessions, settings, catalog, now = Date.now() }: CoachInput, max = 3): CoachTip[] {
   if (sessions.length < COACH_MIN_SESSIONS) return []
   const routines = programRoutines({ routines: all, settings })
@@ -118,7 +131,6 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
   if (routines.length && now - firstUse >= 14 * DAY) {
     const [min, maxSets] = weeklyRange(settings.goal, settings.level)
     const planned = plannedGroupSets(routines, settings.weeklyGoal, catalog)
-    const allowed = new Set(equipmentInfo(settings.equipment).allowed)
     // Del que más falta al que menos; el abdomen no (lo trabajan de rebote casi todos los básicos).
     const order = planned.map((sets, group) => ({ sets, group })).filter((x) => MAIN_GROUPS[x.group][0][0] !== 'Abdomen')
     for (const { sets, group } of [...order].sort((a, b) => a.sets - min - (b.sets - min))) {
@@ -132,8 +144,8 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
         // mínimo se propone uno. Antes solo con 0 series, y un programa sin tríceps directo no decía nada.
         const muscles = MAIN_GROUPS[group][1]
         const pick = catalog.exercises
-          .filter((e) => muscles.includes(e.muscle) && e.category === 'strength' && allowed.has(e.equipment))
-          .sort((a, b) => Number(STAPLES.has(b.id)) - Number(STAPLES.has(a.id)) || a.nameEn.length - b.nameEn.length)[0]
+          .filter((e) => muscles.includes(e.muscle) && e.category === 'strength' && suitsSwap(e, settings.equipment, !!settings.pullupBar, settings.level))
+          .sort((a, b) => addRank(a, settings) - addRank(b, settings) || a.nameEn.length - b.nameEn.length)[0]
         // A una rutina de su zona (isquios a un día de pierna, no a «Torso»), y entre ellas la más corta.
         const LEG = ['quads', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors']
         const isLeg = muscles.some((m) => LEG.includes(m))

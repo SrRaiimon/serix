@@ -167,3 +167,15 @@ test('entrenador: un ejercicio que falta se propone en una rutina de su zona (is
   const hams = tips.find((tip) => tip.kind === 'addExercise' && MAIN_GROUPS[tip.group][1].includes('hamstrings'))
   assert.ok(hams && hams.kind === 'addExercise' && hams.routineId === 'pierna', JSON.stringify(hams))
 })
+
+test('entrenador: en un gimnasio lo que falta se propone con carga, sin flexiones, pared ni peso muerto', () => {
+  // Por el nombre más corto salían «Flexiones», «Sentadilla en la pared», curl femoral con fitball y fondos en banco.
+  const routines = [routine('a', [ex('Plank', 'abs', 3)])]
+  const tips = coachTips({ routines, sessions: history(), settings: { ...settings, weeklyGoal: 1 }, catalog, now: NOW }, 20)
+  const added = tips.flatMap((x) => (x.kind === 'addExercise' ? [x.exercise] : []))
+  assert.ok(added.length >= 6, tips.map((x) => x.id).join(', '))
+  for (const e of added) {
+    assert.ok(['barbell', 'dumbbell', 'cable', 'machine', 'ez-bar', 'smith'].includes(e.equipment), `${e.id} (${e.equipment})`)
+    assert.ok(!/^(Barbell_(Full_)?Squat|Barbell_Deadlift)$/.test(e.id), e.id)
+  }
+})

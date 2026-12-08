@@ -435,7 +435,7 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 ## Pendientes tras 0.1.85 publicada (global 9,5 (9,475); ux 9,6, code 9,4, coach 9,5, perf 9,4)
 
-**Hecho en la 0.1.88 (local, sin publicar):** sin barra de dominadas, el día de 2 ejercicios (kettlebell, 6 días de 45 min) se completa; el barrido del generador cubre también «sin barra».
+**Hecho en la 0.1.88 (local, sin publicar):** sin barra de dominadas, el día de 2 ejercicios (kettlebell, 6 días de 45 min) se completa; el barrido del generador cubre también «sin barra»; «Tu entrenador» propone con carga y básicos de siempre al añadir un grupo (antes, por nombre más corto).
 
 **Hecho en la 0.1.87 (publicada):** aviso en el programa cuando con menos de 60 min el pecho o el femoral quedan bajo mínimo (mover series no cabe sin romper la estructura); subtítulo del alta, «A» sola, botones de peso a 0, nota de 90 min de principiante, bandas al final en gimnasio, «Otra propuesta» con reglas, pino solo sin material, renombrado «(2)» duplicado, `slots` tapada, test de la ETA. Segunda tanda: peso de Comidas al borrar la única pesada, `migrateData` (rutinas, pesadas, comidas), aviso y `keepNewest` con amigos del mismo nombre, días del alta a 320 px, máximo dos flexiones con material. No se tocan: pecho e isquios (bajo mínimo en 17 y 15 de 1152 programas de 3+ días y 45+ min) ni el chunk de entrada (203 de 324 kB son react-dom).
 
