@@ -63,9 +63,23 @@ export interface GeneratedProgram {
   name: string
   summary: string
   days: { name: string; exercises: GeneratedExercise[] }[]
+  /** Cuando con ese tiempo no se llega: se dice antes de guardar el programa, no a las dos semanas en Progreso. */
+  warning?: string
 }
 
 export { STAPLES } from './generatorSlots'
+
+/** Desde cuántos grupos por debajo de su mínimo se avisa (sin contar el abdomen). */
+const SHORT_GROUPS_WARNING = 4
+
+/** Grupos que se quedan por debajo de su mínimo semanal. */
+function shortGroups(days: GeneratedProgram['days'], c: GeneratorConfig) {
+  const v = new Array<number>(MAIN_GROUPS.length).fill(0)
+  for (const d of days) for (const x of d.exercises) {
+    if (countsForVolume(x.exercise.id, x.exercise.category)) groupShares(x.exercise.muscle, x.exercise.secondaryMuscles).forEach((s, g) => { v[g] += s * x.sets })
+  }
+  return v.filter((x, g) => g !== ABS_GROUP && x < groupRange(c.goal, c.level, g)[0] - 1e-9).length
+}
 
 function split(c: GeneratorConfig): [string, Template[]] {
   if (c.days <= 2) return [t('Cuerpo completo', 'Full body'), [fullBodyA, fullBodyB]]
@@ -1309,6 +1323,9 @@ export function generate(c: GeneratorConfig, catalog: Catalog, variation = 0): G
     // Sin «unos 60 min»: al lado sale la duración calculada (~63′) y eran dos cifras para lo mismo.
     summary: `${t(`${c.days} días por semana`, `${c.days} days a week`)} · ${levelInfo(c.level).label} · ${equipmentInfo(c.equipment).label}`,
     days,
+    ...(shortGroups(days, c) >= SHORT_GROUPS_WARNING
+      ? { warning: t('Con este tiempo, varios grupos quedan por debajo de las series recomendadas. Con más minutos o un día más, el programa mejora.', 'With this much time, several muscle groups stay below the recommended sets. More minutes or one more day would improve the program.') }
+      : {}),
   }
 }
 
