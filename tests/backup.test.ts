@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MAX_BACKUP_BYTES, MAX_ROUTINE_NOTES, MAX_SESSION_NOTES, parseBackup } from '../src/lib/backup'
-import { DATA_VERSION, defaultSettings, type AppData, type Settings } from '../src/lib/store'
+import { DATA_VERSION, defaultSettings, migrateData, type AppData, type Settings } from '../src/lib/store'
 import { exercise, session, set } from './helpers'
 
 // Required<Settings>: si se añade un ajuste nuevo, este test no compila hasta incluirlo aquí, y la
@@ -131,4 +131,16 @@ test('la copia no recorta lo que la pantalla deja escribir', () => {
   assert.equal(back.settings.nutrition?.protein, 900)
   // Medio vaso redondea a 0: no se guarda un día con 0 vasos.
   assert.deepEqual(back.nutrition.water, { '2026-01-06': 2 })
+})
+
+test('migrateData corrige el interior dañado de entrenos y descarta amigos incompletos', () => {
+  const d = migrateData({
+    sessions: [{ id: 's1', start: 1000, name: 7, exercises: [{ id: 'e1', exerciseId: 'x', sets: [{ id: 'a', weight: 'mucho', reps: null, done: true }] }] }],
+    friends: [{ at: 1 }, { name: 'Ana', at: 2, week: {}, month: {} }],
+  })
+  assert.ok(d && d !== 'newer')
+  assert.equal(d.sessions[0].name, '')
+  assert.equal(d.sessions[0].exercises[0].sets[0].weight, 0)
+  assert.equal(d.sessions[0].exercises[0].sets[0].reps, 0)
+  assert.deepEqual(d.friends.map((f) => f.name), ['Ana'])
 })

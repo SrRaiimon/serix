@@ -678,13 +678,20 @@ export function migrateData(stored: unknown): AppData | 'newer' | undefined {
   const list = <T,>(x: unknown, fallback: T[]): T[] => (Array.isArray(x) ? x.filter((e) => typeof e === 'object' && e !== null) as T[] : fallback)
   const obj = <T,>(x: unknown, fallback: T): T => (typeof x === 'object' && x !== null && !Array.isArray(x) ? x as T : fallback)
   const nutrition = obj<Partial<NutritionData>>(d.nutrition, {})
+  // El interior también: un nombre o un peso de otro tipo rompían la pantalla que los usa. Solo se toca lo que está mal
+  // (añadir campos que faltan cambiaba la fusión entre pestañas); un resumen de amigo incompleto se descarta (se vuelve a
+  // importar con su enlace).
+  const fix = <T extends object>(item: T, key: keyof T, ok: (x: unknown) => boolean, value: unknown): T => (item[key] === undefined || ok(item[key]) ? item : { ...item, [key]: value })
+  const isText = (x: unknown) => typeof x === 'string'
+  const isObject = (x: unknown) => typeof x === 'object' && x !== null
+  const cleanSet = (x: SetEntry) => fix(fix(x, 'weight', Number.isFinite, 0), 'reps', Number.isFinite, 0)
   return {
     ...empty, ...(d as Partial<AppData>), version: DATA_VERSION,
     // Una medida sin fecha válida (antes se podía guardar con la fecha vacía) rompía las gráficas: fuera.
-    routines: list(d.routines, empty.routines), sessions: list<Session>(d.sessions, empty.sessions).map((s) => ({ ...s,
-      exercises: list<SessionExercise>(s.exercises, []).map((e) => ({ ...e, sets: list<SetEntry>(e.sets, []), discomfort: cleanDiscomfort(e.discomfort) })),
+    routines: list(d.routines, empty.routines), sessions: list<Session>(d.sessions, empty.sessions).map((s) => ({ ...fix(fix(s, 'name', isText, ''), 'notes', isText, ''),
+      exercises: list<SessionExercise>(s.exercises, []).map((e) => ({ ...fix(e, 'name', isText, ''), sets: list<SetEntry>(e.sets, []).map(cleanSet), discomfort: cleanDiscomfort(e.discomfort) })),
     })), measurements: list<Measurement>(d.measurements, empty.measurements).filter((m) => Number.isFinite(m.date)),
-    friends: list(d.friends, empty.friends), challenges: list(d.challenges, empty.challenges), customExercises: list(d.customExercises, empty.customExercises),
+    friends: list<AppData['friends'][number]>(d.friends, empty.friends).filter((f) => typeof f.name === 'string' && Number.isFinite(f.at) && isObject(f.week) && isObject(f.month)), challenges: list(d.challenges, empty.challenges), customExercises: list(d.customExercises, empty.customExercises),
     exerciseNotes: obj(d.exerciseNotes, empty.exerciseNotes),
     nutrition: { ...empty.nutrition, ...nutrition, entries: list(nutrition.entries, []), foods: list(nutrition.foods, []), meals: list(nutrition.meals, []) },
     settings: { ...defaultSettings, ...obj<Partial<Settings>>(d.settings, {}) },

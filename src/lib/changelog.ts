@@ -22,6 +22,7 @@ export const CHANGELOG: Release[] = [
       ['En Perfil, el número junto a «Retos con amigos» dice que son amigos, no retos.', 'In Profile, the number next to “Friend challenges” now says it counts friends, not challenges.'],
       ['Programas más equilibrados: casi no salen semanas con mucho más femoral que cuádriceps, ni con el bíceps disparado.', 'More balanced programs: weeks with far more hamstring than quad work, or with runaway biceps volume, are now rare.'],
       ['El generador avisa cuando, con el tiempo elegido, varios músculos se quedan cortos.', 'The generator now warns when, with the chosen time, several muscles fall short.'],
+      ['Una copia o unos datos dañados ya no rompen las pantallas de historial ni de amigos.', 'A damaged backup or damaged data no longer breaks the history or friends screens.'],
       ['El «¡Bien!» a un amigo renombrado como «Carlos (2)» le llega con su nombre real.', 'A cheer to a friend shown as “Carlos (2)” now reaches them under their real name.'],
       ['El informe dice qué es un día «dentro de tu objetivo»: calorías a ±10 % del objetivo.', 'The report now says what a day “within your goal” means: calories within ±10% of the goal.'],
       ['Un nombre de comida guardada largo ya no corta un emoji por la mitad.', 'A long saved-meal name no longer cuts an emoji in half.'],

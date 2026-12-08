@@ -37,7 +37,10 @@
       var seen = false
       try { seen = !!localStorage.getItem('serix-seen') } catch (e) { /* sin almacenamiento */ }
       // Solo en español o inglés (los dos textos que lleva); en francés o portugués se queda el «Cargando…».
-      var lang = (navigator.language || 'es').slice(0, 2).toLowerCase()
+      var chosen = null
+      try { chosen = localStorage.getItem('serix-lang') } catch (e) { /* sin almacenamiento */ }
+      // El idioma elegido en la app manda sobre el del navegador: con la app en español en un móvil en inglés parpadeaba.
+      var lang = (chosen || navigator.language || 'es').slice(0, 2).toLowerCase()
       if (!seen && (lang === 'es' || lang === 'en') && (!navigator.serviceWorker || !navigator.serviceWorker.controller)) {
         var en = lang === 'en'
         var root = document.getElementById('root')

@@ -194,6 +194,9 @@ function Main() {
   const place = `${onboarded}:${route.join('/')}`
   // Quien ya usa la app no ve la bienvenida de la primera visita que trae index.html (ni con Shift+recarga, que quita el service worker).
   useEffect(() => { if (onboarded) try { localStorage.setItem('serix-seen', '1') } catch { /* sin almacenamiento */ } }, [onboarded])
+  // El idioma elegido, para la bienvenida de index.html (se pinta antes de leer los datos).
+  const language = data.settings.language
+  useEffect(() => { try { if (language) localStorage.setItem('serix-lang', language); else localStorage.removeItem('serix-lang') } catch { /* sin almacenamiento */ } }, [language])
   // Solo el primer pintado no cuenta (la app recién abierta): volver luego a esa misma pantalla, sí.
   const mounted = useRef(false)
   useEffect(() => {
