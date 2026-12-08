@@ -30,7 +30,7 @@ import { ExercisePicker } from './Exercises'
 import type { Exercise } from '../lib/catalog'
 import { blankPastSession, SessionEditSheet } from './SessionEdit'
 import { addsLoad, liftText } from '../lib/bodyweight'
-import { weeklyIntake } from '../lib/nutrition'
+import { underweight, weeklyIntake } from '../lib/nutrition'
 
 type Section = 'summary' | 'muscles' | 'history' | 'records' | 'achievements'
 let savedSection: Section = 'summary'
@@ -88,8 +88,8 @@ export function ProgressScreen() {
 function WeeklyVolume({ sessions }: { sessions: Session[] }) {
   const catalog = useCatalog()
   const { settings } = useData()
-  const base = useMemo(() => weeklyGroupSets(sessions, (id) => catalog.get(id)?.secondaryMuscles ?? []), [sessions, catalog])
-  const calves = useMemo(() => weeklyCalfSets(sessions, (id) => catalog.get(id)?.secondaryMuscles ?? []), [sessions, catalog])
+  const base = useMemo(() => weeklyGroupSets(sessions, (id) => catalog.get(id)?.secondaryMuscles ?? [], Date.now(), (id) => catalog.get(id)?.category), [sessions, catalog])
+  const calves = useMemo(() => weeklyCalfSets(sessions, (id) => catalog.get(id)?.secondaryMuscles ?? [], Date.now(), (id) => catalog.get(id)?.category), [sessions, catalog])
   // Gemelos: solo si se han trabajado, y sin mínimo (como el abdomen, los básicos de pierna ya los tocan).
   const groups = calves > 0 ? [...base, { name: ['Gemelos', 'Calves'] as [string, string], sets: calves }] : base
   // Con 8-13 días de historial, la media es por semana pero de esos días (no «Esta semana» dividiendo entre 1,4).
@@ -141,7 +141,7 @@ function WeeklyVolume({ sessions }: { sessions: Session[] }) {
 /** Equilibrio entre músculos opuestos en las últimas 4 semanas (lib/balance.ts). */
 function BalanceCard({ sessions }: { sessions: Session[] }) {
   const catalog = useCatalog()
-  const balance = useMemo(() => muscleBalance(sessions, Date.now(), (id) => catalog.get(id)?.secondaryMuscles ?? []), [sessions, catalog])
+  const balance = useMemo(() => muscleBalance(sessions, Date.now(), (id) => catalog.get(id)?.secondaryMuscles ?? [], (id) => catalog.get(id)?.category), [sessions, catalog])
   // La misma ventana que «Series por semana y grupo» (hasta 4 semanas, las que haya): antes dividía siempre entre 4 y con 2 semanas de historial salían la mitad de series.
   const span = volumeWeeks(sessions)
   const weeks = Math.round(span)
@@ -310,7 +310,6 @@ function ShareSummaryCard({ sessions, unit, initial }: { sessions: Session[]; un
   )
 }
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Calorías y peso semana a semana: para ver si el objetivo de Comidas está funcionando. */
 function WeightFoodCard() {
@@ -357,11 +356,12 @@ function WeightFoodCard() {
         </>
       )}
       <span className="small">
-        {capitalize([
-          fed.length ? t(`En las semanas con comida apuntada comes de media ${int(avg)} kcal al día`, `In the weeks with food logged you eat ${int(avg)} kcal a day on average`) : '',
-          change === undefined ? '' : Math.abs(change) < 0.2 ? t('tu peso se mantiene', 'your weight is stable')
-            : change < 0 ? t(`has bajado ${kg(change)}`, `you have lost ${kg(change)}`) : t(`has subido ${kg(change)}`, `you have gained ${kg(change)}`),
-        ].filter(Boolean).join(t(' y ', ' and ')) + '.')}
+        {/* Dos frases, cada una con su periodo: juntas, unas semanas de comida parecían explicar 12 de peso. */}
+        {[
+          fed.length ? t(`En las semanas con comida apuntada comes de media ${int(avg)} kcal al día.`, `In the weeks with food logged you eat ${int(avg)} kcal a day on average.`) : '',
+          change === undefined ? '' : Math.abs(change) < 0.2 ? t('En las últimas 12 semanas tu peso se mantiene.', 'Over the last 12 weeks your weight has been stable.')
+            : change < 0 ? t(`En las últimas 12 semanas has bajado ${kg(change)}.`, `Over the last 12 weeks you have lost ${kg(change)}.`) : t(`En las últimas 12 semanas has subido ${kg(change)}.`, `Over the last 12 weeks you have gained ${kg(change)}.`),
+        ].filter(Boolean).join(' ')}
       </span>
       {proteinWeeks && (
         <span className="small">
@@ -537,7 +537,6 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const [adding, setAdding] = useState(false)
   const [menu, setMenu] = useState<LiftGoal>()
   const [weightGoal, setWeightGoal] = useState(false)
-  const dateText = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   return (
     <Card title={t('Tus metas', 'Your goals')} icon={Target}>
       <WeightGoalRow unit={unit} onEdit={() => setWeightGoal(true)} />
@@ -578,6 +577,9 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
 }
 
 /** Meta de peso corporal: a qué ritmo vas según tus pesadas y si llegas a la fecha. */
+/** «26 de marzo», con el año si no es este: una fecha de 2029 se leía como el próximo marzo. */
+const dateText = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long', ...(new Date(ms).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) })
+
 function WeightGoalRow({ unit, onEdit }: { unit: Unit; onEdit: () => void }) {
   const { settings, measurements } = useData()
   const goal = settings.weightGoal
@@ -585,7 +587,6 @@ function WeightGoalRow({ unit, onEdit }: { unit: Unit; onEdit: () => void }) {
   if (!goal) return null
   const st = weightGoalStatus(goal, weighIns)
   const kg = (v: number) => `${num(Math.round(fromKg(v, unit) * 10) / 10)} ${unit}`
-  const dateText = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })
   const pace = st?.perWeek !== undefined ? t(`${st.perWeek > 0 ? '+' : ''}${num(fromKg(st.perWeek, unit))} ${unit}/semana`, `${st.perWeek > 0 ? '+' : ''}${num(fromKg(st.perWeek, unit))} ${unit}/week`) : ''
   return (
     <button className="goal-row" onClick={onEdit}>
@@ -620,6 +621,8 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
   // Una fecha ya pasada (escrita a mano, el calendario no deja) no sirve de meta.
   const pastDate = !!by && by < dayKey()
   const valid = !!from && kg >= 30 && kg <= 300 && Math.abs(kg - from) >= 0.5 && !pastDate
+  // Solo si la altura se sabe (la del objetivo de Comidas). Se avisa, no se impide.
+  const tooLow = kg >= 30 && !!from && kg < from && underweight({ weightKg: kg, heightCm: settings.nutrition?.heightCm })
   const save = () => {
     if (!valid || !from) return
     updateSettings({ weightGoal: { kg, from, createdAt: goal?.createdAt ?? Date.now(), ...(by ? { by: new Date(`${by}T12:00:00`).getTime() } : {}) } })
@@ -639,6 +642,7 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
           <input type="date" value={by} min={dayKey()} onChange={(e) => setBy(e.target.value)} aria-label={t('Fecha de la meta', 'Goal date')} />
         </label>
       </div>
+      {tooLow && <span className="small bold" role="alert">{t('Con tu altura, ese peso está por debajo de lo saludable. Háblalo con tu médico antes de buscarlo.', 'For your height, that weight is below the healthy range. Talk to a doctor before aiming for it.')}</span>}
       {pastDate && <span className="small muted" role="alert">{t('La fecha de la meta tiene que ser de hoy en adelante.', 'The goal date must be today or later.')}</span>}
       <span className="small muted">{from
         ? t(`Partes de ${num(fromKg(from, unit))} ${unit}. Se mide con la tendencia de tus pesadas (Perfil → Medidas), no con la última, que varía mucho de un día a otro.`, `You start from ${num(fromKg(from, unit))} ${unit}. It uses the trend of your weigh-ins (Profile → Measurements), not the last one, which varies a lot day to day.`)

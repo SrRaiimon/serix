@@ -1,7 +1,7 @@
 import { Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
 import { ActionSheet, Sheet } from '../components/ui'
-import { fillBodyweights } from '../lib/bodyweight'
+import { addsLoad, fillBodyweights } from '../lib/bodyweight'
 import type { Exercise } from '../lib/catalog'
 import { editable, fromKg, parseDecimal, toKg, uid } from '../lib/format'
 import { t } from '../lib/i18n'
@@ -56,12 +56,19 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       : start < Date.UTC(2000, 0, 1) ? t('Revisa el año de la fecha.', 'Check the year of the date.')
       : mins === null || mins < 1 || mins > 600 ? t('La duración tiene que estar entre 1 y 600 minutos.', 'Duration must be between 1 and 600 minutes.')
         : badFields.size ? t('Hay un valor de una serie que no se puede guardar (en rojo).', 'A set has a value that cannot be saved (in red).')
-          : !cleaned.some((e) => e.sets.length) ? t('Añade al menos un ejercicio con una serie.', 'Add at least one exercise with a set.') : undefined
+          : cleaned.some((e) => e.sets.length) ? undefined
+            // Con series puestas pero vacías, lo que falta son sus cifras.
+            : draft.exercises.some((e) => e.sets.length) ? t('Rellena al menos una serie (repeticiones, tiempo o distancia).', 'Fill in at least one set (reps, time or distance).')
+              : t('Añade al menos un ejercicio con una serie.', 'Add at least one exercise with a set.')
 
-  // Con cambios, «Cancelar» y tocar fuera preguntan antes (se perdía todo con un toque sin querer).
+  // Con cambios, «Cancelar», tocar fuera, Atrás y Escape preguntan antes (se perdía todo con un toque sin querer).
   const dirty = JSON.stringify(draft) !== JSON.stringify(session) || date !== dateText(session.start) || clock !== timeText(session.start)
     || minutes !== String(Math.max(1, Math.round(((session.end ?? session.start) - session.start) / 60000)))
-  const dismiss = () => (dirty ? setDiscarding(true) : onClose())
+  const dismiss = () => {
+    if (!dirty) return onClose()
+    setDiscarding(true)
+    return 'keep' as const
+  }
 
   const save = () => {
     if (problem) return
@@ -128,14 +135,15 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             </div>
             <div className={`edit-set-grid edit-set-head`}>
               <span>{t('SERIE', 'SET')}</span>
-              {tracking === 'weight_reps' && <><span>{unit.toUpperCase()}</span><span>REPS</span></>}
+              {/* Como en el entreno en curso: ayuda, lastre o peso de cada mancuerna. */}
+              {tracking === 'weight_reps' && <><span>{e.assisted ? t('AYUDA', 'ASSIST') : addsLoad(e) ? t('LASTRE', `+${unit.toUpperCase()}`) : e.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span><span>REPS</span></>}
               {tracking === 'time' && <><span>{t('SEG', 'SEC')}</span><span /></>}
               {tracking === 'distance_time' && <><span>KM</span><span>MIN</span></>}
               <span />
             </div>
             {e.sets.map((x, si) => (
               <div key={x.id} className="edit-set-grid">
-                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
+                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && (x.side === 'R' ? y.side === 'R' : y.side !== 'R')).length}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
                 {tracking === 'weight_reps' && <>
                   <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
                   <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
@@ -159,7 +167,9 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       })}
       <button className="btn secondary" onClick={() => setPicking(true)}><Plus size={18} /> {t('Añadir ejercicio', 'Add exercise')}</button>
       {discarding && <ActionSheet title={t('¿Descartar los cambios?', 'Discard the changes?')} onClose={() => setDiscarding(false)}
-        options={[{ label: t('Descartar', 'Discard'), destructive: true, onSelect: onClose }]} />}
+        cancelLabel={t('Seguir editando', 'Keep editing')}
+        // La pregunta se desmonta primero: si no, el foco no puede volver al botón de debajo.
+        options={[{ label: t('Descartar', 'Discard'), destructive: true, onSelect: () => setTimeout(onClose) }]} />}
     </Sheet>
   )
 }

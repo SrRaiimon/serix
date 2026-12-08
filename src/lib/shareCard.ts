@@ -68,7 +68,7 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
 
   const stats: [string, string][] = [
     [duration(sessionDuration(session)), t('Duración', 'Duration')],
-    [tons(sessionVolume(session), unit), t('Volumen', 'Volume')],
+    [tons(sessionVolume(session), unit), t('Peso movido', 'Weight moved')],
     [String(sessionSets(session)), t('Series', 'Sets')],
     records.length ? [String(records.length), records.length === 1 ? t('Récord', 'Record') : t('Récords', 'Records')] : [String(sessionReps(session)), t('Repeticiones', 'Reps')],
   ]

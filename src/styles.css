@@ -2893,6 +2893,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 
 /* Cámara con guía (Fotos de progreso). */
 .guided-camera { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: flex; flex-direction: column; gap: 10px; padding: calc(var(--safe-top) + 10px) 0 calc(var(--safe-bottom) + 16px); }
+/* El fondo es negro en los dos temas: los colores también son los del oscuro (en claro, «Cancelar» salía a 1,15:1). */
+.guided-camera { color-scheme: dark; --text: #f7f2ee; --text-2: #b3a89f; --card: #1a1512; --card-2: #231d19; --fill: rgba(255,236,224,0.12); --separator: rgba(255,236,224,0.1); --line-strong: rgba(255,236,224,0.3); --ink: #f7f2ee; --on-ink: #0e0b09; --accent: #ff6b2c; --accent-text: #ff9466; }
 .guided-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .guided-view video, .guided-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .guided-view video.mirror { transform: scaleX(-1); }
@@ -2951,7 +2953,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .place-form select { min-height: 44px; width: 100%; }
 .program-warning { display: block; color: var(--amber-text); font-weight: 600; }
 /* En pantallas bajas flotando tapaba los botones de peso y repeticiones: va en su sitio. */
-@media (max-height: 640px) { .focus-hint { position: static; } }
+@media (max-height: 700px) { .focus-hint { position: static; } }
 .dialog-title { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
 .cheer { min-width: 44px; height: 44px; border-radius: 999px; background: var(--fill); filter: grayscale(1); opacity: 0.6; }
 .cheer.on { filter: none; opacity: 1; box-shadow: inset 0 0 0 2px var(--accent); }

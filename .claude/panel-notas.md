@@ -55,6 +55,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.81 (publicada) | 9,6 | 9,5 | 9,4 | 9,6 (LCP 0,9 s; Lighthouse 100/100/100/100; axe 0 en 72 pantallas) | 9,5 (9,525) |
 | 0.1.82 (publicada) | 9,7 | 9,5 | 9,5 | 9,6 (LCP real 0,9 s; Lighthouse 99-100 en 5 pasadas; axe 0 en 80 pantallas) | 9,6 (9,575) |
 | 0.1.84 (publicada) | 9,7 | 9,2 | 9,4 | 9,6 (LCP real 0,9 s; Lighthouse 99 en 3 pasadas; axe 4 fallos de contraste en 108 pantallas) | 9,5 (9,475) |
+| 0.1.85 (publicada) | 9,6 | 9,4 | 9,5 | 9,4 (LCP real 0,9 s; Lighthouse 99-100 en 3 pasadas; axe 0 en 108 pantallas; 3 fallos en la cámara guiada en claro) | 9,5 (9,475) |
 
 ## Rotación de zonas (serix-code)
 
@@ -70,7 +71,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
-| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.73 |
+| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
@@ -432,26 +433,27 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 - Fila de récord en Progreso (`BUTTON.row` 305×42); contraste del párrafo estático en claro (~3,5:1); LCP en Lighthouse simulado 2,1-2,3 s (margen pequeño).
 
 
-## Pendientes tras 0.1.84 publicada (global 9,5 (9,475); ux 9,7, code 9,2, coach 9,4, perf 9,6)
+## Pendientes tras 0.1.85 publicada (global 9,5 (9,475); ux 9,6, code 9,4, coach 9,5, perf 9,4)
 
-**Hecho en la 0.1.85 (local, sin publicar):** hueco de «Tus mejores marcas», foto de hoy, `Isometric_Wipers`/pino/flexión inclinada y preferidos en `pressForChest`, borrar medida, editor con modos y lados, «Deshacer» al guardar entreno, vista previa sin cambiar el perfil, aviso «Deshacer» con diálogo abierto, contraste de Logros; y de los bajos: nombre de la barra de logros, `lang` de la bienvenida, aviso del modo foco (región y pantallas bajas), cámara guiada como diálogo, errores de fotos visibles, descartar cambios del editor, textos del informe y de Progreso, fecha de metas lejanas, emoji en nombres e iniciales, abdomen al final, una apertura por día y molino detrás del crunch en polea. Las listas de abajo son del panel, sin quitar lo hecho.
+**Hecho en la 0.1.86 (local, sin publicar):** bajo peso sin déficit y aviso en la meta de peso; cámara guiada en claro, su aviso, cuenta atrás y foco; Atrás y Escape preguntan en el editor («Seguir editando»); año en la fecha de las metas y de la foto; saltos fuera de Progreso y Equilibrio; meta semanal al guardar programas; editor con AYUDA/LASTRE/C-U, «0·D» y pie; dos frases en «Calorías y peso»; foco en dominadas; «Peso movido» en la imagen; «te sube el peso» solo con peso; pecho (356 → 280 de 1800), sin flexiones de pecho en gimnasio ni `Isometric_Wipers`; `.focus-hint` hasta 700 px. Las listas de abajo son del panel, sin quitar lo hecho.
 
-### serix-ux (9,7)
-- **Media:** el aviso «Apuntado… Deshacer» tapa la confirmación de «Terminar y guardar» (primer entreno, antes de 6 s).
-- **Media:** previsualizar un programa cambia el perfil sin guardarlo (`RoutinesPrograms.tsx:80`, `updateSettings(config)`).
-- Bajas: informe «cuánto te faltó» también si te pasaste (`Report.tsx:131`); Cuerpo completo B termina en Crunch y luego aperturas invertidas; subtítulo del alta junto a «Continuar»; «+2,5 kg» con peso 0; título del entreno deja la «A» sola; «Más estadísticas» mezcla 12 semanas de peso con 3 de comida; generador de Rutinas con 90 min devuelve 60 sin explicarlo.
+### serix-ux (9,6)
+- **Media:** editar entreno: «atrás» y Escape descartan sin preguntar (`SessionEdit.tsx`; al arreglarlo, reponer la entrada del historial en `useBackLayer`).
+- **Media:** la fecha prevista de las metas no lleva año (`Progress.tsx` ~540 y ~588): 2029 se lee como el próximo marzo.
+- Media-baja: cabecera «KG» en el editor con ejercicios por mano o asistidos; pie «Añade al menos un ejercicio…» cuando faltan repeticiones; «Calorías y peso» mezcla 12 semanas de peso con 3 de comida en una frase.
+- Bajas: modo foco en dominadas «0 kg»; «Tu entrenador» propone jalón con banda teniendo polea; «Peso movido» frente a «Volumen» en la imagen; «Seguir editando» en vez de «Cancelar» en la pregunta de descartar; subtítulo del alta, «+2,5 kg» con peso 0, «A» sola en el título, 90 min de principiante da 60 sin explicarlo.
 
-### serix-code (9,2)
-- Zona Pantallas de edición (leída entera, 0.1.84). **Alta:** foto de hoy rechazada antes de las 12:00 (`Photos.tsx:300-302`, desde 0.1.65).
-- **Media:** borrar una medida no quita el `bodyweight` copiado a dominadas y fondos (`Profile.tsx:655`); el editor de entrenos ignora `exerciseModes` al añadir ejercicio (`SessionEdit.tsx:79-88`); series por lados sin L/R y «Añadir serie» crea una derecha suelta (`SessionEdit.tsx:136,154`).
-- Bajas: «Deshacer» anulado por `fillBodyweights` (`SessionEdit.tsx:68-74`); cerrar el editor descarta sin preguntar; fallo al leer fotos parece «Sin fotos»; postura de foto borrada en otra pestaña la resucita; sin `catch` en postura/exportar/borrar; cámara guiada sin `useDialog`; iniciales parten emoji; comentarios de `considerAdding` y `addFly` desajustados; `addFly`/`pressForChest`/`warning` sin test; ETA de metas de fuerza sin tope (`goals.ts:107`); `slice(0,80)` en `Food.tsx:137`; `migrateData` parcial; `samePerson` por nombre sin id.
+### serix-code (9,4)
+- Zona Generador y programas (leída entera, 0.1.85). **Media:** Progreso y Equilibrio cuentan saltos como series (`autoreg.ts:35-46`, `balance.ts:49-66` sin `countsForVolume`).
+- **Media:** guardar un programa no ajusta `weeklyGoal` ni `trainingDays` (`RoutinesPrograms.tsx:69`; biblioteca y 5/3/1 tampoco).
+- Bajas: «Otra propuesta» incumple reglas (variaciones y sin barra sin barrido); «te sube el peso» en programas sin material; renombrado «(2)» duplicado; `slots` local tapa la importada (`generator.ts:946`); año de 5 cifras en la foto (`Photos.tsx:306`); «0·D» al quitar la primera izquierda; `forgetBodyweight` borra también el peso salido de Comidas; `pressForChest` y ETA sin test; `migrateData` parcial; `samePerson` sin id.
 
-### serix-coach (9,4)
-- **Alta (regresión 0.1.84):** `pressForChest` mete `Isometric_Wipers` (6 → 32 programas, 26 principiantes). Usar solo preferidos del hueco y permitir repetir press de otro día.
-- **Alta (antiguo):** `Handstand_Push-Ups` a 12-20 en «bandas» avanzado (`fitScheme`, 43 programas).
-- Media: flexión inclinada como relleno en avanzados (30 → 72); pecho corto donde no hay press (mancuernas 43 casos, gimnasio 16).
-- Bajas: 12 días con dos aperturas; molino con kettlebell como abdomen en gimnasio; isquios > cuádriceps con kettlebell (45). Abdomen < 4 en 54 de 720 (conocido).
+### serix-coach (9,5)
+- **Alta (antiguo, salud):** sin control de bajo peso: con IMC < 18,5 se ofrece déficit sin aviso (`nutrition.ts` `computeGoals`, `FoodGoals.tsx`, meta de peso en `Progress.tsx`).
+- Media: pecho corto (356 de 1800 bajo el 75 % de hombro/cuádriceps); principiante de gimnasio 3 d/60 min con `Pushups` como único pecho el día B y poco isquio.
+- Bajas: tres flexiones el mismo día; pino en 240 de 600 programas avanzados; `Isometric_Wipers` en 1 programa (excluir a todos los niveles); isquios > cuádriceps con kettlebell.
 
-### serix-perf-a11y (9,6)
-- **Media (AA):** contraste de `.badge-progress em` en Logros: 3,27 oscuro, 4,38 claro (`styles.css:2361`).
-- Bajas: `.focus-hint` tapa −/+ a 320×568; barra de logro sin nombre en `aria-label`; bienvenida estática en inglés con `lang="es"`; `role="status"` del foco nace con texto; días del alta 37×44 a 320 px; chunk de entrada.
+### serix-perf-a11y (9,4)
+- **Alta (antiguo):** cámara guiada en tema claro: «Cancelar» y «Girar cámara» a 1,15:1, ayuda a 2,67:1 y foco invisible (`.guided-camera`).
+- Media: «¿Descartar los cambios?» se salta con Atrás y Escape.
+- Bajas: cámara: foco a `body` al disparar, `.guided-error` sin `role="alert"`, cuenta atrás que nace con texto; foco a `body` tras «Descartar»; `.focus-hint` a 320×658; días del alta 37×44 (sabido); chunk de entrada.

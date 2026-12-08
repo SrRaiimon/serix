@@ -1,4 +1,4 @@
-import { ownSecondary, pushPullMuscle } from './volume'
+import { countsForVolume, ownSecondary, pushPullMuscle } from './volume'
 import { num } from './format'
 import { t } from './i18n'
 import { MAIN_GROUPS } from './labels'
@@ -39,7 +39,7 @@ export interface Balance {
   total: number
 }
 
-export function muscleBalance(sessions: Session[], now = Date.now(), secondaryOf: (exerciseId: string) => string[] = () => []): Balance {
+export function muscleBalance(sessions: Session[], now = Date.now(), secondaryOf: (exerciseId: string) => string[] = () => [], categoryOf: (exerciseId: string) => string | undefined = () => undefined): Balance {
   const since = now - BALANCE_DAYS * 86400000
   const sets = new Map<string, number>()
   // Músculos trabajados como secundarios (la sentadilla trabaja glúteos): no cuentan para los
@@ -49,7 +49,7 @@ export function muscleBalance(sessions: Session[], now = Date.now(), secondaryOf
   for (const s of sessions) {
     if (s.start < since || s.start > now) continue
     for (const e of s.exercises) {
-      const n = setCount(e)
+      const n = countsForVolume(e.exerciseId, categoryOf(e.exerciseId)) ? setCount(e) : 0
       if (!n) continue
       const secondary = secondaryOf(e.exerciseId)
       // El deltoides posterior suma al tirón (pushPullMuscle), sin que el hombro salga «sin ninguna serie».

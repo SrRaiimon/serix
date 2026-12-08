@@ -244,3 +244,7 @@ test('barrido: el aviso de «no llega» sale con poco tiempo y material, no en u
   assert.ok(all.some(({ c, p }) => c.minutes === 30 && c.days === 2 && p.warning))
   fails(all.flatMap(({ c, p, tag }) => (c.equipment === 'gym' && c.days >= 4 && c.minutes >= 60 && p.warning ? [tag] : [])))
 })
+
+test('barrido: en el gimnasio, el pecho va con carga o máquina, no con flexiones', () => {
+  fails(all.filter(({ c }) => c.equipment === 'gym').flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.exercise.muscle === 'pectorals' && /push.?up/i.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
+})

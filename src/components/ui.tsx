@@ -261,7 +261,9 @@ export function announce(text: string) {
 }
 
 // Historial compartido: Atrás cierra solo la última capa abierta, sin perder el entreno.
-export function useBackLayer(onClose: () => void) {
+/** `onClose` devuelve 'keep' cuando no cierra (pregunta antes): la capa recupera la entrada que Atrás se llevó. */
+export type CloseResult = void | 'keep'
+export function useBackLayer(onClose: () => CloseResult) {
   const close = useRef(onClose)
   close.current = onClose
   const id = useId()
@@ -289,7 +291,10 @@ export function useBackLayer(onClose: () => void) {
       if (dialogPops.has(e) || dialogStack[dialogStack.length - 1] !== token || e.state?.serixDialog === id) return
       // Marcar antes de cerrar: aunque se desmonte ya, la hoja inferior no consume este mismo Atrás.
       dialogPops.add(e)
-      close.current()
+      if (close.current() === 'keep') {
+        history.pushState({ serixDialog: id }, '')
+        return
+      }
       queueMicrotask(pruneHistory)
     }
     window.addEventListener('popstate', onPop)
@@ -311,7 +316,7 @@ export function useBackLayer(onClose: () => void) {
 }
 
 // La accesibilidad de las hojas se conserva separada del historial de las pantallas completas.
-export function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
+export function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () => CloseResult) {
   const close = useRef(onClose)
   close.current = onClose
   const token = useBackLayer(onClose)
@@ -350,8 +355,8 @@ export function Sheet({ title, label, left, right, footer, children, onClose, on
   footer?: ReactNode
   children: ReactNode
   onClose: () => void
-  /** Lo que hace tocar fuera, si no es cerrar sin más (p. ej. preguntar). */
-  onDismiss?: () => void
+  /** Lo que hacen tocar fuera, Atrás y Escape, si no es cerrar sin más (p. ej. preguntar). */
+  onDismiss?: () => CloseResult
   /** Al cambiar (p. ej. un filtro), el contenido vuelve arriba. */
   scrollKey?: string
 }) {
@@ -361,10 +366,10 @@ export function Sheet({ title, label, left, right, footer, children, onClose, on
   }, [scrollKey])
   useScrollLock()
   const dialog = useRef<HTMLDivElement>(null)
-  useDialog(dialog, onClose)
+  useDialog(dialog, onDismiss)
   return (
     <Overlay>
-    <div className="sheet-backdrop" onClick={onDismiss}>
+    <div className="sheet-backdrop" onClick={() => onDismiss()}>
       <div className="sheet" ref={dialog} role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <NavBar title={title} left={left} right={right} sheet />
         <div className="sheet-body" ref={body}>{children}</div>
@@ -387,7 +392,7 @@ export interface DialogOption {
 }
 
 /** Hoja de acciones (confirmaciones). */
-export function ActionSheet({ title, message, options, onClose }: { title?: string; message?: string; options: DialogOption[]; onClose: () => void }) {
+export function ActionSheet({ title, message, options, cancelLabel, onClose }: { title?: string; message?: string; options: DialogOption[]; cancelLabel?: string; onClose: () => void }) {
   const dialog = useRef<HTMLDivElement>(null)
   useDialog(dialog, onClose)
   return (
@@ -416,7 +421,7 @@ export function ActionSheet({ title, message, options, onClose }: { title?: stri
           ))}
         </div>
         <div className="group">
-          <button className="option cancel" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>
+          <button className="option cancel" onClick={onClose}>{cancelLabel ?? t('Cancelar', 'Cancel')}</button>
         </div>
       </div>
     </div>

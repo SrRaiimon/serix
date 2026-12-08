@@ -2,7 +2,8 @@ import { StatBand, Thumb } from './ui'
 import { rest } from '../lib/format'
 import type { GeneratedProgram } from '../lib/generator'
 import { t } from '../lib/i18n'
-import { routineMinutes, type Routine } from '../lib/store'
+import { weeklyGoalChange } from '../lib/programs'
+import { routineMinutes, useData, type Routine } from '../lib/store'
 import { defaultTracking, PROGRAM_TARGET_SECONDS, targetText } from '../lib/tracking'
 
 // Vista previa y opciones del programa que comparten Rutinas y el cuestionario inicial. Aparte para
@@ -24,6 +25,19 @@ export function PullupBarRow({ value, onChange }: { value: boolean; onChange: (v
 /** Duración estimada de un día de programa, con routineMinutes: la misma cuenta que Inicio y Rutinas. */
 export const programDayMinutes = (d: GeneratedProgram['days'][number]) =>
   routineMinutes({ exercises: d.exercises.map((g) => ({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: PROGRAM_TARGET_SECONDS })) } as unknown as Routine)
+
+/** Antes de guardar: lo que cambiará de la meta semanal. */
+export function GoalNote({ perWeek }: { perWeek: number }) {
+  const { settings } = useData()
+  const { changes, dropDays } = weeklyGoalChange(settings, perWeek)
+  if (!changes) return null
+  return (
+    <p className="small muted" style={{ margin: 0 }}>
+      {t(`Al guardarlo, tu meta semanal pasa a ${perWeek} entrenos.`, `Saving it sets your weekly goal to ${perWeek} workouts.`)}
+      {dropDays && ` ${t('Los días que tenías marcados se quitan: elígelos de nuevo en Perfil.', 'The days you had marked are removed: pick them again in Profile.')}`}
+    </p>
+  )
+}
 
 export function ProgramPreview({ program }: { program: GeneratedProgram }) {
   // Las cifras del programa, como en el resto de la app: días y la media por día de ejercicios, series y duración.

@@ -3,7 +3,7 @@ import { MAIN_GROUPS } from './labels'
 import { easier, harder, type LoadInfo } from './weightLadder'
 import { setCount, workingSets } from './stats'
 import type { Session, SessionExercise } from './store'
-import { groupShares } from './volume'
+import { countsForVolume, groupShares } from './volume'
 
 // Ideas del panel de entrenadores (ver la conversación de la 0.0.22):
 // - Volumen semanal por grupo con un rango orientativo.
@@ -32,14 +32,15 @@ export function volumeWeeks(sessions: Session[], now = Date.now()): number {
  * Series por semana y grupo principal, de media en las últimas semanas (volumeWeeks): 1 por serie del músculo
  * principal y 0,5 por los secundarios de cada grupo (series fraccionadas; ver groupShares).
  */
-export function weeklyGroupSets(sessions: Session[], secondaryOf: (exerciseId: string) => string[], now = Date.now()): GroupVolume[] {
+export function weeklyGroupSets(sessions: Session[], secondaryOf: (exerciseId: string) => string[], now = Date.now(), categoryOf: (exerciseId: string) => string | undefined = () => undefined): GroupVolume[] {
   const weeks = volumeWeeks(sessions, now)
   const since = now - weeks * 7 * 86400000
   const load = MAIN_GROUPS.map(() => 0)
   for (const s of sessions) {
     if (s.start < since || s.start > now) continue
     for (const e of s.exercises) {
-      const n = setCount(e)
+      // Saltos y cardio no son series de fuerza (countsForVolume), como en el generador y el entrenador.
+      const n = countsForVolume(e.exerciseId, categoryOf(e.exerciseId)) ? setCount(e) : 0
       if (n) groupShares(e.muscle, secondaryOf(e.exerciseId)).forEach((share, g) => { load[g] += share * n })
     }
   }
@@ -50,14 +51,15 @@ export function weeklyGroupSets(sessions: Session[], secondaryOf: (exerciseId: s
  * Series por semana de gemelos (principales y secundarias a media), con la misma ventana que weeklyGroupSets. Van aparte de
  * MAIN_GROUPS: sus índices viajan en enlaces de amigos y en el generador.
  */
-export function weeklyCalfSets(sessions: Session[], secondaryOf: (exerciseId: string) => string[], now = Date.now()): number {
+export function weeklyCalfSets(sessions: Session[], secondaryOf: (exerciseId: string) => string[], now = Date.now(), categoryOf: (exerciseId: string) => string | undefined = () => undefined): number {
   const weeks = volumeWeeks(sessions, now)
   const since = now - weeks * 7 * 86400000
   let load = 0
   for (const s of sessions) {
     if (s.start < since || s.start > now) continue
     for (const e of s.exercises) {
-      const n = setCount(e)
+      // Saltos y cardio no son series de fuerza (countsForVolume), como en el generador y el entrenador.
+      const n = countsForVolume(e.exerciseId, categoryOf(e.exerciseId)) ? setCount(e) : 0
       if (n) load += n * (e.muscle === 'calves' ? 1 : secondaryOf(e.exerciseId).includes('calves') ? 0.5 : 0)
     }
   }

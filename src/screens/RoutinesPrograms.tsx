@@ -9,7 +9,7 @@ import { navigate } from '../lib/router'
 import { finishedSessions, updateSettings, useData } from '../lib/store'
 import { records } from '../lib/stats'
 import { defaultTracking, PROGRAM_TARGET_SECONDS, SET_LIMITS, targetText } from '../lib/tracking'
-import { programDayMinutes, ProgramPreview, PullupBarRow } from '../components/Program'
+import { GoalNote, programDayMinutes, ProgramPreview, PullupBarRow } from '../components/Program'
 import { saveProgram } from '../lib/programs'
 import { t } from '../lib/i18n'
 
@@ -66,7 +66,8 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
       <Sheet title={t('Vista previa', 'Preview')} onClose={onClose}
         left={<button className="nav-btn" onClick={() => setProgram(undefined)}>{t('Atrás', 'Back')}</button>}
         right={<button aria-label={t('Otra propuesta', 'Another one')} className="nav-btn" onClick={() => { setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> <span className="alt-text">{t('Otra propuesta', 'Another one')}</span></button>}
-        footer={<button className="btn primary block" onClick={() => { updateSettings(config); saveProgram(program); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
+        footer={<button className="btn primary block" onClick={() => { updateSettings(config); saveProgram(program, config.days); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
+        <GoalNote perWeek={config.days} />
         <ProgramPreview program={program} />
       </Sheet>
     )
@@ -102,7 +103,7 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
     const taken = new Set(data.routines.map((r) => r.programName))
     let name = program.name
     for (let n = 2; taken.has(name); n++) name = `${program.name} (${n})`
-    saveProgram({ ...program, name })
+    saveProgram({ ...program, name }, chosen!.days)
     onClose()
     navigate('routines')
   }
@@ -114,6 +115,7 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
         left={<button className="nav-btn" onClick={() => setChosen(undefined)}>{t('Atrás', 'Back')}</button>}
         footer={<button className="btn primary block" onClick={add}>{t('Añadir programa', 'Add program')}</button>}>
         <p className="muted" style={{ margin: 0 }}>{t(...chosen.description)}</p>
+        <GoalNote perWeek={chosen.days} />
         {!chosen.equipment && (
           <label className="list-row card-row">
             <span className="grow">{t('Material', 'Equipment')}</span>
@@ -140,7 +142,7 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
             ))}
           </Card>
         ))}
-        <p className="small muted" style={{ margin: 0 }}>{t('Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.', 'When you complete every rep, the app raises the weight for you next session. You can swap any exercise later, like in any routine.')}</p>
+        {program.days.some((d) => d.exercises.some((g) => defaultTracking(g.exercise) === 'weight_reps')) && <p className="small muted" style={{ margin: 0 }}>{t('Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.', 'When you complete every rep, the app raises the weight for you next session. You can swap any exercise later, like in any routine.')}</p>}
       </Sheet>
     )
   }
@@ -210,7 +212,7 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
           ...l.accessories.map(([id, sets, repsMin, repsMax]) => ({ exercise: ex(id), sets, repsMin, repsMax, rest: 90 })),
         ],
       })),
-    })
+    }, LIFTS_531.length)
     onClose()
     navigate('routines')
   }
@@ -223,6 +225,7 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
         {t('Cuatro días por semana, uno por básico. Cada semana cambian los porcentajes (5, 3 y 5/3/1 repeticiones, y una de descarga) y la última serie es «todas las que puedas». El peso sale de tu máximo de entrenamiento (TM), el 90 % de tu 1RM, que sube solo al acabar cada ciclo.',
           'Four days a week, one per main lift. The percentages change every week (5, 3 and 5/3/1 reps, plus a deload week) and the last set is "as many as you can". Weights come from your training max (TM), 90% of your 1RM, which goes up automatically after each cycle.')}
       </p>
+      <GoalNote perWeek={LIFTS_531.length} />
       <div className="list-header">{t('Tu 1RM en cada básico', 'Your 1RM on each lift')}</div>
       <div className="list">
         {LIFTS_531.map((l, i) => (

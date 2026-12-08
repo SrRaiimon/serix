@@ -1,10 +1,20 @@
 // Guarda los programas generados como rutinas y activa el programa nuevo.
 import { uid } from './format'
-import { update } from './store'
+import { update, type Settings } from './store'
 import { defaultTracking, PROGRAM_TARGET_SECONDS } from './tracking'
 import type { GeneratedProgram } from './generator'
 
-export function saveProgram(program: GeneratedProgram) {
+/**
+ * La meta semanal sigue al programa (con la meta en 3 y un programa de 6 días, el entrenador pedía series de más).
+ * Los días marcados mandan sobre la meta: si no son los mismos en número, se quitan. Se avisa antes de guardar.
+ */
+export function weeklyGoalChange(settings: Pick<Settings, 'weeklyGoal' | 'trainingDays'>, perWeek: number) {
+  const dropDays = !!settings.trainingDays?.length && settings.trainingDays.length !== perWeek
+  return { changes: settings.weeklyGoal !== perWeek || dropDays, dropDays }
+}
+
+/** `perWeek`: entrenos a la semana del programa (en el 5×5 no son sus dos plantillas, son tres). */
+export function saveProgram(program: GeneratedProgram, perWeek?: number) {
   update((d) => {
     // Otro programa con el mismo nombre se guarda aparte («… (2)»): antes se mezclaban sus días en un grupo.
     const taken = new Set(d.routines.map((r) => r.programName).filter(Boolean))
@@ -32,5 +42,9 @@ export function saveProgram(program: GeneratedProgram) {
       })
     })
     d.settings.activeProgram = name
+    if (perWeek) {
+      if (weeklyGoalChange(d.settings, perWeek).dropDays) delete d.settings.trainingDays
+      d.settings.weeklyGoal = perWeek
+    }
   })
 }

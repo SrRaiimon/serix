@@ -218,6 +218,10 @@ function suits(e: Exercise, r: PickRules): boolean {
   // Quien empieza en casa (sin material, bandas, mancuernas…) no hace flexiones con los pies elevados, en pica ni cerradas (de nivel «principiante» en el
   // catálogo, pero mucho más duras que la normal): flexión normal o inclinada, que se puede bajar de altura.
   if (r.generated && r.level === 'beginner' && r.equipment !== 'gym' && HARD_PUSHUP.test(e.id)) return false
+  // Los limpiaparabrisas isométricos son de abdomen y hombro muy duros: como flexión no se ponen a nadie.
+  if (r.generated && e.id === 'Isometric_Wipers') return false
+  // En un gimnasio, el press de pecho es con carga: salía una flexión como único pecho del día habiendo banco y máquinas.
+  if (r.generated && r.equipment === 'gym' && e.muscle === 'pectorals' && /push.?up/i.test(e.id)) return false
   // La flexión inclinada es la regresión para empezar: quien ya hace flexiones en el suelo no saca nada de ella.
   if (r.generated && r.level !== 'beginner' && e.id === 'Incline_Push-Up') return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
@@ -1180,10 +1184,12 @@ function evenOut(w: Week) {
   pressForChest()
   addFly()
   addFly()
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 18; k++) {
     const v = totals()
     const done = (v[HAM_GROUP] > v[QUAD_GROUP] + LEG_GAP && (raise(QUAD_GROUP) || lower(HAM_GROUP)))
       || (v[BICEPS_GROUP] > BICEPS_MANY && lower(BICEPS_GROUP))
+      // Pecho aún corto: una serie más a un press o apertura que ya esté, con las mismas condiciones de tiempo y rangos.
+      || (v[chest] < CHEST_SHARE * Math.max(v[groupOf('delts')], v[QUAD_GROUP]) && v[N] + 1 <= PUSH_PULL_EVEN * v[N + 1] && raise(chest))
       // Empuje claramente por delante del tirón: más remo si cabe y, si no, menos hombro, tríceps o pecho.
       || (v[N] > PUSH_PULL_EVEN * v[N + 1] && (raise(BACK_GROUP) || lower(groupOf('delts')) || lower(groupOf('triceps')) || lower(groupOf('pectorals'))))
     if (!done) break

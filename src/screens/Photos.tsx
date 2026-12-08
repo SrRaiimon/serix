@@ -89,13 +89,14 @@ function GuidedCamera({ photos, onClose, onShot }: { photos: Photo[]; onClose: (
         <div className="guided-view">
           <video ref={video} playsInline muted className={facing === 'user' ? 'mirror' : ''} />
           {ghost && <img src={ghost} alt="" aria-hidden="true" className="guided-ghost" />}
-          {count !== undefined && count > 0 && <span className="guided-count" aria-live="assertive">{count}</span>}
-          {error && <p className="guided-error">{error}</p>}
+          {/* La zona está siempre: si naciera con el «3», el lector no lo leería. */}
+          <span className="guided-count" aria-live="assertive">{count || ''}</span>
+          {error && <p className="guided-error" role="alert">{error}</p>}
         </div>
         <span className="small muted" style={{ padding: '0 16px', textAlign: 'center' }}>{ghost
           ? t('Colócate encima de tu foto anterior (la transparente): misma distancia y postura.', 'Line yourself up with your previous photo (the faded one): same distance and pose.')
           : t('Aún no tienes foto con esta postura: esta será la primera para comparar.', 'No photo with this pose yet: this will be the first one to compare against.')}</span>
-        <button className="btn primary guided-shoot" disabled={!!error || count !== undefined} onClick={() => setCount(3)}>
+        <button className="btn primary guided-shoot" disabled={!!error || count !== undefined} onClick={() => { dialog.current?.focus({ preventScroll: true }); setCount(3) }}>
           <Camera size={22} /> {t('Foto en 3 s', 'Photo in 3 s')}
         </button>
       </div>
@@ -303,7 +304,7 @@ function AddSheet({ file, initialPose, onClose }: { file: File; initialPose?: Po
       const at = new Date(y, m - 1, d, 12).getTime()
       // Un año de 1-2 cifras se guardaba como 19xx y una fecha futura retrasaba el aviso de fotos sin límite.
       // La fecha futura se mira por días: una foto de hoy antes de las 12:00 se rechazaba.
-      if (!Number.isFinite(at) || y < 2000 || date > dayKey()) {
+      if (!Number.isFinite(at) || y < 2000 || y > new Date().getFullYear() || date > dayKey()) {
         setSaving(false)
         setError(t('Revisa la fecha: tiene que ser de 2000 en adelante y no futura.', 'Check the date: it must be from 2000 onwards and not in the future.'))
         return

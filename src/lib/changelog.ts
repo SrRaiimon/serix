@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.86',
+    items: [
+      ['Con bajo peso ya no se propone comer menos de lo que gastas, y se avisa si la meta de peso baja de ahí.', 'With a low body weight the app no longer suggests eating less than you burn, and warns if your weight goal goes below that.'],
+      ['La cámara guiada se ve bien también con el tema claro.', 'The guided camera is now readable in the light theme too.'],
+      ['Al editar un entreno, «atrás» también pregunta antes de descartar los cambios.', 'When editing a workout, going back now asks before discarding changes too.'],
+      ['Los saltos y el cardio ya no cuentan como series de fuerza en Progreso.', 'Jumps and cardio no longer count as strength sets in Progress.'],
+      ['Al guardar un programa, tu meta semanal se ajusta a sus días.', 'Saving a program now sets your weekly goal to its days.'],
+      ['Programas generados con algo más de pecho y, en gimnasio, con press de verdad en vez de flexiones.', 'Generated programs have a bit more chest work and, in the gym, real presses instead of push-ups.'],
+      ['Fecha prevista de las metas con su año, y el editor de entrenos dice si el peso es ayuda, lastre o por mancuerna.', 'Estimated goal dates show the year, and the workout editor says whether the weight is assistance, added or per dumbbell.'],
+    ],
+  },
+  {
     version: '0.1.85',
     items: [
       ['Una foto de progreso de hoy ya se puede guardar también antes de las 12:00.', 'A progress photo dated today can now be saved before 12:00 too.'],

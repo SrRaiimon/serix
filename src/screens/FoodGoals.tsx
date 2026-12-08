@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Segmented, Sheet } from '../components/ui'
 import { editable, fromKg, int, parseDecimal, startOfDay, uid } from '../lib/format'
 import { t } from '../lib/i18n'
-import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, trainingShift, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
+import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, underweight, trainingShift, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
 import { update, updateSettings, useData } from '../lib/store'
 import { fillBodyweights } from '../lib/bodyweight'
 import { reminderTime } from '../lib/foodReminders'
@@ -39,7 +39,10 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const a = parseDecimal(age), h = parseDecimal(height), w = parseDecimal(weightText)
   // Con menos de 18 no se puede elegir «Perder grasa»: salía marcada con textos que se contradecían.
   const underAge = !manual && a !== null && a < ADULT
-  const aim: Aim = underAge && chosenAim === 'lose' ? 'keep' : chosenAim
+  // Ni con bajo peso (índice de masa corporal por debajo de 18,5).
+  const lowWeight = !manual && !underAge && h !== null && h >= 120 && h <= 230 && w !== null && w >= 30 && underweight({ weightKg: w, heightCm: h })
+  const noLose = underAge || lowWeight
+  const aim: Aim = noLose && chosenAim === 'lose' ? 'keep' : chosenAim
   const perKgValue = perKg ?? defaultProteinPerKg(aim)
   const ready = sex !== undefined && a !== null && a >= 14 && a <= 100 && h !== null && h >= 120 && h <= 230 && w !== null && w >= 30 && w <= 300
   const computed = ready ? computeGoals({ sex: sex!, age: a!, heightCm: h!, weightKg: w!, activity, aim, ...(perKg ? { proteinPerKg: perKg } : {}) }) : undefined
@@ -122,14 +125,15 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div className="list-header">{t('Objetivo', 'Goal')}</div>
           <div className="list">
             {AIMS.map((x) => (
-              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id} disabled={underAge && x.id === 'lose'} aria-describedby={underAge && x.id === 'lose' ? 'under-age-note' : undefined}>
+              <button key={x.id} className="list-row" onClick={() => setAim(x.id)} aria-pressed={aim === x.id} disabled={noLose && x.id === 'lose'} aria-describedby={noLose && x.id === 'lose' ? 'no-lose-note' : undefined}>
                 <span className="grow"><span className="bold" style={{ display: 'block' }}>{x.label()}</span><span className="small muted">{x.detail()}</span></span>
                 {aim === x.id && <span className="check">✓</span>}
               </button>
             ))}
           </div>
           {/* Junto a la opción desactivada: al final de la hoja quedaba tapado por el botón de guardar. */}
-          {underAge && <p id="under-age-note" className="list-footer" style={{ margin: 0 }}><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></p>}
+          {underAge && <p id="no-lose-note" className="list-footer" style={{ margin: 0 }}><strong>{t('Con menos de 18 años no proponemos comer menos de lo que gastas: estás creciendo. Muévete más y, si te preocupa tu peso, háblalo con tu médico.', 'Under 18 we do not suggest eating less than you burn: you are still growing. Move more and, if your weight worries you, talk to a doctor.')}</strong></p>}
+          {lowWeight && <p id="no-lose-note" className="list-footer" style={{ margin: 0 }}><strong>{t('Con tu altura, tu peso está por debajo de lo saludable: no proponemos comer menos de lo que gastas. Si te preocupa tu peso o tu forma de comer, háblalo con tu médico.', 'For your height, your weight is below the healthy range: we do not suggest eating less than you burn. If your weight or the way you eat worries you, talk to a doctor.')}</strong></p>}
           <div className="list-header">{t('Proteína por kilo de peso', 'Protein per kg of body weight')}</div>
           <Segmented value={String(perKgValue)} onChange={(v) => setPerKg(Number(v))}
             options={PROTEIN_PER_KG.map((x) => ({ value: String(x), label: `${editable(x)} g` }))} />
@@ -180,7 +184,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
         </span>
         <input type="checkbox" className="toggle" checked={proteinOnly} onChange={(e) => setProteinOnly(e.target.checked)} />
       </label>
-      {!proteinOnly && !underAge && (
+      {!proteinOnly && !noLose && (
         <label className="list-row card-row">
           <span className="grow">
             <span className="bold" style={{ display: 'block' }}>{t('Compensar al día siguiente', 'Make up for it the next day')}</span>
@@ -190,7 +194,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <input type="checkbox" className="toggle" checked={carry} onChange={(e) => setCarry(e.target.checked)} />
         </label>
       )}
-      {!proteinOnly && !underAge && (() => {
+      {!proteinOnly && !noLose && (() => {
         const perWeek = data.settings.weeklyGoal
         const base = result ?? saved
         // Con el suelo (1200 / 1500 kcal), el día de descanso no puede bajar tanto: se enseña lo que se aplica de verdad.

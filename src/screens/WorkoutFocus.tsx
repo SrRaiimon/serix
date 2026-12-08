@@ -1,4 +1,5 @@
 import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
+import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
 import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
@@ -187,7 +188,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
         <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
-          {prevSet && <span>{t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
+          {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
+          {prevSet && <span>{!prevSet.weight && addsLoad(exercise) ? t(`Última vez: ${prevSet.reps} reps`, `Last time: ${prevSet.reps} reps`) : t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
           <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
         </span>
         {resting ? (
@@ -219,7 +221,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
           <div className="focus-fields">
             {[
               {
-                label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : unit,
+                label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : addsLoad(exercise) ? t(`${unit} de lastre`, `${unit} added`) : unit,
                 value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0',
                 // Como en la lista: el botón dice cuánto sube o baja (con mancuernas, +2 kg; con kettlebell, +4 kg).
                 // En el peso mínimo (0 o la barra) no baja más: el botón queda desactivado y no anuncia «Bajar 0 kg».

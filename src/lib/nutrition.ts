@@ -265,7 +265,7 @@ function baseForDay(goals: NutritionGoals, day: string, opts: DayGoalOptions): N
  */
 export function goalsForDay(goals: NutritionGoals, entries: FoodEntry[], day: string, opts: DayGoalOptions): NutritionGoals & { carried: number; training?: boolean; shift: number } {
   // Menores: ni compensar ni repartir entreno y descanso (los dos dejaban días por debajo de lo que gastan).
-  if (minor(goals)) return { ...withoutDeficit(goals), carried: 0, shift: 0 }
+  if (noCut(goals)) return { ...withoutDeficit(goals), carried: 0, shift: 0 }
   const base = baseForDay(goals, day, opts)
   // Quien quiere ganar músculo no recorta tras un día de más: anularía el superávit.
   if (!opts.carryOver || goals.proteinOnly || goals.aim === 'gain') return { ...base, carried: 0 }
@@ -454,7 +454,9 @@ export function weightAdvice(weights: { date: number; weight?: number }[], goals
   // Bajar más no es una opción por debajo del suelo ni del metabolismo en reposo: antes cada «sí» sumaba otros −150 (1200 → 1050 → 900).
   // Y si solo cabe una parte, esa parte (a decenas): antes todo o nada, y con 1300 kcal y un mínimo de 1209 no proponía ni −80.
   if (change < 0) {
-    const room = goals.age !== undefined && goals.age < ADULT ? 0 : goals.kcal - Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
+    // Con el último peso apuntado, no con el de cuando se calculó: quien ha bajado hasta el bajo peso no recibe más recortes.
+    const latest = weights.reduce<{ date: number; weight?: number } | undefined>((best, m) => (m.weight !== undefined && (!best || m.date > best.date) ? m : best), undefined)
+    const room = noCut(goals) || underweight({ weightKg: latest?.weight, heightCm: goals.heightCm }) ? 0 : goals.kcal - Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
     if (room < -change) {
       const fit = Math.floor(room / 10) * 10
       if (fit < 30) return undefined
@@ -510,7 +512,7 @@ export interface NutritionGoals {
 /** El ajuste según el peso que puede aplicarse sin dejar el objetivo por debajo del suelo ni del metabolismo en reposo (los positivos pasan). */
 export function clampAdjust(goals: NutritionGoals, adjust: number): number {
   if (adjust >= 0) return adjust
-  if (minor(goals)) return 0
+  if (noCut(goals)) return 0
   const lowest = Math.max(goals.sex ? MIN_KCAL[goals.sex] : 0, bmrOf(goals) ?? 0)
   // A decenas hacia cero: sin decimales en el objetivo ni en los hidratos (−129,75 dejaba 1280,25 kcal).
   return Math.ceil(Math.min(0, Math.max(adjust, lowest - goals.kcal)) / 10) * 10 || 0
@@ -529,9 +531,14 @@ export const defaultProteinPerKg = (aim: Aim) => (aim === 'lose' ? 2.2 : 1.8)
 export const ADULT = 18
 const minor = (g: { age?: number }) => g.age !== undefined && g.age < ADULT
 
-/** El objetivo guardado de un menor, nunca por debajo de lo que gasta (los de antes llevaban el −20 %). */
+/** Por debajo de este índice de masa corporal es bajo peso (OMS): tampoco se propone déficit. */
+export const MIN_BMI = 18.5
+export const underweight = (g: { weightKg?: number; heightCm?: number }) => !!g.weightKg && !!g.heightCm && g.weightKg / (g.heightCm / 100) ** 2 < MIN_BMI
+const noCut = (g: { age?: number; weightKg?: number; heightCm?: number }) => minor(g) || underweight(g)
+
+/** El objetivo guardado de un menor o de alguien con bajo peso, nunca por debajo de lo que gasta (los de antes llevaban el −20 %). */
 export function withoutDeficit(goals: NutritionGoals): NutritionGoals {
-  if (!minor(goals)) return goals
+  if (!noCut(goals)) return goals
   // Tampoco «perder» como objetivo: la tarjeta de ajuste pedía bajar peso cada semana.
   const safe: NutritionGoals = goals.aim === 'lose' ? { ...goals, aim: 'keep' } : goals
   const maintenance = maintenanceKcal(safe)
@@ -583,8 +590,8 @@ export const AIMS: { id: Aim; label: () => string; detail: () => string }[] = [
 export function computeGoals(input: { sex: Sex; age: number; heightCm: number; weightKg: number; activity: number; aim: Aim; proteinPerKg?: number }): NutritionGoals {
   const { sex, age, heightCm, weightKg, activity, aim } = input
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'm' ? 5 : -161)
-  // Con menos de 18 años no se propone comer menos de lo que se gasta: se está creciendo.
-  const factor = aim === 'lose' ? (age < ADULT ? 1 : 0.8) : aim === 'gain' ? 1.1 : 1
+  // Con menos de 18 años (se está creciendo) o con bajo peso no se propone comer menos de lo que se gasta.
+  const factor = aim === 'lose' ? (noCut(input) ? 1 : 0.8) : aim === 'gain' ? 1.1 : 1
   // Nunca por debajo del metabolismo en reposo ni de 1200 kcal (1500 en hombres), el suelo habitual sin
   // supervisión médica: comer menos no ayuda a perder grasa y cuesta músculo. El suelo no pasa del mantenimiento:
   // a una mujer de 60 años y 45 kg (mantiene con ~1110) le daba 1200 «para perder», un superávit.
