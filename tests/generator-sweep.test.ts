@@ -202,3 +202,13 @@ test('barrido: «Perder grasa» de 3 días y 45 a 60 minutos en el gimnasio lleg
   fails(all.filter(({ c }) => c.goal === 'fatLoss' && c.equipment === 'gym' && c.days === 3 && c.minutes >= 45 && c.minutes <= 60)
     .flatMap(({ p, tag }) => (abs(p) < 4 ? [`${tag}: abdomen ${abs(p)}`] : [])), 0)
 })
+
+test('barrido: con 45 minutos o más y 3 días o más, el femoral rara vez pasa al cuádriceps en más de 3 series y el bíceps no se dispara', () => {
+  const quad = MAIN_GROUPS.findIndex(([, m]) => m.includes('quads'))
+  const ham = MAIN_GROUPS.findIndex(([, m]) => m.includes('hamstrings'))
+  const biceps = MAIN_GROUPS.findIndex(([, m]) => m.includes('biceps'))
+  const big = all.filter(({ c }) => c.minutes >= 45 && c.days >= 3)
+  // Los que quedan son de material escaso, sin nada que subir al cuádriceps ni que quitar al femoral.
+  fails(big.flatMap(({ p, tag }) => (weekly(p)[ham] > weekly(p)[quad] + 3 ? [tag] : [])), 25)
+  fails(big.flatMap(({ p, tag }) => (weekly(p)[biceps] > 19 ? [`${tag}: ${weekly(p)[biceps]}`] : [])))
+})

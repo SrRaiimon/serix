@@ -536,6 +536,14 @@ const BACK_GROUP = MAIN_GROUPS.findIndex(([, muscles]) => muscles.includes('lats
 /** Pecho y hombro: lo que se baja si el empuje se pasa (el tríceps no: el torso se quedaba sin brazos). */
 const PUSH_GROUPS = new Set(MAIN_GROUPS.flatMap(([, muscles], g) => (muscles.includes('pectorals') || muscles.includes('delts') ? [g] : [])))
 
+const groupOf = (muscle: string) => MAIN_GROUPS.findIndex(([, muscles]) => muscles.includes(muscle))
+const QUAD_GROUP = groupOf('quads')
+const HAM_GROUP = groupOf('hamstrings')
+const BICEPS_GROUP = groupOf('biceps')
+/** Para el reparto de la semana (evenOut): el femoral, como mucho estas series
+ * por encima del cuádriceps; y desde cuántas series de bíceps se recorta. */
+const LEG_GAP = 3
+const BICEPS_MANY = 18
 /** Huecos con los que se puede añadir un ejercicio para un grupo (orden de MAIN_GROUPS) que no llega. */
 /** Huecos de empuje, del más general al más concreto: los que pone un día de cuerpo completo que se ha quedado sin press. */
 const PUSH_SLOTS: SlotName[] = ['chestPress', 'inclinePress', 'shoulderPress']
@@ -1051,6 +1059,37 @@ function raiseLowGroups(w: Week) {
   }
 }
 
+/** Reparto dentro de los rangos: ni el femoral muy por encima del cuádriceps, ni
+ * el bíceps disparado. Primero sube lo corto (si cabe) y, si no, quita series de lo que sobra sin dejar nada bajo mínimos. */
+function evenOut(w: Week) {
+  const { days, c, ranges, N, shares, mainGroup, totals, floor, tryRaise, withinAll } = w
+  const raise = (g: number) => {
+    const before = totals()
+    if (before[g] + 1 > ranges[g][1]) return false
+    return days.some((day) => day.some((p) => p.kind !== 'conditioning' && mainGroup(p) === g && p.ex.sets < setCap(p.kind, c.level) && tryRaise(day, p, before)))
+  }
+  const lower = (g: number) => {
+    const before = totals()
+    for (const day of days) {
+      for (const p of day) {
+        if (p.kind === 'conditioning' || mainGroup(p) !== g || p.ex.sets <= floor(p)) continue
+        const mine = shares(p)
+        if (!mine.slice(0, N).every((x, i) => x === 0 || before[i] - x >= ranges[i][0])) continue
+        p.ex.sets--
+        if (withinAll(before)) return true
+        p.ex.sets++
+      }
+    }
+    return false
+  }
+  for (let k = 0; k < 12; k++) {
+    const v = totals()
+    const done = (v[HAM_GROUP] > v[QUAD_GROUP] + LEG_GAP && (raise(QUAD_GROUP) || lower(HAM_GROUP)))
+      || (v[BICEPS_GROUP] > BICEPS_MANY && lower(BICEPS_GROUP))
+    if (!done) break
+  }
+}
+
 function tidySingleSets(w: Week) {
   const { days, c, ranges, mainGroup, totals, floor, fits } = w
   // Ningún ejercicio a una sola serie (los «Escaladores 1×15-20» de relleno no aportan nada): a dos si cabe y, si no, fuera (menos el acondicionamiento).
@@ -1198,6 +1237,7 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   tidyDays(w)
   balanceWeekPushPull(w)
   raiseLowGroups(w)
+  evenOut(w)
   tidySingleSets(w)
   addDirectShoulders(w)
 }
