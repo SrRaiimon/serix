@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords } from '../src/lib/stats'
+import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords, weekProgress } from '../src/lib/stats'
 import { DAY, T0, exercise, session, set } from './helpers'
 
 test('1RM estimado (Epley)', () => {
@@ -188,4 +188,17 @@ test('periodStats: los récords coinciden con sumar newRecords de cada sesión',
   const from = list[2].start, to = list[7].start
   const expected = list.filter((s) => s.start >= from && s.start < to).reduce((t, s) => t + newRecords(s, list).length, 0)
   assert.equal(periodStats(list, from, to).records, expected)
+})
+
+test('progreso de la semana: cuenta hasta ese entreno y la racha de semanas', () => {
+  // T0 es lunes 5 de enero de 2026: días 0 y 2 son de la misma semana, el 7 ya es la siguiente.
+  const a = session(0, [exercise('bench', [set(80, 8)])])
+  const b = session(2, [exercise('bench', [set(80, 8)])])
+  const c = session(7, [exercise('bench', [set(80, 8)])])
+  const all = [a, b, c]
+  assert.deepEqual(weekProgress(a, all), { count: 1, streak: 1 })
+  assert.deepEqual(weekProgress(b, all), { count: 2, streak: 1 })
+  assert.deepEqual(weekProgress(c, all), { count: 1, streak: 2 })
+  // Sin el propio entreno en el historial, sigue contando como uno.
+  assert.equal(weekProgress(a, []).count, 1)
 })

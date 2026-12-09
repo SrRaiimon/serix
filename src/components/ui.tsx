@@ -95,9 +95,9 @@ export function Tile({ value, label, icon: Icon, tint = 'var(--text-2)', alt }: 
 }
 
 /** Cifras grandes en banda, separadas por líneas de 1 px (sin cajas ni iconos). */
-export function StatBand({ items }: { items: { value: ReactNode; label: string }[] }) {
+export function StatBand({ items, celebrate }: { items: { value: ReactNode; label: string }[]; celebrate?: boolean }) {
   return (
-    <div className={`stat-band ${items.length === 3 ? 'three' : ''}`}>
+    <div className={`stat-band ${items.length === 3 ? 'three' : ''} ${celebrate ? 'celebrate' : ''}`}>
       {items.map((x) => <div key={x.label}><strong>{x.value}</strong><span>{x.label}</span></div>)}
     </div>
   )

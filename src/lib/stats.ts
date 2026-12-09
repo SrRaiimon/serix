@@ -236,6 +236,17 @@ export function streakWeeks(sessions: Session[], now = Date.now()): number {
   return streak
 }
 
+/**
+ * Cuántos entrenos lleva la semana (lunes a domingo) al terminar este, contándolo, y la racha de semanas seguidas.
+ * Solo cuenta lo terminado hasta este entreno: si lo abres días después, el resumen dice lo de ese momento.
+ */
+export function weekProgress(session: Session, history: Session[]): { count: number; streak: number } {
+  const week = startOfWeek(session.start).getTime()
+  const until = history.filter((s) => s.end !== undefined && s.start <= session.start)
+  const count = until.filter((s) => startOfWeek(s.start).getTime() === week).length
+  return { count: Math.max(count, 1), streak: streakWeeks(until, session.start) }
+}
+
 export interface ExercisePoint {
   date: number
   e1rm: number

@@ -489,7 +489,8 @@ export function finishSession(id: string) {
   // se acababa ahí. Se vuelve a Inicio.
   if (saved && typeof location !== 'undefined' && location.hash.startsWith('#/timer')) location.hash = '/home'
   setUI({ open: false, summaryId: saved ? id : undefined })
-  if (saved) navigator.vibrate?.(80)
+  // Pulso de celebración: dos toques cortos y uno largo.
+  if (saved) navigator.vibrate?.([70, 50, 70, 50, 160])
 }
 
 /**

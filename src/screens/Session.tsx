@@ -11,7 +11,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, newRecords, records, weekProgress, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -111,9 +111,9 @@ async function shareSessionImage(file: File | undefined, title: string, showToas
   if (result === 'downloaded') showToast(t('Imagen descargada', 'Image downloaded'))
 }
 
-export function SessionStats({ session, unit }: { session: Session; unit: Unit }) {
+export function SessionStats({ session, unit, celebrate }: { session: Session; unit: Unit; celebrate?: boolean }) {
   return (
-    <StatBand items={[
+    <StatBand celebrate={celebrate} items={[
       { value: duration(sessionDuration(session)), label: t('Duración', 'Duration') },
       { value: tons(sessionVolume(session), unit), label: t('Peso movido', 'Weight moved') },
       { value: sessionSets(session), label: t('Series hechas', 'Sets done') },
@@ -250,6 +250,8 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const unit = data.settings.unit
   const history = useMemo(() => finishedSessions(data), [data])
   const records = useMemo(() => newRecords(session, history), [session, history])
+  const week = useMemo(() => weekProgress(session, history), [session, history])
+  const goal = data.settings.weeklyGoal
   const [saved, setSaved] = useState(Boolean(session.routineId))
   const [naming, setNaming] = useState(false)
   const [toast, showToast] = useToast()
@@ -261,18 +263,29 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
     <Sheet title="" label={t('Resumen del entreno', 'Workout summary')} onClose={onClose}
       left={<button className="icon-btn" onClick={() => share(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard')))} aria-label={t('Compartir', 'Share')}><Share2 size={18} /></button>}
       right={<button className="nav-btn bold" onClick={onClose}>{t('Listo', 'Done')}</button>}>
-      <Confetti />
+      <Confetti big={records.length > 0} />
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
         <div className={records.length ? 'done-badge gold' : 'done-badge'}>
           {records.length ? <Trophy size={52} color="var(--gold)" /> : <BadgeCheck size={52} color="var(--accent-text)" />}
         </div>
         <h2 className="done-title">{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
         <span className="muted small done-sub">{session.name} · {day(session.start)}</span>
+        {goal > 0 && (
+          <div className="done-week">
+            {goal <= 7 && (
+              <div className="done-dots" aria-hidden="true">
+                {Array.from({ length: goal }, (_, i) => <i key={i} className={i < week.count ? 'on' : ''} style={{ animationDelay: `${0.7 + i * 0.12}s` }} />)}
+              </div>
+            )}
+            <span>{week.count === goal ? t('¡Objetivo de la semana cumplido!', 'Weekly goal reached!') : week.count > goal ? t(`Entreno ${week.count} esta semana`, `Workout ${week.count} this week`) : t(`Entreno ${week.count} de ${goal} esta semana`, `Workout ${week.count} of ${goal} this week`)}</span>
+            {week.streak >= 2 && <span className="done-streak">{t(`Racha de ${week.streak} semanas`, `${week.streak}-week streak`)}</span>}
+          </div>
+        )}
         {records.length > 0 && (
           <span className="done-chip"><Trophy size={14} /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
         )}
       </div>
-      <SessionStats session={session} unit={unit} />
+      <SessionStats session={session} unit={unit} celebrate />
       <BurnLine session={session} />
       <button className="btn secondary" onClick={() => { onClose(); navigate('timer', 'cooldown', focusFor(session.exercises.map((e) => e.muscle))) }}>
         <Wind size={18} /> {t('Estirar 4 minutos (vuelta a la calma)', 'Stretch for 4 minutes (cool-down)')}

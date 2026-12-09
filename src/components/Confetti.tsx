@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 const COLORS = ['var(--accent)', 'var(--gold)', '#ff5d73', '#4cc9f0', '#7bdc6a', '#b388ff', '#ffffff']
+// Con récord, más confeti y más dorado.
+const GOLDS = ['var(--gold)', '#ffd76a', '#fff1c2', 'var(--accent)']
 const GRAVITY = 1500 // px/s²
 const DRAG = 1.3 // el aire frena la subida, como en un cañón de confeti
 const STEPS = 18
@@ -13,18 +15,19 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a)
  * se quitan solos. Con «reducir movimiento» no se dibuja nada: la regla global solo acorta las animaciones y
  * dejaría el confeti quieto encima del resumen.
  */
-export function Confetti() {
+export function Confetti({ big = false }: { big?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = box.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const w = el.clientWidth
     const h = el.clientHeight
+    const palette = big ? GOLDS : COLORS
     const finished: Promise<unknown>[] = []
     const piece = (x: number, y: number) => {
       const i = document.createElement('i')
       i.className = Math.random() < 0.3 ? 'confetti-piece round' : 'confetti-piece'
-      i.style.background = COLORS[Math.floor(Math.random() * COLORS.length)]
+      i.style.background = palette[Math.floor(Math.random() * palette.length)]
       i.style.left = `${x}px`
       i.style.top = `${y}px`
       el.appendChild(i)
@@ -38,7 +41,7 @@ export function Confetti() {
     for (const side of [-1, 1]) {
       const ox = side < 0 ? w * 0.04 : w * 0.96
       const oy = h * 0.78
-      for (let n = 0; n < 34; n++) {
+      for (let n = 0; n < (big ? 52 : 34); n++) {
         const ang = ((-62 - rand(-22, 22)) * Math.PI) / 180
         const speed = rand(620, 1150)
         const vx = Math.cos(ang) * speed * -side
@@ -59,7 +62,7 @@ export function Confetti() {
       }
     }
     // Lluvia: cae despacio desde arriba, balanceándose, un poco después de los cañones.
-    for (let n = 0; n < 36; n++) {
+    for (let n = 0; n < (big ? 50 : 36); n++) {
       const sway = rand(-60, 60)
       const ms = rand(2600, 4000)
       run(piece(rand(0, w), -20), [

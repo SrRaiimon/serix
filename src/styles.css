@@ -1252,6 +1252,49 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   animation: done-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
 }
 
+/* Semana: un punto por entreno del objetivo; los hechos se encienden uno a uno. */
+.done-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: done-rise 0.55s ease-out 0.5s both;
+}
+
+.done-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.done-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--separator);
+}
+
+.done-dots i.on {
+  background: var(--accent);
+  animation: done-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.done-streak {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* Las cifras del resumen entran una tras otra. */
+.stat-band.celebrate > div {
+  animation: done-rise 0.5s ease-out both;
+}
+
+.stat-band.celebrate > div:nth-child(1) { animation-delay: 0.5s; }
+.stat-band.celebrate > div:nth-child(2) { animation-delay: 0.6s; }
+.stat-band.celebrate > div:nth-child(3) { animation-delay: 0.7s; }
+.stat-band.celebrate > div:nth-child(4) { animation-delay: 0.8s; }
+
 @keyframes done-pop {
   from {
     opacity: 0;
