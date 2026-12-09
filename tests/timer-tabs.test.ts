@@ -1,7 +1,7 @@
 import './browser-stubs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { restEndAt, syncRestFromStorage } from '../src/lib/timer'
+import { restEndAt, setRestBig, syncRestFromStorage } from '../src/lib/timer'
 
 // El descanso va igual en dos pestañas: lo que una escribe en localStorage lo adopta la otra por el evento «storage».
 const doc = (globalThis as unknown as { document: { visibilityState: string } }).document
@@ -31,4 +31,17 @@ test('descanso entre pestañas: otra pestaña lo empieza, lo cambia y lo para', 
   } finally {
     doc.visibilityState = before
   }
+})
+
+test('descanso entre pestañas: un cambio sin descanso aquí no borra el descanso de otra pestaña', () => {
+  // Node no trae localStorage: uno mínimo en memoria, que se quita al acabar.
+  const mem = new Map<string, string>()
+  const g = globalThis as unknown as { localStorage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> }
+  const before = g.localStorage
+  const ls = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) }
+  g.localStorage = ls
+  ls.setItem('serix-rest', JSON.stringify({ endAt: Date.now() + 60000, total: 60000 }))
+  setRestBig(false) // pasa por set() sin descanso propio: antes borraba la clave y la otra pestaña paraba su cuenta atrás
+  assert.notEqual(ls.getItem('serix-rest'), null)
+  g.localStorage = before
 })

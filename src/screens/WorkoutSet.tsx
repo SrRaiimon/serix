@@ -463,6 +463,8 @@ function DurationInput({ setLabel, seconds, placeholder, invalid, onChange }: {
   return (
     <input className={`set-input ${invalid ? 'invalid' : ''}`} inputMode="numeric" placeholder={placeholder} aria-label={t(`Tiempo, ${setLabel}`, `Time, ${setLabel}`)}
       value={formatDigits(digits)}
+      // Con un tiempo ya apuntado (0:40), tocar el campo lo selecciona entero: lo que se teclea lo sustituye en vez de añadirse («130» daba «140:30»).
+      onFocus={(e) => { const el = e.currentTarget; setTimeout(() => el.select(), 0) }}
       // Al salir del campo, "0:90" pasa a verse como "1:30".
       onBlur={() => setDigits(secondsToDigits(digitsToSeconds(digits)))}
       onChange={(e) => {

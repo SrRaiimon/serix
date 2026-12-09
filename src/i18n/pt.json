@@ -2784,7 +2784,6 @@
 "El modo foco te dice cómo elegir el peso la primera vez.": "O modo foco explica como escolher o primeiro peso.",
 "Cada pantalla tiene su título en la pestaña y las comidas y el informe llevan sus encabezados.": "Cada ecrã tem o seu título no separador, e as refeições e o relatório têm os seus cabeçalhos.",
 "Los avisos de «Perder grasa» (menores) y de recetas se asocian a su campo para lectores de pantalla.": "Os avisos de «Perder gordura» (menores) e de receitas ficam ligados ao seu campo para leitores de ecrã.",
-"Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.": "Escolhe um peso que te deixe 2 repetições de reserva; sobe com + e regista as repetições.",
 "Las notas largas y los objetivos de comida altos ya no se recortan al restaurar una copia o pasar por QR.": "As notas longas e os objetivos de comida altos já não são cortados ao restaurar uma cópia ou passar por QR.",
 "El título del informe recupera su tamaño y borrar un alimento quita también su favorito.": "O título do relatório recupera o tamanho e apagar um alimento remove também o seu favorito.",
 "Pon un peso de hasta {0} {1}.": "Põe um peso até {0} {1}.",
@@ -2794,7 +2793,6 @@
 "Una serie sin peso con más de 100 repeticiones o más de 4 horas ya se puede confirmar con «Sí, es correcto».": "Uma série sem peso com mais de 100 repetições ou mais de 4 horas já se pode confirmar com «Sim, está certo».",
 "En el modo foco, el calentamiento se cuenta aparte («Calentamiento · 1 de 4») y «1 rep» va en singular.": "No modo foco, o aquecimento conta-se à parte («Aquecimento · 1 de 4») e «1 rep» fica no singular.",
 "Cada pantalla del Perfil tiene su título en la pestaña y el tiempo del informe no se parte en dos líneas.": "Cada ecrã do Perfil tem o seu título no separador e o tempo do relatório já não se parte em duas linhas.",
-"Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.": "Escolhe um peso com o qual faças {0} repetições e ainda te sobrem 2; sobe com + e regista as repetições.",
 "Al terminar un entreno en pareja ya no se pierden las series de tu pareja en un ejercicio donde tú no hiciste ninguna.": "Ao terminar um treino a dois, as séries do teu parceiro já não se perdem num exercício em que não fizeste nenhuma.",
 "Escribir un tempo en la rutina ya no borra el anterior hasta que está completo, y «Guardar como rutina» conserva el tempo.": "Escrever um tempo na rotina já não apaga o anterior até estar completo, e «Guardar como rotina» mantém o tempo.",
 "Si el ejercicio pide un número fijo de repeticiones, el modo foco dice «8 repeticiones» y no «8-8».": "Quando o exercício pede um número fixo de repetições, o modo foco diz «8 repetições» e não «8-8».",
@@ -2957,9 +2955,12 @@
 "Los iconos de nivel del alta se ven mejor, y «¿Quieres ver más funciones?» solo sale si hay algo que mostrar.": "Os ícones de nível do questionário veem-se melhor, e «Queres ver mais funções?» só aparece se houver algo para mostrar.",
 "Los enlaces de Legal y privacidad se tocan con más facilidad.": "Os links de Legal e privacidade são mais fáceis de tocar.",
 "Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.": "Os programas para iniciantes já não levam mergulhos no banco (sobrecarregam o ombro), a menos que não haja outra opção.",
-"«Hecha» se activa cuando apuntas las repeticiones.": "«Feita» ativa-se quando apontas as repetições.",
 "En el modo foco, «Hecha» dice por qué está apagada y se lee mejor, y el aviso inicial es igual en claro y en oscuro.": "No modo foco, «Feita» diz porque está desligada e lê-se melhor, e o aviso inicial é igual no claro e no escuro.",
 "Al importar una copia, los entrenos con hora de fin imposible, los días que no existen y las fechas de copia en el futuro ya no dan problemas; la cámara de «Pasar a otro móvil» se apaga si falla.": "Ao importar uma cópia, os treinos com hora de fim impossível, os dias que não existem e as datas de cópia no futuro já não dão problemas; a câmara de «Passar para outro telemóvel» desliga-se se falhar.",
 "En el modo foco, los ejercicios por lados cuentan una serie por pareja («Serie 2 de 3») y dicen si toca el lado izquierdo o el derecho; y puedes escribir un tiempo seguido («1:30») sin que se cierre el teclado.": "No modo foco, os exercícios por lado contam uma série por par («Série 2 de 3») e dizem se é o lado esquerdo ou direito; e podes escrever um tempo de seguida («1:30») sem o teclado fechar.",
-"En pantallas muy estrechas, el nombre de la rutina que te toca hoy ya no se corta («Día 1 · Cuerpo…»).": "Em ecrãs muito estreitos, o nome da rotina de hoje já não fica cortado («Dia 1 · Corpo…»)."
+"En pantallas muy estrechas, el nombre de la rutina que te toca hoy ya no se corta («Día 1 · Cuerpo…»).": "Em ecrãs muito estreitos, o nome da rotina de hoje já não fica cortado («Dia 1 · Corpo…»).",
+"Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones para activar «Hecha».": "Escolhe um peso com que faças {0} repetições e ainda te sobrem 2; sobe com + e regista as repetições para ativar «Feita».",
+"Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones para activar «Hecha».": "Escolhe um peso que te deixe 2 repetições de reserva no fim; sobe com + e regista as repetições para ativar «Feita».",
+"Última vez: {0}": "Da última vez: {0}",
+"Al tocar un tiempo ya apuntado se selecciona entero para escribir encima; en el foco, las drop sets llevan el número de su serie, los ejercicios por tiempo enseñan «Última vez» y «Hecha» apagada se lee mejor; y cerrar el aviso de descanso en una pestaña ya no para el de otra.": "Ao tocar num tempo já registado, fica todo selecionado para escreveres por cima; no modo foco, as drop sets levam o número da sua série, os exercícios por tempo mostram «Da última vez» e «Feita» desligada lê-se melhor; e fechar o aviso de descanso num separador já não pára o de outro."
 }

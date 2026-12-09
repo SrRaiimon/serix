@@ -2898,7 +2898,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .focus-value small { color: var(--text-2); font-size: 15px; }
 .focus-done { margin-top: auto; min-height: 76px; font-size: 24px; }
 /* Apagada se leía casi nada en claro: algo más de cuerpo, y la frase de debajo dice por qué está apagada. */
-.focus-done:disabled { opacity: 0.6; }
+.focus-done:disabled { opacity: 0.75; }
 .focus-rest { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: auto 0; }
 .focus-rest strong { font-family: var(--font-display); font-weight: 800; font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; }
 

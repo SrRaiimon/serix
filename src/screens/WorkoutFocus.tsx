@@ -150,8 +150,11 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   const number = set.warmup ? undefined : working.findIndex((x) => x.id === set.id) + 1
   // Por lados, la pareja izquierda-derecha es una serie (como cuenta la lista): «Serie 2 de 3», no «2 de 6», y se dice qué lado toca.
   const units = setUnits(exercise.sets).length
+  // Una drop set (la cola de su serie) lleva el número de la serie que cuelga, no el último.
   let unitNo = 0, leftOpen = false
-  for (const x of working) {
+  for (const x of exercise.sets) {
+    if (x.id === set.id && x.kind === 'drop') break
+    if (x.warmup || x.kind === 'drop') continue
     if (!(x.side === 'R' && leftOpen)) unitNo++
     leftOpen = x.side === 'L'
     if (x.id === set.id) break
@@ -161,7 +164,10 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   const slot = groupSlots(session.exercises)[exIndex]
   // Lo que ayuda a decidir la carga: lo de la última vez, qué viene después y cuánto llevas.
   const prev = lastSets(exercise.exerciseId, finishedSessions(getData())).filter((x) => x.kind !== 'drop')
-  const prevSet = !timed ? (prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)) : undefined
+  const prevAny = prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)
+  const prevSet = !timed ? prevAny : undefined
+  // En un ejercicio por tiempo, lo de la última vez son los segundos (la lista ya los enseña).
+  const prevTime = timed && prevAny?.duration ? clock(prevAny.duration) : ''
   // «Siguiente»: en una superserie, el compañero que toca después (el del grupo con menos series hechas, empezando tras este); si el
   // grupo se acaba con esta serie, o fuera de grupo, el siguiente ejercicio con series pendientes.
   const doneSets = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop').length
@@ -201,6 +207,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
+          {prevTime && <span>{t(`Última vez: ${prevTime}`, `Last time: ${prevTime}`)}</span>}
           {prevSet && <span>{!prevSet.weight && addsLoad(exercise) ? t(`Última vez: ${prevSet.reps} reps`, `Last time: ${prevSet.reps} reps`) : t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
           <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
         </span>
@@ -270,9 +277,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
               // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
               // En un entreno libre el ejercicio no trae rango de repeticiones: se da el consejo sin cifras.
               ? (exercise.repsMax > 0
-                ? t(`Elige un peso con el que hagas ${repsRange} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${repsRange} times with 2 more left in you; raise it with + and log the reps.`)
-                : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps.'))
-                + ' ' + t('«Hecha» se activa cuando apuntas las repeticiones.', '“Done” turns on once you log the reps.')
+                ? t(`Elige un peso con el que hagas ${repsRange} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones para activar «Hecha».`, `Pick a weight you can lift ${repsRange} times with 2 more left in you; raise it with + and log the reps to turn on “Done”.`)
+                : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones para activar «Hecha».', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps to turn on “Done”.'))
               : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>
         )}
