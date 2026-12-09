@@ -84,14 +84,18 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
   })
   const record = records[0]
 
+  // Filas con un punto naranja, el detalle a la derecha y una línea fina entre ellas.
   const exerciseRows = lines.map(([name, detail], i) => {
     const y = L.rows + i * L.step
-    return `<text x="80" y="${y}" font-size="28" fill="${C.text}">${esc(name)}</text>
-      <text x="1000" y="${y}" font-size="28" fill="${C.text2}" text-anchor="end">${esc(detail)}</text>`
+    const sep = i < lines.length - 1 || done.length > shown.length
+      ? `<line x1="80" y1="${y + L.step * 0.38}" x2="1000" y2="${y + L.step * 0.38}" stroke="${C.line}" stroke-width="1"/>` : ''
+    return `<circle cx="66" cy="${y - 9}" r="6" fill="${C.accent}"/>
+      <text x="88" y="${y}" font-size="28" fill="${C.text}">${esc(name)}</text>
+      <text x="1000" y="${y}" font-size="28" fill="${C.text2}" text-anchor="end">${esc(detail)}</text>${sep}`
   }).join('')
   const extra = done.length - shown.length
   const more = extra > 0
-    ? `<text x="80" y="${L.rows + shown.length * L.step}" font-size="24" fill="${C.text3}">${extra === 1 ? t('y 1 ejercicio más', 'and 1 more exercise') : t(`y ${extra} ejercicios más`, `and ${extra} more exercises`)}</text>`
+    ? `<text x="88" y="${L.rows + shown.length * L.step}" font-size="24" fill="${C.text3}">${extra === 1 ? t('y 1 ejercicio más', 'and 1 more exercise') : t(`y ${extra} ejercicios más`, `and ${extra} more exercises`)}</text>`
     : ''
   // Récord: el protagonista cuando lo hay. Cinta pequeña, ejercicio y la marca en grande y en naranja.
   // Dominadas y fondos: `weight` incluye el peso corporal; lo apuntado es el lastre («+10 kg», o −10 si es ayuda).
@@ -104,13 +108,20 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
       ${rule(L.record + 140, W)}`
     : ''
 
+  // Brillo cálido detrás del mapa y otro suave en la esquina de la cinta: dan fondo sin ruido.
+  const mapCx = W / 2
+  const mapCy = L.map + 225 * L.mapScale
+  const glow = `<rect width="${W}" height="${H}" fill="url(#gtop)"/><circle cx="${mapCx}" cy="${mapCy}" r="${470 * L.mapScale}" fill="url(#gmap)"/>`
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SANS}">
   <defs>
     <linearGradient id="cm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f4742"/><stop offset="1" stop-color="#39332f"/></linearGradient>
     <linearGradient id="cp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa06b"/><stop offset="0.55" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e8481f"/></linearGradient>
     <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb48f" stop-opacity="0.8"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0.6"/></linearGradient>
+    <radialGradient id="gmap"><stop offset="0" stop-color="#ff6b2c" stop-opacity="${record0(records) ? 0.3 : 0.24}"/><stop offset="0.6" stop-color="#ff6b2c" stop-opacity="0.06"/><stop offset="1" stop-color="#ff6b2c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gtop" cx="0.92" cy="0" r="0.75"><stop offset="0" stop-color="#ff6b2c" stop-opacity="0.2"/><stop offset="1" stop-color="#ff6b2c" stop-opacity="0"/></radialGradient>
   </defs>
-  ${cardChrome(W, H, day(session.start))}
+  ${cardChrome(W, H, day(session.start), glow)}
   ${cardTitle(cut(session.name, 30), L.title, session.name.length > 22 ? 52 : session.name.length > 16 ? 62 : 72)}
   ${statBand(60, L.band, 960, L.cellH, stats, L.cols)}
   ${recordRow}

@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.96',
     items: [
+      ['La imagen para compartir el entreno tiene más fondo: brillo cálido tras el mapa muscular y ejercicios con puntos y líneas de separación.', 'The workout share image has more depth: a warm glow behind the muscle map and exercises with bullets and divider lines.'],
       ['Al terminar un entreno lo celebras con confeti (dos cañones y lluvia) y una insignia animada; si hay récord, sale destacado. Sin animaciones si tienes activado «reducir movimiento».', 'Finishing a workout is now celebrated with confetti (two cannons and a rain) and an animated badge; a new record is highlighted. No animations if you have “reduce motion” on.'],
       ['En el modo foco, al marcar una serie aparece la pregunta del esfuerzo (RPE) en el descanso, y también tras la última; antes solo se veía al salir del foco. Y el desplegable de tiempo del editor de rutinas tiene nombre para el lector de pantalla.', 'In focus mode, ticking a set now asks for the effort (RPE) during the rest, and after the last one too; before, you only saw it after leaving focus. And the time dropdown in the routine editor now has a name for screen readers.'],
       ['El tiempo de un ejercicio en el editor de rutinas ya no se ve como «0:15» cuando es otro (40 s de una copia, por ejemplo), y el foco dice «1 rep» en singular.', 'The time of an exercise in the routine editor no longer shows as “0:15” when it is something else (40 s from a backup, for example), and focus mode says “1 rep” in the singular.'],

@@ -19,9 +19,9 @@ export const DISPLAY = `'Archivo', ${SANS}`
 // Sin caracteres de control (un \u0001 en un nombre dejaría el SVG como XML inválido y «Compartir» fallaría).
 export const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** Fondo, cinta naranja colgando del borde superior, marca «SERIX» y un texto a la derecha (fecha o periodo). */
-export function cardChrome(w: number, h: number, right: string): string {
-  return `<rect width="${w}" height="${h}" fill="${C.bg}"/>
+/** Fondo (con `under` justo encima: brillos y adornos), cinta naranja colgando del borde superior, marca «SERIX» y un texto a la derecha (fecha o periodo). */
+export function cardChrome(w: number, h: number, right: string, under = ''): string {
+  return `<rect width="${w}" height="${h}" fill="${C.bg}"/>${under}
   <path d="M${w - 150} 0h64v132l-32-26-32 26z" fill="${C.accent}"/>
   <text x="60" y="104" font-family="${DISPLAY}" font-size="30" font-weight="800" letter-spacing="4" fill="${C.text}" style="font-stretch:112%">SERIX</text>
   <text x="60" y="148" font-size="28" fill="${C.text2}">${esc(right)}</text>`
