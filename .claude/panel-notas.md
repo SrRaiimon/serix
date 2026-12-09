@@ -59,6 +59,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.88 (publicada) | 9,7 | 9,3 | 9,6 | 9,7 (LCP real 0,9 s; Lighthouse 100/100/100/100; axe 0 en 108 pantallas) | 9,6 (9,575) |
 | 0.1.92 (publicada) | 9,7 | 9,4 | 9,5 | 9,8 (Lighthouse 100 y 99 en 2 pasadas, LCP 1,1-2,3 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 | 0.1.93 (publicada) | 9,8 | 9,4 | 9,4 | 9,8 (Lighthouse 100 en 2 pasadas, LCP 0,9 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
+| 0.1.95 (local, sin publicar) | 9,8 | 9,5 | 9,4 | 9,8 (Lighthouse 100/100/100, SEO 92, LCP 0,8 s; axe 0 en 108 pantallas) | 9,6 (9,625) |
 
 ## Rotación de zonas (serix-code)
 
@@ -76,7 +77,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
-| Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
+| Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.79 |
@@ -547,3 +548,20 @@ sonidos y avisos, instalación en iPhone, lector de pantalla, imprimir el inform
 
 **Hecho en la 0.1.95 (local):** generador: los principiantes ya no reciben `Bench_Dips` salvo sin alternativa (de ~930 programas a 11; `Incline_Push-Up_Close-Grip` entra como tríceps y el fondo va el último en el hueco y en el relleno). Repeticiones en días seguidos 292 → 305 (tope del barrido a 320). Probado y revertido: acondicionamiento con mínimo de 2 series (quita `Mountain_Climbers` 1×, pero deja más grupos bajo su mínimo). Sin tocar: `Natural_Glute_Ham_Raise` (solo intermedio/avanzado, es la regla del test), tope de 5 series (muchas son 5×5 o básicos), abdomen mínimo 0.
 Después, también en la 0.1.95: copia y `migrateData` recortan los gramos fuera de rango (0,1-5000) en vez de descartar el apunte. Revisados y dejados: marcas de >400 días (el recorte es a propósito, con su comentario), `num('1,000')` (ambiguo: con coma sola se lee como decimal, lo habitual en Europa), Hevy sin `end_time` (inventar una duración sería peor que 0), bajo peso retroactivo y `forgetBodyweight` (piden guardar el peso de cada día; no hay dato).
+
+## Pendientes tras 0.1.95 local (global 9,6 (9,625); ux 9,8, code 9,5, coach 9,4, perf 9,8)
+
+### serix-code (9,5): zona Copia de seguridad leída entera (sin fallos altos ni medios)
+- Mi nota de la 0.1.95 decía que `migrateData` recorta gramos y no es cierto: solo `parseBackup` (`store.ts:699` los descarta si no son finitos). Corregir la nota o igualar el saneado.
+- Bajos: sesión con `end < start` se importa como «en curso» (`backup.ts:183`, usar `max(end, start)`); `Transfer.tsx:127-130` deja la cámara encendida si `jsqr` falla tras dar el permiso (deducido, sin probar); exportar dos veces seguidas baja un segundo archivo; `2026-02-30` pasa la regex de día en comidas (`backup.ts:347`); `lastBackupAt` futuro hasta un año calla el aviso (`backup.ts:282`); clave `__proto__` en `exerciseModes`/`planPrefs`; `portion.g` y `cookedG` aún descartan en vez de recortar; `'Ejercicio'`/`'Entrenamiento'`/`'Rutina'` por defecto sin `t()`; sin tests de `exportBackup`, `restoreData`, `backupNotice` y `backupOverdue`.
+- Sin decisión anotada: `forgetBodyweight`, doble progresión con RPE ≥ 9,5, `share.ts:146-154` y `:228`, `zip.ts` solapes, JSDoc de `repRecordBeaten`.
+- Zona más antigua ahora: Entreno (0.1.77).
+
+### serix-ux (9,8)
+- «Hecha» desactivada en el foco con 0 kg/0 reps: la pista no dice que está bloqueada y en claro queda naranja pálido con texto gris; aviso del foco con sombra en claro y plano en oscuro; aviso «Se abre solo…» ocupa una tarjeta entera en el primer entreno; «Mes pasado, a esta altura» repite los cuatro datos; Legal en párrafos de 8-10 líneas; programa «Solo peso corporal» con poco empuje distinto y dos «Curl con mochila». Sin ver: «Volumen», eje de «Calorías y peso», Comidas con datos, copia frente a «más funciones». No comprobó la zona táctil de Legal.
+
+### serix-coach (9,4)
+- Mismos del generador (pecho/femoral, series de 5, `Natural_Glute_Ham_Raise` en casa, sin bisagra con peso en casa, `Mountain_Climbers` 1×, abdomen mínimo 0). «Activo» 1,55 sobreestima unas 50-80 kcal (1,5). `Bench_Dips` sigue como opción en `wod.ts:68`. No volvió a medir los programas.
+
+### serix-perf-a11y (9,8)
+- Enlaces de `#/legal`: cajas de 16 a 32 px pero zona que responde de 17-32 px (casi todos 25): `padding-block` no basta porque están en línea y se pisan. Cumplen WCAG 2.5.8 (24 px) salvo CIQUAL a 375 px en claro y el correo a 320 px (17 px). Pasar a filas en bloque o `inline-block` con `min-height: 44px`. Lighthouse SEO 92 y «agentic-browsing» 50 sin desglosar. Chunk de entrada ~105 KB gzip.
