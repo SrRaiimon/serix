@@ -1,40 +1,76 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-const COLORS = ['var(--accent)', 'var(--gold)', '#ff5d73', '#4cc9f0', '#7bdc6a', '#b388ff']
-const PIECES = 48
-const SHOW_MS = 4200
+const COLORS = ['var(--accent)', 'var(--gold)', '#ff5d73', '#4cc9f0', '#7bdc6a', '#b388ff', '#ffffff']
+const GRAVITY = 1500 // px/s²
+const DRAG = 1.3 // el aire frena la subida, como en un cañón de confeti
+const STEPS = 18
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
 /**
- * Lluvia de confeti al terminar el entreno. Son trozos de CSS (sin canvas ni librerías) que caen una sola vez y
+ * Celebración al terminar el entreno: dos cañones de confeti que disparan desde las esquinas de abajo y una
+ * lluvia suave desde arriba. Son trozos de CSS animados con la API de animaciones (sin canvas ni librerías) que
  * se quitan solos. Con «reducir movimiento» no se dibuja nada: la regla global solo acorta las animaciones y
  * dejaría el confeti quieto encima del resumen.
  */
 export function Confetti() {
-  const [on, setOn] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!on) return
-    const id = setTimeout(() => setOn(false), SHOW_MS)
-    return () => clearTimeout(id)
-  }, [on])
-  const pieces = useMemo(
-    () => Array.from({ length: PIECES }, (_, i) => ({
-      left: Math.random() * 100,
-      delay: Math.random() * 0.9,
-      fall: 2.4 + Math.random() * 1.4,
-      drift: Math.round((Math.random() - 0.5) * 120),
-      spin: Math.round(360 + Math.random() * 720),
-      color: COLORS[i % COLORS.length],
-      round: i % 3 === 0,
-    })),
-    [],
-  )
-  if (!on) return null
-  return (
-    <div className="confetti" aria-hidden="true">
-      {pieces.map((p, i) => (
-        <i key={i} className={p.round ? 'confetti-piece round' : 'confetti-piece'}
-          style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.fall}s`, '--confetti-drift': `${p.drift}px`, '--confetti-spin': `${p.spin}deg` } as React.CSSProperties} />
-      ))}
-    </div>
-  )
+    const el = box.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const w = el.clientWidth
+    const h = el.clientHeight
+    const finished: Promise<unknown>[] = []
+    const piece = (x: number, y: number) => {
+      const i = document.createElement('i')
+      i.className = Math.random() < 0.3 ? 'confetti-piece round' : 'confetti-piece'
+      i.style.background = COLORS[Math.floor(Math.random() * COLORS.length)]
+      i.style.left = `${x}px`
+      i.style.top = `${y}px`
+      el.appendChild(i)
+      return i
+    }
+    const run = (i: HTMLElement, frames: Keyframe[], ms: number, delay: number) => {
+      const a = i.animate(frames, { duration: ms, delay, easing: 'linear', fill: 'both' })
+      finished.push(a.finished.catch(() => undefined))
+    }
+    // Cañones: salen hacia arriba y hacia dentro, suben frenando y caen con la gravedad.
+    for (const side of [-1, 1]) {
+      const ox = side < 0 ? w * 0.04 : w * 0.96
+      const oy = h * 0.78
+      for (let n = 0; n < 34; n++) {
+        const ang = ((-62 - rand(-22, 22)) * Math.PI) / 180
+        const speed = rand(620, 1150)
+        const vx = Math.cos(ang) * speed * -side
+        const vy = Math.sin(ang) * speed
+        const ms = rand(2300, 3300)
+        const spin = rand(-900, 900)
+        const frames: Keyframe[] = []
+        for (let s = 0; s <= STEPS; s++) {
+          const f = s / STEPS
+          const t = (f * ms) / 1000
+          const k = (1 - Math.exp(-DRAG * t)) / DRAG
+          frames.push({
+            transform: `translate(${vx * k}px, ${vy * k + 0.5 * GRAVITY * t * t * 0.45}px) rotate(${spin * f}deg) scale(${1 - f * 0.25})`,
+            opacity: f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1,
+          })
+        }
+        run(piece(ox, oy), frames, ms, rand(0, 160))
+      }
+    }
+    // Lluvia: cae despacio desde arriba, balanceándose, un poco después de los cañones.
+    for (let n = 0; n < 36; n++) {
+      const sway = rand(-60, 60)
+      const ms = rand(2600, 4000)
+      run(piece(rand(0, w), -20), [
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${sway}px, ${h * 0.5}px) rotate(${rand(200, 500)}deg)`, opacity: 1, offset: 0.6 },
+        { transform: `translate(${-sway * 0.5}px, ${h + 30}px) rotate(${rand(500, 900)}deg)`, opacity: 0 },
+      ], ms, rand(350, 1500))
+    }
+    let cancelled = false
+    void Promise.all(finished).then(() => { if (!cancelled) el.replaceChildren() })
+    return () => { cancelled = true; el.replaceChildren() }
+  }, [])
+  return <div ref={box} className="confetti" aria-hidden="true" />
 }

@@ -1187,12 +1187,10 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
 
 .confetti-piece {
   position: absolute;
-  top: -16px;
   width: 8px;
   height: 14px;
   border-radius: 2px;
-  opacity: 0;
-  animation: confetti-fall linear forwards;
+  will-change: transform, opacity;
 }
 
 .confetti-piece.round {
@@ -1201,17 +1199,89 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   border-radius: 50%;
 }
 
-@keyframes confetti-fall {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0);
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
+/* Cabecera del resumen: la insignia entra con rebote, un anillo se expande detrás y el título sube. */
+.done-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--done-tint, var(--accent)) 16%, transparent);
+  animation: done-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.done-badge.gold {
+  --done-tint: var(--gold);
+}
+
+.done-badge::before,
+.done-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--done-tint, var(--accent));
+  opacity: 0;
+  animation: done-ring 1.6s ease-out 0.35s 2 both;
+}
+
+.done-badge::after {
+  animation-delay: 0.75s;
+}
+
+.done-title {
+  margin: 0;
+  animation: done-rise 0.55s ease-out 0.25s both;
+}
+
+.done-sub {
+  animation: done-rise 0.55s ease-out 0.4s both;
+}
+
+.done-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  animation: done-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+}
+
+@keyframes done-pop {
+  from {
     opacity: 0;
-    transform: translate3d(var(--confetti-drift), 105vh, 0) rotate(var(--confetti-spin));
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes done-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes done-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

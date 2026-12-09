@@ -262,10 +262,15 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
       left={<button className="icon-btn" onClick={() => share(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard')))} aria-label={t('Compartir', 'Share')}><Share2 size={18} /></button>}
       right={<button className="nav-btn bold" onClick={onClose}>{t('Listo', 'Done')}</button>}>
       <Confetti />
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-        {records.length ? <Trophy size={56} color="var(--gold)" /> : <BadgeCheck size={56} color="var(--accent-text)" />}
-        <h2 style={{ margin: 0 }}>{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
-        <span className="muted small">{session.name} · {day(session.start)}</span>
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <div className={records.length ? 'done-badge gold' : 'done-badge'}>
+          {records.length ? <Trophy size={52} color="var(--gold)" /> : <BadgeCheck size={52} color="var(--accent-text)" />}
+        </div>
+        <h2 className="done-title">{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
+        <span className="muted small done-sub">{session.name} · {day(session.start)}</span>
+        {records.length > 0 && (
+          <span className="done-chip"><Trophy size={14} /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
+        )}
       </div>
       <SessionStats session={session} unit={unit} />
       <BurnLine session={session} />
