@@ -14,6 +14,7 @@ export const CHANGELOG: Release[] = [
       ['Si calculas tus calorías al empezar o quieres perder grasa, Comidas se queda en la barra de abajo.', 'If you work out your calories at the start or want to lose fat, Food stays in the bottom bar.'],
       ['Si empezaste en modo sencillo, tras unos entrenos Inicio te ofrece ver Comidas, retos y calculadoras.', 'If you started in simple mode, after a few workouts Home offers to show Food, challenges and calculators.'],
       ['Comidas sin objetivo ni nada apuntado ya no enseña «0 kcal · 0 g» como si fuera un dato.', 'Food with no goal and nothing logged no longer shows “0 kcal · 0 g” as if it were data.'],
+      ['Los iconos de nivel del alta (principiante, intermedio, avanzado) quedan centrados y se distinguen mejor.', 'The level icons in the questionnaire (beginner, intermediate, advanced) are now centred and easier to tell apart.'],
       ['El aviso del modo foco ya no queda nunca encima de los botones.', 'The focus mode notice never sits on top of the buttons any more.'],
       ['Al importar de Strong o Hevy, los nombres cortos («Squat», «Curl») ya no se confunden con otros ejercicios, y se leen las cabeceras con unidad y las horas AM/PM.', 'When importing from Strong or Hevy, short names (“Squat”, “Curl”) are no longer mixed up with other exercises, and headers with units and AM/PM times are read.'],
       ['Al pasar datos con QR, si tocas «Abrir la cámara» dos veces ya no se queda la cámara encendida.', 'When moving data by QR, tapping “Open the camera” twice no longer leaves the camera on.'],

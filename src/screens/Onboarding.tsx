@@ -490,7 +490,7 @@ function Option({ icon: Icon, title, detail, active, onClick, bars, meta }: { ic
     <button className={`option-card onb-option ${active ? 'active' : ''}`} onClick={onClick} aria-pressed={active}>
       {/* Nivel: tres barras que se llenan (1, 2 o 3) en vez del mismo icono en las tres opciones. */}
       {bars !== undefined
-        ? <span className="icon onb-bars" aria-hidden="true">{[1, 2, 3].map((b) => <i key={b} className={b <= bars ? 'on' : ''} style={{ height: 6 + b * 5 }} />)}</span>
+        ? <span className="icon onb-bars" aria-hidden="true">{[1, 2, 3].map((b) => <i key={b} className={b <= bars ? 'on' : ''} style={{ height: 8 + b * 4 }} />)}</span>
         : <span className="icon"><Icon size={22} /></span>}
       <span className="grow">
         <strong style={{ display: 'block' }}>{title}</strong>
