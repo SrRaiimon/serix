@@ -31,6 +31,8 @@ const num = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
 const optNum = (v: unknown, min: number, max: number) =>
   typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : undefined
+/** Gramos de un alimento: fuera de rango se recortan (como los valores por 100 g) en vez de descartar el apunte entero. */
+const clampGrams = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(5000, Math.max(0.1, v)) : undefined)
 const bool = (v: unknown, fallback = false) => (typeof v === 'boolean' ? v : fallback)
 const oneOf = <T extends string>(v: unknown, options: readonly T[]): T | undefined =>
   options.includes(v as T) ? (v as T) : undefined
@@ -343,7 +345,7 @@ function foodRef(v: unknown): FoodRef | undefined {
 
 function foodEntry(v: unknown): FoodEntry | undefined {
   if (!isObj(v) || typeof v.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.day)) return undefined
-  const values = per100(v.per100), meal = oneOf(v.meal, ALL_MEALS), grams = optNum(v.grams, 0.1, 5000)
+  const values = per100(v.per100), meal = oneOf(v.meal, ALL_MEALS), grams = clampGrams(v.grams)
   if (!values || !meal || grams === undefined) return undefined
   return { id: str(v.id, uid(), 50), day: v.day, meal, name: str(v.name, '', 120) || t('Alimento', 'Food'), grams, per100: values, ref: foodRef(v.ref), at: num(v.at, EPOCH_MIN, EPOCH_MAX, Date.now()) }
 }
@@ -370,7 +372,7 @@ function recipe(v: unknown): Recipe | undefined {
   if (!isObj(v)) return undefined
   const items = list(v.items, (x) => {
     if (!isObj(x)) return undefined
-    const values = per100(x.per100), grams = optNum(x.grams, 0.1, 5000)
+    const values = per100(x.per100), grams = clampGrams(x.grams)
     return values && grams !== undefined ? { name: str(x.name, '', 120) || t('Alimento', 'Food'), grams, per100: values, ref: foodRef(x.ref) } : undefined
   }, 60)
   if (!items.length) return undefined
@@ -382,7 +384,7 @@ function savedMeal(v: unknown): SavedMeal | undefined {
   if (!isObj(v)) return undefined
   const items = list(v.items, (x) => {
     if (!isObj(x)) return undefined
-    const values = per100(x.per100), grams = optNum(x.grams, 0.1, 5000)
+    const values = per100(x.per100), grams = clampGrams(x.grams)
     return values && grams !== undefined ? { name: str(x.name, '', 120) || t('Alimento', 'Food'), grams, per100: values, ref: foodRef(x.ref) } : undefined
   }, 50)
   return items.length ? { id: str(v.id, uid(), 50), name: str(v.name, '', 80) || t('Comida', 'Meal'), items } : undefined
@@ -419,7 +421,7 @@ function week(v: unknown): NutritionData['week'] {
   for (let i = 0; i < 7; i++) {
     const items = list((v.days as Record<string, unknown>)[i], (x) => {
       if (!isObj(x)) return undefined
-      const values = per100(x.per100), grams = optNum(x.grams, 0.1, 5000), meal = oneOf(x.meal, ALL_MEALS)
+      const values = per100(x.per100), grams = clampGrams(x.grams), meal = oneOf(x.meal, ALL_MEALS)
       return values && grams !== undefined && meal ? { meal, name: str(x.name, '', 120) || t('Alimento', 'Food'), grams, per100: values, ref: foodRef(x.ref) } : undefined
     }, 100)
     if (items.length) days[i] = items

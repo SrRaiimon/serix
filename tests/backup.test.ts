@@ -100,6 +100,16 @@ test('copias antiguas sin los campos nuevos', () => {
   assert.deepEqual(parsed.measurements, [])
 })
 
+test('gramos fuera de rango: se recortan y el apunte no se pierde', () => {
+  const data = sample()
+  data.nutrition.entries[0].grams = 90000
+  data.nutrition.meals[0].items[0].grams = 0
+  const parsed = parseBackup(JSON.stringify(data))
+  assert.equal(parsed.nutrition.entries.length, 1)
+  assert.equal(parsed.nutrition.entries[0].grams, 5000)
+  assert.equal(parsed.nutrition.meals[0].items[0].grams, 0.1)
+})
+
 test('el modo sencillo desactivado a mano se conserva en la copia', () => {
   const data = sample()
   data.settings.simpleMode = false
