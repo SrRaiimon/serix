@@ -2956,5 +2956,8 @@
 "En el modo foco, al desaparecer el aviso inicial ya no se mueven los botones.": "En mode focus, quand l’avis initial disparaît, les boutons ne bougent plus.",
 "Los iconos de nivel del alta se ven mejor, y «¿Quieres ver más funciones?» solo sale si hay algo que mostrar.": "Les icônes de niveau du questionnaire se voient mieux, et « Tu veux voir plus de fonctions ? » n’apparaît que s’il y a quelque chose à afficher.",
 "Los enlaces de Legal y privacidad se tocan con más facilidad.": "Les liens de Légal et confidentialité sont plus faciles à toucher.",
-"Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.": "Les programmes pour débutants n'incluent plus de dips sur banc (très exigeants pour l'épaule), sauf s'il n'y a pas d'autre option."
+"Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.": "Les programmes pour débutants n'incluent plus de dips sur banc (très exigeants pour l'épaule), sauf s'il n'y a pas d'autre option.",
+"«Hecha» se activa cuando apuntas las repeticiones.": "«Faite» s’active quand tu notes les répétitions.",
+"En el modo foco, «Hecha» dice por qué está apagada y se lee mejor, y el aviso inicial es igual en claro y en oscuro.": "En mode focus, « Faite » explique pourquoi elle est désactivée et se lit mieux, et l’avis du début est identique en clair et en sombre.",
+"Al importar una copia, los entrenos con hora de fin imposible, los días que no existen y las fechas de copia en el futuro ya no dan problemas; la cámara de «Pasar a otro móvil» se apaga si falla.": "À l’import d’une sauvegarde, les séances avec une heure de fin impossible, les jours qui n’existent pas et les dates de sauvegarde dans le futur ne posent plus de problème ; la caméra de « Changer de téléphone » s’éteint en cas d’échec."
 }

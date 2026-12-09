@@ -61,11 +61,15 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Cuándo fue la última copia; una fecha de más de un día en el futuro (reloj mal puesto) no cuenta. */
+const lastBackup = (d: AppData, now: number) => (d.settings.lastBackupAt && d.settings.lastBackupAt <= now + DAY ? d.settings.lastBackupAt : undefined)
+
 /** ¿Toca recordar la copia? Solo cuando ya hay algo que perder: 3 entrenamientos o 5 días de comidas. */
 export function backupDue(d: AppData, finishedSessions: number, now = Date.now()): boolean {
   if (finishedSessions < 3 && new Set(d.nutrition.entries.map((e) => e.day)).size < 5) return false
   if (d.settings.backupSnoozeUntil && now < d.settings.backupSnoozeUntil) return false
-  return !d.settings.lastBackupAt || now - d.settings.lastBackupAt > BACKUP_EVERY_DAYS * DAY
+  const last = lastBackup(d, now)
+  return !last || now - last > BACKUP_EVERY_DAYS * DAY
 }
 
 /**
@@ -78,7 +82,8 @@ export function backupNotice(d: AppData, finishedSessions: number, ctx: { recove
 
 /** Copia muy atrasada (nunca, o hace el doble del plazo): ya no cede el sitio a otros avisos, o quien siempre se está recuperando no la vería jamás. */
 export function backupOverdue(d: AppData, now = Date.now()): boolean {
-  return !d.settings.lastBackupAt || now - d.settings.lastBackupAt > 2 * BACKUP_EVERY_DAYS * DAY
+  const last = lastBackup(d, now)
+  return !last || now - last > 2 * BACKUP_EVERY_DAYS * DAY
 }
 
 export function snoozeBackup() {

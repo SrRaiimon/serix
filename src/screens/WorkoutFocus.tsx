@@ -263,6 +263,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
               ? (exercise.repsMax > 0
                 ? t(`Elige un peso con el que hagas ${repsRange} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones.`, `Pick a weight you can lift ${repsRange} times with 2 more left in you; raise it with + and log the reps.`)
                 : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones.', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps.'))
+                + ' ' + t('«Hecha» se activa cuando apuntas las repeticiones.', '“Done” turns on once you log the reps.')
               : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}
           </>
         )}

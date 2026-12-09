@@ -110,6 +110,21 @@ test('gramos fuera de rango: se recortan y el apunte no se pierde', () => {
   assert.equal(parsed.nutrition.meals[0].items[0].grams, 0.1)
 })
 
+test('entreno con el fin antes del inicio, día que no existe, copia en el futuro y clave __proto__', () => {
+  const data = sample()
+  const raw = JSON.parse(JSON.stringify(data))
+  raw.sessions[0].end = raw.sessions[0].start - 100000
+  raw.nutrition.entries[0].day = '2026-02-30'
+  raw.settings.lastBackupAt = Date.now() + 30 * 86400000
+  raw.settings.exerciseModes = JSON.parse('{"__proto__": {"assisted": true}, "Pullups": {"assisted": true}}')
+  const parsed = parseBackup(JSON.stringify(raw))
+  assert.equal(parsed.sessions[0].end, parsed.sessions[0].start)
+  assert.equal(parsed.nutrition.entries.length, 0)
+  assert.equal(parsed.settings.lastBackupAt, undefined)
+  assert.deepEqual(Object.keys(parsed.settings.exerciseModes ?? {}), ['Pullups'])
+  assert.equal(({} as Record<string, unknown>).assisted, undefined)
+})
+
 test('el modo sencillo desactivado a mano se conserva en la copia', () => {
   const data = sample()
   data.settings.simpleMode = false

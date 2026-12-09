@@ -119,10 +119,15 @@ function Receiver() {
       return setError(t('Este navegador no permite usar la cámara. Prueba a abrir Serix en Safari (iPhone) o Chrome (Android).', 'This browser does not allow camera access. Try opening Serix in Safari (iPhone) or Chrome (Android).'))
     }
     try {
-      const [{ default: jsQR }, media] = await Promise.all([
-        import('jsqr'),
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }),
-      ])
+      const camera = navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      let jsQR: typeof import('jsqr').default, media: MediaStream
+      try {
+        ;[{ default: jsQR }, media] = await Promise.all([import('jsqr'), camera])
+      } catch (e) {
+        // Si el lector no se carga (sin conexión) pero la cámara sí se concede, la cámara se apaga en vez de quedar encendida sin dueño.
+        camera.then((m) => m.getTracks().forEach((t) => t.stop()), () => {})
+        throw e
+      }
       asking.current = false
       if (gone.current) { media.getTracks().forEach((t) => t.stop()); return }
       stream.current = media

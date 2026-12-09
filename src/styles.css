@@ -2288,6 +2288,8 @@ html.scroll-locked body {
 
 .legal-text p {
   margin: 0 0 10px;
+  /* Interlineado holgado: así el relleno de los enlaces en línea (abajo) no se pisa con el de la línea de al lado. */
+  line-height: 1.9;
 }
 
 .legal-text p:last-child {
@@ -2296,8 +2298,8 @@ html.scroll-locked body {
 
 .legal-text a {
   color: var(--accent-text);
-  /* Los enlaces dentro del párrafo medían 16 px de alto: el relleno vertical en línea agranda la zona que responde sin mover el texto. */
-  padding-block: 0.6em;
+  /* Los enlaces dentro del párrafo medían 16 px de alto: el relleno vertical en línea agranda la zona que responde (≥ 24 px, WCAG 2.5.8) sin mover el texto. */
+  padding-block: 0.35em;
 }
 
 /* Calculadora de discos */
@@ -2884,7 +2886,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Modo foco del entreno: la serie que toca, en grande. */
 .focus-mode { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; gap: 14px; padding: calc(var(--safe-top, 0px) + 16px) 16px calc(var(--safe-bottom, 0px) + 20px); overflow-y: auto; }
 .focus-mode h1, .focus-mode h2 { margin: 0; }
-.focus-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, 0.18); } /* en el flujo, nunca flotando: flotante, en algunas pantallas quedaba encima de «Hecha» (0.1.91 y 0.1.93) */
+.focus-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator); } /* sin sombra: en claro era una tarjeta con sombra y en oscuro una plana con borde; en el flujo, nunca flotando: flotante, en algunas pantallas quedaba encima de «Hecha» (0.1.91 y 0.1.93) */
 /* El anillo del título que recibe el foco al cambiar de pantalla solo se ve a quien navega con teclado: con el dedo o con el enlace, era un recuadro grande sin motivo. */
 html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .focus-name { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
@@ -2895,6 +2897,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .focus-value strong { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
 .focus-value small { color: var(--text-2); font-size: 15px; }
 .focus-done { margin-top: auto; min-height: 76px; font-size: 24px; }
+/* Apagada se leía casi nada en claro: algo más de cuerpo, y la frase de debajo dice por qué está apagada. */
+.focus-done:disabled { opacity: 0.6; }
 .focus-rest { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: auto 0; }
 .focus-rest strong { font-family: var(--font-display); font-weight: 800; font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; }
 
