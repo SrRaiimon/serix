@@ -16,6 +16,7 @@ export const CHANGELOG: Release[] = [
       ['Al importar de Strong o Hevy, «Lunges», «Overhead Press (Dumbbell)» y «Rope Pushdown» se reconocen, y se leen distancias en km o millas.', 'When importing from Strong or Hevy, “Lunges”, “Overhead Press (Dumbbell)” and “Rope Pushdown” are recognised, and distances in km or miles are read.'],
       ['En el modo foco, al desaparecer el aviso inicial ya no se mueven los botones.', 'In focus mode, the first-time notice leaving no longer makes the buttons jump.'],
       ['Los iconos de nivel del alta se ven mejor, y «¿Quieres ver más funciones?» solo sale si hay algo que mostrar.', 'The level icons in the questionnaire are easier to see, and “Want to see more features?” only shows when there is something to show.'],
+      ['Los enlaces de Legal y privacidad se tocan con más facilidad.', 'The links in Legal and privacy are easier to tap.'],
     ],
   },
   {

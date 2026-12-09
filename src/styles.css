@@ -2296,6 +2296,8 @@ html.scroll-locked body {
 
 .legal-text a {
   color: var(--accent-text);
+  /* Los enlaces dentro del párrafo medían 16 px de alto: el relleno vertical en línea agranda la zona que responde sin mover el texto. */
+  padding-block: 0.6em;
 }
 
 /* Calculadora de discos */
