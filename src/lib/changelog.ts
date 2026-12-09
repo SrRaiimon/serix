@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.94',
+    items: [
+      ['«Tus mejores marcas» pone primero las de barra y máquina: las dominadas y fondos ya no se mezclan con kilos levantados.', '“Your best lifts” now lists barbell and machine lifts first: pull-ups and dips are no longer mixed in with weight lifted.'],
+      ['El aviso de recuperación agrupa los músculos que tardan lo mismo, en vez de repetir las horas en cada uno.', 'The recovery notice groups muscles that take the same time, instead of repeating the hours for each.'],
+      ['Al importar de Strong o Hevy, «Lunges», «Overhead Press (Dumbbell)» y «Rope Pushdown» se reconocen, y se leen distancias en km o millas.', 'When importing from Strong or Hevy, “Lunges”, “Overhead Press (Dumbbell)” and “Rope Pushdown” are recognised, and distances in km or miles are read.'],
+      ['En el modo foco, al desaparecer el aviso inicial ya no se mueven los botones.', 'In focus mode, the first-time notice leaving no longer makes the buttons jump.'],
+      ['Los iconos de nivel del alta se ven mejor, y «¿Quieres ver más funciones?» solo sale si hay algo que mostrar.', 'The level icons in the questionnaire are easier to see, and “Want to see more features?” only shows when there is something to show.'],
+    ],
+  },
+  {
     version: '0.1.93',
     items: [
       ['Si calculas tus calorías al empezar o quieres perder grasa, Comidas se queda en la barra de abajo.', 'If you work out your calories at the start or want to lose fat, Food stays in the bottom bar.'],

@@ -2949,5 +2949,10 @@
 "Mostrar": "Afficher",
 "Si empezaste en modo sencillo, tras unos entrenos Inicio te ofrece ver Comidas, retos y calculadoras.": "Si tu as commencé en mode simple, après quelques séances l’Accueil te propose d’afficher Repas, défis et calculatrices.",
 "Comidas sin objetivo ni nada apuntado ya no enseña «0 kcal · 0 g» como si fuera un dato.": "Repas sans objectif ni rien de noté n’affiche plus « 0 kcal · 0 g » comme si c’était une donnée.",
-"Los iconos de nivel del alta (principiante, intermedio, avanzado) quedan centrados y se distinguen mejor.": "Les icônes de niveau du questionnaire (débutant, intermédiaire, avancé) sont centrées et se distinguent mieux."
+"Los iconos de nivel del alta (principiante, intermedio, avanzado) quedan centrados y se distinguen mejor.": "Les icônes de niveau du questionnaire (débutant, intermédiaire, avancé) sont centrées et se distinguent mieux.",
+"«Tus mejores marcas» pone primero las de barra y máquina: las dominadas y fondos ya no se mezclan con kilos levantados.": "« Tes meilleures marques » place d’abord celles à la barre et à la machine : tractions et dips ne se mélangent plus aux kilos soulevés.",
+"El aviso de recuperación agrupa los músculos que tardan lo mismo, en vez de repetir las horas en cada uno.": "L’avis de récupération regroupe les muscles qui mettent le même temps, au lieu de répéter les heures pour chacun.",
+"Al importar de Strong o Hevy, «Lunges», «Overhead Press (Dumbbell)» y «Rope Pushdown» se reconocen, y se leen distancias en km o millas.": "À l’import depuis Strong ou Hevy, « Lunges », « Overhead Press (Dumbbell) » et « Rope Pushdown » sont reconnus, et les distances en km ou miles sont lues.",
+"En el modo foco, al desaparecer el aviso inicial ya no se mueven los botones.": "En mode focus, quand l’avis initial disparaît, les boutons ne bougent plus.",
+"Los iconos de nivel del alta se ven mejor, y «¿Quieres ver más funciones?» solo sale si hay algo que mostrar.": "Les icônes de niveau du questionnaire se voient mieux, et « Tu veux voir plus de fonctions ? » n’apparaît que s’il y a quelque chose à afficher."
 }

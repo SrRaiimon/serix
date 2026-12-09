@@ -472,7 +472,8 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const { top, before } = useMemo(() => {
     const monthAgo = Date.now() - 30 * 86400000
     return {
-      top: records(sessions).sort((a, b) => b.e1rm - a.e1rm).slice(0, 3),
+      // Primero las marcas con barra o máquina: «con tu peso» (dominadas, fondos) mezclaba el peso corporal con kilos levantados.
+      top: records(sessions).sort((a, b) => (a.added === undefined ? 0 : 1) - (b.added === undefined ? 0 : 1) || b.e1rm - a.e1rm).slice(0, 3),
       before: new Map(records(sessions.filter((s) => s.start < monthAgo)).map((r) => [r.exerciseId, r.e1rm])),
     }
   }, [sessions])

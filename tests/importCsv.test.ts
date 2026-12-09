@@ -195,3 +195,19 @@ test('fechas de Hevy con AM/PM', () => {
   assert.equal(parseDate('22 Dec 2025, 12:30 AM'), new Date(2025, 11, 22, 0, 30).getTime())
   assert.equal(parseDate('22 Dec 2025, 08:00'), new Date(2025, 11, 22, 8, 0).getTime())
 })
+
+test('emparejar: los nombres habituales de Strong y Hevy siguen casando con su ejercicio', () => {
+  const id = (n: string) => matchExercise(n, catalog)?.id
+  assert.equal(id('Overhead Press (Dumbbell)'), 'Dumbbell_Shoulder_Press')
+  assert.equal(id('Lunges'), 'Dumbbell_Lunges')
+  assert.equal(id('Rope Pushdown'), 'Triceps_Pushdown_-_Rope_Attachment')
+  // Un nombre corto sin equivalente claro se importa con su nombre, no como otro ejercicio.
+  assert.equal(id('Curl'), undefined)
+  assert.equal(id('Dips'), undefined)
+})
+
+test('Strong con la distancia en km o millas en la cabecera', () => {
+  const head = (unit: string) => `Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance (${unit}),Seconds\n2025-03-01 10:00:00,Dia,1h,Run,1,0,0,5,1500\n`
+  assert.equal(parseWorkouts(head('km'), 'lb').workouts[0].exercises[0].sets[0].distance, 5)
+  assert.equal(parseWorkouts(head('mi'), 'kg').workouts[0].exercises[0].sets[0].distance, 8.047)
+})

@@ -160,7 +160,7 @@ export function OnboardingScreen() {
       const firstTime = settings.simpleMode === undefined && getData().sessions.length === 0
       // Comidas se queda para quien acaba de calcular sus calorías y para quien quiere perder grasa (la dieta es lo que
       // más pesa en ese objetivo): esconderla justo después de pedirla o teniendo que usarla sería absurdo.
-      const keepFood = goalsOpen || settings.goal === 'fatLoss'
+      const keepFood = !!getData().settings.nutrition || settings.goal === 'fatLoss'
       // Quien empieza no tiene «novedades» que ver: ya lo estrena todo.
       updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true, hidden: keepFood ? SIMPLE_HIDDEN.filter((f) => f !== 'food') : SIMPLE_HIDDEN } : {}) })
     }

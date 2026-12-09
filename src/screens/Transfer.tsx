@@ -114,6 +114,7 @@ function Receiver() {
     asking.current = true
     setError(undefined)
     if (!navigator.mediaDevices?.getUserMedia) {
+      asking.current = false
       setPhase('error')
       return setError(t('Este navegador no permite usar la cámara. Prueba a abrir Serix en Safari (iPhone) o Chrome (Android).', 'This browser does not allow camera access. Try opening Serix in Safari (iPhone) or Chrome (Android).'))
     }

@@ -4,10 +4,10 @@
 export const FEATURES = ['food', 'friends', 'photos', 'wod', 'calculators'] as const
 export type Feature = (typeof FEATURES)[number]
 
-/** Lo que se esconde a quien empieza de cero (modo sencillo): el entreno primero; lo demás, a un toque en Perfil. */
 /** Entrenos hechos tras los que se le ofrece, una vez, ver lo escondido (Inicio). */
 export const MORE_AFTER = 6
 
+/** Lo que se esconde a quien empieza de cero (modo sencillo): el entreno primero; lo demás, a un toque en Perfil. */
 export const SIMPLE_HIDDEN: Feature[] = ['food', 'friends', 'calculators']
 
 export const shows = (settings: { hidden?: Feature[] }, feature: Feature) => !settings.hidden?.includes(feature)

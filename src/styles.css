@@ -1095,7 +1095,7 @@ body:has(.dialog-backdrop) .undo-toast { display: none; }
 }
 
 /* Con otro aviso a la vista, el flotante del modo foco se aparta: se tapaban. */
-body:has(.toast) .focus-hint { visibility: hidden; }
+body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
 
 /* Récord: borde y trofeo dorados, un salto al entrar y un brillo que cruza una vez. */
 .toast-record {
@@ -3018,7 +3018,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .onb-option:active { transform: scale(0.985); }
 .onb-option.active::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 26px; margin-top: -13px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); animation: ribbon-slide 0.42s var(--ease-out); }
 .onb-bars { display: flex !important; align-items: flex-end; justify-content: center; gap: 4px; padding: 12px 0; box-sizing: border-box; } /* 44 de círculo: 12 de aire arriba y abajo, y las barras (12-20) quedan dentro y centradas */
-.onb-bars i { width: 6px; border-radius: 3px; background: var(--text-3); opacity: 0.45; }
+.onb-bars i { width: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 42%, transparent); } /* vacías: se ven (antes ~1,2:1 y no se distinguían de las llenas) */
 .onb-bars i.on { background: currentColor; opacity: 1; }
 
 /* Días y minutos: números grandes en Archivo. */
@@ -3040,7 +3040,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 
 .onb-value { text-align: right; max-width: 55%; }
 .onb-notice { gap: 6px; }
-.option-card.active .onb-bars i { background: var(--on-ink); opacity: 0.4; }
+.option-card.active .onb-bars i { background: var(--on-ink); opacity: 0.5; }
 .option-card.active .onb-bars i.on { background: var(--on-ink); opacity: 1; }
 
 /* Al volver atrás, el paso entra por la izquierda. */

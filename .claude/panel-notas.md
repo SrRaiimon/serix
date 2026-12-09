@@ -58,6 +58,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.85 (publicada) | 9,6 | 9,4 | 9,5 | 9,4 (LCP real 0,9 s; Lighthouse 99-100 en 3 pasadas; axe 0 en 108 pantallas; 3 fallos en la cámara guiada en claro) | 9,5 (9,475) |
 | 0.1.88 (publicada) | 9,7 | 9,3 | 9,6 | 9,7 (LCP real 0,9 s; Lighthouse 100/100/100/100; axe 0 en 108 pantallas) | 9,6 (9,575) |
 | 0.1.92 (publicada) | 9,7 | 9,4 | 9,5 | 9,8 (Lighthouse 100 y 99 en 2 pasadas, LCP 1,1-2,3 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
+| 0.1.93 (publicada) | 9,8 | 9,4 | 9,4 | 9,8 (Lighthouse 100 en 2 pasadas, LCP 0,9 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 
 ## Rotación de zonas (serix-code)
 
@@ -76,7 +77,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
-| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
+| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.79 |
 
@@ -521,3 +522,25 @@ sonidos y avisos, instalación en iPhone, lector de pantalla, imprimir el inform
 - Alta: Comidas no se esconde si se calcularon las calorías o el objetivo es perder grasa (y el texto del paso dice dónde activarla); aviso del foco siempre en el flujo (nunca flotando sobre «Hecha»); importar: nombres cortos no casan con ejercicios más largos, cabeceras de Strong con unidad, AM/PM de Hevy; cámara del QR con guarda de doble toque y desmontaje. Tests nuevos en `importCsv.test.ts`.
 - Sin hacer: `Bench_Dips` a principiantes en casa (excluirlo rompe el barrido de 312 casos), equilibrio pecho/femoral y tope de 4 series por ejercicio en el generador, modo simple que «gradúa» con el uso, `#/food` escondida con «0 kcal», bajo peso con efecto retroactivo en días pasados, avisos y bajos de la zona Importar y exportar (`num('1,000')`, Hevy sin `end_time`, `share.ts`, `zip.ts`). Foco: la ausencia del aviso sobre «Hecha» no se ha visto en el navegador.
 - También en la 0.1.93 (segunda tanda): Inicio ofrece ver lo escondido tras 6 entrenos en modo sencillo (`settings.moreAsked`, `MORE_AFTER`); Comidas sin objetivo ni nada apuntado ya no enseña «0 kcal · 0 g». Probado y revertido otra vez: tope de 4 series por ejercicio (rompe el barrido empuje/tirón en 2 casos). Sin hacer: pecho/femoral y `Bench_Dips` (generador), bajo peso retroactivo, bajos de importar. Ninguna de las dos novedades de Inicio/Comidas se ha visto en el navegador.
+
+## Pendientes tras 0.1.93 publicada (global 9,6 (9,6); ux 9,8, code 9,4, coach 9,4, perf 9,8)
+
+### serix-code (9,4): zona Progresión y autorregulación leída entera (sin fallos altos ni medios)
+- Del diff 0.1.93: `matchExercise` casa «Overhead Press (Dumbbell)» con `Cuban_Press` y pierde «Lunges» y «Rope Pushdown» (alias y test que compruebe los nombres habituales, no solo lo erróneo); el aviso del foco en flujo desaparece a los 6 s y mueve «Hecha» ~60 px (reservar su altura); `Transfer.tsx:114-119` rama sin cámara no libera `asking`; aviso `more` sale con solo `photos`/`wod` escondidos (exigir algo de `SIMPLE_HIDDEN`); `goalsOpen` basta aunque se cierre la hoja sin guardar (mejor `settings.nutrition`); cabeceras `Distance (km)`/`(mi)` no se leen; `Duration` numérico sin unidad = segundos.
+- Bajas de la zona: `warmupSets(NaN)`; `forgetBodyweight` borra más sesiones de las debidas; doble progresión con RPE ≥ 9,5 sin fin de estancamiento; comentario de `SIMPLE_HIDDEN` sobre la constante equivocada (`features.ts`).
+- Siguen de antes: `num('1,000')`, Hevy sin `end_time`, `share.ts:146-154` y `:228`, `zip.ts` solapes, bajo peso retroactivo, marcas >400 días, `migrateData` sin sanear `per100`/`grams`, JSDoc de `repRecordBeaten`.
+- Zona más antigua ahora: Entreno (0.1.77).
+
+### serix-coach (9,4)
+- Siguen todos los del generador: pecho bajo frente a femoral alto, series sueltas de 5 (`Dumbbell_Bench_Press`, `Stiff-Legged_Dumbbell_Deadlift`, `Backpack_Row`), `Bench_Dips` y `Natural_Glute_Ham_Raise` en casa, sin bisagra con peso en casa, `Mountain_Climbers` 1×15-20, abdomen con mínimo 0. Actividad «Activo» 1,55 algo generosa. Ver intentos revertidos (tope de 4, sin `Bench_Dips`).
+
+### serix-ux (9,8)
+- «Dominadas · con tu peso» entra en «Tus mejores marcas» con 111 kg estimados mezclado con barras (sacar el peso corporal de esa tarjeta o mostrar repeticiones). Aviso de recuperación repite «~25 h» por cada músculo (agrupar). El aviso de copia tapa al de «más funciones» hasta «Más tarde». Foco con 0 kg/0 reps: «Hecha» desactivada sin decir por qué de un vistazo. Aviso del foco: tarjeta con sombra en claro y plana en oscuro. Sin ver: matiz de «Volumen», eje de «Calorías y peso», Comidas con datos.
+
+### serix-perf-a11y (9,8)
+- Barras vacías del icono de nivel (`.onb-bars i`) a ~1,2:1 de contraste (subir opacidad a ~0,8 o borde). Chunk de entrada 106 KB gzip. Enlaces de `#/legal` de 16 px (exentos).
+
+## Hecho en la 0.1.94 (tras el panel de la 0.1.93)
+- Alias «Lunges», «Overhead Press (Dumbbell)», «Rope Pushdown» y test de nombres habituales; distancias `(km)`/`(mi)`; «Tus mejores marcas» con barra y máquina primero; recuperación agrupada por horas; el aviso del foco deja su hueco al irse; `more` solo si hay algo de `SIMPLE_HIDDEN` escondido; Comidas se queda si hay objetivo guardado; QR sin cámara libera la guarda; `warmupSets(NaN)`; barras de nivel vacías visibles; comentario de `SIMPLE_HIDDEN`.
+- Sin hacer: generador (pecho/femoral, series de 5, `Bench_Dips`, `Natural_Glute_Ham_Raise`, bisagra en casa, `Mountain_Climbers` 1 serie, abdomen), `num('1,000')`, Hevy sin `end_time`, `share.ts`, `zip.ts`, bajo peso retroactivo, marcas >400 días, `per100`/`grams`, `forgetBodyweight`, aviso de copia sobre el de «más funciones», «Hecha» desactivada a 0 reps, aviso del foco con sombra en claro y plano en oscuro.
+

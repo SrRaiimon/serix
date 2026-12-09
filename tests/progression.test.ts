@@ -294,3 +294,8 @@ test('doble con un escalón grande (polea ligera, +25 %): antes de subir, 2 repe
   // Con 40 kg el escalón es pequeño (+6 %): el máximo del rango de siempre.
   assert.equal(plan(pushdown, [set(40, 15), set(40, 15), set(40, 15)], [], 'kg')?.auto?.kind, 'up')
 })
+
+test('calentamiento: un peso que no es número no da series', () => {
+  assert.deepEqual(warmupSets(NaN, 'kg'), [])
+  assert.deepEqual(warmupSets(-5, 'kg'), [])
+})

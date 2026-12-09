@@ -203,7 +203,7 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
       const wHead = header[col('Weight')] ?? ''
       weight = toKg(num(get(row, 'Weight')), /\(kg\)/i.test(wHead) ? 'kg' : /\(lbs?\)/i.test(wHead) ? 'lb' : unit)
       const dHead = header[col('Distance')] ?? ''
-      distance = num(get(row, 'Distance')) * (/meter|\(m\)/i.test(dHead) ? 0.001 : unit === 'lb' ? MI : 1)
+      distance = num(get(row, 'Distance')) * (/meter|\(m\)/i.test(dHead) ? 0.001 : /\(km\)/i.test(dHead) ? 1 : /\(mi/i.test(dHead) ? MI : unit === 'lb' ? MI : 1)
     } else {
       weight = col('weight_kg') >= 0 ? num(get(row, 'weight_kg')) : toKg(num(get(row, 'weight_lbs')), 'lb')
       distance = col('distance_km') >= 0 ? num(get(row, 'distance_km')) : num(get(row, 'distance_miles')) * MI
@@ -333,6 +333,7 @@ export const ALIASES: Record<string, string> = {
   'calf raise': 'Standing_Calf_Raises',
   'hip thrust (barbell)': 'Barbell_Hip_Thrust',
   'lunge (dumbbell)': 'Dumbbell_Lunges',
+  lunge: 'Dumbbell_Lunges', lunges: 'Dumbbell_Lunges', 'overhead press (dumbbell)': 'Dumbbell_Shoulder_Press', 'rope pushdown': 'Triceps_Pushdown_-_Rope_Attachment',
   'lunge (barbell)': 'Barbell_Lunge',
   'walking lunge (barbell)': 'Barbell_Walking_Lunge',
   'bulgarian split squat': 'Split_Squat_with_Dumbbells',

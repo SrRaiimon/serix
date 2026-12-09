@@ -89,9 +89,12 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos con el botón para quitarlo. La región viva está
   // montada desde el principio (vacía): muchos lectores no anuncian una que nace ya con texto.
   const [hint, setHint] = useState(false)
+  // Cuando se va, deja su hueco (invisible): si no, «Hecha» y los pesos subían de golpe y un toque podía caer en otro botón.
+  const [hintShown, setHintShown] = useState(false)
   useEffect(() => {
     if (!auto) return
     setHint(true)
+    setHintShown(true)
     const id = window.setTimeout(() => setHint(false), 6000)
     return () => window.clearTimeout(id)
   }, [auto])
@@ -176,8 +179,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
           <span className="small muted">{session.name}</span>
           <button className="btn small secondary" onClick={onClose}>{t('Salir del foco', 'Exit focus')}</button>
         </div>
-        <div role="status" className={hint ? 'focus-hint' : 'sr-only'}>
-          {hint && <>
+        <div role="status" className={hint ? 'focus-hint' : hintShown ? 'focus-hint focus-hint-gone' : 'sr-only'}>
+          {hintShown && <>
             <span className="small muted">{t('Se abre solo en los entrenos que ya has hecho.', 'It opens by itself on workouts you have done before.')}</span>
             <button className="link-btn small" onClick={() => { updateSettings({ focusStart: false }); setHint(false) }}>{t('No abrirlo solo', 'Do not open it by itself')}</button>
           </>}

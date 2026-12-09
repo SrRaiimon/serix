@@ -28,7 +28,7 @@ export const fromFloor = (exerciseId: string) => /deadlift/i.test(exerciseId) &&
  * @param used pesos ya usados en el ejercicio (kg): dicen qué juego de mancuernas tienes
  */
 export function warmupSets(workKg: number, unit: Unit, barKg?: number, floor = false, exerciseId = '', used: number[] = []): WarmupSet[] {
-  if (workKg <= 0) return []
+  if (!(workKg > 0)) return []
   // Cada serie al peso que existe más alto sin pasar de su porcentaje (escalera de pesos): con mancuernas, de tu juego
   // (de 1 en 1 hasta 10 kg y después de 2 o de 2,5, según el de trabajo y los que ya usaste); con barra, a discos.
   const round = (kg: number) => atMost(kg, { exerciseId, unit, used: [workKg, ...used] })

@@ -61,7 +61,7 @@ export function HomeScreen() {
     ['weigh', weighDue(data)],
     ['photo', shows(settings, 'photos') && photoDue(data)],
     ['friend', shows(settings, 'friends') && shareReminderDue(data)],
-    ['more', !!settings.simpleMode && !!settings.hidden?.length && !settings.moreAsked && sessions.length >= MORE_AFTER],
+    ['more', !!settings.simpleMode && settings.hidden?.some((f) => SIMPLE_HIDDEN.includes(f)) === true && !settings.moreAsked && sessions.length >= MORE_AFTER],
   ] as const).find(([, due]) => due)?.[0]
 
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
@@ -292,7 +292,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
         <span className="small row hero-warning">
           <HeartPulse size={15} style={{ flexShrink: 0 }} />
           <span>
-            {t('Aún recuperándose', 'Still recovering')}{colon()}{tired.map((g) => `${g.label} (~${g.hoursLeft} h)`).join(', ')}.{' '}
+            {t('Aún recuperándose', 'Still recovering')}{colon()}{recoveryText(tired)}.{' '}
             <span style={{ fontWeight: 400 }}>{t('Si entrenas, algo menos de peso en esos ejercicios.', 'If you train, go a little lighter on those exercises.')}</span>
           </span>
         </span>
@@ -594,6 +594,13 @@ function FriendReminderCard({ friends }: { friends: number }) {
 const trainedOnToday = (sessions: { start: number }[]) => sessions.some((s) => startOfDay(s.start).getTime() === startOfDay(Date.now()).getTime())
 
 /** Recordatorio de copia: los datos solo están en este móvil. */
+/** «Pecho, Espalda (~25 h), Hombros (~12 h)»: los que tardan lo mismo van juntos, en vez de repetir la cifra en cada uno. */
+function recoveryText(tired: { label: string; hoursLeft: number }[]) {
+  const byHours = new Map<number, string[]>()
+  for (const g of tired) byHours.set(g.hoursLeft, [...(byHours.get(g.hoursLeft) ?? []), g.label])
+  return [...byHours].map(([h, labels]) => `${labels.join(', ')} (~${h} h)`).join(' · ')
+}
+
 function BackupCard({ lastBackupAt }: { lastBackupAt?: number }) {
   return (
     <Card title={t('Guarda una copia de tus datos', 'Back up your data')} icon={Download}>
