@@ -282,7 +282,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
           </div>
         )}
         {records.length > 0 && (
-          <span className="done-chip"><Trophy size={14} /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
+          <span className="done-chip"><Trophy size={14} color="var(--gold)" /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
         )}
       </div>
       <SessionStats session={session} unit={unit} celebrate />

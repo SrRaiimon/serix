@@ -1247,8 +1247,9 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  /* El dorado solo no llega a contraste con el tema claro: el texto va en el naranja del tema y el trofeo en dorado. */
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
   animation: done-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
 }
 
@@ -1281,7 +1282,7 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
 }
 
 .done-streak {
-  color: var(--gold);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
