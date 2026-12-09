@@ -189,7 +189,8 @@ function session(v: unknown): Session | undefined {
   const start = num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now())
   return {
     id: str(v.id, uid(), 50), name: str(v.name, t('Entrenamiento', 'Workout'), 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
-    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
+    // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
+    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
     readiness: readiness(v.readiness),
     partner: partner(v.partner),
     placeId: typeof v.placeId === 'string' ? v.placeId.slice(0, 50) : undefined,

@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     version: '0.1.95',
     items: [
       ['Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.', 'Programmes for beginners no longer include bench dips (hard on the shoulders) unless there is no other option.'],
+      ['En el modo foco, los ejercicios por lados cuentan una serie por pareja («Serie 2 de 3») y dicen si toca el lado izquierdo o el derecho; y puedes escribir un tiempo seguido («1:30») sin que se cierre el teclado.', 'In focus mode, one-sided exercises count one set per pair (“Set 2 of 3”) and say whether it is the left or right side; and you can type a time in one go (“1:30”) without the keyboard closing.'],
       ['En el modo foco, «Hecha» dice por qué está apagada y se lee mejor, y el aviso inicial es igual en claro y en oscuro.', 'In focus mode, “Done” says why it is off and is easier to read, and the first-time notice looks the same in light and dark.'],
       ['Al importar una copia, los entrenos con hora de fin imposible, los días que no existen y las fechas de copia en el futuro ya no dan problemas; la cámara de «Pasar a otro móvil» se apaga si falla.', 'When importing a backup, workouts with an impossible end time, days that do not exist and backup dates in the future no longer cause trouble; the camera in “Move to another phone” switches off if it fails.'],
     ],

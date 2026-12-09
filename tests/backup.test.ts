@@ -119,6 +119,8 @@ test('entreno con el fin antes del inicio, día que no existe, copia en el futur
   raw.settings.exerciseModes = JSON.parse('{"__proto__": {"assisted": true}, "Pullups": {"assisted": true}}')
   const parsed = parseBackup(JSON.stringify(raw))
   assert.equal(parsed.sessions[0].end, parsed.sessions[0].start)
+  raw.sessions[0].end = raw.sessions[0].start + 300 * 86400000
+  assert.equal(parseBackup(JSON.stringify(raw)).sessions[0].end, parsed.sessions[0].start + 86400000)
   assert.equal(parsed.nutrition.entries.length, 0)
   assert.equal(parsed.settings.lastBackupAt, undefined)
   assert.deepEqual(Object.keys(parsed.settings.exerciseModes ?? {}), ['Pullups'])

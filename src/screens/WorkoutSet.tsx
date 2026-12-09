@@ -215,7 +215,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
           }} />
       )}
       {tracking !== 'weight_reps' && (
-        <DurationInput key={set.duration ?? 0} setLabel={spoken} seconds={set.duration ?? 0} placeholder={tracking === 'time' ? timePlaceholder : '0:00'} invalid={invalid}
+        <DurationInput setLabel={spoken} seconds={set.duration ?? 0} placeholder={tracking === 'time' ? timePlaceholder : '0:00'} invalid={invalid}
           onChange={(duration) => change({ duration })} />
       )}
       <button className={`set-check ${set.done ? 'done' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
@@ -457,6 +457,9 @@ function DurationInput({ setLabel, seconds, placeholder, invalid, onChange }: {
   onChange: (seconds: number) => void
 }) {
   const [digits, setDigits] = useState(secondsToDigits(seconds))
+  // Si el tiempo cambia desde fuera (cuenta atrás, modo foco), el campo lo sigue. Antes se recreaba el campo con otra `key` en
+  // cada cambio, también al teclear: cada dígito cerraba el teclado y no se podía escribir «1:30» seguido.
+  useEffect(() => { setDigits((d) => (digitsToSeconds(d) === seconds ? d : secondsToDigits(seconds))) }, [seconds])
   return (
     <input className={`set-input ${invalid ? 'invalid' : ''}`} inputMode="numeric" placeholder={placeholder} aria-label={t(`Tiempo, ${setLabel}`, `Time, ${setLabel}`)}
       value={formatDigits(digits)}

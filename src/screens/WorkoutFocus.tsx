@@ -10,7 +10,7 @@ import { finishedSessions, getData, updateSettings, type Session, type SetEntry 
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
-import { lastSets } from '../lib/stats'
+import { lastSets, setUnits } from '../lib/stats'
 import { SetCountdown } from './WorkoutSet'
 import { ExerciseSheet } from './Exercises'
 import { countdownElapsed, stopCountdown } from '../lib/countdowns'
@@ -148,6 +148,15 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   }
   const working = exercise.sets.filter((x) => !x.warmup && x.kind !== 'drop')
   const number = set.warmup ? undefined : working.findIndex((x) => x.id === set.id) + 1
+  // Por lados, la pareja izquierda-derecha es una serie (como cuenta la lista): «Serie 2 de 3», no «2 de 6», y se dice qué lado toca.
+  const units = setUnits(exercise.sets).length
+  let unitNo = 0, leftOpen = false
+  for (const x of working) {
+    if (!(x.side === 'R' && leftOpen)) unitNo++
+    leftOpen = x.side === 'L'
+    if (x.id === set.id) break
+  }
+  const sideLabel = set.warmup ? '' : set.side === 'L' ? t('Izquierda', 'Left') : set.side === 'R' ? t('Derecha', 'Right') : ''
   const timed = trackingOf(exercise) !== 'weight_reps'
   const slot = groupSlots(session.exercises)[exIndex]
   // Lo que ayuda a decidir la carga: lo de la última vez, qué viene después y cuánto llevas.
@@ -188,7 +197,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
         <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
-        <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${number} de ${working.length}`, `Set ${number} of ${working.length}`)}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
+        <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${unitNo} de ${units}`, `Set ${unitNo} of ${units}`)}{sideLabel ? ` · ${sideLabel}` : ''}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
