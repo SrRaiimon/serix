@@ -19,7 +19,9 @@ import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 
 // Entreno · alrededor de las series: cómo llegas hoy, el modo foco (un ejercicio a pantalla completa) y el descanso.
 
-/** Tiempo tipo microondas: se teclean dígitos y se rellenan por la derecha (1, 3, 0 → 1:30). */
+/** «1 rep», «8 reps» (la misma palabra en español e inglés). */
+const repsText = (n: number) => `${n} ${n === 1 ? 'rep' : 'reps'}`
+
 /** «¿Cómo estás hoy?»: tres toques antes de empezar; con una nota baja, propone aligerar el día. */
 export function ReadinessCheck({ session, unit, warmup }: { session: Session; unit: Unit; warmup: () => void }) {
   const [draft, setDraft] = useState<Partial<Readiness>>(session.readiness ?? {})
@@ -185,7 +187,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
   const load2 = set.weight ? `${weight(set.weight, unit)}${exercise.assisted ? ` ${t('de ayuda', 'assist')}` : exercise.perHand ? ` ${t('c/u', 'each')}` : ''}` : ''
   // Tras un calentamiento, lo que viene también lo es: se dice cuál (antes solo salía «37,5 kg × 5 reps», sin contexto).
   const warmTag = set.warmup ? t(`Calentamiento ${warmups.indexOf(set) + 1} de ${warmups.length}`, `Warm-up ${warmups.indexOf(set) + 1} of ${warmups.length}`) : ''
-  const upLoad = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? `${set.reps} reps` : ''].filter(Boolean).join(' × ')
+  const upLoad = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? repsText(set.reps) : ''].filter(Boolean).join(' × ')
   const upNext = [warmTag, upLoad].filter(Boolean).join(' · ')
   return (
     <>
@@ -208,7 +210,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
           {prevTime && <span>{t(`Última vez: ${prevTime}`, `Last time: ${prevTime}`)}</span>}
-          {prevSet && <span>{!prevSet.weight && addsLoad(exercise) ? t(`Última vez: ${prevSet.reps} reps`, `Last time: ${prevSet.reps} reps`) : t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
+          {prevSet && <span>{!prevSet.weight && addsLoad(exercise) ? t(`Última vez: ${repsText(prevSet.reps)}`, `Last time: ${repsText(prevSet.reps)}`) : t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
           <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
         </span>
         {resting ? (

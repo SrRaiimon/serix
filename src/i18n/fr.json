@@ -2891,7 +2891,6 @@
 "Los días que tenías marcados se quitan: elígelos de nuevo en Perfil.": "Les jours que tu avais cochés sont retirés : choisis-les à nouveau dans Profil.",
 "Rellena al menos una serie (repeticiones, tiempo o distancia).": "Remplis au moins une série (répétitions, temps ou distance).",
 "Seguir editando": "Continuer à modifier",
-"Última vez: {0} reps": "Dernière fois : {0} reps",
 "Con bajo peso ya no se propone comer menos de lo que gastas, y se avisa si la meta de peso baja de ahí.": "En cas de poids insuffisant, on ne propose plus de manger moins que ce que tu dépenses, et un avertissement apparaît si l’objectif de poids descend en dessous.",
 "La cámara guiada se ve bien también con el tema claro.": "La caméra guidée est désormais lisible aussi en thème clair.",
 "Al editar un entreno, «atrás» también pregunta antes de descartar los cambios.": "Quand tu modifies une séance, le retour arrière demande aussi avant d’abandonner les changements.",
@@ -2962,5 +2961,6 @@
 "Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones para activar «Hecha».": "Choisis une charge avec laquelle tu fais {0} répétitions en gardant 2 en réserve ; monte avec + et note les répétitions pour activer « Faite ».",
 "Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones para activar «Hecha».": "Choisis une charge qui te laisse 2 répétitions en réserve à la fin ; monte avec + et note les répétitions pour activer « Faite ».",
 "Última vez: {0}": "Dernière fois : {0}",
-"Al tocar un tiempo ya apuntado se selecciona entero para escribir encima; en el foco, las drop sets llevan el número de su serie, los ejercicios por tiempo enseñan «Última vez» y «Hecha» apagada se lee mejor; y cerrar el aviso de descanso en una pestaña ya no para el de otra.": "En touchant un temps déjà noté, il est sélectionné en entier pour écrire par-dessus ; en mode focus, les drop sets portent le numéro de leur série, les exercices chronométrés montrent « Dernière fois » et « Faite » désactivée se lit mieux ; et fermer l’alerte de repos dans un onglet n’arrête plus celui d’un autre."
+"Al tocar un tiempo ya apuntado se selecciona entero para escribir encima; en el foco, las drop sets llevan el número de su serie, los ejercicios por tiempo enseñan «Última vez» y «Hecha» apagada se lee mejor; y cerrar el aviso de descanso en una pestaña ya no para el de otra.": "En touchant un temps déjà noté, il est sélectionné en entier pour écrire par-dessus ; en mode focus, les drop sets portent le numéro de leur série, les exercices chronométrés montrent « Dernière fois » et « Faite » désactivée se lit mieux ; et fermer l’alerte de repos dans un onglet n’arrête plus celui d’un autre.",
+"El tiempo de un ejercicio en el editor de rutinas ya no se ve como «0:15» cuando es otro (40 s de una copia, por ejemplo), y el foco dice «1 rep» en singular.": "Le temps d’un exercice dans l’éditeur de routines ne s’affiche plus « 0:15 » quand il est différent (40 s d’une sauvegarde, par exemple), et le mode focus dit « 1 rép. » au singulier."
 }

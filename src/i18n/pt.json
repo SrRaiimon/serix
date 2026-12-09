@@ -2891,7 +2891,6 @@
 "Los días que tenías marcados se quitan: elígelos de nuevo en Perfil.": "Os dias que tinhas marcados são removidos: escolhe-os de novo em Perfil.",
 "Rellena al menos una serie (repeticiones, tiempo o distancia).": "Preenche pelo menos uma série (repetições, tempo ou distância).",
 "Seguir editando": "Continuar a editar",
-"Última vez: {0} reps": "Última vez: {0} reps",
 "Con bajo peso ya no se propone comer menos de lo que gastas, y se avisa si la meta de peso baja de ahí.": "Com baixo peso, já não se propõe comer menos do que gastas, e há um aviso se a meta de peso descer abaixo disso.",
 "La cámara guiada se ve bien también con el tema claro.": "A câmara guiada já se vê bem também no tema claro.",
 "Al editar un entreno, «atrás» también pregunta antes de descartar los cambios.": "Ao editar um treino, «voltar» também pergunta antes de descartar as alterações.",
@@ -2962,5 +2961,6 @@
 "Elige un peso con el que hagas {0} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones para activar «Hecha».": "Escolhe um peso com que faças {0} repetições e ainda te sobrem 2; sobe com + e regista as repetições para ativar «Feita».",
 "Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones para activar «Hecha».": "Escolhe um peso que te deixe 2 repetições de reserva no fim; sobe com + e regista as repetições para ativar «Feita».",
 "Última vez: {0}": "Da última vez: {0}",
-"Al tocar un tiempo ya apuntado se selecciona entero para escribir encima; en el foco, las drop sets llevan el número de su serie, los ejercicios por tiempo enseñan «Última vez» y «Hecha» apagada se lee mejor; y cerrar el aviso de descanso en una pestaña ya no para el de otra.": "Ao tocar num tempo já registado, fica todo selecionado para escreveres por cima; no modo foco, as drop sets levam o número da sua série, os exercícios por tempo mostram «Da última vez» e «Feita» desligada lê-se melhor; e fechar o aviso de descanso num separador já não pára o de outro."
+"Al tocar un tiempo ya apuntado se selecciona entero para escribir encima; en el foco, las drop sets llevan el número de su serie, los ejercicios por tiempo enseñan «Última vez» y «Hecha» apagada se lee mejor; y cerrar el aviso de descanso en una pestaña ya no para el de otra.": "Ao tocar num tempo já registado, fica todo selecionado para escreveres por cima; no modo foco, as drop sets levam o número da sua série, os exercícios por tempo mostram «Da última vez» e «Feita» desligada lê-se melhor; e fechar o aviso de descanso num separador já não pára o de outro.",
+"El tiempo de un ejercicio en el editor de rutinas ya no se ve como «0:15» cuando es otro (40 s de una copia, por ejemplo), y el foco dice «1 rep» en singular.": "O tempo de um exercício no editor de rotinas já não aparece «0:15» quando é outro (40 s de uma cópia, por exemplo), e o modo foco diz «1 rep» no singular."
 }

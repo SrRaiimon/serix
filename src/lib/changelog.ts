@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.96',
+    items: [
+      ['El tiempo de un ejercicio en el editor de rutinas ya no se ve como «0:15» cuando es otro (40 s de una copia, por ejemplo), y el foco dice «1 rep» en singular.', 'The time of an exercise in the routine editor no longer shows as “0:15” when it is something else (40 s from a backup, for example), and focus mode says “1 rep” in the singular.'],
+    ],
+  },
+  {
     version: '0.1.95',
     items: [
       ['Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.', 'Programmes for beginners no longer include bench dips (hard on the shoulders) unless there is no other option.'],
