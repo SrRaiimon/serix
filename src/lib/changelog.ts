@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.97',
     items: [
+      ['Al terminar el entreno, el resumen pone el récord y los logros arriba, un botón «Compartir» en cada récord y qué entreno toca después. En el modo foco, «Última serie» antes de la última, «ejercicio completado» al descansar y entradas suaves entre ejercicios y series.', 'When you finish, the summary puts the record and achievements first, a “Share” button on each record and which workout is next. In focus mode: “Last set” before the final one, “exercise done” while resting and smooth entrances between exercises and sets.'],
       ['Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.', 'If it\'s your first workout, or you\'re back after two weeks or more without training, the summary celebrates it with a message.'],
     ],
   },

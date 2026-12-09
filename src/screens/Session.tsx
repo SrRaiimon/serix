@@ -15,7 +15,9 @@ import { compareWithLast, newRecords, records, weekProgress, sessionMood, sessio
 import { finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
-import { deloadSummary, joinsRoutine, repeatSession, saveAsRoutine } from '../lib/workout'
+import { deloadSummary, joinsRoutine, nextRoutine, repeatSession, saveAsRoutine } from '../lib/workout'
+import { dayPlan } from '../lib/schedule'
+import { locale } from '../lib/i18n'
 import { SessionEditSheet } from './SessionEdit'
 import { plural, t } from '../lib/i18n'
 import { NewAchievements } from '../components/Achievements'
@@ -253,6 +255,10 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const week = useMemo(() => weekProgress(session, history), [session, history])
   const mood = useMemo(() => sessionMood(session, history), [session, history])
   const goal = data.settings.weeklyGoal
+  // Cerrar el día mirando al siguiente: qué toca y, si hay días de entreno elegidos, cuándo.
+  const upcoming = nextRoutine(data)
+  const plan = dayPlan(data.settings)
+  const weekday = plan?.next.toLocaleDateString(locale(), { weekday: 'long' })
   const [saved, setSaved] = useState(Boolean(session.routineId))
   const [naming, setNaming] = useState(false)
   const [toast, showToast] = useToast()
@@ -298,7 +304,24 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
       <button className="btn secondary" onClick={() => { onClose(); navigate('timer', 'cooldown', focusFor(session.exercises.map((e) => e.muscle))) }}>
         <Wind size={18} /> {t('Estirar 4 minutos (vuelta a la calma)', 'Stretch for 4 minutes (cool-down)')}
       </button>
+      {upcoming && (
+        <p className="done-next small muted">
+          {weekday ? t(`Próximo entreno: el ${weekday} · ${upcoming.name}`, `Next workout: ${weekday} · ${upcoming.name}`) : t(`Siguiente entreno: ${upcoming.name}`, `Next workout: ${upcoming.name}`)}
+        </p>
+      )}
       <ComparisonCard session={session} history={history} unit={unit} />
+      {records.length > 0 && (
+        <Card title={records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)} icon={Trophy}>
+          {records.map((r) => (
+            <div key={r.exerciseId} className="row between" style={{ gap: 8 }}>
+              <span className="clamp-1 small grow">{r.name}</span>
+              <strong className="small">{liftText(r, unit, addsLoad(r))} × {r.reps}</strong>
+              <button className="btn small secondary" onClick={() => void shareRecord(r, history, unit, showToast)} aria-label={t(`Compartir el récord de ${r.name}`, `Share the ${r.name} record`)}><Share2 size={14} /> {t('Compartir', 'Share')}</button>
+            </div>
+          ))}
+        </Card>
+      )}
+      <NewAchievements session={session} sessions={history} measurements={data.measurements} unit={unit} />
       <Card title={t('Compártelo', 'Share it')} icon={ImageIcon}>
         <Segmented value={format} onChange={setFormat} options={[
           { value: 'post', label: t('Publicación', 'Post') },
@@ -309,18 +332,6 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
           <ImageIcon size={18} /> {t('Compartir imagen', 'Share image')}
         </button>
       </Card>
-      {records.length > 0 && (
-        <Card title={records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)} icon={Trophy}>
-          {records.map((r) => (
-            <div key={r.exerciseId} className="row between" style={{ gap: 8 }}>
-              <span className="clamp-1 small grow">{r.name}</span>
-              <strong className="small">{liftText(r, unit, addsLoad(r))} × {r.reps}</strong>
-              <button className="icon-btn" onClick={() => void shareRecord(r, history, unit, showToast)} aria-label={t(`Compartir el récord de ${r.name}`, `Share the ${r.name} record`)}><Share2 size={16} /></button>
-            </div>
-          ))}
-        </Card>
-      )}
-      <NewAchievements session={session} sessions={history} measurements={data.measurements} unit={unit} />
       {shows(data.settings, 'food') && <SessionFood session={session} today />}
       <SessionExercises session={session} unit={unit} />
       <PartnerSummary session={session} unit={unit} onCopied={() => showToast(t('Copiado al portapapeles', 'Copied to clipboard'))} />

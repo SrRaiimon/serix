@@ -205,6 +205,13 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
   const warmTag = set.warmup ? t(`Calentamiento ${warmups.indexOf(set) + 1} de ${warmups.length}`, `Warm-up ${warmups.indexOf(set) + 1} of ${warmups.length}`) : ''
   const upLoad = trackingOf(exercise) === 'time' ? clock(seconds) : timed ? '' : [load2, set.reps ? repsText(set.reps) : ''].filter(Boolean).join(' × ')
   const upNext = [warmTag, upLoad].filter(Boolean).join(' · ')
+  // Última serie del ejercicio: se dice, para dar ritmo.
+  const lastSet = !set.warmup && units > 0 && unitNo === units
+  // Si el ejercicio que acabas de terminar ya no tiene series pendientes, el descanso lo celebra.
+  const recent = session.exercises
+    .flatMap((e) => e.sets.filter((x) => x.done && !x.warmup).map((x) => ({ e, at: x.doneAt ?? 0 })))
+    .sort((a, b) => b.at - a.at)[0]?.e
+  const justFinished = resting && recent && recent.id !== exercise.id && !recent.sets.some((x) => !x.done) ? recent : undefined
   return (
     <>
       <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
@@ -218,10 +225,11 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
             <button className="link-btn small" onClick={() => { updateSettings({ focusStart: false }); setHint(false) }}>{t('No abrirlo solo', 'Do not open it by itself')}</button>
           </>}
         </div>
-        <h2 className="focus-name" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
+        <h2 key={exercise.id} className="focus-name focus-enter" tabIndex={-1} ref={heading}>{slot.letter && <span className="group-badge">{slot.letter}{slot.position}</span>}{exercise.name}</h2>
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
         <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${unitNo} de ${units}`, `Set ${unitNo} of ${units}`)}{sideLabel ? ` · ${sideLabel}` : ''}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
+        {lastSet && <span className="focus-last">{t('Última serie', 'Last set')}</span>}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
@@ -230,7 +238,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
           <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
         </span>
         {resting ? (
-          <div className="focus-rest">
+          <div className="focus-rest focus-enter">
+            {justFinished && <span className="focus-finished"><Check size={18} aria-hidden="true" /> {t(`${justFinished.name} completado`, `${justFinished.name} done`)}</span>}
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
             <strong>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
             <div className="focus-rest-adjust">
@@ -242,7 +251,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
             {rpeRow}
           </div>
         ) : trackingOf(exercise) === 'time' ? (
-          <div className="focus-fields">
+          <div key={set.id} className="focus-fields focus-enter">
             <div className="focus-field">
               <button className="focus-step" disabled={counting} onClick={() => edit({ duration: Math.max(0, seconds - 5) })} aria-label={t('5 segundos menos', '5 seconds less')}>−</button>
               <span className="focus-value"><strong>{seconds}</strong><small>{t('segundos', 'seconds')}</small></span>
@@ -256,7 +265,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
         ) : timed ? (
           <p className="muted">{trackingOf(exercise) === 'distance_time' ? t('Este ejercicio es de distancia y tiempo: apúntalo en la lista.', 'This exercise is distance and time: log it in the list.') : t('Este ejercicio es por tiempo: apúntalo en la lista.', 'This exercise is timed: log it in the list.')}</p>
         ) : (
-          <div className="focus-fields">
+          <div key={set.id} className="focus-fields focus-enter">
             {[
               {
                 label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : addsLoad(exercise) ? t(`${unit} de lastre`, `${unit} added`) : unit,

@@ -2972,5 +2972,10 @@
 "Entreno {0} esta semana": "Treino {0} esta semana",
 "Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.": "Se é o teu primeiro treino, ou voltas depois de duas semanas ou mais sem treinar, o resumo celebra-o com uma mensagem.",
 "¡Tu primer entreno en Serix! Lo más difícil es empezar.": "O teu primeiro treino no Serix! O mais difícil é começar.",
-"Vuelves tras {0} días. Lo importante es volver.": "Voltas depois de {0} dias. O importante é voltar."
+"Vuelves tras {0} días. Lo importante es volver.": "Voltas depois de {0} dias. O importante é voltar.",
+"{0} completado": "{0} concluído",
+"Próximo entreno: el {0} · {1}": "Próximo treino: {0} · {1}",
+"Siguiente entreno: {0}": "Próximo treino: {0}",
+"Última serie": "Última série",
+"Al terminar el entreno, el resumen pone el récord y los logros arriba, un botón «Compartir» en cada récord y qué entreno toca después. En el modo foco, «Última serie» antes de la última, «ejercicio completado» al descansar y entradas suaves entre ejercicios y series.": "No fim, o resumo põe o recorde e as conquistas em cima, um botão «Partilhar» em cada recorde e o próximo treino. No modo foco: «Última série» antes da última, «exercício concluído» no descanso e entradas suaves entre exercícios e séries."
 }

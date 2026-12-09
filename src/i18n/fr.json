@@ -2972,5 +2972,10 @@
 "Entreno {0} esta semana": "Séance {0} cette semaine",
 "Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.": "Si c’est ta première séance, ou si tu reviens après deux semaines ou plus sans t’entraîner, le résumé le fête avec un message.",
 "¡Tu primer entreno en Serix! Lo más difícil es empezar.": "Ta première séance sur Serix ! Le plus dur, c’est de commencer.",
-"Vuelves tras {0} días. Lo importante es volver.": "Tu reviens après {0} jours. L’important, c’est de revenir."
+"Vuelves tras {0} días. Lo importante es volver.": "Tu reviens après {0} jours. L’important, c’est de revenir.",
+"{0} completado": "{0} terminé",
+"Próximo entreno: el {0} · {1}": "Prochaine séance : {0} · {1}",
+"Siguiente entreno: {0}": "Séance suivante : {0}",
+"Última serie": "Dernière série",
+"Al terminar el entreno, el resumen pone el récord y los logros arriba, un botón «Compartir» en cada récord y qué entreno toca después. En el modo foco, «Última serie» antes de la última, «ejercicio completado» al descansar y entradas suaves entre ejercicios y series.": "À la fin, le résumé place le record et les succès en haut, un bouton « Partager » sur chaque record et la prochaine séance. En mode focus : « Dernière série » avant la dernière, « exercice terminé » pendant le repos et des transitions douces entre exercices et séries."
 }
