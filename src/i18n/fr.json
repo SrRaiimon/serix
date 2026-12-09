@@ -2934,5 +2934,9 @@
 "Con letra muy grande en móviles pequeños: se leen los nombres de los ejercicios y nada tapa el descanso.": "Avec un très grand texte sur petit écran : les noms d’exercices sont lisibles et rien ne couvre le repos.",
 "Se explica por qué una cantidad o un peso imposible no vale, y se avisa si tu ejercicio repite nombre.": "L’appli explique pourquoi une quantité ou une charge impossible est refusée, et signale un nom d’exercice déjà pris.",
 "Los datos que ya tenga se sustituirán": "Les données qu’il contient seront remplacées",
-"En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.": "Pendant le repos en mode focus, l’avis du début ne cache plus « Passer le repos » sur les téléphones Android."
+"En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.": "Pendant le repos en mode focus, l’avis du début ne cache plus « Passer le repos » sur les téléphones Android.",
+"Mostrar más funciones": "Afficher plus de fonctions",
+"Comidas, retos…": "Repas, défis…",
+"Quien empieza de cero ve solo lo esencial: Comidas, retos y calculadoras quedan escondidos y se activan en Perfil → Mostrar más funciones.": "Quand tu débutes, tu ne vois que l’essentiel : Repas, défis et calculatrices sont masqués au départ et s’activent dans Profil → Afficher plus de fonctions.",
+"La barra de abajo reparte bien las pestañas cuando escondes Comidas.": "La barre du bas répartit bien les onglets quand tu masques Repas."
 }

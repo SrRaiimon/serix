@@ -447,7 +447,7 @@ async function main() {
   })
   await wait(1500)
   const fr = await run(() => ({ lang: document.documentElement.lang, bar: document.querySelector('.tabbar')?.textContent ?? '' }))
-  check(fr.lang === 'fr' && /Accueil/.test(fr.bar) && /Repas/.test(fr.bar), `No cambió a francés: ${JSON.stringify(fr)}`)
+  check(fr.lang === 'fr' && /Accueil/.test(fr.bar) && /Progrès/.test(fr.bar) && !/Repas/.test(fr.bar), `No cambió a francés (o Comidas no está escondida para quien empieza): ${JSON.stringify(fr)}`)
   for (const hash of ['#/', '#/wod', '#/progress', '#/food']) {
     await run((h) => { location.hash = h }, hash)
     await wait(700)

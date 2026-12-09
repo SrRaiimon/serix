@@ -7,6 +7,7 @@ import { navigate } from '../lib/router'
 import { getData, updateSettings, useData } from '../lib/store'
 import { ProgramPreview, PullupBarRow } from '../components/Program'
 import { saveProgram } from '../lib/programs'
+import { SIMPLE_HIDDEN } from '../lib/features'
 import { lang, LANGS, t } from '../lib/i18n'
 
 const GoalsSheet = lazy(() => import('./FoodGoals').then((m) => ({ default: m.GoalsSheet })))
@@ -158,7 +159,7 @@ export function OnboardingScreen() {
       // cambia en Perfil). Solo la primera vez: al repetir el cuestionario no se toca lo que ya usa.
       const firstTime = settings.simpleMode === undefined && getData().sessions.length === 0
       // Quien empieza no tiene «novedades» que ver: ya lo estrena todo.
-      updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true } : {}) })
+      updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true, hidden: SIMPLE_HIDDEN } : {}) })
     }
     finishAtStart.current = complete
     // Volver antes de desmontar: GoalsSheet sigue abierta y su limpieza ya no encuentra su entrada.

@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.92',
+    items: [
+      ['Quien empieza de cero ve solo lo esencial: Comidas, retos y calculadoras quedan escondidos y se activan en Perfil → Mostrar más funciones.', 'Beginners now see only the essentials: Food, challenges and calculators start hidden and can be switched on in Profile → Show more features.'],
+      ['La barra de abajo reparte bien las pestañas cuando escondes Comidas.', 'The bottom bar now spaces the tabs evenly when you hide Food.'],
+    ],
+  },
+  {
     version: '0.1.91',
     items: [
       ['En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.', 'During rest in focus mode, the first-time notice no longer covers “Skip rest” on Android phones.'],

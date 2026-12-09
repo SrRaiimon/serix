@@ -345,7 +345,9 @@ img {
   width: 100%;
   max-width: 560px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* Columnas iguales sean 4 o 5 pestañas: con Comidas escondida, 5 fijas dejaban un hueco a la derecha. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 6px 4px calc(var(--safe-bottom) + 6px);
   background: var(--bar);
   border-top: 1px solid var(--separator);
