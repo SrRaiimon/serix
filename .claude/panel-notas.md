@@ -61,6 +61,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.93 (publicada) | 9,8 | 9,4 | 9,4 | 9,8 (Lighthouse 100 en 2 pasadas, LCP 0,9 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 | 0.1.95 (local, sin publicar) | 9,8 | 9,5 | 9,4 | 9,8 (Lighthouse 100/100/100, SEO 92, LCP 0,8 s; axe 0 en 108 pantallas) | 9,6 (9,625) |
 | 0.1.95 con arreglos (local, 2.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 95/100/100/92, LCP 2,9 s en esta pasada; axe 0 en 108) | 9,6 (9,575) |
+| 0.1.95 (local, 3.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 100/100/100/92 y 93/100/100/92, LCP 0,8 y 3,2 s; axe 0 en 108) | 9,6 (9,575) |
 
 ## Rotación de zonas (serix-code)
 
@@ -72,7 +73,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 |---|---|---|
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.88 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.80 |
-| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.79 |
+| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.95 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
@@ -586,3 +587,21 @@ Después, también en la 0.1.95: la copia (`parseBackup`) recorta los gramos fue
 
 ### serix-perf-a11y (9,8)
 - Lighthouse 95/100/100/92 (LCP 2,9 s); SEO 92 y agentic-browsing 50 solo por `robots-txt` (no hay `public/robots.txt`; en GitHub Pages de proyecto cuenta el de la raíz del dominio), `llms-txt` y `ard-schema` (opcionales). Chunk de entrada 105 KB gzip. Legal: zona de 25-26 px de alto en las cuatro combinaciones (cumple 2.5.8). «Hecha» apagada al 0,6: sin medir a mano el contraste.
+
+## Pendientes tras 0.1.95 (3.ª pasada; global 9,6 (9,575); ux 9,8, code 9,3, coach 9,4, perf 9,8)
+Zona más antigua ahora: Fechas y semanas (0.1.79).
+
+### serix-code (9,3)
+- **Bajo (mío):** `WorkoutFocus.tsx:151-157`: ante una drop set el foco dice «Serie 3 de 3» (el bucle `unitNo` solo recorre `working`, sin drops, y nunca llega al `break`). Mostrar la serie padre o «Drop».
+- **Medio, zona Temporizadores:** `timer.ts:34-40` y `:314-318`: `set()` borra `serix-rest` siempre que no hay `endAt`; con dos pestañas, cerrar el aviso en A para el descanso de B sin pitido. Arreglo: borrar solo si la clave era de este estado. Test del evento `storage` pendiente.
+- Bajos: `timer.ts:289`/`:195` (pestaña oculta termina y la visible cancela en silencio); `sw-template.js`/`lockScreen.ts` (sw nuevo a mitad de descanso); sin test de `setUnits` con un solo lado; `Routines.tsx:521` (15..1800 s); `crypto.randomUUID()` en `WorkoutExercise.tsx`; sin tests de pantalla (campo de tiempo, foco por lados). Sin decidir: los de siempre.
+
+### serix-ux (9,8)
+- Campo de tiempo con valor previo: al tocarlo no selecciona el contenido, «130» sobre «0:40» queda «140:30» (seleccionar todo al enfocar). Foco por tiempo sin «Última vez» y con dos botones naranjas grandes (Empezar y Hecha). Texto de «Hecha» apagada de 4 líneas y repetido; en oscuro poco contraste. Panel RPE entero tras la última serie. Comentario huérfano «Tiempo tipo microondas…» en `WorkoutFocus.tsx:22`. «Mes pasado, a esta altura» repite los cuatro datos. Legal ~5994 px sin plegables. Sin ver: aviso de copia frente a «más funciones», Perfil.
+- Resueltos: delta por ejercicio en «Tus mejores marcas», dos «Curl con mochila» (no existían), Comidas sin objetivo.
+
+### serix-coach (9,4, generador sin cambios)
+- Reales: sin bisagra con peso en casa (720/1200; forzar hueco de bisagra en `generatorSlots.ts` con mancuernas/kettlebell/bandas); bíceps bajo mínimo (208/1440; curl de 2-3 series al final con 2 días); principiante en casa con `Pushups`+`Push-Up_Wide` el mismo día y pecho 14 vs hombros 7; `Barbell_Deadlift` a un principiante que pierde grasa. Cosmética: isquios vs pecho (efecto de lo primero), abdomen 0, `Mountain_Climbers` 1×, «Activo» 1,55 (dentro del rango estándar según esta pasada), `Bench_Dips` en wod.ts y 6 programas de principiantes.
+
+### serix-perf-a11y (9,8)
+- `robots.txt`/`llms.txt` ausentes (SEO 92, agentic 50); LCP 0,8 s o 3,2 s (retraso de pintado de 500 ms); chunk 105 KB; contraste de «Hecha» apagada 2,26:1 claro y 2,98:1 oscuro (exento, pero flojo; probar opacidad 0,75); enlaces de Legal de 25 px.
