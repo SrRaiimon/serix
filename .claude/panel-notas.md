@@ -485,3 +485,9 @@ Hecho después en local (sin publicar): audio fantasma al parar el descanso desd
 
 ### serix-perf-a11y (9,7)
 - Bajas: días del alta 40×44 a 320 px (`styles.css:3070`); chunk de entrada; `.focus-hint` a 320×701.
+
+## Hecho en la 0.1.90 (publicada)
+Tras probar la app entera: aviso al empezar con otro entreno abierto; letra muy grande a 320 px (aviso del foco,
+Ejercicios, entreno del día, cartel y barra de «En curso»); mensaje en cantidades (>5000 g) y 1RM (>1500 kg)
+imposibles; aviso de ejercicio propio con nombre repetido; francés de tú. Sin probar en móvil real: cámara,
+sonidos y avisos, instalación en iPhone, lector de pantalla, imprimir el informe y compartir imágenes.

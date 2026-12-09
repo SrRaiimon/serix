@@ -2933,5 +2933,6 @@
 "Si empiezas un entreno con otro abierto, ahora se avisa de cuál tienes en curso.": "Si tu démarres une séance alors qu’une autre est ouverte, l’appli te dit laquelle est en cours.",
 "Con letra muy grande en móviles pequeños: se leen los nombres de los ejercicios y nada tapa el descanso.": "Avec un très grand texte sur petit écran : les noms d’exercices sont lisibles et rien ne couvre le repos.",
 "Se explica por qué una cantidad o un peso imposible no vale, y se avisa si tu ejercicio repite nombre.": "L’appli explique pourquoi une quantité ou une charge impossible est refusée, et signale un nom d’exercice déjà pris.",
-"Los datos que ya tenga se sustituirán": "Les données qu’il contient seront remplacées"
+"Los datos que ya tenga se sustituirán": "Les données qu’il contient seront remplacées",
+"En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.": "Pendant le repos en mode focus, l’avis du début ne cache plus « Passer le repos » sur les téléphones Android."
 }

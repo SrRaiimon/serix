@@ -2933,5 +2933,6 @@
 "Si empiezas un entreno con otro abierto, ahora se avisa de cuál tienes en curso.": "Se começares um treino com outro aberto, a app avisa qual tens em curso.",
 "Con letra muy grande en móviles pequeños: se leen los nombres de los ejercicios y nada tapa el descanso.": "Com letra muito grande em telemóveis pequenos: os nomes dos exercícios leem-se e nada tapa o descanso.",
 "Se explica por qué una cantidad o un peso imposible no vale, y se avisa si tu ejercicio repite nombre.": "A app explica porque não aceita uma quantidade ou um peso impossível e avisa se o nome do exercício já existe.",
-"Los datos que ya tenga se sustituirán": "Os dados que tiver serão substituídos"
+"Los datos que ya tenga se sustituirán": "Os dados que tiver serão substituídos",
+"En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.": "No descanso do modo foco, o aviso inicial já não tapa «Saltar descanso» em telemóveis Android."
 }

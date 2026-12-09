@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.91',
+    items: [
+      ['En el descanso del modo foco, el aviso del principio ya no tapa «Saltar descanso» en móviles Android.', 'During rest in focus mode, the first-time notice no longer covers “Skip rest” on Android phones.'],
+    ],
+  },
+  {
     version: '0.1.90',
     items: [
       ['Si empiezas un entreno con otro abierto, ahora se avisa de cuál tienes en curso.', 'Starting a workout while another is open now tells you which one is in progress.'],
