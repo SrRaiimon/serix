@@ -62,6 +62,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.95 (local, sin publicar) | 9,8 | 9,5 | 9,4 | 9,8 (Lighthouse 100/100/100, SEO 92, LCP 0,8 s; axe 0 en 108 pantallas) | 9,6 (9,625) |
 | 0.1.95 con arreglos (local, 2.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 95/100/100/92, LCP 2,9 s en esta pasada; axe 0 en 108) | 9,6 (9,575) |
 | 0.1.95 (local, 3.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 100/100/100/92 y 93/100/100/92, LCP 0,8 y 3,2 s; axe 0 en 108) | 9,6 (9,575) |
+| 0.1.95 (publicada) | 9,7 | 9,4 | 9,4 | 9,9 (Lighthouse 99/100/100/100/agentic 100, LCP 2,3 s; axe 0 en 108) | 9,6 (9,6) |
 
 ## Rotación de zonas (serix-code)
 
@@ -82,7 +83,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.95 |
-| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.79 |
+| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.95 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
 
@@ -605,3 +606,21 @@ Zona más antigua ahora: Fechas y semanas (0.1.79).
 
 ### serix-perf-a11y (9,8)
 - `robots.txt`/`llms.txt` ausentes (SEO 92, agentic 50); LCP 0,8 s o 3,2 s (retraso de pintado de 500 ms); chunk 105 KB; contraste de «Hecha» apagada 2,26:1 claro y 2,98:1 oscuro (exento, pero flojo; probar opacidad 0,75); enlaces de Legal de 25 px.
+
+## Pendientes tras 0.1.95 publicada (global 9,6; ux 9,7, code 9,4, coach 9,4, perf 9,9)
+Zona más antigua ahora: mirar la tabla de rotación (las de 0.1.77-0.1.79 ya se han leído).
+
+### serix-code (9,4)
+- **Medio:** `Routines.tsx:518-524` el `<select>` de tiempo objetivo (13 opciones, 15..1800 s) no incluye valores como 40 s que acepta `backup.ts` (1..7200): muestra «0:15» y guarda 40. Incluir el valor actual si no está.
+- Bajos: test `timer-tabs` sin `try/finally` al restaurar `localStorage`; `prevTime` ignora la distancia en `distance_time`; pestaña oculta que termina el descanso para la visible sin pitido (única vía que queda); sin test de `setUnits` con un solo lado y de drops (`unitNo`); sin tests de pantalla; `crypto.randomUUID()` en `WorkoutExercise.tsx`; sw nuevo a mitad de descanso. Select al enfocar impide editar un dígito suelto (aceptado). Sin decidir: los de siempre.
+- Zona Fechas y semanas (0.1.95): sin fallos altos ni medios (probado con 5 zonas horarias); bajos teóricos: `clock(NaN)` «NaN:NaN», `rest` con decimales, `router.back()` desde otra web.
+
+### serix-ux (9,7)
+- A confirmar a mano: con peso > 0 y 0 reps, ¿«Hecha» sigue bloqueada? (su script la pulsó).
+- «Tu programa no trabaja pecho» con una rutina Empuje fuera del programa activo (decir «programa activo»); plural «1 reps» en «A continuación: Calentamiento 3 de 3 · 127,5 kg × 1 reps»; descansos 1:00/1:30 vs 0:45 de la plancha sin explicación; Inicio con historial: copia + «Tu entrenador» ocupan casi una pantalla; dos botones naranjas en el foco por tiempo; Legal 5994 px sin plegables; comentario huérfano `WorkoutFocus.tsx:22`. Sin ver: panel RPE, «Mes pasado», drops, pestañas.
+
+### serix-coach (9,4, generador sin cambios)
+- Retirado «sin bisagra con peso en casa» (artefacto de regex). Siguen: bíceps bajo mínimo 208/1440 (63 con 3-4 días); pecho < isquios 275/1440 (4-5 días con poco material); abdomen 0 en 113 con su criterio nuevo (84 de suspensión: sin core asignado); `Natural_Glute_Ham_Raise` en casa 338/1500; `Pushups`+`Push-Up_Wide` mismo día 68 (principiantes); `Barbell_Deadlift` a principiante que pierde grasa 15 (gimnasio 4-6 días); `Mountain_Climbers` 1× 138; `Bench_Dips` a principiantes 6 (6 días). «Activo» 1,55 dentro de rango.
+
+### serix-perf-a11y (9,9)
+- Lighthouse 99/100/100/100 y agentic 100 (robots.txt, llms.txt, sitemap devuelven 404 en GitHub Pages y Lighthouse no lo cuenta como fallo); LCP 2,3 s simulado; chunk 106 KB gzip; enlaces de Legal 25 px (cumplen 2.5.8); «Hecha» apagada 3,16:1 en claro y 4,28:1 en oscuro (texto grande: pasa AA, margen justo; subir a 0,8-0,85 en claro); SW y sin conexión OK (probado con perfil nuevo, sin datos).
