@@ -14,8 +14,8 @@ Pensada para Europa (kg, €, normativa UE).
 - **Nunca borrar carpetas con `rm` recursivo** (`-r`, `-rf`…), y nunca borrar carpetas que ya existían: se borra solo el archivo temporal que uno creó.
   En el scratchpad, en vez de borrar, se usan carpetas nuevas.
 - **Commits con el email del repo** `49187817+SrRaiimon@users.noreply.github.com` (ya configurado en local) y
-  terminados en `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. El email global de git no se toca
-  sin preguntar.
+  **sin ninguna línea `Co-Authored-By`** (ni de Opus ni de ningún otro modelo; lo pidió el usuario). El email
+  global de git no se toca sin preguntar.
 - **Borrar repos o meter credenciales lo hace el usuario.** Descargar archivos o paquetes nuevos: preguntar antes.
 - **Sin APIs de pago.** Contenido de terceros (ejercicios, alimentos, imágenes): comprobar origen y licencia.
 - Los agentes evaluadores son de **solo lectura**.
