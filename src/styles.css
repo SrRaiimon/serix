@@ -1297,6 +1297,10 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   animation: done-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+.done-dots.goal i.on {
+  background: var(--gold);
+}
+
 .done-streak {
   color: var(--accent-text);
   font-weight: 700;
@@ -1587,6 +1591,38 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   background: var(--accent);
   transform-origin: left;
   transition: transform 0.5s linear;
+}
+
+/* Últimos 3 segundos del descanso: el número late para que se note sin mirar el tono. */
+.rest-low {
+  display: inline-block;
+  color: var(--accent-text);
+  animation: rest-pulse 1s ease-in-out infinite;
+}
+
+@keyframes rest-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+/* Al marcar una serie: el círculo rebota y el visto se dibuja. */
+.set-check.pop svg {
+  animation: check-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.set-check.pop svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: check-draw 0.3s ease-out 0.12s forwards;
+}
+
+@keyframes check-pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
 }
 
 .rest-time {
@@ -4015,4 +4051,40 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
   html[style*='zoom: 1.25'] .hero-poster:not(.routines-empty) .poster-figure { display: none; }
   /* La barra del entreno en curso: sin los iconos, que el nombre se quedaba en «Dí…». */
   html[style*='zoom: 1.25'] .active-bar > svg { display: none; }
+}
+
+/* MARK: Aviso para girar el móvil */
+
+.rotate-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.rotate-notice strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+
+.rotate-notice span {
+  color: var(--text-2);
+}
+
+.rotate-icon {
+  color: var(--accent-text);
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate-hint {
+  0%, 30% { transform: rotate(-90deg); }
+  60%, 100% { transform: rotate(0); }
 }

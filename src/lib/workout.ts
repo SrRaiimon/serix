@@ -6,7 +6,7 @@ import { BODYWEIGHT_LIFTS, bodyweightAt } from './bodyweight'
 import { normalizeGroups } from './groups'
 import { defaultTracking, isSetFilled, trackingOf, type Tracking } from './tracking'
 import { activeSession, expectedMinutes, finishedSessions, getData, lastPerformed, routineMinutes, routineSets, update, type AppData, type Routine, type Session, type SessionExercise, type Progression, type SetEntry, type SetKind, withUndo } from './store'
-import { resetRestView } from './timer'
+import { playTone, resetRestView } from './timer'
 import { t } from './i18n'
 import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
@@ -490,7 +490,10 @@ export function finishSession(id: string) {
   if (saved && typeof location !== 'undefined' && location.hash.startsWith('#/timer')) location.hash = '/home'
   setUI({ open: false, summaryId: saved ? id : undefined })
   // Pulso de celebración: dos toques cortos y uno largo.
-  if (saved) navigator.vibrate?.([70, 50, 70, 50, 160])
+  if (saved) {
+    navigator.vibrate?.([70, 50, 70, 50, 160])
+    playTone('win')
+  }
 }
 
 /**

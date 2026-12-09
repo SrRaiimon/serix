@@ -143,13 +143,16 @@ function scheduleBeep(seconds: number) {
   }
 }
 
-/** Tonos de los temporizadores de intervalos: «tic» en la cuenta atrás, «ya» al cambiar de tramo y «fin». */
-export function playTone(kind: 'tick' | 'go' | 'end') {
+/** Tonos de los temporizadores de intervalos: «tic» en la cuenta atrás, «ya» al cambiar de tramo y «fin»; y «win» al terminar un entreno. */
+export function playTone(kind: 'tick' | 'go' | 'end' | 'win') {
   if (!audio || !soundOn()) return
   if (audio.state !== 'running') void audio.resume()
   try {
     const ctx = audio
-    const notes = kind === 'tick' ? [[660, 0, 0.09]] : kind === 'go' ? [[990, 0, 0.35]] : [[880, 0, 0.2], [880, 0.28, 0.2], [1320, 0.56, 0.45]]
+    const notes = kind === 'tick' ? [[660, 0, 0.09]] : kind === 'go' ? [[990, 0, 0.35]]
+      // «win»: arpegio ascendente de do mayor al terminar el entreno.
+      : kind === 'win' ? [[523, 0, 0.2], [659, 0.15, 0.2], [784, 0.3, 0.2], [1047, 0.45, 0.7]]
+      : [[880, 0, 0.2], [880, 0.28, 0.2], [1320, 0.56, 0.45]]
     for (const [freq, offset, length] of notes) {
       const at = ctx.currentTime + 0.03 + offset
       const osc = ctx.createOscillator()

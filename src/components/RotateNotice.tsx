@@ -1,0 +1,38 @@
+import { Smartphone } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { t } from '../lib/i18n'
+
+/**
+ * Serix se usa en vertical. El manifiesto ya lo pide (`orientation: portrait`) y `lock` lo intenta, pero iPhone
+ * y los navegadores normales los ignoran: ahí, con el móvil tumbado, se tapa la app con un aviso para girarlo.
+ * Se mira el tamaño y el giro de la pantalla del aparato (no el de la ventana): con el teclado abierto en vertical
+ * la ventana queda más ancha que alta y se confundiría con estar tumbado. Los ordenadores y tabletas, que sí
+ * se usan en horizontal, no lo ven (el lado corto de su pantalla pasa de 600 px).
+ */
+const isPhone = () => Math.min(screen.width, screen.height) <= 600
+const isLandscape = () => (screen.orientation?.type ? screen.orientation.type.startsWith('landscape') : screen.width > screen.height)
+
+export function RotateNotice() {
+  const [flat, setFlat] = useState(() => isPhone() && isLandscape())
+  useEffect(() => {
+    // Donde se puede (Android instalada), se bloquea el giro; en el resto da error y no pasa nada.
+    void (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('portrait')?.catch(() => undefined)
+    const check = () => setFlat(isPhone() && isLandscape())
+    screen.orientation?.addEventListener?.('change', check)
+    window.addEventListener('orientationchange', check)
+    window.addEventListener('resize', check)
+    return () => {
+      screen.orientation?.removeEventListener?.('change', check)
+      window.removeEventListener('orientationchange', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [])
+  if (!flat) return null
+  return (
+    <div className="rotate-notice" role="alert">
+      <Smartphone size={56} aria-hidden="true" className="rotate-icon" />
+      <strong>{t('Gira el móvil', 'Rotate your phone')}</strong>
+      <span>{t('Serix se usa en vertical.', 'Serix works in portrait.')}</span>
+    </div>
+  )
+}

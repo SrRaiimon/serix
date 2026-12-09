@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { RotateNotice } from './components/RotateNotice'
 import { registerServiceWorker } from './lib/pwa'
 import { flushPending, refreshFromDisk } from './lib/store'
 import { installTapGuard } from './lib/tapGuard'
@@ -27,5 +28,7 @@ document.addEventListener('pointerdown', () => { delete document.documentElement
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    {/* Fuera de App: tiene varias ramas (carga, onboarding, error) y el aviso vale en todas. */}
+    <RotateNotice />
   </StrictMode>,
 )

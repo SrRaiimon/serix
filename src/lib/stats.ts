@@ -236,6 +236,16 @@ export function streakWeeks(sessions: Session[], now = Date.now()): number {
   return streak
 }
 
+/** Semanas seguidas que se celebran como hito (y que desbloquean un logro de racha). */
+export const STREAK_MILESTONES = [4, 12, 26, 52, 104]
+
+/** Si este entreno es el que alcanza un hito de racha (solo el primero de esa semana: los demás no lo repiten). */
+export function streakMilestone(session: Session, history: Session[]): number | undefined {
+  const others = history.filter((s) => s.end !== undefined && s.id !== session.id && s.start <= session.start)
+  const after = streakWeeks([...others, session], session.start)
+  return after > streakWeeks(others, session.start) && STREAK_MILESTONES.includes(after) ? after : undefined
+}
+
 /** Tras cuántos días sin entrenar se celebra la vuelta. */
 export const COMEBACK_DAYS = 14
 

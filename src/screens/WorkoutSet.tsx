@@ -75,6 +75,8 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
   const { open: askRpe, ask: onAskRpe, done: onRpeDone, picked: onRpePicked } = rpe
   const simple = useData().settings.simpleMode === true
   const [check, setCheck] = useState<string>()
+  // Solo al marcar con el dedo: así no se animan todas las series hechas al abrir el entreno.
+  const [pop, setPop] = useState(false)
   const weightInput = useRef<HTMLInputElement>(null)
   const [weightText, setWeightText] = useState(set.weight > 0 ? editable(fromKg(set.weight, unit)) : '')
   // Peso escrito que no se puede apuntar (no es un número o pasa de 1000 kg): se marca en rojo.
@@ -109,6 +111,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
     if (set.done) {
       onRpeDone()
       stopRestFor(set.id)
+      setPop(false)
       return onChange({ done: false, doneAt: undefined, rpe: undefined })
     }
     if (tracking === 'weight_reps' && badWeight) {
@@ -137,6 +140,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
       // Se dice qué se ha apuntado, con «Deshacer», para que nada se guarde sin darse cuenta.
       const what = fill.reps ? `${fill.reps} reps${set.weight > 0 ? ` · ${weight(set.weight, unit)}` : ''}` : clock(fill.duration ?? 0)
       closeKeyboard()
+      setPop(true)
       withUndo(t(`Apuntado: ${what}`, `Logged: ${what}`), () => {
         onChange(fill)
         onChange({ done: true, doneAt: Date.now(), ...(set.kind === 'failure' && !set.warmup ? { rpe: 10 } : {}) })
@@ -151,6 +155,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
     complete()
   }
   const complete = () => {
+    setPop(true)
     closeKeyboard()
     onChange({ done: true, doneAt: Date.now(), ...(set.kind === 'failure' && !set.warmup ? { rpe: 10 } : {}) })
     carryWeight()
@@ -218,7 +223,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
         <DurationInput setLabel={spoken} seconds={set.duration ?? 0} placeholder={tracking === 'time' ? timePlaceholder : '0:00'} invalid={invalid}
           onChange={(duration) => change({ duration })} />
       )}
-      <button className={`set-check ${set.done ? 'done' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
+      <button className={`set-check ${set.done ? 'done' : ''} ${pop && set.done ? 'pop' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
         {set.done
           ? <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M7 12.5l3.2 3.2L17 9" style={{ stroke: 'var(--on-ink)' }} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           : <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>}

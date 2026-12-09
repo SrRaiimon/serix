@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords, weekProgress, sessionMood } from '../src/lib/stats'
+import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords, weekProgress, sessionMood, streakMilestone } from '../src/lib/stats'
 import { DAY, T0, exercise, session, set } from './helpers'
 
 test('1RM estimado (Epley)', () => {
@@ -217,4 +217,17 @@ test('mensaje del resumen: primer entreno, vuelta tras una pausa y nada el resto
   // Un entreno en curso anterior no cuenta como historial.
   const open = session(-5, [], { end: undefined })
   assert.deepEqual(sessionMood(a, [open, a]), { kind: 'first' })
+})
+
+test('hito de racha: solo el primer entreno de la semana que llega a 4 semanas seguidas', () => {
+  // T0 es lunes: los días 0, 7, 14 y 21 son lunes de cuatro semanas seguidas.
+  const mk = (d: number) => session(d, [exercise('bench', [set(80, 8)])])
+  const all = [mk(0), mk(7), mk(14), mk(21), mk(23)]
+  assert.equal(streakMilestone(all[2], all), undefined)
+  assert.equal(streakMilestone(all[3], all), 4)
+  // El segundo entreno de esa misma semana ya no lo repite.
+  assert.equal(streakMilestone(all[4], all), undefined)
+  // Con un hueco de una semana no hay racha de 4.
+  const gap = [mk(0), mk(7), mk(21), mk(28)]
+  assert.equal(streakMilestone(gap[3], gap), undefined)
 })

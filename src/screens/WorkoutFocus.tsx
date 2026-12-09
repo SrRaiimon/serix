@@ -241,7 +241,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
           <div className="focus-rest focus-enter">
             {justFinished && <span className="focus-finished"><Check size={18} aria-hidden="true" /> {t(`${justFinished.name} completado`, `${justFinished.name} done`)}</span>}
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
-            <strong>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
+            <strong className={(timer.endAt! - now) / 1000 <= 3 ? 'rest-low' : undefined}>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
             <div className="focus-rest-adjust">
               <button className="btn secondary" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
               <button className="btn secondary" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
@@ -363,7 +363,7 @@ export function RestBar() {
       <div className="rest-row">
         <button className="rest-expand" onClick={() => setRestBig(true)} aria-label={t('Ver la cuenta atrás en grande', 'Show the countdown full screen')}>
           <span className="rest-label">{t('Descanso', 'Rest')}</span>
-          <span className="rest-time">{clock(Math.ceil(remaining))}</span>
+          <span className={remaining <= 3 ? 'rest-time rest-low' : 'rest-time'}>{clock(Math.ceil(remaining))}</span>
         </button>
         <div className="rest-actions">
           <button className="btn small plain" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>

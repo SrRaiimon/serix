@@ -1,5 +1,5 @@
 import { startOfWeek, toKg, type Unit } from './format'
-import { e1rm, exerciseVolume, loadSets, streakWeeks } from './stats'
+import { e1rm, exerciseVolume, loadSets, STREAK_MILESTONES, streakWeeks } from './stats'
 import { dayKey, dayStatus, dayTotals, shiftDay, type FoodEntry, type NutritionGoals } from './nutrition'
 import { challengeResult, type Challenge } from './friends'
 import type { Measurement, Session } from './store'
@@ -33,7 +33,7 @@ const DIPS = new Set(['Dips_-_Chest_Version', 'Dips_-_Triceps_Version', 'Paralle
 
 // Los escalones de cada serie.
 const SESSIONS = [1, 10, 25, 50, 100, 250, 500, 1000]
-const STREAKS = [4, 12, 26, 52, 104]
+const STREAKS = STREAK_MILESTONES
 const TONNES = [10, 100, 500, 1000, 2500, 5000]
 const RECORDS = [10, 50, 100, 250]
 const VARIETY = [25, 50, 100]

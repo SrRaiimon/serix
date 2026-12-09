@@ -87,7 +87,7 @@ export function HomeScreen() {
       <header className="large-title">
         <div className="grow">
           <p className="subtitle">{day(Date.now())}</p>
-          <h1>{name ? `${t('Hola', 'Hi')}, ${name}` : t('¡Hola!', 'Hi!')}</h1>
+          <h1>{greeting(name)}</h1>
         </div>
       </header>
 
@@ -224,6 +224,14 @@ function FoodTodayCard() {
 
 /** Letras de la palabra más larga: el CSS achica el título del cartel para que ninguna se parta («Hipertrof/ia»). */
 const fitWords = (text: string) => ({ '--w': Math.max(6, ...text.split(/\s+/).map((w) => w.length)) }) as CSSProperties
+
+/** Saludo según la hora: de 6 a 12 «Buenos días», hasta las 20 «Buenas tardes» y el resto «Buenas noches». */
+function greeting(name: string | undefined, hour = new Date().getHours()): string {
+  const morning = hour >= 6 && hour < 12
+  const afternoon = hour >= 12 && hour < 20
+  if (name) return `${morning ? t('Buenos días', 'Good morning') : afternoon ? t('Buenas tardes', 'Good afternoon') : t('Buenas noches', 'Good evening')}, ${name}`
+  return morning ? t('¡Buenos días!', 'Good morning!') : afternoon ? t('¡Buenas tardes!', 'Good afternoon!') : t('¡Buenas noches!', 'Good evening!')
+}
 
 type WeekProps = { sessions: Session[]; goal: number; weekStart: number; planned?: number[]; streak?: string }
 

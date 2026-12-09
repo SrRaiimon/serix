@@ -943,7 +943,6 @@
 "Hipertrofia": "Hypertrophie",
 "Historia": "Story",
 "Historial": "Journal",
-"Hola": "Salut",
 "Hombre": "Homme",
 "Hombro": "Épaule",
 "Hombro cruzado": "Épaule croisée",
@@ -2234,7 +2233,6 @@
 "¡Entrenamiento completado!": "Entraînement terminé !",
 "¡Hecho!": "Fait !",
 "¡Hola {0}! ¿Me mandas tu resumen de Serix para ver cómo vamos? Aquí va el mío:": "Salut {0} ! Tu m'envoies ton résumé Serix pour voir où on en est ? Voici le mien :",
-"¡Hola!": "Salut !",
 "¡Nuevo logro!": "Nouveau succès !",
 "¡Objetivo semanal cumplido!": "Objectif de la semaine atteint !",
 "¡TERMINADO!": "TERMINÉ !",
@@ -2977,5 +2975,16 @@
 "Próximo entreno: el {0} · {1}": "Prochaine séance : {0} · {1}",
 "Siguiente entreno: {0}": "Séance suivante : {0}",
 "Última serie": "Dernière série",
-"Al terminar el entreno, el resumen pone el récord y los logros arriba, un botón «Compartir» en cada récord y qué entreno toca después. En el modo foco, «Última serie» antes de la última, «ejercicio completado» al descansar y entradas suaves entre ejercicios y series.": "À la fin, le résumé place le record et les succès en haut, un bouton « Partager » sur chaque record et la prochaine séance. En mode focus : « Dernière série » avant la dernière, « exercice terminé » pendant le repos et des transitions douces entre exercices et séries."
+"Al terminar el entreno, el resumen pone el récord y los logros arriba, un botón «Compartir» en cada récord y qué entreno toca después. En el modo foco, «Última serie» antes de la última, «ejercicio completado» al descansar y entradas suaves entre ejercicios y series.": "À la fin, le résumé place le record et les succès en haut, un bouton « Partager » sur chaque record et la prochaine séance. En mode focus : « Dernière série » avant la dernière, « exercice terminé » pendant le repos et des transitions douces entre exercices et séries.",
+"¡{0} semanas seguidas!": "{0} semaines d’affilée !",
+"Buenas noches": "Bonsoir",
+"Buenas tardes": "Bon après-midi",
+"Buenos días": "Bonjour",
+"Más celebración: suena un acorde al terminar el entreno (si tienes el sonido activado), el visto de cada serie rebota y se dibuja, los últimos 3 segundos del descanso laten, el resumen destaca el objetivo cumplido (puntos dorados) y los hitos de racha (4, 12, 26… semanas), e Inicio te saluda según la hora.": "Plus de fête : un accord retentit à la fin de la séance (si le son est activé), la coche de chaque série rebondit et se dessine, les 3 dernières secondes du repos pulsent, le résumé met en avant l’objectif atteint (points dorés) et les paliers de série (4, 12, 26… semaines), et l’accueil te salue selon l’heure.",
+"¡Buenos días!": "Bonjour !",
+"¡Buenas tardes!": "Bon après-midi !",
+"¡Buenas noches!": "Bonsoir !",
+"Gira el móvil": "Tourne ton téléphone",
+"Serix se usa en vertical.": "Serix s’utilise en mode portrait.",
+"Serix se usa en vertical: si giras el móvil, un aviso te pide volver a ponerlo recto (en Android instalada, además, se bloquea el giro).": "Serix s’utilise en portrait : si tu tournes le téléphone, un message te demande de le remettre droit (sur Android installée, la rotation est aussi verrouillée)."
 }

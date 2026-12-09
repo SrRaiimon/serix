@@ -11,7 +11,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, weekProgress, sessionMood, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -253,6 +253,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const history = useMemo(() => finishedSessions(data), [data])
   const records = useMemo(() => newRecords(session, history), [session, history])
   const week = useMemo(() => weekProgress(session, history), [session, history])
+  const milestone = useMemo(() => streakMilestone(session, history), [session, history])
   const mood = useMemo(() => sessionMood(session, history), [session, history])
   const goal = data.settings.weeklyGoal
   // Cerrar el día mirando al siguiente: qué toca y, si hay días de entreno elegidos, cuándo.
@@ -287,13 +288,16 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
         {goal > 0 && (
           <div className="done-week">
             {goal <= 7 && (
-              <div className="done-dots" aria-hidden="true">
+              <div className={week.count >= goal ? 'done-dots goal' : 'done-dots'} aria-hidden="true">
                 {Array.from({ length: goal }, (_, i) => <i key={i} className={i < week.count ? 'on' : ''} style={{ animationDelay: `${0.7 + i * 0.12}s` }} />)}
               </div>
             )}
             <span>{week.count === goal ? t('¡Objetivo de la semana cumplido!', 'Weekly goal reached!') : week.count > goal ? t(`Entreno ${week.count} esta semana`, `Workout ${week.count} this week`) : t(`Entreno ${week.count} de ${goal} esta semana`, `Workout ${week.count} of ${goal} this week`)}</span>
-            {week.streak >= 2 && <span className="done-streak">{t(`Racha de ${week.streak} semanas`, `${week.streak}-week streak`)}</span>}
+            {week.streak >= 2 && !milestone && <span className="done-streak">{t(`Racha de ${week.streak} semanas`, `${week.streak}-week streak`)}</span>}
           </div>
+        )}
+        {milestone && (
+          <span className="done-chip"><Flame size={14} color="var(--gold)" /> {t(`¡${milestone} semanas seguidas!`, `${milestone} weeks in a row!`)}</span>
         )}
         {records.length > 0 && (
           <span className="done-chip"><Trophy size={14} color="var(--gold)" /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
