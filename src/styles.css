@@ -3745,7 +3745,9 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 /* MARK: Rutinas ordenadas: tres líneas por fila y los músculos de la ficha plegados */
 .routine-main { gap: 2px; }
 .routine-main .routine-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; }
-.routine-row.next .routine-main .bold, .routine-main .bold { -webkit-line-clamp: 2; }
+.routine-main .bold { -webkit-line-clamp: 2; }
+/* La rutina de hoy lleva el nombre más grande y la tarjeta es más estrecha: a 320 px «Día 1 · Cuerpo completo A» se cortaba en «Día 1 · Cuerpo…». */
+.routine-row.next .routine-main .bold { -webkit-line-clamp: 3; }
 .routine-tile { flex-basis: 72px; height: 72px; padding: 4px; }
 @container routine (max-width: 250px) { .routine-tile { display: none; } }
 .muscles-box summary { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
