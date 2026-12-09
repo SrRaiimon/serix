@@ -2882,7 +2882,7 @@ a.list-row { color: var(--text); text-decoration: none; }
 /* Modo foco del entreno: la serie que toca, en grande. */
 .focus-mode { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; gap: 14px; padding: calc(var(--safe-top, 0px) + 16px) 16px calc(var(--safe-bottom, 0px) + 20px); overflow-y: auto; }
 .focus-mode h1, .focus-mode h2 { margin: 0; }
-.focus-hint { position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-bottom, 0px) + 136px); z-index: 61; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, 0.18); } /* flotando: al irse a los 6 s no mueve el contenido; 136 = 20 de relleno + 76 de «Hecha» + 40 de aire (a 112 le tapaba el borde de arriba) */
+.focus-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px var(--separator), 0 6px 20px rgba(0, 0, 0, 0.18); } /* en el flujo, nunca flotando: flotante, en algunas pantallas quedaba encima de «Hecha» (0.1.91 y 0.1.93) */
 /* El anillo del título que recibe el foco al cambiar de pantalla solo se ve a quien navega con teclado: con el dedo o con el enlace, era un recuadro grande sin motivo. */
 html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .focus-name { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
@@ -2959,7 +2959,6 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .program-warning { display: block; color: var(--amber-text); font-weight: 600; }
 /* En pantallas bajas flotando tapaba los botones de peso y repeticiones: va en su sitio. */
 /* Hasta 790: en un Android con la barra de Chrome (~720 px) flotando tapaba «Saltar descanso». */
-@media (max-height: 790px) { .focus-hint { position: static; } }
 .dialog-title { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
 .cheer { min-width: 44px; height: 44px; border-radius: 999px; background: var(--fill); filter: grayscale(1); opacity: 0.6; }
 .cheer.on { filter: none; opacity: 1; box-shadow: inset 0 0 0 2px var(--accent); }
@@ -3783,7 +3782,6 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 
 /* MARK: Letra grande y poco ancho (0.1.90) */
 /* El aviso del foco flota sobre «Hecha» contando con la letra normal: con la grande tapaba las repeticiones y el descanso. */
-html[style*='zoom'] .focus-hint { position: static; }
 /* La última marca baja de línea antes de dejar el nombre en «Prensa de…». */
 :is(.list-row, .list-row > .row, .alt-list > .row):not(.ex-plan):has(> .ex-last) { flex-wrap: wrap; row-gap: 4px; }
 :is(.list-row, .list-row > .row, .alt-list > .row):not(.ex-plan):has(> .ex-last) > .grow { flex: 1 1 min(130px, calc(100% - 72px)); }

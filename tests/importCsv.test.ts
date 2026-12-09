@@ -170,3 +170,28 @@ test('CSV: números con separador de miles («1.234,5» y «1,234.5») y con com
   assert.equal(weightOf('82,5'), 82.5)
   assert.equal(weightOf('82.5'), 82.5)
 })
+
+test('emparejar: un nombre corto no es parte de uno más largo, y el material dicho manda', () => {
+  const id = (n: string) => matchExercise(n, catalog)?.id
+  for (const [name, wrong] of [['Squat', 'Squat_Clean'], ['Lunge', 'Lunge_Sprint'], ['Curl', 'Spider_Curl'], ['Dips', 'Ring_Dips'], ['Deadlift (Dumbbell)', 'Deadlift_with_Bands'], ['Row (Dumbbell)', 'Band_Row']]) {
+    const found = matchExercise(name, catalog)
+    assert.notEqual(found?.id, wrong, `${name} → ${found?.nameEn}`)
+  }
+  assert.equal(id('Leg Extensions'), 'Leg_Extensions')
+})
+
+test('Strong con la unidad en la cabecera: peso, duración y distancia', () => {
+  const csv = 'Date,Workout Name,Duration (sec),Exercise Name,Set Order,Weight (kg),Reps,Distance (meters),Seconds\n' +
+    '2025-03-01 10:00:00,Dia,3600,Bench Press (Barbell),1,60,8,0,0\n' +
+    '2025-03-01 10:00:00,Dia,3600,Run,2,0,0,5000,1500\n'
+  const { workouts } = parseWorkouts(csv, 'lb')
+  assert.equal(workouts[0].end - workouts[0].start, 3600000)
+  assert.equal(workouts[0].exercises[0].sets[0].weight, 60) // «(kg)» manda sobre la unidad de los ajustes
+  assert.equal(workouts[0].exercises[1].sets[0].distance, 5)
+})
+
+test('fechas de Hevy con AM/PM', () => {
+  assert.equal(parseDate('22 Dec 2025, 8:00 PM'), new Date(2025, 11, 22, 20, 0).getTime())
+  assert.equal(parseDate('22 Dec 2025, 12:30 AM'), new Date(2025, 11, 22, 0, 30).getTime())
+  assert.equal(parseDate('22 Dec 2025, 08:00'), new Date(2025, 11, 22, 8, 0).getTime())
+})

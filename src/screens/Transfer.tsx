@@ -104,9 +104,14 @@ function Receiver() {
     stream.current?.getTracks().forEach((t) => t.stop())
     stream.current = null
   }
-  useEffect(() => stop, [])
+  // Al salir, la cámara se apaga aunque el permiso se conteste después; y un segundo toque mientras se pide no abre otra.
+  const gone = useRef(false)
+  const asking = useRef(false)
+  useEffect(() => { gone.current = false; return () => { gone.current = true; stop() } }, [])
 
   const start = async () => {
+    if (asking.current || stream.current) return
+    asking.current = true
     setError(undefined)
     if (!navigator.mediaDevices?.getUserMedia) {
       setPhase('error')
@@ -117,6 +122,8 @@ function Receiver() {
         import('jsqr'),
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }),
       ])
+      asking.current = false
+      if (gone.current) { media.getTracks().forEach((t) => t.stop()); return }
       stream.current = media
       const v = video.current!
       v.srcObject = media
@@ -161,7 +168,9 @@ function Receiver() {
       }
       requestAnimationFrame(tick)
     } catch (e) {
+      asking.current = false
       stop()
+      if (gone.current) return
       setPhase('error')
       setError(e instanceof DOMException && e.name === 'NotAllowedError'
         ? t('No hay permiso para usar la cámara. Actívalo en los ajustes del navegador para esta web y vuelve a intentarlo.', 'There is no permission to use the camera. Allow it in the browser settings for this site and try again.')

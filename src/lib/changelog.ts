@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.93',
+    items: [
+      ['Si calculas tus calorías al empezar o quieres perder grasa, Comidas se queda en la barra de abajo.', 'If you work out your calories at the start or want to lose fat, Food stays in the bottom bar.'],
+      ['El aviso del modo foco ya no queda nunca encima de los botones.', 'The focus mode notice never sits on top of the buttons any more.'],
+      ['Al importar de Strong o Hevy, los nombres cortos («Squat», «Curl») ya no se confunden con otros ejercicios, y se leen las cabeceras con unidad y las horas AM/PM.', 'When importing from Strong or Hevy, short names (“Squat”, “Curl”) are no longer mixed up with other exercises, and headers with units and AM/PM times are read.'],
+      ['Al pasar datos con QR, si tocas «Abrir la cámara» dos veces ya no se queda la cámara encendida.', 'When moving data by QR, tapping “Open the camera” twice no longer leaves the camera on.'],
+    ],
+  },
+  {
     version: '0.1.92',
     items: [
       ['Quien empieza de cero ve solo lo esencial: Comidas, retos y calculadoras quedan escondidos y se activan en Perfil → Mostrar más funciones.', 'Beginners now see only the essentials: Food, challenges and calculators start hidden and can be switched on in Profile → Show more features.'],

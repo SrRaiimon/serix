@@ -57,6 +57,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.84 (publicada) | 9,7 | 9,2 | 9,4 | 9,6 (LCP real 0,9 s; Lighthouse 99 en 3 pasadas; axe 4 fallos de contraste en 108 pantallas) | 9,5 (9,475) |
 | 0.1.85 (publicada) | 9,6 | 9,4 | 9,5 | 9,4 (LCP real 0,9 s; Lighthouse 99-100 en 3 pasadas; axe 0 en 108 pantallas; 3 fallos en la cámara guiada en claro) | 9,5 (9,475) |
 | 0.1.88 (publicada) | 9,7 | 9,3 | 9,6 | 9,7 (LCP real 0,9 s; Lighthouse 100/100/100/100; axe 0 en 108 pantallas) | 9,6 (9,575) |
+| 0.1.92 (publicada) | 9,7 | 9,4 | 9,5 | 9,8 (Lighthouse 100 y 99 en 2 pasadas, LCP 1,1-2,3 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 
 ## Rotación de zonas (serix-code)
 
@@ -73,7 +74,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
-| Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.75 |
+| Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.77 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.77 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
@@ -491,3 +492,31 @@ Tras probar la app entera: aviso al empezar con otro entreno abierto; letra muy 
 Ejercicios, entreno del día, cartel y barra de «En curso»); mensaje en cantidades (>5000 g) y 1RM (>1500 kg)
 imposibles; aviso de ejercicio propio con nombre repetido; francés de tú. Sin probar en móvil real: cámara,
 sonidos y avisos, instalación en iPhone, lector de pantalla, imprimir el informe y compartir imágenes.
+
+## Pendientes tras 0.1.92 publicada (global 9,6 (9,6); ux 9,7, code 9,4, coach 9,5, perf 9,8)
+
+### Fallos míos de la 0.1.92 (los señalan tres evaluadores)
+- **Alto/medio:** `Onboarding.tsx:~162` `finish()` pone `hidden: SIMPLE_HIDDEN` a todo principiante nuevo, también a quien acaba de calcular sus calorías (o elige «Perder grasa»); el texto del paso dice «lo puedes activar en la pestaña Comidas», que ya no existe, y se apagan `useFoodReminders` y `FoodTodayCard`. No esconder `food` si se abrió `GoalsSheet`/hay `settings.nutrition` o el objetivo es `fatLoss`; corregir el texto.
+- Medio (ux): el toast «Se abre solo en los entrenos que ya has hecho» tapa «Hecha» en el primer ejercicio del foco (`WorkoutFocus.tsx`), igual que el de la 0.1.91 con «Saltar descanso».
+- El modo simple no «gradúa» con el uso (60 entrenos y sigue sin Comidas): aviso «¿Quieres ver Comidas?» tras unos entrenos. `#/food` escondida enseña «0 kcal · 0 g» como dato real. El paso de Comidas del alta repite el mensaje.
+
+### serix-code (9,4): zona Importar y exportar leída entera (sin fallos altos)
+- Media: `importCsv.ts:384-408` `matchExercise` casa nombres cortos con el ejercicio equivocado (`Squat`→Squat Clean, `Curl`→Spider Curl, `Dips`→Ring Dips, `Cable Row`→Upright Cable Row): exigir 2 palabras en común o coincidir el material.
+- Media: `importCsv.ts:51,148,189,195` cabeceras de Strong con unidad (`Weight (kg)`, `Duration (sec)`, `Distance (meters)`) entran con 0 kg sin aviso; aceptar las dos variantes y avisar si todo queda a 0 (no verificado con un archivo real de Strong).
+- Bajas: `Transfer.tsx:~97` doble toque en «Abrir la cámara» deja la cámara encendida; `num('1,000')` da 1; `parseDate` ignora AM/PM y toma un ISO con `Z` como local; Hevy sin `end_time` dura 0 min; `share.ts:146-154` ejercicio propio con id repetido; `share.ts:228` `'cancelled'` ante cualquier error; `zip.ts:94-115` entradas solapadas (teórico).
+- Otras: bajo peso con efecto retroactivo (`goalsForDay` usa `weightNow` en días pasados); marcar día de entreno borra marcas de >400 días; `migrateData` sin sanear `per100`/`grams`; JSDoc de `repRecordBeaten` colgado sobre `bodyweightRecord` (`stats.ts:~137`).
+- Zona más antigua ahora: Progresión y autorregulación y Entreno (0.1.77).
+
+### serix-coach (9,5)
+- Medio: programas con mancuernas/perder grasa con pecho al mínimo frente a femoral muy alto (mancuernas hipertrofia intermedio 4d/60: pecho 10, femoral 19,5; gimnasio principiante 3d: femoral 10,5 > cuádriceps 9; fatLoss gimnasio 4d: pecho 8,5, bíceps 8, femoral 18); ejercicios sueltos con 5 series (`Pullups`, `Barbell_Hip_Thrust`, `Dumbbell_Bench_Press`): tope de 4.
+- Bajo: `Bench_Dips` a principiantes en casa; casa sin material sin bisagra real y pecho 12,5 frente a hombros 7; abdomen 4-7 series con rango «0-20». Aviso de días cortos solo con pecho y femoral: coherente.
+
+### serix-ux (9,7)
+- Sin ver: matiz de «Volumen» (kilos o series), eje de «Calorías y peso», subpantallas de Perfil, claro con historial. «Dominadas · con tu peso» da 101 kg estimados en «Tus mejores marcas».
+
+### serix-perf-a11y (9,8)
+- Sin fallos. Abiertos: chunk de entrada de 329 KB (106 KB gzip), LCP variable 1,1-2,3 s entre pasadas, enlaces de `#/legal` de 16 px (en línea, exentos).
+
+## Hecho en la 0.1.93 (tras el panel de la 0.1.92)
+- Alta: Comidas no se esconde si se calcularon las calorías o el objetivo es perder grasa (y el texto del paso dice dónde activarla); aviso del foco siempre en el flujo (nunca flotando sobre «Hecha»); importar: nombres cortos no casan con ejercicios más largos, cabeceras de Strong con unidad, AM/PM de Hevy; cámara del QR con guarda de doble toque y desmontaje. Tests nuevos en `importCsv.test.ts`.
+- Sin hacer: `Bench_Dips` a principiantes en casa (excluirlo rompe el barrido de 312 casos), equilibrio pecho/femoral y tope de 4 series por ejercicio en el generador, modo simple que «gradúa» con el uso, `#/food` escondida con «0 kcal», bajo peso con efecto retroactivo en días pasados, avisos y bajos de la zona Importar y exportar (`num('1,000')`, Hevy sin `end_time`, `share.ts`, `zip.ts`). Foco: la ausencia del aviso sobre «Hecha» no se ha visto en el navegador.

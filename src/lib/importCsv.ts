@@ -108,6 +108,13 @@ export function parseDuration(text: string): number {
   return ms
 }
 
+/** Duración de Strong: «2h 38m», o un número suelto si la cabecera dice segundos o minutos. */
+const durationMs = (text: string, head: string) => {
+  const t = text.trim()
+  if (/^\d+([.,]\d+)?$/.test(t)) return num(t) * (/min/i.test(head) ? 60000 : 1000)
+  return parseDuration(t)
+}
+
 /** Las tres primeras letras del mes, sin tildes, en inglés, español, francés y portugués. */
 const MONTHS: Record<string, number> = {
   jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
@@ -125,9 +132,14 @@ export function parseDate(text: string): number | undefined {
   // Sin tildes y con el mes en cualquier idioma: «15 déc. 2025, 18:00» o «3 fev 2025» no cuadraban con [A-Za-z] y el
   // entreno se descartaba sin avisar.
   const plain = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  m = plain.match(/^(\d{1,2}) ([A-Za-z]{3,})\.? (?:de )?(\d{4}),? (\d{1,2}):(\d{2})/)
+  m = plain.match(/^(\d{1,2}) ([A-Za-z]{3,})\.? (?:de )?(\d{4}),? (\d{1,2}):(\d{2})(?:\s*([AaPp])\.?[Mm]\.?)?/)
   const month = m ? monthOf(m[2].toLowerCase()) : undefined
-  if (m && month !== undefined) return new Date(+m[3], month, +m[1], +m[4], +m[5]).getTime()
+  if (m && month !== undefined) {
+    // «8:00 PM» son las 20:00 y «12:30 AM», las 00:30.
+    let hour = +m[4]
+    if (m[6]) hour = (hour % 12) + (m[6].toLowerCase() === 'p' ? 12 : 0)
+    return new Date(+m[3], month, +m[1], hour, +m[5]).getTime()
+  }
   const parsed = Date.parse(s)
   return Number.isFinite(parsed) ? parsed : undefined
 }
@@ -144,7 +156,8 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
   const header = rows[0]?.map((h) => h.trim()) ?? []
   const format = detectFormat(header)
   if (!format) throw new Error('unknown-format')
-  const col = (name: string) => header.indexOf(name)
+  // Algunas versiones de Strong ponen la unidad en la cabecera («Weight (kg)», «Duration (sec)»): vale con o sin ella.
+  const col = (name: string) => { const i = header.indexOf(name); return i >= 0 ? i : header.findIndex((h) => h.startsWith(`${name} (`)) }
   const get = (row: string[], name: string) => (col(name) >= 0 ? row[col(name)] ?? '' : '')
   const byKey = new Map<string, ImportedWorkout>()
   const lastExercise = new Map<string, ImportedExercise>()
@@ -161,7 +174,7 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     const key = `${start}|${name}`
     let workout = byKey.get(key)
     if (!workout) {
-      const end = isStrong ? start + parseDuration(get(row, 'Duration')) : (parseDate(get(row, 'end_time')) ?? start)
+      const end = isStrong ? start + durationMs(get(row, 'Duration'), header[col('Duration')] ?? '') : (parseDate(get(row, 'end_time')) ?? start)
       workout = { name, start, end: Math.max(end, start), notes: (isStrong ? get(row, 'Workout Notes') : get(row, 'description')).trim(), exercises: [] }
       byKey.set(key, workout)
     }
@@ -186,8 +199,11 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     let weight: number
     let distance: number
     if (isStrong) {
-      weight = toKg(num(get(row, 'Weight')), unit)
-      distance = num(get(row, 'Distance')) * (unit === 'lb' ? MI : 1)
+      // La unidad de la cabecera manda sobre la de los ajustes.
+      const wHead = header[col('Weight')] ?? ''
+      weight = toKg(num(get(row, 'Weight')), /\(kg\)/i.test(wHead) ? 'kg' : /\(lbs?\)/i.test(wHead) ? 'lb' : unit)
+      const dHead = header[col('Distance')] ?? ''
+      distance = num(get(row, 'Distance')) * (/meter|\(m\)/i.test(dHead) ? 0.001 : unit === 'lb' ? MI : 1)
     } else {
       weight = col('weight_kg') >= 0 ? num(get(row, 'weight_kg')) : toKg(num(get(row, 'weight_lbs')), 'lb')
       distance = col('distance_km') >= 0 ? num(get(row, 'distance_km')) : num(get(row, 'distance_miles')) * MI
@@ -396,6 +412,10 @@ export function matchExercise(name: string, catalog: Catalog): Exercise | undefi
     let shared = 0
     for (const x of base) if (w.has(x)) shared++
     if (!shared) continue
+    // Un nombre corto no es parte de uno más largo: «Squat» no es «Squat Clean», ni «Curl», «Spider Curl». Con dos palabras
+    // se admite una de más (salvo que el material dicho sea el del ejercicio: «Shrug (Trap Bar)» es «Trap Bar Standing Shrug»).
+    const extra = w.size - shared
+    if (extra > (base.size >= 2 ? 1 : 0) && !(equipment && e.equipment === equipment)) continue
     // Proporción de palabras en común respecto a las dos (las palabras de más restan).
     let score = (2 * shared) / (base.size + w.size)
     // Machine, Assisted y Weighted no coinciden siempre con nuestra clasificación: solo bonifican.

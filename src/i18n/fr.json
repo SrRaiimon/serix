@@ -2938,5 +2938,10 @@
 "Mostrar más funciones": "Afficher plus de fonctions",
 "Comidas, retos…": "Repas, défis…",
 "Quien empieza de cero ve solo lo esencial: Comidas, retos y calculadoras quedan escondidos y se activan en Perfil → Mostrar más funciones.": "Quand tu débutes, tu ne vois que l’essentiel : Repas, défis et calculatrices sont masqués au départ et s’activent dans Profil → Afficher plus de fonctions.",
-"La barra de abajo reparte bien las pestañas cuando escondes Comidas.": "La barre du bas répartit bien les onglets quand tu masques Repas."
+"La barra de abajo reparte bien las pestañas cuando escondes Comidas.": "La barre du bas répartit bien les onglets quand tu masques Repas.",
+"Es opcional: lo puedes activar cuando quieras en Perfil › Mostrar más funciones.": "C'est facultatif : tu peux l'activer quand tu veux dans Profil › Afficher plus de fonctions.",
+"Si calculas tus calorías al empezar o quieres perder grasa, Comidas se queda en la barra de abajo.": "Si tu calcules tes calories au départ ou veux perdre du gras, Repas reste dans la barre du bas.",
+"El aviso del modo foco ya no queda nunca encima de los botones.": "L’avis du mode focus ne recouvre plus jamais les boutons.",
+"Al importar de Strong o Hevy, los nombres cortos («Squat», «Curl») ya no se confunden con otros ejercicios, y se leen las cabeceras con unidad y las horas AM/PM.": "À l’import depuis Strong ou Hevy, les noms courts (« Squat », « Curl ») ne se confondent plus avec d’autres exercices, et les en-têtes avec unité et les heures AM/PM sont lus.",
+"Al pasar datos con QR, si tocas «Abrir la cámara» dos veces ya no se queda la cámara encendida.": "En transférant des données par QR, si tu touches « Ouvrir la caméra » deux fois, la caméra ne reste plus allumée."
 }

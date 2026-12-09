@@ -158,8 +158,11 @@ export function OnboardingScreen() {
       // A quien empieza de cero le basta lo básico: el modo sencillo oculta RPE y opciones avanzadas (se
       // cambia en Perfil). Solo la primera vez: al repetir el cuestionario no se toca lo que ya usa.
       const firstTime = settings.simpleMode === undefined && getData().sessions.length === 0
+      // Comidas se queda para quien acaba de calcular sus calorías y para quien quiere perder grasa (la dieta es lo que
+      // más pesa en ese objetivo): esconderla justo después de pedirla o teniendo que usarla sería absurdo.
+      const keepFood = goalsOpen || settings.goal === 'fatLoss'
       // Quien empieza no tiene «novedades» que ver: ya lo estrena todo.
-      updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true, hidden: SIMPLE_HIDDEN } : {}) })
+      updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true, hidden: keepFood ? SIMPLE_HIDDEN.filter((f) => f !== 'food') : SIMPLE_HIDDEN } : {}) })
     }
     finishAtStart.current = complete
     // Volver antes de desmontar: GoalsSheet sigue abierta y su limpieza ya no encuentra su entrada.
@@ -187,7 +190,7 @@ export function OnboardingScreen() {
             <Feature icon={Barcode} text={t('Apunta buscando el alimento o escaneando el código de barras', 'Log by searching for the food or scanning the barcode')} />
             <Feature icon={Sparkles} text={t('Te propone un menú que cuadra con tu objetivo', 'Suggests a menu that fits your goal')} />
           </ul>
-          <span className="small muted onb-time">{t('Es opcional: lo puedes activar cuando quieras en la pestaña Comidas.', 'It is optional: you can turn it on any time in the Food tab.')}</span>
+          <span className="small muted onb-time">{settings.level === 'beginner' && settings.goal !== 'fatLoss' ? t('Es opcional: lo puedes activar cuando quieras en Perfil › Mostrar más funciones.', 'It is optional: you can turn it on any time in Profile › Show more features.') : t('Es opcional: lo puedes activar cuando quieras en la pestaña Comidas.', 'It is optional: you can turn it on any time in the Food tab.')}</span>
         </div>
         <Footer>
           <div style={{ display: 'grid', gap: 8 }}>
