@@ -250,6 +250,8 @@ export interface Settings {
   cycleStarts?: number[]
   /** Modo sencillo: oculta RPE, tipos de serie y opciones avanzadas. */
   simpleMode?: boolean
+  /** Ya se le ha ofrecido (y contestado) mostrar las funciones escondidas del modo sencillo. */
+  moreAsked?: boolean
   /** Bloque de entrenamiento en curso (semanas de carga y descarga programada). */
   block?: TrainingBlock
   /** Guía de primeros pasos en Inicio: oculta, y si ya visitó Progreso. */

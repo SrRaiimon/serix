@@ -1,5 +1,5 @@
 import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
-import { shows } from '../lib/features'
+import { shows, SIMPLE_HIDDEN, MORE_AFTER } from '../lib/features'
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { Card, Progress, useTick, useToast } from '../components/ui'
 import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
@@ -61,6 +61,7 @@ export function HomeScreen() {
     ['weigh', weighDue(data)],
     ['photo', shows(settings, 'photos') && photoDue(data)],
     ['friend', shows(settings, 'friends') && shareReminderDue(data)],
+    ['more', !!settings.simpleMode && !!settings.hidden?.length && !settings.moreAsked && sessions.length >= MORE_AFTER],
   ] as const).find(([, due]) => due)?.[0]
 
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
@@ -115,6 +116,15 @@ export function HomeScreen() {
           case 'weigh': return <WeighInCard />
           case 'photo': return <PhotoReminderCard />
           case 'friend': return <FriendReminderCard friends={data.friends.length} />
+          case 'more': return (
+            <Card title={t('¿Quieres ver más funciones?', 'Want to see more features?')} icon={Compass}>
+              <span className="muted small">{t('Ya llevas unos cuantos entrenos. Si quieres, ahora puedes apuntar comidas, retos con amigos y calculadoras. Lo cambias cuando quieras en Perfil.', 'You have a few workouts in. If you like, you can now log food, challenge friends and use the calculators. You can change it any time in Profile.')}</span>
+              <div className="row" style={{ gap: 8 }}>
+                <button className="btn secondary grow" onClick={() => updateSettings({ moreAsked: true, hidden: (settings.hidden ?? []).filter((f) => !SIMPLE_HIDDEN.includes(f)) })}>{t('Mostrar', 'Show')}</button>
+                <button className="link-btn backup-later" onClick={() => updateSettings({ moreAsked: true })}>{t('Ahora no', 'Not now')}</button>
+              </div>
+            </Card>
+          )
           default: return null
         }
       })()}

@@ -267,6 +267,7 @@ function settings(v: unknown): Settings {
     cycleStarts: cleanCycle(s.cycleStarts),
     exerciseModes: exerciseModes(s.exerciseModes),
     simpleMode: typeof s.simpleMode === 'boolean' ? s.simpleMode : undefined,
+    moreAsked: s.moreAsked === true ? true : undefined,
     effortRestOff: s.effortRestOff === true ? true : undefined,
     guideHidden: s.guideHidden === true ? true : undefined,
     guideProgressSeen: s.guideProgressSeen === true ? true : undefined,

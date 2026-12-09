@@ -161,12 +161,13 @@ export function FoodScreen() {
         // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.
         <div className="card food-summary food-poster">
           <span className="small food-label">{t('Calcula tu objetivo', 'Work out your goal')}</span>
-          <div className="food-kcal-row">
+          {/* Sin nada apuntado, «0 kcal · 0 g» parecía un dato real: se enseña solo cuando hay algo. */}
+          {(totals.kcal > 0 || totals.p > 0) && <div className="food-kcal-row">
             <span>
               <strong className="food-big">{int(totals.kcal)}</strong>
               <span className="muted"> kcal · {g(totals.p)} g {t('de proteína', 'of protein')}</span>
             </span>
-          </div>
+          </div>}
           <span className="small muted">{t('Con tu peso, altura, edad y actividad te decimos cuántas calorías y cuánta proteína te tocan al día para tu objetivo.', 'With your weight, height, age and activity we tell you how many calories and how much protein you need a day for your goal.')}</span>
           {/* Secundario: lo que se viene a hacer aquí es apuntar comida («Añadir» en cada comida); el objetivo es opcional. */}
           <button className="btn secondary" onClick={() => setGoals(true)}><Target size={18} /> {t('Calcular objetivo (opcional)', 'Work out goal (optional)')}</button>
