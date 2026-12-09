@@ -319,6 +319,11 @@ function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<strin
   // Lo de no juntar sentadilla y peso muerto se mira al elegir, no al ordenar: si no, quitar el peso muerto
   // correría la variante un puesto y la Pierna A perdería el rumano tras la sentadilla.
   const preferred = slot.preferred.map((id) => catalog.get(id)).filter((e): e is Exercise => !!e && usable(e) && strengthy(e) && suits(e, { ...rules, bigLiftUsed: false }))
+  // Los fondos en banco cargan mucho el hombro por delante: a quien empieza se le ponen solo si no hay otra opción de tríceps.
+  if (rules.level === 'beginner' && preferred.some((e) => e.id !== 'Bench_Dips' && slot.muscles.includes('triceps'))) {
+    const at = preferred.findIndex((e) => e.id === 'Bench_Dips')
+    if (at >= 0) preferred.splice(at, 1)
+  }
   for (let offset = 0; offset < preferred.length; offset++) {
     const candidate = preferred[(variant + offset) % preferred.length]
     if (!used.has(candidate.id) && !(rules.bigLiftUsed && BIG_LIFT.test(candidate.id))) return candidate
@@ -330,7 +335,8 @@ function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<strin
   const levelRank: Record<string, number> = { beginner: 0, intermediate: 1, expert: 2 }
   const fallback = catalog.exercises
     .filter((e) => fits(e) && usable(e) && strengthy(e) && !used.has(e.id) && suits(e, rules))
-    .sort((a, b) => (levelRank[a.level] ?? 1) - (levelRank[b.level] ?? 1) || a.nameEn.length - b.nameEn.length)
+    .sort((a, b) => Number(rules.level === 'beginner' && a.id === 'Bench_Dips') - Number(rules.level === 'beginner' && b.id === 'Bench_Dips')
+      || (levelRank[a.level] ?? 1) - (levelRank[b.level] ?? 1) || a.nameEn.length - b.nameEn.length)
   return fallback.length ? fallback[Math.min(variant, fallback.length - 1)] : undefined
 }
 

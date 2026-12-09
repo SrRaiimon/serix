@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.95',
+    items: [
+      ['Los programas para quien empieza ya no llevan fondos en banco (cargan mucho el hombro) salvo que no haya otra opción.', 'Programmes for beginners no longer include bench dips (hard on the shoulders) unless there is no other option.'],
+    ],
+  },
+  {
     version: '0.1.94',
     items: [
       ['«Tus mejores marcas» pone primero las de barra y máquina: las dominadas y fondos ya no se mezclan con kilos levantados.', '“Your best lifts” now lists barbell and machine lifts first: pull-ups and dips are no longer mixed in with weight lifted.'],

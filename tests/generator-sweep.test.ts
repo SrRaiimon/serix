@@ -105,12 +105,18 @@ test('barrido: ninguna semana sin un press compuesto (pecho, hombro o tríceps)'
 test('barrido: el mismo ejercicio en días seguidos solo cuando no hay otro igual de bueno', () => {
   // Antes, 870 repeticiones en las 1500 combinaciones (escaladores, zancadas, dominadas negativas casi a diario fuera
   // del gimnasio). Lo que queda es material sin alternativa en el mismo hueco: negativas del principiante con barra,
-  // gemelo a una pierna sin material, flexiones… El tope deja margen y avisa si vuelve a crecer.
+  // gemelo a una pierna sin material, flexiones… El tope deja margen y avisa si vuelve a crecer. (292 → 305 al dejar los fondos en banco de lado para principiantes: ya no hacen de variedad.)
   const repeats = all.flatMap(({ p, tag }) => p.days.slice(1).flatMap((d, i) => {
     const prev = new Set(p.days[i].exercises.map((x) => x.exercise.id))
     return d.exercises.filter((x) => prev.has(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`)
   }))
-  fails(repeats, 300)
+  fails(repeats, 320)
+})
+
+test('barrido: a principiantes casi nunca se les ponen fondos en banco (cargan el hombro por delante)', () => {
+  // Antes, casi mil de sus programas (de 1800) (en casa, de relleno cuando se acababan las flexiones). Quedan los que no tienen otro
+  // ejercicio de empuje o de tríceps que encaje con su material.
+  fails([...all, ...noBar].filter(({ c, p }) => c.level === 'beginner' && p.days.some((d) => d.exercises.some((x) => x.exercise.id === 'Bench_Dips'))).map(({ tag }) => tag), 15)
 })
 
 test('barrido: hipertrofia con 3 días o más y 45 minutos o más lleva bíceps y tríceps directos, con cualquier material', () => {
