@@ -2,6 +2,7 @@ import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon
 import { shows } from '../lib/features'
 import { MAX_SESSION_NOTES } from '../lib/backup'
 import { useEffect, useMemo, useState } from 'react'
+import { Confetti } from '../components/Confetti'
 import { ActionSheet, Card, Empty, NavBar, Segmented, Sheet, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import { day, duration, int, shortDay, time, tons, weight, type Unit } from '../lib/format'
 import { addsLoad, bodyweightAt, liftText } from '../lib/bodyweight'
@@ -260,6 +261,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
     <Sheet title="" label={t('Resumen del entreno', 'Workout summary')} onClose={onClose}
       left={<button className="icon-btn" onClick={() => share(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard')))} aria-label={t('Compartir', 'Share')}><Share2 size={18} /></button>}
       right={<button className="nav-btn bold" onClick={onClose}>{t('Listo', 'Done')}</button>}>
+      <Confetti />
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
         {records.length ? <Trophy size={56} color="var(--gold)" /> : <BadgeCheck size={56} color="var(--accent-text)" />}
         <h2 style={{ margin: 0 }}>{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
