@@ -60,6 +60,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.92 (publicada) | 9,7 | 9,4 | 9,5 | 9,8 (Lighthouse 100 y 99 en 2 pasadas, LCP 1,1-2,3 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 | 0.1.93 (publicada) | 9,8 | 9,4 | 9,4 | 9,8 (Lighthouse 100 en 2 pasadas, LCP 0,9 s; axe 0 en 108 pantallas, 320 y 375 px) | 9,6 (9,6) |
 | 0.1.95 (local, sin publicar) | 9,8 | 9,5 | 9,4 | 9,8 (Lighthouse 100/100/100, SEO 92, LCP 0,8 s; axe 0 en 108 pantallas) | 9,6 (9,625) |
+| 0.1.95 con arreglos (local, 2.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 95/100/100/92, LCP 2,9 s en esta pasada; axe 0 en 108) | 9,6 (9,575) |
 
 ## Rotación de zonas (serix-code)
 
@@ -79,7 +80,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
-| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.77 |
+| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.95 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.79 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
@@ -567,3 +568,21 @@ Después, también en la 0.1.95: la copia (`parseBackup`) recorta los gramos fue
 - Enlaces de `#/legal`: cajas de 16 a 32 px pero zona que responde de 17-32 px (casi todos 25): `padding-block` no basta porque están en línea y se pisan. Cumplen WCAG 2.5.8 (24 px) salvo CIQUAL a 375 px en claro y el correo a 320 px (17 px). Pasar a filas en bloque o `inline-block` con `min-height: 44px`. Lighthouse SEO 92 y «agentic-browsing» 50 sin desglosar. Chunk de entrada ~105 KB gzip.
 
 **Hecho en la 0.1.95 tras el panel (lo bajo):** `end >= start` y días que existen al importar; `lastBackupAt` futuro no cuenta (en `parseBackup` y en `backupDue`/`backupOverdue`); clave `__proto__` ignorada; textos por defecto con `t()`; tests de `backupNotice`, `backupOverdue` y futuro; `Transfer.tsx` apaga la cámara si `jsqr` falla; Legal con interlineado 1,9 y relleno 0,35 em (zona de ≥24 px medida a 375 px); foco: «Hecha» apagada con más opacidad y frase que dice por qué, aviso sin sombra. Sin hacer: `forgetBodyweight`, doble progresión RPE ≥ 9,5, `share.ts`, `zip.ts`, JSDoc de `repRecordBeaten`, exportar dos veces seguidas, `portion.g`/`cookedG` aún descartan, «Activo» 1,55, `Bench_Dips` en `wod.ts`, generador, SEO 92, aviso «Se abre solo» en el primer entreno, «Mes pasado, a esta altura», Legal en bloques.
+
+## Pendientes tras 0.1.95 con arreglos (2.ª pasada; global 9,6 (9,575); ux 9,8, code 9,3, coach 9,4, perf 9,8)
+
+### serix-code (9,3): zona Entreno leída entera
+- **Media-alta:** `WorkoutSet.tsx:218` `DurationInput` con `key={set.duration ?? 0}`: cada dígito recrea el campo y se pierde el foco (teclear «130» deja «1»). Arreglo: quitar la `key` y sincronizar `digits` con un `useEffect` cuando `seconds` cambie desde fuera. Sin test de pantalla (el e2e no escribe tiempos).
+- **Media:** `WorkoutFocus.tsx:149-191` no sabe de lados: 3 parejas salen como «Serie 2 de 6» y no dice izquierda/derecha (usar `setUnits` y mostrar el lado).
+- Bajas: `backup.ts:192` `end` hasta un año tras `start` (acotar, p. ej. start + 24 h); `stats.ts:45` `setUnits` cuenta la pareja como hecha con un solo lado (`||=`, sin comentario ni test); `Routines.tsx:521` selector de tiempo objetivo 15..1800 s (un 40 se ve «0:15»); `crypto.randomUUID()` en `WorkoutExercise.tsx:183,418` (falla por http en red local).
+- Sin decidir: `forgetBodyweight`, doble progresión RPE ≥ 9,5, `share.ts`, `zip.ts`, JSDoc de `repRecordBeaten`, exportar dos veces seguidas, `portion.g`/`cookedG`.
+- Zona más antigua ahora: Fechas y semanas (0.1.79) y Temporizadores (0.1.79).
+
+### serix-ux (9,8)
+- Comidas sin objetivo: «Calcula tu objetivo» con «1332 kcal · 102 g» en grande (estimación por defecto, parece objetivo fijado); Progreso «Este mes»: «Mes pasado…» repite los cuatro datos (usar diferencias) y «12 récords» pegado; «Tus mejores marcas» con el mismo «+6 kg · 30 d» (comprobar que el delta es por ejercicio); Legal de ~12000 px sin plegables; dos «Curl con mochila» en «Solo peso corporal». No vio el foco, «Volumen», «Calorías y peso» ni copia frente a «más funciones».
+
+### serix-coach (9,4), medido en 1800 programas
+- `Bench_Dips` principiantes 930 → 6. Siguen: pecho < isquios en 275/1440, sin bisagra con peso en casa 720/1200, abdomen 0 en 50, `Mountain_Climbers` 1× en 138, `Natural_Glute_Ham_Raise` en casa (81 intermedio, 257 avanzado), «Activo» 1,55 (+~100 kcal). Nuevos: bíceps bajo mínimo en 208/1440 (140 con 2 días); isquios 19,5 vs pecho 10 con mancuernas 4d/60; principiante en casa 3d/45 con pecho 14 vs hombros 7 y `Pushups`+`Push-Up_Wide` el mismo día; principiante de perder grasa 4d/45 con `Barbell_Deadlift` 3×5-8 abriendo pierna y `Freehand_Jump_Squat` al final; principiante 3d/60 con 3 press de pecho y solo 2 series de rumano.
+
+### serix-perf-a11y (9,8)
+- Lighthouse 95/100/100/92 (LCP 2,9 s); SEO 92 y agentic-browsing 50 solo por `robots-txt` (no hay `public/robots.txt`; en GitHub Pages de proyecto cuenta el de la raíz del dominio), `llms-txt` y `ard-schema` (opcionales). Chunk de entrada 105 KB gzip. Legal: zona de 25-26 px de alto en las cuatro combinaciones (cumple 2.5.8). «Hecha» apagada al 0,6: sin medir a mano el contraste.
