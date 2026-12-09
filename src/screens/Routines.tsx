@@ -518,7 +518,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
               {tracking === 'time' && (
                 <div className="stepper">
                   <span className="tiny muted">{t('Tiempo', 'Time')}</span>
-                  <select className="field" value={e.targetSeconds ?? defaultTargetSeconds}
+                  <select className="field" aria-label={t('Tiempo', 'Time')} value={e.targetSeconds ?? defaultTargetSeconds}
                     onChange={(ev) => edit((r) => { r.exercises[i].targetSeconds = Number(ev.target.value) })}>
                     {/* Un tiempo que no está en la lista (40 s de una copia o un CSV) se ve y se conserva: antes el selector enseñaba «0:15» y guardaba 40. */}
                     {[...new Set([...timeTargets, e.targetSeconds ?? defaultTargetSeconds])].sort((x, y) => x - y).map((o) => <option key={o} value={o}>{clock(o)}</option>)}

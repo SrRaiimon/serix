@@ -11,7 +11,7 @@ import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '..
 import { isSetFilled, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets, setUnits } from '../lib/stats'
-import { SetCountdown } from './WorkoutSet'
+import { RpeRow, SetCountdown } from './WorkoutSet'
 import { ExerciseSheet } from './Exercises'
 import { countdownElapsed, stopCountdown } from '../lib/countdowns'
 import { groupSlots } from '../lib/groups'
@@ -83,10 +83,15 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
 
 /**
  * Modo foco: solo la serie que toca, a pantalla completa y con botones grandes (manos sudadas, móvil en
- * el suelo). «Hecha» pulsa el mismo botón de la serie en la lista, así el descanso, el RPE y los avisos
- * de récord funcionan igual que siempre.
+ * el suelo). «Hecha» pulsa el mismo botón de la serie en la lista, así el descanso y los avisos de récord funcionan igual que
+ * siempre; la pregunta del esfuerzo (RPE) la hace la lista, y aquí se repite en el descanso (antes solo la veía quien salía
+ * del foco, y el RPE no se apuntaba nunca a quien entrena en foco).
  */
-export function FocusMode({ session, unit, onClose, onFinish, auto }: { session: Session; unit: Unit; onClose: () => void; onFinish: () => void; auto?: boolean }) {
+export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRpeDone, onEffort }: {
+  session: Session; unit: Unit; onClose: () => void; onFinish: () => void; auto?: boolean
+  /** Serie cuyo RPE se está preguntando (la última marcada), y qué hacer al elegirlo. */
+  rpeFor?: string; onRpeDone: () => void; onEffort: (setId: string, rpe: number | undefined, base: number) => void
+}) {
   useScrollLock()
   // Si se abrió solo (lo recuerda el entreno), un aviso unos segundos con el botón para quitarlo. La región viva está
   // montada desde el principio (vacía): muchos lectores no anuncian una que nace ya con texto.
@@ -122,6 +127,16 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
     if (x) Object.assign(x, patch)
   })
   const resting = timer.endAt && timer.endAt > now
+  const rpeEx = rpeFor ? session.exercises.find((e) => e.sets.some((x) => x.id === rpeFor)) : undefined
+  const rpeSet = rpeEx?.sets.find((x) => x.id === rpeFor)
+  const rpeRow = rpeEx && rpeSet?.done && !rpeSet.warmup ? (
+    <RpeRow value={rpeSet.rpe} open timed={trackingOf(rpeEx) !== 'weight_reps'} onOpen={() => {}}
+      onPick={(rpe) => {
+        editSession(session.id, (s) => { const x = s.exercises.find((e) => e.id === rpeEx.id)?.sets.find((y) => y.id === rpeSet.id); if (x) x.rpe = rpe })
+        onRpeDone()
+        onEffort(rpeSet.id, rpe, rpeEx.rest)
+      }} />
+  ) : null
   // Con la cuenta atrás en marcha no se cambian los segundos (el reloj no se movía) y «Hecha» apunta lo hecho, no el objetivo.
   const [counting, setCounting] = useState(false)
   const [detail, setDetail] = useState(false)
@@ -142,6 +157,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
         <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
           <h2>{t('¡Todo hecho!', 'All done!')}</h2>
           <p className="muted">{t('Has hecho todas las series. Guarda el entreno o vuelve a la lista para añadir algo.', 'You have done every set. Save the workout or go back to the list to add something.')}</p>
+          {rpeRow}
           <button className="btn primary focus-done" onClick={onFinish}>{t('Terminar y guardar', 'Finish and save')}</button>
           <button className="btn secondary" onClick={onClose}>{t('Volver a la lista', 'Back to the list')}</button>
         </div>
@@ -223,6 +239,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto }: { session:
             </div>
             <button className="btn secondary" onClick={stopRest}>{t('Saltar descanso', 'Skip rest')}</button>
             {upNext && <span className="focus-upnext">{t(`A continuación: ${upNext}`, `Up next: ${upNext}`)}</span>}
+            {rpeRow}
           </div>
         ) : trackingOf(exercise) === 'time' ? (
           <div className="focus-fields">

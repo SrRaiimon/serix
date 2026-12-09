@@ -328,7 +328,7 @@ function rirLabel(rpe: number): string {
 /** El esfuerzo en palabras, para el cardio (allí «te quedaban 2 reps» no tiene sentido). */
 const effortWord = (rpe: number) => rpe >= 10 ? t('a tope', 'all out') : rpe >= 9 ? t('muy duro', 'very hard') : rpe >= 8 ? t('duro', 'hard') : rpe >= 7 ? t('moderado', 'moderate') : t('suave', 'easy')
 
-function RpeRow({ value, open, onOpen, onPick, timed }: {
+export function RpeRow({ value, open, onOpen, onPick, timed }: {
   value?: number
   /** Cardio o series por tiempo: no hay repeticiones que contar, solo el esfuerzo. */
   timed?: boolean
