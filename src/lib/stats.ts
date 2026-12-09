@@ -1,4 +1,4 @@
-import { addDays, startOfWeek } from './format'
+import { addDays, startOfDay, startOfWeek } from './format'
 import { locale } from './i18n'
 import type { Session, SessionExercise, SetEntry } from './store'
 
@@ -234,6 +234,21 @@ export function streakWeeks(sessions: Session[], now = Date.now()): number {
     week = addDays(week, -7)
   }
   return streak
+}
+
+/** Tras cuántos días sin entrenar se celebra la vuelta. */
+export const COMEBACK_DAYS = 14
+
+/**
+ * Qué decir al terminar, aparte de los números: es el primer entreno guardado, o se vuelve tras una pausa larga.
+ * Solo cuenta lo anterior a este entreno; con el resto de entrenos no se dice nada (no cansar en cada sesión).
+ */
+export function sessionMood(session: Session, history: Session[]): { kind: 'first' } | { kind: 'back'; days: number } | undefined {
+  const before = history.filter((s) => s.end !== undefined && s.id !== session.id && s.start < session.start)
+  if (!before.length) return { kind: 'first' }
+  const last = Math.max(...before.map((s) => s.start))
+  const days = Math.round((startOfDay(session.start).getTime() - startOfDay(last).getTime()) / 86400000)
+  return days >= COMEBACK_DAYS ? { kind: 'back', days } : undefined
 }
 
 /**

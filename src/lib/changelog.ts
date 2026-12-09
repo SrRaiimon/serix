@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.97',
+    items: [
+      ['Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.', 'If it\'s your first workout, or you\'re back after two weeks or more without training, the summary celebrates it with a message.'],
+    ],
+  },
+  {
     version: '0.1.96',
     items: [
       ['El resumen del entreno muestra cómo va tu semana (un punto por entreno del objetivo, «objetivo cumplido» y tu racha), las cifras entran una a una, con récord el confeti es mayor y dorado, y el móvil vibra al terminar.', 'The workout summary shows how your week is going (a dot per workout of your goal, “goal reached” and your streak), the numbers come in one by one, a record brings bigger golden confetti, and the phone vibrates when you finish.'],

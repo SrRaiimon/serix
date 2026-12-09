@@ -1253,6 +1253,16 @@ body:has(.toast) .focus-hint, .focus-hint-gone { visibility: hidden; }
   animation: done-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
 }
 
+.done-note {
+  margin: 2px 0 0;
+  max-width: 28ch;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+  animation: done-rise 0.55s ease-out 0.45s both;
+}
+
 /* Semana: un punto por entreno del objetivo; los hechos se encienden uno a uno. */
 .done-week {
   display: flex;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords, weekProgress } from '../src/lib/stats'
+import { compareWithLast, e1rm, exerciseUsage, lastSets, monthToDate, muscleRecovery, newRecords, periodStats, progressionHint, recoveryHours, records, sessionSets, sessionVolume, stall, stalls, repRecords, weekProgress, sessionMood } from '../src/lib/stats'
 import { DAY, T0, exercise, session, set } from './helpers'
 
 test('1RM estimado (Epley)', () => {
@@ -201,4 +201,20 @@ test('progreso de la semana: cuenta hasta ese entreno y la racha de semanas', ()
   assert.deepEqual(weekProgress(c, all), { count: 1, streak: 2 })
   // Sin el propio entreno en el historial, sigue contando como uno.
   assert.equal(weekProgress(a, []).count, 1)
+})
+
+test('mensaje del resumen: primer entreno, vuelta tras una pausa y nada el resto de veces', () => {
+  const a = session(0, [exercise('bench', [set(80, 8)])])
+  const b = session(3, [exercise('bench', [set(80, 8)])])
+  const c = session(3 + 14, [exercise('bench', [set(80, 8)])])
+  const d = session(3 + 14 + 13, [exercise('bench', [set(80, 8)])])
+  const all = [a, b, c, d]
+  assert.deepEqual(sessionMood(a, all), { kind: 'first' })
+  assert.equal(sessionMood(b, all), undefined)
+  assert.deepEqual(sessionMood(c, all), { kind: 'back', days: 14 })
+  // 13 días no llega a «vuelta».
+  assert.equal(sessionMood(d, all), undefined)
+  // Un entreno en curso anterior no cuenta como historial.
+  const open = session(-5, [], { end: undefined })
+  assert.deepEqual(sessionMood(a, [open, a]), { kind: 'first' })
 })

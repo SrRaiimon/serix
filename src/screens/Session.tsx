@@ -11,7 +11,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, weekProgress, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, newRecords, records, weekProgress, sessionMood, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -251,6 +251,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const history = useMemo(() => finishedSessions(data), [data])
   const records = useMemo(() => newRecords(session, history), [session, history])
   const week = useMemo(() => weekProgress(session, history), [session, history])
+  const mood = useMemo(() => sessionMood(session, history), [session, history])
   const goal = data.settings.weeklyGoal
   const [saved, setSaved] = useState(Boolean(session.routineId))
   const [naming, setNaming] = useState(false)
@@ -270,6 +271,13 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
         </div>
         <h2 className="done-title">{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
         <span className="muted small done-sub">{session.name} · {day(session.start)}</span>
+        {mood && (
+          <p className="done-note">
+            {mood.kind === 'first'
+              ? t('¡Tu primer entreno en Serix! Lo más difícil es empezar.', 'Your first workout in Serix! The hardest part is starting.')
+              : t(`Vuelves tras ${mood.days} días. Lo importante es volver.`, `Back after ${mood.days} days. Showing up is what counts.`)}
+          </p>
+        )}
         {goal > 0 && (
           <div className="done-week">
             {goal <= 7 && (

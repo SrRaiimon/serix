@@ -2969,5 +2969,8 @@
 "¡Objetivo de la semana cumplido!": "Objetivo da semana cumprido!",
 "Entreno {0} de {1} esta semana": "Treino {0} de {1} esta semana",
 "El resumen del entreno muestra cómo va tu semana (un punto por entreno del objetivo, «objetivo cumplido» y tu racha), las cifras entran una a una, con récord el confeti es mayor y dorado, y el móvil vibra al terminar.": "O resumo do treino mostra como vai a tua semana (um ponto por treino do objetivo, «objetivo cumprido» e a tua sequência), os números entram um a um, com recorde o confete é maior e dourado, e o telemóvel vibra ao terminar.",
-"Entreno {0} esta semana": "Treino {0} esta semana"
+"Entreno {0} esta semana": "Treino {0} esta semana",
+"Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.": "Se é o teu primeiro treino, ou voltas depois de duas semanas ou mais sem treinar, o resumo celebra-o com uma mensagem.",
+"¡Tu primer entreno en Serix! Lo más difícil es empezar.": "O teu primeiro treino no Serix! O mais difícil é começar.",
+"Vuelves tras {0} días. Lo importante es volver.": "Voltas depois de {0} dias. O importante é voltar."
 }

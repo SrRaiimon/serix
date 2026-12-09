@@ -2969,5 +2969,8 @@
 "¡Objetivo de la semana cumplido!": "Objectif de la semaine atteint !",
 "Entreno {0} de {1} esta semana": "Séance {0} sur {1} cette semaine",
 "El resumen del entreno muestra cómo va tu semana (un punto por entreno del objetivo, «objetivo cumplido» y tu racha), las cifras entran una a una, con récord el confeti es mayor y dorado, y el móvil vibra al terminar.": "Le résumé de la séance montre où en est ta semaine (un point par séance de l’objectif, « objectif atteint » et ta série), les chiffres entrent un à un, avec un record les confettis sont plus grands et dorés, et le téléphone vibre à la fin.",
-"Entreno {0} esta semana": "Séance {0} cette semaine"
+"Entreno {0} esta semana": "Séance {0} cette semaine",
+"Si es tu primer entreno, o vuelves tras dos semanas o más sin entrenar, el resumen te lo celebra con un mensaje.": "Si c’est ta première séance, ou si tu reviens après deux semaines ou plus sans t’entraîner, le résumé le fête avec un message.",
+"¡Tu primer entreno en Serix! Lo más difícil es empezar.": "Ta première séance sur Serix ! Le plus dur, c’est de commencer.",
+"Vuelves tras {0} días. Lo importante es volver.": "Tu reviens après {0} jours. L’important, c’est de revenir."
 }
