@@ -4,7 +4,7 @@ import { Fragment, useMemo, useState } from 'react'
 import { Card, Segmented, Sheet, Thumb, useCatalog } from '../components/ui'
 import { editable, fromKg, parseDecimal, toKg, weight } from '../lib/format'
 import { LIFTS_531, trainingMaxFrom } from '../lib/progression'
-import { buildLibraryProgram, equipmentInfo, equipmentProfiles, generate, goals, LIBRARY, levelInfo, levels, type EquipmentProfile, type GeneratedProgram, type GeneratorConfig, type LibraryProgram } from '../lib/generator'
+import { buildLibraryProgram, equipmentInfo, equipmentProfiles, generate, goals, LIBRARY, levelInfo, levels, needsLowImpact, type EquipmentProfile, type GeneratedProgram, type GeneratorConfig, type LibraryProgram } from '../lib/generator'
 import { navigate } from '../lib/router'
 import { finishedSessions, updateSettings, useData } from '../lib/store'
 import { records } from '../lib/stats'
@@ -57,9 +57,11 @@ const UNLOADED = new Set(['bodyweight', 'band', 'suspension', 'exercise-ball', '
 
 export function GeneratorSheet({ onClose }: { onClose: () => void }) {
   const catalog = useCatalog()
-  const { settings } = useData()
+  const data = useData()
+  const { settings } = data
   const [config, setConfig] = useState<GeneratorConfig>({
     goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment, pullupBar: settings.pullupBar,
+    noImpact: needsLowImpact(data),
   })
   const [program, setProgram] = useState<GeneratedProgram>()
   const [variation, setVariation] = useState(0)
@@ -69,7 +71,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
       <Sheet title={t('Vista previa', 'Preview')} onClose={onClose}
         left={<button className="nav-btn" onClick={() => setProgram(undefined)}>{t('Atrás', 'Back')}</button>}
         right={<button aria-label={t('Otra propuesta', 'Another one')} className="nav-btn" onClick={() => { setVariation(variation + 1); setProgram(generate(config, catalog, variation + 1)) }}><RotateCcw size={18} /> <span className="alt-text">{t('Otra propuesta', 'Another one')}</span></button>}
-        footer={<button className="btn primary block" onClick={() => { updateSettings(config); saveProgram(program, config.days); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
+        footer={<button className="btn primary block" onClick={() => { const { noImpact: _, ...chosen } = config; updateSettings(chosen); saveProgram(program, config.days); onClose(); navigate('routines') }}>{t('Guardar programa', 'Save program')}</button>}>
         <GoalNote perWeek={config.days} />
         <ProgramPreview program={program} />
       </Sheet>

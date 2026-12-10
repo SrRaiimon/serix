@@ -2,6 +2,7 @@ import type { Catalog, Exercise } from './catalog'
 import { t } from './i18n'
 import { isIsolation } from './isolation'
 import { MAIN_GROUPS } from './labels'
+import { latestWeight } from './nutrition'
 import { defaultTracking, exerciseSeconds, programSeconds } from './tracking'
 import type { Progression } from './store'
 import { ABS_GROUP, countsForVolume, groupRange, groupShares, PUSH_MUSCLES, pushPullShares } from './volume'
@@ -46,6 +47,8 @@ export interface GeneratorConfig {
   equipment: EquipmentProfile
   /** Barra de dominadas en casa (en el gimnasio se da por hecha). */
   pullupBar?: boolean
+  /** Sin saltos también si no empiezas: con obesidad el impacto castiga rodillas y tobillos. */
+  noImpact?: boolean
 }
 
 export interface GeneratedExercise {
@@ -203,6 +206,8 @@ interface PickRules {
   strict?: boolean
   /** Programa generado desde el cuestionario (no uno de la biblioteca, que lleva sus propios básicos). */
   generated?: boolean
+  /** Sin saltos aunque no seas principiante. */
+  noImpact?: boolean
   /** Ya hay una dominada ese día. */
   pullupUsed?: boolean
   /** Ya hay un peso muerto (o buenos días) ese día. */
@@ -233,7 +238,7 @@ function suits(e: Exercise, r: PickRules): boolean {
   if (r.level === 'beginner' && (e.level === 'expert' || HARD_START.test(e.id))) return false
   // Sin saltos para quien empieza: salía la sentadilla con salto en casi todos los programas de perder grasa, y quien
   // llega con sobrepeso o sin base se castiga las rodillas. La comba (saltos mínimos) se queda.
-  if (r.generated && r.level === 'beginner' && HIGH_IMPACT.test(e.id) && e.id !== 'Rope_Jumping') return false
+  if (r.generated && (r.level === 'beginner' || r.noImpact) && HIGH_IMPACT.test(e.id) && e.id !== 'Rope_Jumping') return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift/i.test(e.id)) return false
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
@@ -327,7 +332,7 @@ function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<strin
   const strengthy = (e: Exercise) => slot.kind === 'conditioning' || e.category !== 'stretching'
   // Lo de no juntar sentadilla y peso muerto se mira al elegir, no al ordenar: si no, quitar el peso muerto
   // correría la variante un puesto y la Pierna A perdería el rumano tras la sentadilla.
-  const ids = rules.generated && rules.level === 'beginner' && slot === slots.conditioning ? [...slot.preferred, ...EASY_CONDITIONING] : slot.preferred
+  const ids = rules.generated && (rules.level === 'beginner' || rules.noImpact) && slot === slots.conditioning ? [...slot.preferred, ...EASY_CONDITIONING] : slot.preferred
   const preferred = ids.map((id) => catalog.get(id)).filter((e): e is Exercise => !!e && usable(e) && strengthy(e) && suits(e, { ...rules, bigLiftUsed: false }))
   // Los fondos en banco cargan mucho el hombro por delante: a quien empieza se le ponen solo si no hay otra opción de tríceps.
   if (rules.level === 'beginner' && preferred.some((e) => e.id !== 'Bench_Dips' && slot.muscles.includes('triceps'))) {
@@ -694,13 +699,13 @@ function weekBalance(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   }
   const tryRaise = (day: Picked[], p: Picked, before: number[], g0 = mainGroup(p), slack = 0): boolean => {
     p.ex.sets++
-    // Sitio en el día: primero series de acondicionamiento (hasta dejar 1); si no basta, una serie de otro ejercicio del día cuyo
+    // Sitio en el día: primero series de acondicionamiento (hasta dejar 2: a una no sirve de nada); si no basta, una serie de otro ejercicio del día cuyo
     // grupo vaya sobrado (sin bajarlo de su mínimo ni al ejercicio de su mínimo de series).
     const undo: Picked[] = []
     for (let i = 0; i < 6 && !fits(day); i++) {
       // Si sobra tiempo pero no series (tope de series del día), el acondicionamiento no ayuda: va directo a otro ejercicio.
       const overSets = strengthSets(day) > MAX_DAY_SETS[c.level]
-      const cond = overSets ? undefined : day.find((q) => q.kind === 'conditioning' && q.ex.sets > 1)
+      const cond = overSets ? undefined : day.find((q) => q.kind === 'conditioning' && q.ex.sets > 2)
       if (cond) { cond.ex.sets--; undo.push(cond); continue }
       const v = totals()
       const donor = day.find((q) => q !== p && q.kind !== 'conditioning' && q.ex.sets > floor(q) && mainGroup(q) >= 0 && mainGroup(q) !== g0 && v[mainGroup(q)] - 1 >= ranges[mainGroup(q)][0])
@@ -1387,6 +1392,31 @@ function addDirectShoulders(w: Week) {
   }
 }
 
+/** Lo más que el femoral puede ir por delante del pecho, en series a la semana. */
+const CHEST_HAM_GAP = 2
+
+/**
+ * El femoral suma de rebote en pesos muertos y puentes, y quedaban semanas de 6 series de pecho y 12 de femoral.
+ * Mientras la diferencia pase de CHEST_HAM_GAP: una serie más a un press si cabe, y si no, una menos a un ejercicio
+ * de femoral (sin bajarlo de su mínimo).
+ */
+function evenChestHams(w: Week) {
+  const { days, c, ranges, mainGroup, totals, floor, tryRaise } = w
+  const chest = groupOf('pectorals'), ham = groupOf('hamstrings')
+  for (let k = 0; k < 24; k++) {
+    const v = totals()
+    if (v[ham] - v[chest] <= CHEST_HAM_GAP) return
+    const raised = v[chest] < ranges[chest][1] && days.some((day) => day.some((p) => p.kind !== 'conditioning'
+      && mainGroup(p) === chest && p.ex.sets < setCap(p.kind, c.level) && tryRaise(day, p, v)))
+    if (raised) continue
+    const q = days.flatMap((day) => day.filter((p, i) => i > 0 && p.kind !== 'conditioning' && mainGroup(p) === ham && p.ex.sets > floor(p)))
+      .sort((a, b) => b.ex.sets - a.ex.sets)[0]
+    if (!q) return
+    q.ex.sets--
+    if (totals()[ham] < ranges[ham][0]) { q.ex.sets++; return }
+  }
+}
+
 function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName, repeat?: boolean) => Picked | undefined, fullBody: boolean[] = []) {
   const w = weekBalance(days, c, add, fullBody)
   balanceGroups(w)
@@ -1394,6 +1424,7 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   addPresses(w)
   tidyDays(w)
   balanceWeekPushPull(w)
+  evenChestHams(w)
   raiseLowGroups(w)
   evenOut(w)
   tidySingleSets(w)
@@ -1444,7 +1475,7 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
   const choose = (template: Template, name: SlotName, variant: number, chosen: GeneratedExercise[], used: Set<string>) =>
     pickOrSubstitute(name, variant + variation, allowed, used, catalog,
       // En la Pierna B de fuerza, la sentadilla frontal (secundaria, a 6-10) sí va tras el peso muerto pesado.
-      { level: c.level, bar: c.equipment === 'gym' || !!c.pullupBar, equipment: c.equipment, strict: true, generated: true, ...dayRules(chosen), bigLiftUsed: false, ...(template === strengthLowerB && name === 'squat' ? { axialUsed: false } : {}) })
+      { level: c.level, bar: c.equipment === 'gym' || !!c.pullupBar, equipment: c.equipment, strict: true, generated: true, noImpact: c.noImpact, ...dayRules(chosen), bigLiftUsed: false, ...(template === strengthLowerB && name === 'squat' ? { axialUsed: false } : {}) })
   const schemeFor = ({ exercise, slot }: Chosen, picked: Picked[]) => {
     const s = scheme(slot.kind, c)
     // Fuerza: pesado (3-5) solo el básico principal del día; los demás básicos, de volumen. Si no, un día de
@@ -1503,6 +1534,13 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
       ? { note: t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) }
       : {}),
   }
+}
+
+/** Con un índice de masa corporal de 30 o más (altura de Comidas y última pesada), programas sin saltos. */
+export function needsLowImpact(data: { measurements: { date: number; weight?: number }[]; settings: { nutrition?: { heightCm?: number; weightKg?: number } } }): boolean {
+  const height = data.settings.nutrition?.heightCm
+  const weightKg = latestWeight(data.measurements) ?? data.settings.nutrition?.weightKg
+  return !!height && !!weightKg && weightKg / (height / 100) ** 2 >= 30
 }
 
 // MARK: Biblioteca de programas

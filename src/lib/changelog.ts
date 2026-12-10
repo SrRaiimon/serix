@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.102',
+    items: [
+      ['Los programas nuevos reparten mejor pecho y femoral, y el acondicionamiento ya no se queda en una sola serie.', 'New programs balance chest and hamstrings better, and conditioning is never just one set.'],
+      ['Sin saltos también para quien tiene un IMC de 30 o más (según tu altura de Comidas y tu peso), aunque no sea principiante.', 'No jumps either for anyone with a BMI of 30 or more (from your height in Food and your weight), even if not a beginner.'],
+    ],
+  },
+  {
     version: '0.1.101',
     items: [
       ['Menú vegetariano: actívalo en Comidas → Objetivo y las propuestas van sin carne ni pescado. Hay platos nuevos.', 'Vegetarian menu: turn it on in Food → Goal and suggestions have no meat or fish. There are new dishes.'],

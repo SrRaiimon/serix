@@ -164,7 +164,8 @@ test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan alg
   // Quedan sobre todo los de 45 min en casa (bíceps sin barra ni mancuernas): ahí no cabe todo. Era 101 de 1152 antes de la
   // pasada final de mínimos de balanceWeek.
   const below = all.filter(({ c }) => c.minutes >= 45 && c.days >= 3).filter(({ c, p }) => weekly(p).slice(0, MAIN_GROUPS.length).some((v, g) => g !== ABS_GROUP && v < groupRange(c.goal, c.level, g)[0] - 1e-9))
-  assert.ok(below.length <= 0.07 * all.filter(({ c }) => c.minutes >= 45 && c.days >= 3).length, `${below.length} programas con algún grupo bajo su mínimo`)
+  // 7,2 % y no 7: el acondicionamiento ya no baja a una serie para hacer sitio, y en «Perder grasa» salen tres más.
+  assert.ok(below.length <= 0.072 * all.filter(({ c }) => c.minutes >= 45 && c.days >= 3).length, `${below.length} programas con algún grupo bajo su mínimo`)
   const chest = all.find(({ c }) => c.goal === 'fatLoss' && c.level === 'intermediate' && c.equipment === 'gym' && c.days === 4 && c.minutes === 45)!
   assert.ok(weekly(chest.p)[0] >= groupRange('fatLoss', 'intermediate', 0)[0], `pecho ${weekly(chest.p)[0]}`)
 })
@@ -322,4 +323,11 @@ test('barrido sin barra: los repetidos en días seguidos son sobre todo el únic
 test('principiantes: ningún salto de impacto en lo que genera el cuestionario', () => {
   fails([...all, ...noBar].filter((x) => x.c.level === 'beginner').flatMap((x) => x.p.days.flatMap((d) => d.exercises.map((e) => e.exercise.id))
     .filter((id) => /Jump_|Box_Jump|Skater|Burpee/.test(id)).map((id) => `${x.tag}: ${id}`)))
+})
+
+test('barrido: el acondicionamiento nunca se queda en una serie, y con IMC de 30 o más no hay saltos', () => {
+  fails(all.concat(noBar).flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => (x.exercise.category === 'cardio' || x.exercise.category === 'plyometrics') && x.sets < 2).map((x) => `${tag}: ${x.exercise.id}`))))
+  const jumps = all.filter(({ c }) => c.level !== 'beginner' && c.days === 4 && c.minutes === 60).flatMap(({ c, tag }) => generate({ ...c, noImpact: true }, catalog).days
+    .flatMap((d) => d.exercises.filter((x) => /Jump_|Box_Jump|Skater|Burpee/.test(x.exercise.id)).map((x) => `${tag}: ${x.exercise.id}`)))
+  fails(jumps)
 })

@@ -2,7 +2,7 @@ import { Anchor, Anvil, ArrowRightLeft, Barcode, BicepsFlexed, Building2, ChartB
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { CatalogContext, Chip, Segmented, StatBand } from '../components/ui'
 import { rest, type Unit } from '../lib/format'
-import { dayMinutes, equipmentInfo, equipmentProfiles, exerciseCount, generate, goalInfo, goalPreview, goals, levelInfo, levels, splitPreview, type GeneratedProgram, type GeneratorConfig } from '../lib/generator'
+import { dayMinutes, equipmentInfo, equipmentProfiles, exerciseCount, generate, goalInfo, goalPreview, goals, levelInfo, levels, needsLowImpact, splitPreview, type GeneratedProgram, type GeneratorConfig } from '../lib/generator'
 import { navigate } from '../lib/router'
 import { getData, updateSettings, useData } from '../lib/store'
 import { ProgramPreview, PullupBarRow } from '../components/Program'
@@ -25,7 +25,9 @@ export function OnboardingScreen() {
   // Puede no haber llegado aún (la bienvenida no lo espera, ver App): solo hace falta al crear el programa,
   // y para entonces ya está (tarda ~1 s; el cuestionario, bastante más).
   const catalog = useContext(CatalogContext)
-  const { settings } = useData()
+  const data = useData()
+  const { settings } = data
+  const noImpact = needsLowImpact(data)
   // Si se cierra la app a mitad, se vuelve al paso en que ibas (las respuestas ya se guardan en los ajustes).
   const [step, setStepState] = useState(() => {
     try { return Math.min(LAST, Number(sessionStorage.getItem('onb-step')) || 0) } catch { return 0 }
@@ -116,8 +118,8 @@ export function OnboardingScreen() {
   }
   // El programa que saldría: su primer día de adelanto en el resumen y los ejercicios por día de verdad, también en
   // el paso de los minutos (la cuenta por minutos decía 6 y la vista previa, con el mismo programa, 5).
-  const draft = useMemo(() => (step >= 3 && catalog ? generate({ goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment, pullupBar: settings.pullupBar }, catalog, 0) : undefined),
-    [step, settings.goal, settings.level, settings.days, settings.minutes, settings.equipment, settings.pullupBar, catalog])
+  const draft = useMemo(() => (step >= 3 && catalog ? generate({ goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment, pullupBar: settings.pullupBar, noImpact }, catalog, 0) : undefined),
+    [step, settings.goal, settings.level, settings.days, settings.minutes, settings.equipment, settings.pullupBar, noImpact, catalog])
   const firstDay = draft?.days[0]
   // Con días distintos, el rango («5–7»): la media decía 6 con días de 7.
   const counts = draft?.days.map((d) => d.exercises.length) ?? [exerciseCount(settings.minutes)]
@@ -127,7 +129,7 @@ export function OnboardingScreen() {
   const split = splitPreview({ goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment })
   const [program, setProgram] = useState<GeneratedProgram>()
   const [variation, setVariation] = useState(0)
-  const config: GeneratorConfig = { goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment, pullupBar: settings.pullupBar }
+  const config: GeneratorConfig = { goal: settings.goal, level: settings.level, days: settings.days, minutes: settings.minutes, equipment: settings.equipment, pullupBar: settings.pullupBar, noImpact }
 
   // Aviso al tocar un día que dejaría la semana con menos de 2 o más de 6.
   // Con un número que cambia en cada intento: el mismo texto otra vez no se volvía a pintar y el lector no lo repetía.
