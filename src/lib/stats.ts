@@ -413,9 +413,13 @@ export interface Stall {
 /**
  * Ejercicio estancado: en sus últimas `STALL_SESSIONS` sesiones (sin contar descargas) no se ha
  * superado el mejor 1RM estimado de las anteriores. Tras una sesión de descarga la cuenta empieza de
- * nuevo. `sessions` son las terminadas, en cualquier orden.
+ * nuevo. `sessions` son las terminadas, en cualquier orden. Si la app ya bajó el peso en una de las últimas,
+ * ese remedio se está probando: aún no se avisa ni se propone otra cosa (salían tres consejos distintos a la vez).
  */
 export function stall(exerciseId: string, sessions: Session[]): Stall | undefined {
+  const latest = sessions.filter((s) => s.exercises.some((e) => e.exerciseId === exerciseId && !e.deload && e.sets.some((x) => x.done)))
+    .sort((a, b) => b.start - a.start).slice(0, STALL_SESSIONS)
+  if (latest.some((s) => s.exercises.some((e) => e.exerciseId === exerciseId && e.auto?.kind === 'down'))) return undefined
   const points: { e1rm: number; deload: boolean; date: number; name: string }[] = []
   for (const s of [...sessions].sort((a, b) => a.start - b.start)) {
     const exercises = s.exercises.filter((e) => e.exerciseId === exerciseId)

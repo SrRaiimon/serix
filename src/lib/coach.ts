@@ -2,10 +2,12 @@ import { alternatives } from './alternatives'
 import { blockWeek } from './block'
 import type { Catalog, Exercise } from './catalog'
 import { startOfWeek } from './format'
+import { plan } from './progression'
+import { trackingOf } from './tracking'
 import { addedScheme, STAPLES, suitsAdd , needsLowImpact } from './generator'
 import { MAIN_GROUPS } from './labels'
 import { readinessScore } from './readiness'
-import { stalls, streakWeeks } from './stats'
+import { stalls, streakWeeks, lastSets } from './stats'
 import { defaultTracking } from './tracking'
 import type { AppData, Routine, Session, Settings } from './store'
 import { weekDone } from './schedule'
@@ -124,6 +126,11 @@ export function coachTips({ routines: all, sessions, settings, catalog, measurem
   for (const s of deloadFirst ? [] : stuck.slice(0, 2)) {
     const owners = routines.filter((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId))
     const muscle = owners[0]?.exercises.find((e) => e.exerciseId === s.exerciseId)?.muscle ?? catalog.get(s.exerciseId)?.muscle ?? ''
+    // Si en el próximo entreno la progresión va a bajar el peso, primero se prueba eso.
+    const lowersNext = owners.some((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId && trackingOf(e) === 'weight_reps'
+      && !settings.exerciseModes?.[e.exerciseId]?.assisted
+      && plan({ ...e, barKg: settings.barKg }, lastSets(e.exerciseId, sessions), sessions, settings.unit)?.auto?.kind === 'down'))
+    if (lowersNext) continue
     const exclude = new Set(owners.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
     const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact({ measurements: measurements ?? [], settings }) })[0]
     if (alt) tips.push({ id: `swap:${s.exerciseId}`, kind: 'swap', exerciseId: s.exerciseId, name: catalog.get(s.exerciseId)?.name ?? s.name, alt, routines: owners.map((r) => r.id) })

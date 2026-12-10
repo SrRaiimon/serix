@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.105',
+    items: [
+      ['Ante un ejercicio atascado, un solo consejo a la vez: primero se prueba bajando el peso y, solo si sigue igual, se propone descargar o cambiarlo.', 'For a stuck exercise, one piece of advice at a time: first the weight is lowered, and only if it stays stuck do we suggest a deload or a swap.'],
+    ],
+  },
+  {
     version: '0.1.104',
     items: [
       ['Los programas y el menú, repasados: «HIIT en casa» con muchos menos burpees, un solo plato de huevo al día en el menú vegetariano y platos nuevos con tofu y legumbres.', 'Programs and menu reviewed: Home HIIT has far fewer burpees, the vegetarian menu has one egg dish a day and new tofu and legume dishes.'],
