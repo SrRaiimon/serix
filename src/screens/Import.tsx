@@ -1,6 +1,7 @@
 import { ClipboardList, Copy, Download, Link2Off } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Card, Empty, NavBar, Thumb, useCatalog, useToast } from '../components/ui'
+import { MAX_CUSTOM_EXERCISES } from '../lib/customExercises'
 import { navigate } from '../lib/router'
 import { decodePlan, newRoutineFromImport, planLink, type ImportedPlan } from '../lib/share'
 import { update, useData } from '../lib/store'
@@ -31,7 +32,7 @@ export function ImportScreen({ code }: { code: string }) {
         const base = programName
         while (taken.has(programName)) programName = `${base} (${n++})`
       }
-      for (const c of plan.customExercises) if (!d.customExercises.some((x) => x.id === c.id)) d.customExercises.push(c)
+      for (const c of plan.customExercises) if (d.customExercises.length < MAX_CUSTOM_EXERCISES && !d.customExercises.some((x) => x.id === c.id)) d.customExercises.push(c)
       const start = d.routines.length
       plan.routines.forEach((r, i) => d.routines.push(newRoutineFromImport(r, programName ? i : start + i, programName)))
       if (programName && !d.settings.activeProgram) d.settings.activeProgram = programName

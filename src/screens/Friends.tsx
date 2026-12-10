@@ -137,7 +137,7 @@ function LeagueCard({ mine, friends }: { mine: FriendSnapshot; friends: FriendSn
           <span className="grow" style={{ minWidth: 0 }}>
             <span className="bold clamp-1">{r.me ? `${r.name || t('Tú', 'You')} (${t('tú', 'you')})` : r.name}</span>
             <span className="tiny muted" style={{ display: 'block' }}>
-              {[plural(r.sessions, ['entreno', 'entrenos'], ['workout', 'workouts']), plural(r.sets, ['serie', 'series'], ['set', 'sets']), r.prs ? plural(r.prs, ['récord', 'récords'], ['PR', 'PRs']) : '', r.streak >= 4 ? t(`racha ${r.streak}`, `streak ${r.streak}`) : ''].filter(Boolean).join(' · ')}
+              {[plural(r.sessions, ['entreno', 'entrenos'], ['workout', 'workouts']), plural(r.sets, ['serie', 'series'], ['set', 'sets']), r.prs ? plural(r.prs, ['récord', 'récords'], ['PR', 'PRs']) : '', r.streak >= 4 ? t(`racha ${r.streak}`, `streak ${r.streak}`).replace(' ', '\u00a0') : ''].filter(Boolean).join(' · ')}
             </span>
           </span>
           <strong className="league-points">{r.points}<span className="tiny muted"> {t('pts', 'pts')}</span></strong>

@@ -9,7 +9,7 @@ import { loadOf, stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
 import { finishedSessions, getData, updateSettings, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
-import { isSetFilled, repsWord, trackingOf } from '../lib/tracking'
+import { isSetFilled, repsWord, setShortText, trackingOf } from '../lib/tracking'
 import { editSession, setProgress } from '../lib/workout'
 import { lastSets, setUnits } from '../lib/stats'
 import { RpeRow, SetCountdown } from './WorkoutSet'
@@ -195,7 +195,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
   const prevAny = prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)
   const prevSet = !timed ? prevAny : undefined
   // En un ejercicio por tiempo, lo de la última vez son los segundos (la lista ya los enseña).
-  const prevTime = timed && prevAny?.duration ? clock(prevAny.duration) : ''
+  const prevTime = timed && (prevAny?.duration || prevAny?.distance) ? (trackingOf(exercise) === 'distance_time' ? setShortText(prevAny, 'distance_time', unit) : clock(prevAny.duration ?? 0)) : ''
   // «Siguiente»: en una superserie, el compañero que toca después (el del grupo con menos series hechas, empezando tras este); si el
   // grupo se acaba con esta serie, o fuera de grupo, el siguiente ejercicio con series pendientes.
   const doneSets = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop').length

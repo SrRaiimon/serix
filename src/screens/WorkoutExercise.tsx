@@ -6,7 +6,7 @@ import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info
 import { Fragment, useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
-import { clock, fromKg, int, num, rest, restOptions, weight, type Unit } from '../lib/format'
+import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
 import { t, colon } from '../lib/i18n'
 import { muscleLabel } from '../lib/labels'
@@ -180,7 +180,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const addWarmup = () => edit((e) => {
     const sets = warmupSets(workKg, unit, barbell ? barKg : undefined, fromFloor(exercise.exerciseId), exercise.exerciseId, previous.map((p) => p.weight))
     e.sets = [
-      ...sets.map((w) => ({ id: crypto.randomUUID(), weight: w.weight, reps: w.reps, done: false, warmup: true })),
+      ...sets.map((w) => ({ id: uid(), weight: w.weight, reps: w.reps, done: false, warmup: true })),
       ...e.sets.filter((s) => !s.warmup || s.done),
     ]
   })
@@ -190,7 +190,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const addDropSet = () => edit((e) => {
     // Un 20 % más fácil, a un peso que existe (con mancuernas, la de al lado; en una asistida, más ayuda).
     const kg = easier(lastWorking!.weight, ladder, 0.2)
-    e.sets.push({ id: crypto.randomUUID(), weight: kg, reps: lastWorking!.reps, done: false, warmup: false, kind: 'drop' })
+    e.sets.push({ id: uid(), weight: kg, reps: lastWorking!.reps, done: false, warmup: false, kind: 'drop' })
   })
   const prevMain = previous.filter((p) => p.kind !== 'drop')
   const lastMax = Math.max(0, ...previous.filter((p) => !p.warmup).map((p) => p.weight))
@@ -415,7 +415,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       <button className="nav-btn add-set" style={{ justifyContent: 'center', fontWeight: 600 }} onClick={() => edit((e) => {
         const last = [...e.sets].reverse().find((s) => s.kind !== 'drop') ?? e.sets[e.sets.length - 1]
         const fresh = (side?: 'L' | 'R'): SetEntry => ({
-          id: crypto.randomUUID(), weight: last?.weight ?? 0, reps: last?.reps ?? 0, done: false, warmup: false,
+          id: uid(), weight: last?.weight ?? 0, reps: last?.reps ?? 0, done: false, warmup: false,
           ...(last?.duration ? { duration: last.duration } : {}),
           ...(last?.distance ? { distance: last.distance } : {}),
           ...(side ? { side } : {}),

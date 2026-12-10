@@ -409,6 +409,7 @@ let base: AppData | undefined
  * el resultado para que la interfaz lo muestre.
  */
 async function writeData(data: AppData): Promise<AppData | undefined> {
+  const force = replacing
   const db = await openDB()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite')
@@ -427,17 +428,22 @@ async function writeData(data: AppData): Promise<AppData | undefined> {
         const theirs = theirsReq.result === undefined ? undefined : migrateData(theirsReq.result)
         // Otra pestaña con una versión más nueva de la app ha guardado: no se escribe encima en el formato viejo.
         if (theirs === 'newer') { tooNew = true; tx.abort(); return }
+        // Restaurar o borrar todo sustituye: juntando, volvía lo que la otra pestaña tenía.
+        if (force) return put(data)
         merged = theirs ? mergeData(theirs, data, base) : data
         put(merged)
       }
     }
-    tx.oncomplete = () => { knownRev = next; base = written; resolve(merged) }
+    tx.oncomplete = () => { knownRev = next; base = written; if (force) replacing = false; resolve(merged) }
     tx.onerror = () => reject(tx.error)
     tx.onabort = () => reject(tooNew ? new NewerData() : tx.error ?? new Error('abort'))
   })
 }
 
 class NewerData extends Error {}
+
+/** El próximo guardado sustituye lo que haya en disco (restaurar una copia, borrar todo). */
+let replacing = false
 
 type Keyed = { id?: string; name?: string }
 /**
@@ -521,6 +527,25 @@ function nested<T extends object>(theirs: T, ours: T, common: T | undefined, key
   return out as Partial<T>
 }
 
+/** Ajustes clave a clave y, en las listas que se van llenando, elemento a elemento: dos pestañas que añaden una meta cada una se quedan con las dos. */
+function mergeSettings(theirs: Settings, ours: Settings, common: Settings | undefined): Settings {
+  const out = mergeRecord(theirs, ours, common)
+  const lists = out as unknown as Record<string, unknown>
+  const of = (s: Settings | undefined, k: keyof Settings) => (s?.[k] ?? []) as unknown[]
+  for (const k of ['favorites', 'leftChallenges', 'cycleStarts', 'hidden'] as const) {
+    if (!theirs[k] && !ours[k]) continue
+    const t = of(theirs, k), o = of(ours, k), c = common && of(common, k)
+    // Se queda lo que sigue en los dos lados y lo que cualquiera de los dos haya añadido; lo quitado, quitado.
+    lists[k] = [...new Set([...o, ...t])].filter((x) => !c || !c.includes(x) || (t.includes(x) && o.includes(x)))
+  }
+  // Escrito así: scripts/i18n lee un par entre corchetes como un texto (español, inglés).
+  for (const k of 'liftGoals places'.split(' ') as (keyof Settings)[]) {
+    if (!theirs[k] && !ours[k]) continue
+    lists[k] = mergeList(of(theirs, k) as Keyed[], of(ours, k) as Keyed[], common && (of(common, k) as Keyed[]))
+  }
+  return out
+}
+
 const keyed = (p: Partner) => p.exercises.map((e) => ({ ...e, id: e.key }))
 
 /**
@@ -555,7 +580,7 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
     challenges: list((d) => d.challenges),
     customExercises: list((d) => d.customExercises),
     exerciseNotes: mergeRecord(theirs.exerciseNotes, ours.exerciseNotes, common?.exerciseNotes),
-    settings: mergeRecord(theirs.settings, ours.settings, common?.settings),
+    settings: mergeSettings(theirs.settings, ours.settings, common?.settings),
     nutrition: {
       // Sin las listas (se juntan aparte): compararlas enteras con JSON serían megas con años de comidas.
       ...mergeRecord(withoutLists(theirs.nutrition), withoutLists(ours.nutrition), common && withoutLists(common.nutrition)),
@@ -797,6 +822,7 @@ export function update(recipe: (draft: AppData) => void) {
 export function replaceData(data: AppData): Promise<void> {
   // Restaurar una copia es una decisión expresa: vuelve a permitir guardar.
   setProblem(undefined)
+  replacing = true
   state = { ...emptyData(), ...data, settings: { ...defaultSettings, ...data.settings } }
   emit()
   return flush()
@@ -806,6 +832,7 @@ export function resetData(): Promise<void> {
   // Solo se quedan las preferencias del aparato (idioma, tema, letra, unidad): el nombre, el perfil de
   // calorías, los objetivos y todo lo demás tuyo se borra, como dice el botón y la página de privacidad.
   const { language, theme, textScale, unit, seenVersion, catalogVersion } = state.settings
+  replacing = true
   state = emptyData()
   state.settings = { ...defaultSettings, unit, onboarded: true, language, theme, textScale, seenVersion, catalogVersion }
   emit()

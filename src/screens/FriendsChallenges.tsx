@@ -73,7 +73,8 @@ function baseTitle(c: Challenge, unit: Unit, exercise: (c: Challenge) => string)
 
 export const challengeValue = (c: Challenge, v: number, unit: Unit) =>
   c.metric === 'volume' ? tons(v, unit) : c.metric === 'improve' ? `+${int(v)} %` : c.metric === 'reps' ? plural(v, ['rep.', 'rep.'], ['rep', 'reps'])
-    : c.metric === 'logDays' || c.metric === 'proteinDays' ? plural(v, ['día', 'días'], ['day', 'days']) : int(v)
+    : c.metric === 'logDays' || c.metric === 'proteinDays' ? plural(v, ['día', 'días'], ['day', 'days'])
+      : c.metric === 'sessions' ? plural(v, ['entreno', 'entrenos'], ['workout', 'workouts']) : plural(v, ['serie', 'series'], ['set', 'sets'])
 
 export function challengeWhen(c: Challenge, now = Date.now()): string {
   const status = challengeStatus(c, now)

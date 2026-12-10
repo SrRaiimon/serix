@@ -411,7 +411,8 @@ const DAY = 86400000
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : 0)
 const kg = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 2000 ? Math.round(v * 10) / 10 : undefined)
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+// Sin las marcas que invierten el sentido del texto: un nombre así descolocaba la frase entera.
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max) : '')
 const date = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > Date.UTC(2000, 0, 1) && v < Date.now() + 400 * DAY ? Math.round(v) : undefined)
 const stats = (v: unknown): FriendStats => {
   if (isObj(v)) return { sessions: int(v.sessions, 1000), volume: int(v.volume, 1e8), sets: int(v.sets, 100000), minutes: int(v.minutes, 1e6) }
@@ -426,7 +427,8 @@ export function cleanChallenge(v: unknown): Challenge | undefined {
     ? { id: v[0], metric: v[1], start: v[2], end: v[3], by: v[4], target: v[5], group: v[6], exerciseId: v[7], exerciseName: v[8], team: v[9] }
     : isObj(v) ? v : undefined
   if (!o) return undefined
-  const id = text(o.id, 16), start = date(o.start), end = date(o.end)
+  // Un identificador demasiado largo se rechaza: recortado podía coincidir con el de otro reto.
+  const id = text(o.id, 40), start = date(o.start), end = date(o.end)
   const metric = METRICS.find((m) => m === o.metric)
   if (!/^[a-z0-9]{4,16}$/.test(id) || !metric || start === undefined || end === undefined || end <= start || end - start > 366 * DAY) return undefined
   const exerciseId = text(o.exerciseId, 200)
@@ -475,6 +477,8 @@ export function cleanSnapshot(v: unknown): FriendSnapshot | undefined {
   else return undefined
   const lifts = isObj(o.lifts) ? o.lifts : {}
   const id = typeof o.id === 'string' && /^[\w-]{6,16}$/.test(o.id) ? o.id : undefined
+  // Sin fecha válida el resumen salía como de 1970.
+  if (!int(o.at, Date.now() + DAY)) return undefined
   const snapshot: FriendSnapshot = {
     name: text(o.name, 40) || '?',
     ...(id ? { id } : {}),

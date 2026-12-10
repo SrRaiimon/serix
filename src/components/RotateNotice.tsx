@@ -38,7 +38,7 @@ export function RotateNotice() {
       <Smartphone size={56} aria-hidden="true" className="rotate-icon" />
       <strong>{t('Gira el móvil', 'Rotate your phone')}</strong>
       <span>{t('Serix se usa en vertical.', 'Serix works in portrait.')}</span>
-      <button className="btn small secondary" onClick={() => setClosed(true)}>{t('Seguir en horizontal', 'Continue in landscape')}</button>
+      <button className="btn small secondary" autoFocus onClick={() => setClosed(true)}>{t('Seguir en horizontal', 'Continue in landscape')}</button>
     </div>
   )
 }

@@ -65,7 +65,8 @@ export function insights(sessions: Session[]): Insight[] {
   const long = gaps.filter((g) => g.gap >= 2.5 && g.gap < 10).map((g) => g.score)
   if (short.length >= MIN && long.length >= MIN) {
     const diff = mean(long) / mean(short) - 1
-    if (Math.abs(diff) >= 0.03) out.push({ kind: 'rest', diff: Math.abs(diff), better: diff > 0 ? 'long' : 'short' })
+    // El porcentaje, sobre la media que sale peor: así «un X % mejor» es verdad en los dos sentidos.
+    if (Math.abs(diff) >= 0.03) out.push({ kind: 'rest', diff: diff > 0 ? diff : mean(short) / mean(long) - 1, better: diff > 0 ? 'long' : 'short' })
   }
   return out
 }

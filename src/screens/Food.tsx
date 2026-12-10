@@ -584,7 +584,7 @@ function Proposal({ dish, meal, day, target, items, proteinOnly, others, dishes,
         {!proteinOnly && <span className="small muted">{[`${g(v.p)} ${t('g prot.', 'g prot.')}`, `${g(v.c)} g ${t('hidratos', 'carbs')}`, `${g(v.f)} g ${t('grasa', 'fat')}`].map(nb).join(' · ')}</span>}
       </details>
       <div className="proposal-actions">
-        <button className="btn primary btn-sm" onClick={accept}><Check size={17} /> {t('Apuntar', 'Log it')}</button>
+        <button className="btn secondary btn-sm" onClick={accept}><Check size={17} /> {t('Apuntar', 'Log it')}</button>
         <button className="btn secondary btn-sm" onClick={other}><Shuffle size={16} /> {t('Otra opción', 'Another option')}</button>
       </div>
     </div>

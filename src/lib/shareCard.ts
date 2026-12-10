@@ -78,7 +78,7 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
     const sets = workingSets(e)
     const tracking = trackingOf(e)
     // Por tiempo o distancia no hay peso × reps: gana la más larga, no la primera.
-    const score = (x: typeof sets[number]) => (tracking === 'weight_reps' ? x.weight * x.reps : tracking === 'distance_time' ? (x.distance ?? 0) * 1e6 + (x.duration ?? 0) : x.duration ?? 0)
+    const score = (x: typeof sets[number]) => (tracking === 'weight_reps' ? x.weight * x.reps + x.reps / 1000 : tracking === 'distance_time' ? (x.distance ?? 0) * 1e6 + (x.duration ?? 0) : x.duration ?? 0)
     const best = sets.reduce((a, b) => (score(b) > score(a) ? b : a), sets[0])
     const bestText = tracking !== 'weight_reps' ? setShortText(best, tracking, unit)
       : best.weight > 0 ? `${weight(best.weight, unit)} × ${best.reps}` : `${best.reps} rep.`

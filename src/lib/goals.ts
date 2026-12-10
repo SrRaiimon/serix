@@ -52,7 +52,8 @@ export function weightGoalStatus(goal: WeightGoal, weighIns: { date: number; wei
   const last = points.at(-1)
   if (!last) return undefined
   const losing = goal.kg < goal.from
-  const reached = points.find((p) => p.date >= goal.createdAt && (losing ? p.weight <= goal.kg : p.weight >= goal.kg))
+  // Desde el día en que se puso: la pesada de esa mañana cuenta aunque la meta se escribiera por la tarde.
+  const reached = points.find((p) => p.date >= new Date(goal.createdAt).setHours(0, 0, 0, 0) && (losing ? p.weight <= goal.kg : p.weight >= goal.kg))
   const span = goal.kg - goal.from
   const progress = span ? Math.min(1, Math.max(0, (last.weight - goal.from) / span)) : 1
   if (reached) return { current: last.weight, progress: 1, doneAt: reached.date }

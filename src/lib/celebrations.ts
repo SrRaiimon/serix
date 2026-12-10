@@ -89,7 +89,7 @@ export function liftGoalsReached(goals: LiftGoal[], session: Session, history: S
 
 const KEY = 'serix-celebrated'
 /** Con más de esto de golpe (actualizar la app, restaurar una copia) no se celebra nada: se dan por vistos. */
-const FLOOD = 3
+const FLOOD = 6
 
 function read(): string[] | undefined {
   try {

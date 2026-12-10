@@ -31,6 +31,8 @@ test('momentos: lo que ya había no se celebra, lo nuevo sí y una avalancha tam
   const m = (id: string): Moment => ({ id, kind: 'weight', kg: 70, from: 80 })
   assert.equal(pendingMoment([m('a')]), undefined)
   assert.equal(pendingMoment([m('a'), m('b')])?.id, 'b')
-  assert.equal(pendingMoment([m('a'), m('c'), m('d'), m('e'), m('f')]), undefined)
+  // Cuatro de golpe (dos retos y sus logros el mismo día) sí se celebran, uno detrás de otro.
+  assert.equal(pendingMoment([m('a'), m('x1'), m('x2'), m('x3'), m('x4')])?.id, 'x1')
+  assert.equal(pendingMoment(['a', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map(m)), undefined)
   assert.equal(pendingMoment([m('c')]), undefined)
 })

@@ -189,6 +189,7 @@ export function applyTip(d: AppData, tip: CoachTip, now = Date.now()) {
       r.exercises = r.exercises.map((e) => e.exerciseId !== tip.exerciseId ? e : {
         exerciseId: tip.alt.id, name: tip.alt.name, muscle: tip.alt.muscle, sets: e.sets, repsMin: e.repsMin, repsMax: e.repsMax, rest: e.rest, tracking,
         ...(e.groupId ? { groupId: e.groupId } : {}),
+        ...(e.tempo && tracking === 'weight_reps' ? { tempo: e.tempo } : {}),
         ...(tracking === 'weight_reps' && e.progression && e.progression !== 'wave531' && e.progression !== 'percent' ? { progression: e.progression } : {}),
         ...(tracking === 'time' ? { targetSeconds: e.targetSeconds ?? 45 } : {}),
       })
