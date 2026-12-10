@@ -5,11 +5,11 @@ import { editable, parseDecimal, toKg, fromKg, weight, type Unit } from '../lib/
 import { t } from '../lib/i18n'
 import { addPartnerSet, partnerLast, partnerNames, partnerSets, removePartnerSet, type PartnerSet } from '../lib/partner'
 import { finishedSessions, getData, nameKey, withUndo, type Session, type SessionExercise } from '../lib/store'
-import { trackingOf } from '../lib/tracking'
+import { repsWord, trackingOf } from '../lib/tracking'
 import { editSession } from '../lib/workout'
 import { Card, Chip, Sheet } from './ui'
 
-const setText = (s: PartnerSet, unit: Unit) => (s.weight ? `${weight(s.weight, unit)} × ${s.reps}` : `${s.reps} reps`)
+const setText = (s: PartnerSet, unit: Unit) => (s.weight ? `${weight(s.weight, unit)} × ${s.reps}` : `${s.reps} ${repsWord()}`)
 
 /** Botón de la cabecera del entreno: añadir, cambiar o quitar a la pareja. */
 export function PartnerButton({ session }: { session: Session }) {

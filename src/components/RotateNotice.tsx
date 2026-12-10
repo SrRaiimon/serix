@@ -8,10 +8,10 @@ import { t } from '../lib/i18n'
  * Se mira el tamaño y el giro de la pantalla del aparato (no el de la ventana): con el teclado abierto en vertical
  * la ventana queda más ancha que alta y se confundiría con estar tumbado. Los ordenadores y tabletas, que sí
  * se usan en horizontal, no lo ven: hace falta puntero táctil (una ventana de ordenador de 960 × 540 también es
- * «de lado corto menor de 600») y el lado corto de la pantalla no pasa de 600 px. Se puede cerrar: quien lleva el
+ * «de lado corto menor de 600») y el lado corto de la pantalla no llega a 600 px (las tabletas pequeñas miden justo 600). Se puede cerrar: quien lleva el
  * móvil fijado en horizontal (soporte, silla de ruedas) tiene que poder usar la app (WCAG 1.3.4).
  */
-const isPhone = () => window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600
+const isPhone = () => window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
 const isLandscape = () => (screen.orientation?.type ? screen.orientation.type.startsWith('landscape') : screen.width > screen.height)
 
 export function RotateNotice() {

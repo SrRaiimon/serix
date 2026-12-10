@@ -3995,6 +3995,12 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .routine-row.next .routine-main .bold { -webkit-line-clamp: 3; }
 .routine-tile { flex-basis: 72px; height: 72px; padding: 4px; }
 @container routine (max-width: 250px) { .routine-tile { display: none; } }
+.legal-fold summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.legal-fold summary::-webkit-details-marker { display: none; }
+.legal-fold summary > svg { flex-shrink: 0; }
+.legal-fold summary > svg:last-child { transition: transform 0.2s ease; color: var(--text-2); }
+.legal-fold[open] summary > svg:last-child { transform: rotate(180deg); }
+.legal-fold[open] summary { margin-bottom: 8px; }
 .muscles-box summary { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
 .muscles-box summary::-webkit-details-marker { display: none; }
 .muscles-box summary > .grow { min-width: 0; display: flex; flex-direction: column; gap: 2px; }

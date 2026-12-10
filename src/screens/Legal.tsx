@@ -1,6 +1,6 @@
-import { FileText, HeartPulse, Lock, Mail, Scale } from 'lucide-react'
+import { ChevronDown, FileText, HeartPulse, Lock, Mail, Scale } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Card, NavBar } from '../components/ui'
+import { NavBar } from '../components/ui'
 import { dataLang, t } from '../lib/i18n'
 
 export const REPO_URL = 'https://github.com/SrRaiimon/serix'
@@ -26,11 +26,17 @@ export function HealthNotice({ plain = false }: { plain?: boolean }) {
   )
 }
 
-function Section({ title, icon, children }: { title: string; icon: typeof Lock; children: ReactNode }) {
+/** Plegada salvo la de salud: eran varias pantallas seguidas de texto para llegar al contacto. */
+function Section({ title, icon: Icon, open, children }: { title: string; icon: typeof Lock; open?: boolean; children: ReactNode }) {
   return (
-    <Card title={title} icon={icon}>
+    <details className="card legal-fold" open={open}>
+      <summary>
+        <Icon size={18} aria-hidden="true" />
+        <h2 className="card-title grow">{title}</h2>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
       <div className="small legal-text">{children}</div>
-    </Card>
+    </details>
   )
 }
 
@@ -77,7 +83,7 @@ function PrivacyContact() {
 function LegalEs() {
   return (
     <>
-      <Section title="Tu salud" icon={HeartPulse}>
+      <Section title="Tu salud" icon={HeartPulse} open>
         <HealthNotice plain />
         <p>
           Las rutinas se generan automáticamente a partir de tus respuestas y las sugerencias de peso son
@@ -133,7 +139,7 @@ function LegalEs() {
 function LegalEn() {
   return (
     <>
-      <Section title="Your health" icon={HeartPulse}>
+      <Section title="Your health" icon={HeartPulse} open>
         <HealthNotice plain />
         <p>
           Routines are generated automatically from your answers and weight suggestions are only a guide. Always

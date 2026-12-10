@@ -15,7 +15,7 @@ import { easier, harder, loadOf } from '../lib/weightLadder'
 import { progressionHint, STALL_SESSIONS, type Stall } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type AutoProgress, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { startRest, stopRest } from '../lib/timer'
-import { defaultTargetSeconds, trackingOf, trackingOptions } from '../lib/tracking'
+import { defaultTargetSeconds, repsWord, trackingOf, trackingOptions } from '../lib/tracking'
 import { applyDeload, deloadWeek, editSession, undoDeload, fromSides, minimizeWorkout, replaceSessionExercise, toSides } from '../lib/workout'
 import { AlternativesSheet } from './Alternatives'
 import { PlatesSheet } from './Plates'
@@ -168,7 +168,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   // Si la progresión automática ya ha bajado el peso por el estancamiento («down»), no se ofrece además una descarga: era el mismo aviso dos veces.
   const stallShown = stallOffered(exercise, hint, stalled)
   // En el 5/3/1 las repeticiones cambian cada semana: lo explica la nota de la progresión.
-  const objective = tracking === 'weight_reps' ? (hasTarget && exercise.auto?.kind !== 'wave' ? `${target.replace('-', '\u2011')}\u00a0reps` : '')
+  const objective = tracking === 'weight_reps' ? (hasTarget && exercise.auto?.kind !== 'wave' ? `${target.replace('-', '\u2011')}\u00a0${repsWord()}` : '')
     : tracking === 'time' ? `${t('Objetivo', 'Target')} ${clock(targetSeconds)}` : ''
   let working = 0
   // Con varias series de calentamiento, plegadas en una línea: empujaban las de trabajo fuera de la pantalla.

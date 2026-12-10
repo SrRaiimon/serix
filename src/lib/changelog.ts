@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.103',
+    items: [
+      ['Detalles: el apartado Legal se puede plegar, las tabletas pequeñas ya no ven el aviso de giro y en las series por tiempo del modo foco solo hay un botón naranja.', 'Small fixes: the Legal section can now be folded, small tablets no longer see the rotate notice and timed sets in focus mode have a single orange button.'],
+    ],
+  },
+  {
     version: '0.1.102',
     items: [
       ['Los programas nuevos reparten mejor pecho y femoral, y el acondicionamiento ya no se queda en una sola serie.', 'New programs balance chest and hamstrings better, and conditioning is never just one set.'],

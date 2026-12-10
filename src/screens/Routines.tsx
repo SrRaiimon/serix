@@ -16,7 +16,7 @@ import { e1rm, records, sessionDuration, sessionSets, sessionVolume, workingSets
 import { addsLoad, bodyweightText, liftText } from '../lib/bodyweight'
 import { groupKind, groupSlots, linkWithNext, normalizeGroups, unlink } from '../lib/groups'
 import { encodePlan, extractCode, planLink, shareLink } from '../lib/share'
-import { defaultTargetSeconds, defaultTracking, targetText, trackingOf, trackingOptions, type Tracking } from '../lib/tracking'
+import { defaultTargetSeconds, repsWord, defaultTracking, targetText, trackingOf, trackingOptions, type Tracking } from '../lib/tracking'
 import { nextRoutine, previewRoutine, routineFacts, startEmpty, startRoutine, weekRoutine } from '../lib/workout'
 import { AlternativesSheet } from './Alternatives'
 import { ExercisePicker, ExerciseSheet } from './Exercises'
@@ -269,7 +269,7 @@ function TodayTarget({ planned, unit }: { planned: SessionExercise; unit: AppDat
     <span className="ex-last">
       {/* Dominadas, fondos…: el peso es el lastre, con su «+» como en el entreno. */}
       {/* El peso arriba y las repeticiones debajo: en una línea («57,5 kg × 10/9/8/7») le quitaba el sitio al nombre. */}
-      <strong>{top.weight > 0 ? `${addsLoad(planned) ? '+' : ''}${weight(top.weight, unit)}` : `${reps} reps`}</strong>
+      <strong>{top.weight > 0 ? `${addsLoad(planned) ? '+' : ''}${weight(top.weight, unit)}` : `${reps} ${repsWord()}`}</strong>
       {top.weight > 0 && <span className="tiny">× {reps}</span>}
       {why && <span className={`tiny ${auto?.kind === 'up' || (auto?.kind === 'reps' && !auto.harder) ? 'up' : 'muted'}`}>{why}</span>}
     </span>

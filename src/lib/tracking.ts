@@ -33,6 +33,9 @@ export function defaultTracking(e?: Pick<Exercise, 'id' | 'category' | 'tracking
   return 'weight_reps'
 }
 
+/** «reps» en el idioma de la app (en francés, «rép.»): antes salía fijo. */
+export const repsWord = () => tr('reps', 'reps')
+
 /** Los datos antiguos no guardaban el tipo: eran todos de peso y repeticiones. */
 export const trackingOf = (e: { tracking?: Tracking }): Tracking => e.tracking ?? 'weight_reps'
 
@@ -95,7 +98,7 @@ function baseText(set: SetEntry, t: Tracking, unit: Unit, lastre: boolean): stri
   if (t === 'distance_time') {
     return [set.distance ? `${num(set.distance)} km` : '', set.duration ? clock(set.duration) : ''].filter(Boolean).join(' · ') || '—'
   }
-  return set.weight > 0 ? `${lastre ? '+' : ''}${weight(set.weight, unit)} × ${set.reps}` : `${set.reps} reps`
+  return set.weight > 0 ? `${lastre ? '+' : ''}${weight(set.weight, unit)} × ${set.reps}` : `${set.reps} ${repsWord()}`
 }
 
 /** Versión corta para la columna "Anterior". */
@@ -103,7 +106,7 @@ export function setShortText(set: SetEntry, t: Tracking, unit: Unit, lastre = fa
   const rpe = set.rpe ? ` @${num(set.rpe)}` : ''
   if (t === 'time') return clock(set.duration ?? 0) + rpe
   if (t === 'distance_time') return ([set.distance ? `${num(set.distance)} km` : '', set.duration ? clock(set.duration) : ''].filter(Boolean).join(' ') || '—') + rpe
-  return (set.weight > 0 ? `${lastre ? '+' : ''}${weightValue(set.weight, unit)} × ${set.reps}` : `${set.reps} reps`) + rpe
+  return (set.weight > 0 ? `${lastre ? '+' : ''}${weightValue(set.weight, unit)} × ${set.reps}` : `${set.reps} ${repsWord()}`) + rpe
 }
 
 /** "3 × 8-12 reps", "3 × 0:45" o "1 serie". */
@@ -111,7 +114,7 @@ export function targetText(e: { tracking?: Tracking; sets: number; repsMin: numb
   const t = trackingOf(e)
   if (t === 'time') return `${e.sets} × ${clock(e.targetSeconds ?? defaultTargetSeconds)}`
   if (t === 'distance_time') return e.sets === 1 ? tr('1 serie', '1 set') : tr(`${e.sets} series`, `${e.sets} sets`)
-  return `${e.sets} × ${e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}-${e.repsMax}`} reps`
+  return `${e.sets} × ${e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}-${e.repsMax}`} ${repsWord()}`
 }
 
 // MARK: RPE (esfuerzo percibido)
