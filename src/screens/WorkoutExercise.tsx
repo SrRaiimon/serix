@@ -255,6 +255,8 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       {exercise.auto && !(exercise.deload && exercise.auto.kind !== 'wave') && !(stallShown && exercise.auto.kind === 'hold') && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
 
       {exercise.deload && exercise.auto?.kind !== 'wave' && !deloadWeek(data, startedAt) ? (
+        // «Volver con calma» los aligera todos: la explicación, una vez.
+        data.sessions.find((s) => s.exercises.some((x) => x.id === exercise.id))?.exercises.find((x) => x.deload && x.auto?.kind !== 'wave')?.id === exercise.id &&
         <span className="small row" style={{ color: 'var(--text-2)', gap: 6, alignItems: 'flex-start' }}>
           <BatteryLow size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
           {t('Descarga de este ejercicio: menos series y un 10 % menos de peso. La próxima vez vuelves a tu peso.', 'Deload for this exercise: fewer sets and 10% less weight. Next time you go back to your weight.')}

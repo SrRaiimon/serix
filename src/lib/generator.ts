@@ -250,7 +250,7 @@ function suits(e: Exercise, r: PickRules): boolean {
   // En el gimnasio, quien empieza aprende con prensa, goblet y remos en polea o máquina: la sentadilla con barra a fondo y el remo
   // inclinado con barra piden una técnica que se enseña en persona; y el press de hombros de pie con barra, estabilizar la barra sobre la cabeza
   // (con mancuernas o en máquina se aprende antes).
-  if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(e.id)) return false
+  if (r.generated && r.level === 'beginner' && r.equipment === 'gym' && /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press|Barbell_Deadlift|Bear_Crawl|Crab_Walk)$/.test(e.id)) return false
   // Quien empieza en casa (sin material, bandas, mancuernas…) no hace flexiones con los pies elevados, en pica ni cerradas (de nivel «principiante» en el
   // catálogo, pero mucho más duras que la normal): flexión normal o inclinada, que se puede bajar de altura.
   if (r.generated && r.level === 'beginner' && r.equipment !== 'gym' && HARD_PUSHUP.test(e.id)) return false
@@ -1473,6 +1473,44 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
 }
 
 /**
+ * Si aún sobra mucho femoral y no cabe más pecho, el segundo ejercicio de femoral de un día deja su sitio a uno
+ * de pecho (salvo el primero del día).
+ */
+function chestForHam(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
+  const ham = groupOf('hamstrings'), chest = groupOf('pectorals')
+  const gap = () => {
+    const v = [0, 0]
+    for (const p of days.flat()) if (countsForVolume(p.ex.exercise.id, p.ex.exercise.category)) {
+      const s = groupShares(p.ex.exercise.muscle, p.ex.exercise.secondaryMuscles)
+      v[0] += s[ham] * p.ex.sets
+      v[1] += s[chest] * p.ex.sets
+    }
+    return v[0] - v[1]
+  }
+  days.forEach((day, d) => {
+    if (gap() <= CHEST_HAM_GAP + 1 || day.some((p) => p.ex.exercise.muscle === 'pectorals')) return
+    const spare = day.findLastIndex((p, i) => i > 0 && p.kind !== 'conditioning' && p.ex.exercise.muscle === 'hamstrings')
+    if (spare < 0 || !days.some((other) => other !== day && other.some((p) => p.ex.exercise.muscle === 'hamstrings'))) return
+    for (const slot of ['chestFly', 'chestPress', 'inclinePress'] as const) {
+      const found = add(d, slot)
+      if (!found) continue
+      const next = { ...found, ex: { ...found.ex, sets: Math.min(found.ex.sets, 3) } }
+      if (dayMinutes(day.map((p, i) => (i === spare ? next.ex : p.ex))) > c.minutes + TIME_SLACK) continue
+      // Sin que el empuje se vaya por delante del tirón.
+      const [push, pull] = days.flat().map((p) => (p === day[spare] ? next : p)).reduce((n, p) => {
+        if (!countsForVolume(p.ex.exercise.id, p.ex.exercise.category)) return n
+        const s = pushPullShares(p.ex.exercise.muscle, p.ex.exercise.secondaryMuscles)
+        return [n[0] + s[0] * p.ex.sets, n[1] + s[1] * p.ex.sets]
+      }, [0, 0])
+      if (push > PUSH_PULL_EVEN * pull) continue
+      day[spare] = next
+      return
+    }
+  })
+  coreLast(days)
+}
+
+/**
  * Ningún día con dos ejercicios: se añade un tercero corto a dos series, quitando antes una serie a los que
  * llevan cuatro si hace falta para que quepa.
  */
@@ -1616,6 +1654,7 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
   raiseLowGroups(week)
   evenChestHams(week)
   dropSpareCurl(week)
+  chestForHam(picked, c, addPick)
   evenArms(week)
   thirdExercise(picked, c, addPick)
   const days = templates.map((_, index) => ({ name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(templates, index)}`, exercises: picked[index].map((p) => p.ex) }))
@@ -1742,7 +1781,7 @@ export const LIBRARY: LibraryProgram[] = [
   },
   {
     id: 'home-hiit', name: ['HIIT en casa · 3 días', 'Home HIIT · 3 days'], days: 3, level: 'beginner', equipment: 'bodyweight', extraEquipment: ['other'],
-    description: ['Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de burpees, saltos y skipping. Unos 30 minutos.', 'Intense and equipment-free: legs, push, towel door rows and blocks of burpees, jumps and high knees. About 30 minutes.'],
+    description: ['Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de cardio. Unos 40 minutos.', 'Intense and equipment-free: legs, push, towel door rows and cardio blocks. About 40 minutes.'],
     templates: [hiitA, hiitB, hiitC], scheme: HIIT, fixed: true,
   },
 ]

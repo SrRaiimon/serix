@@ -79,7 +79,7 @@ Theme: `color-scheme: light dark` follows the system; Profile can force `data-th
 - **Volume**: `tons()` everywhere from 1000 kg («6 t», «17,1 t»).
 - **RPE chips** show the reps left under each number («2 más», «fallo»).
 - **Lists** (`.list`, `Row`): grouped card with hairline, rows min-height 48px, chevron in `--text-3`, `danger` and `accent` rows use the `*-text` tokens.
-- **Hero card** (`NextCard` in `Home.tsx`, `.hero`): white card with hairline, `.hero-ribbon` hanging from the top-right edge, meta line, routine name in Archivo, `.hero-facts` (exercises / minutes / sets) above a hairline, full-width primary Start button.
+- **Hero card** (`NextCard` in `Home.tsx`, `.hero`): dark poster in the light theme (card surface in dark), `.hero-ribbon` hanging from the top-right edge, meta line, routine name in Archivo, `.hero-facts` (exercises / minutes / sets) above a hairline, full-width primary Start button.
 - **Tab bar** (`TabBar` in `App.tsx`, `.tabbar`): fixed, 5 columns, `--bar` with top hairline, 10.5px labels in `--text-2`; active tab turns `--text` / 700 and gets a 12x10 ribbon dropping from the bar edge.
 - **Active bar** (`.active-bar`): floating workout-in-progress pill above the tab bar, `--ink` background, `--shadow`, orange ribbon notch on its left edge.
 - **Set rows** (`SetRow` in `Workout.tsx`, `.set-row`): grid row with 40px inputs and 20px Archivo figures; `.current` (first unfinished set) gets a `--fill` row and a 14x34 ribbon sliding in from the card's left edge; `.done` drops the input fills and shows an ink check (no green). «Previous» stays on one line («130×9 @7»).

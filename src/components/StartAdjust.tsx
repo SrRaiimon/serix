@@ -44,10 +44,12 @@ export default function StartAdjust({ session }: { session: Session }) {
     keep(text)
   }
   const answer = (g: number, value: Recovery) => {
-    const [, max] = groupRange(data.settings.goal, data.settings.level, g)
+    const [min, max] = groupRange(data.settings.goal, data.settings.level, g)
+    const planned = plannedGroupSets(catalogRoutines, data.settings.weeklyGoal, catalog)[g]
     const limits = {
       perExercise: data.settings.level === 'beginner' ? 4 : 5,
-      full: plannedGroupSets(catalogRoutines, data.settings.weeklyGoal, catalog)[g] >= max,
+      full: planned >= max,
+      low: planned > 0 && planned - 1 < min,
     }
     let result: { name: string; sets: number } | undefined
     withUndo(t('Respuesta apuntada', 'Answer saved'), () => update((d) => {
@@ -55,7 +57,8 @@ export default function StartAdjust({ session }: { session: Session }) {
       if (s) result = applyRecovery(s, d.routines.find((r) => r.id === s.routineId), g, value, uid, limits, history)
     }))
     const text = result ? t(`${result.name}: hoy ${plural(result.sets, ['serie', 'series'], ['set', 'sets'])}; al terminar se guarda en tu rutina.`, `${result.name}: ${plural(result.sets, ['serie', 'series'], ['set', 'sets'])} today; saved to your routine when you finish.`)
-      : value === 'easy' ? t('Se queda como está: ya vas en el límite o aún faltan repeticiones.', 'Nothing changes: you are at the limit or still missing reps.') : t('Apuntado: se queda como está.', 'Noted: nothing changes.')
+      : value === 'easy' ? t('Se queda como está: ya vas en el límite o aún faltan repeticiones.', 'Nothing changes: you are at the limit or still missing reps.') : value === 'hard' && limits.low ? t('Se queda como está: ya vas con las series mínimas. Si te cuesta, baja un poco el peso.', 'Nothing changes: you are already at the minimum sets. If it is hard, go a little lighter.')
+      : t('Apuntado: se queda como está.', 'Noted: nothing changes.')
     setChanged({ text })
     keep(text)
   }

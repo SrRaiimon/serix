@@ -513,7 +513,6 @@
 "Crear «{0}»": "Criar «{0}»",
 "Crearlo a mano": "Criá-lo à mão",
 "Cuadra: sus macros dan unas {0} kcal.": "Bate certo: os macros dão cerca de {0} kcal.",
-"Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente.": "Quando completas todas as repetições, a app sobe-te o peso na sessão seguinte.",
 "Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.": "Quando completas todas as repetições, a app sobe-te o peso na sessão seguinte. Podes trocar qualquer exercício depois, como em qualquer rotina.",
 "Cuando llegas a las reps máximas en todas las series, sube el peso y vuelves a las mínimas.": "Quando chegas às repetições máximas em todas as séries, o peso sobe e voltas às mínimas.",
 "Cuatro días por semana, uno por básico. Cada semana cambian los porcentajes (5, 3 y 5/3/1 repeticiones, y una de descarga) y la última serie es «todas las que puedas». El peso sale de tu máximo de entrenamiento (TM), el 90 % de tu 1RM, que sube solo al acabar cada ciclo.": "Quatro dias por semana, um por básico. Todas as semanas mudam as percentagens (5, 3 e 5/3/1 repetições, e uma de descarga) e a última série é «todas as que conseguires». O peso sai do teu máximo de treino (TM), 90 % do teu 1RM, que sobe sozinho no fim de cada ciclo.",
@@ -992,7 +991,6 @@
 "Instalar en el móvil": "Instalar no telemóvel",
 "Instrucciones más seguras en los ejercicios con banda: cómo anclarla (puerta cerrada que abra hacia el otro lado, o un poste) y revisar que no tenga cortes; y el curl martillo con kettlebell, cogido por el centro del asa.": "Instruções mais seguras nos exercícios com banda: como ancorá-la (porta fechada que abra para o outro lado, ou um poste) e verificar que não tem cortes; e o curl martelo com kettlebell, pegado pelo centro da pega.",
 "Instálala en tu móvil": "Instala-a no telemóvel",
-"Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de burpees, saltos y skipping. Unos 30 minutos.": "Intenso e sem material: pernas, empurrar, remada com uma toalha na porta e blocos de burpees, saltos e skipping. Cerca de 30 minutos.",
 "Intermedio": "Intermédio",
 "Intervalos": "Intervalos",
 "Intervalos y cronómetro": "Intervalos e cronómetro",
@@ -3075,5 +3073,12 @@
 "Programas: sin saltos de verdad, bici y elíptica con sus 10 minutos, sin dominadas si no tienes barra y menos días de solo dos ejercicios.": "Programas: mesmo sem saltos, bicicleta e elíptica com os seus 10 minutos, sem elevações se não tiveres barra e menos dias com só dois exercícios.",
 "Hoy, con descansos más cortos.": "Hoje, com descansos mais curtos.",
 "Programas: ningún día se queda en dos ejercicios y el pecho va menos por detrás de los femorales.": "Programas: nenhum dia fica com só dois exercícios e o peito fica menos atrás dos posteriores da coxa.",
-"«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.": "«Pouco tempo» encurta primeiro os descansos e deixa de fora menos exercícios."
+"«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.": "«Pouco tempo» encurta primeiro os descansos e deixa de fora menos exercícios.",
+"casi todo lo de hoy (hasta ~{0} h)": "quase tudo o que há hoje (até ~{0} h)",
+"Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de cardio. Unos 40 minutos.": "Intenso e sem material: pernas, empurrar, remada com uma toalha na porta e blocos de cardio. Cerca de 40 minutos.",
+"Se queda como está: ya vas con las series mínimas. Si te cuesta, baja un poco el peso.": "Fica como está: já vais com o mínimo de séries. Se custar, baixa um pouco o peso.",
+"Si completas las repeticiones, sube el peso solo.": "Se completares as repetições, o peso sobe sozinho.",
+"Quien empieza en gimnasio ya no tiene peso muerto desde el suelo ni andar a gatas; «Me costó» no baja del mínimo semanal.": "No ginásio, quem começa já não tem peso morto do chão nem andar de gatas; «Custou-me» não desce abaixo do mínimo semanal.",
+"Avisa de estancamiento aunque bajes y subas varias veces; el 5/3/1 usa la unidad de cada ejercicio y la biblioteca pregunta si tienes barra.": "Avisa de estagnação mesmo depois de várias descidas; o 5/3/1 usa a unidade de cada exercício e a biblioteca pergunta se tens barra.",
+"Menos texto repetido en Inicio, en «Volver con calma» y en el detalle de las rutinas.": "Menos texto repetido no Início, em «Voltar com calma» e no detalhe das rotinas."
 }

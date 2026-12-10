@@ -113,6 +113,8 @@ export interface RecoveryLimits {
   perExercise: number
   /** El grupo ya llega a su máximo semanal: no se añaden más. */
   full: boolean
+  /** El grupo ya está en su mínimo semanal: no se quitan. */
+  low?: boolean
 }
 
 /**
@@ -123,7 +125,7 @@ export interface RecoveryLimits {
 export function applyRecovery(session: Session, routine: Routine | undefined, group: number, answer: Recovery, id: () => string,
   limits: RecoveryLimits, history: Session[] = []): { name: string; sets: number } | undefined {
   session.recovery = { ...session.recovery, [group]: answer }
-  if (answer === 'ok' || (answer === 'easy' && limits.full)) return undefined
+  if (answer === 'ok' || (answer === 'easy' && limits.full) || (answer === 'hard' && limits.low)) return undefined
   const more = answer === 'easy'
   const planned = (e: SessionExercise) => routine?.exercises.find((x) => x.exerciseId === e.exerciseId)
   const made = (e: SessionExercise) => {

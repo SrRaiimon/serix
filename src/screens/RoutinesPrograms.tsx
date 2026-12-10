@@ -6,6 +6,7 @@ import { editable, fromKg, parseDecimal, toKg, weight } from '../lib/format'
 import { LIFTS_531, trainingMaxFrom } from '../lib/progression'
 import { buildLibraryProgram, equipmentInfo, equipmentProfiles, generate, goals, LIBRARY, levelInfo, levels, needsLowImpact, type EquipmentProfile, type GeneratedProgram, type GeneratorConfig, type LibraryProgram } from '../lib/generator'
 import { navigate } from '../lib/router'
+import { exerciseUnit } from '../lib/weightLadder'
 import { finishedSessions, updateSettings, useData } from '../lib/store'
 import { records } from '../lib/stats'
 import { defaultTracking, programSeconds, SET_LIMITS, targetText } from '../lib/tracking'
@@ -126,6 +127,12 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
             </select>
           </label>
         )}
+        {(chosen.equipment ?? equipment) !== 'gym' && (
+          <label className="list-row card-row">
+            <span className="grow">{t('Tengo barra de dominadas', 'I have a pull-up bar')}</span>
+            <input type="checkbox" className="toggle" checked={!!data.settings.pullupBar} onChange={(e) => updateSettings({ pullupBar: e.target.checked })} />
+          </label>
+        )}
         {/* Los programas abiertos se recortan al tiempo que tienes; el 5×5 y los circuitos tienen su pauta cerrada. */}
         {!chosen.fixed && (
           <div className="card">
@@ -196,11 +203,12 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
   const best = useMemo(() => new Map(records(finishedSessions(data)).map((r) => [r.exerciseId, r.e1rm])), [data])
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(LIFTS_531.map((l) => {
     const e = best.get(l.id)
-    return [l.id, e ? editable(Math.round(fromKg(e, unit))) : '']
+    return [l.id, e ? editable(Math.round(fromKg(e, exerciseUnit(l.id, unit)))) : '']
   })))
-  const oneRms = LIFTS_531.map((l) => toKg(parseDecimal(values[l.id] ?? '') ?? 0, unit))
+  const own = (id: string) => exerciseUnit(id, unit)
+  const oneRms = LIFTS_531.map((l) => toKg(parseDecimal(values[l.id] ?? '') ?? 0, own(l.id)))
   // Con el mismo tope que una serie: «1000000» creaba un programa con pesos imposibles.
-  const ready = oneRms.every((v) => v > 0 && v <= SET_LIMITS.kg)
+  const ready = oneRms.every((v) => v >= 10 && v <= SET_LIMITS.kg)
 
   const create = () => {
     const ex = (id: string) => catalog.get(id)!
@@ -211,7 +219,7 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
       days: LIFTS_531.map((l, i) => ({
         name: `${t(`Día ${i + 1}`, `Day ${i + 1}`)} · ${t(l.day[0], l.day[1])}`,
         exercises: [
-          { exercise: ex(l.id), sets: 3, repsMin: 1, repsMax: 5, rest: 180, progression: 'wave531' as const, trainingMax: trainingMaxFrom(oneRms[i], unit) },
+          { exercise: ex(l.id), sets: 3, repsMin: 1, repsMax: 5, rest: 180, progression: 'wave531' as const, trainingMax: trainingMaxFrom(oneRms[i], own(l.id)) },
           ...l.accessories.map(([id, sets, repsMin, repsMax]) => ({ exercise: ex(id), sets, repsMin, repsMax, rest: 90 })),
         ],
       })),
@@ -236,11 +244,11 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
             <Thumb exerciseId={l.id} size={40} />
             <span className="grow">
               <span className="bold" style={{ display: 'block', fontSize: 15 }}>{catalog.get(l.id)?.name}</span>
-              <span className="small muted">{oneRms[i] > 0 ? `TM ${weight(trainingMaxFrom(oneRms[i], unit), unit)}` : t('Escribe tu 1RM', 'Enter your 1RM')}</span>
+              <span className="small muted">{oneRms[i] > 0 ? `TM ${weight(trainingMaxFrom(oneRms[i], own(l.id)), own(l.id))}` : t('Escribe tu 1RM', 'Enter your 1RM')}</span>
             </span>
             <input inputMode="decimal" placeholder="0" style={{ textAlign: 'right', width: 80, fontSize: 17 }} value={values[l.id] ?? ''}
               aria-label={`1RM ${catalog.get(l.id)?.name ?? ''}`} onChange={(e) => setValues({ ...values, [l.id]: e.target.value })} />
-            <span className="muted">{unit}</span>
+            <span className="muted">{own(l.id)}</span>
           </label>
         ))}
       </div>

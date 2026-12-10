@@ -513,7 +513,6 @@
 "Crear «{0}»": "Créer « {0} »",
 "Crearlo a mano": "Le créer toi-même",
 "Cuadra: sus macros dan unas {0} kcal.": "Cohérent : ses macros donnent environ {0} kcal.",
-"Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente.": "Quand tu réussis toutes les répétitions, l'app augmente le poids à la séance suivante.",
 "Cuando completas todas las repeticiones, la app te sube el peso la sesión siguiente. Puedes cambiar cualquier ejercicio después, como en cualquier rutina.": "Quand tu réussis toutes les répétitions, l'app augmente le poids à la séance suivante. Tu peux changer n'importe quel exercice ensuite, comme dans toute routine.",
 "Cuando llegas a las reps máximas en todas las series, sube el peso y vuelves a las mínimas.": "Quand tu atteins le max de répétitions sur toutes les séries, le poids augmente et tu reviens au minimum.",
 "Cuatro días por semana, uno por básico. Cada semana cambian los porcentajes (5, 3 y 5/3/1 repeticiones, y una de descarga) y la última serie es «todas las que puedas». El peso sale de tu máximo de entrenamiento (TM), el 90 % de tu 1RM, que sube solo al acabar cada ciclo.": "Quatre jours par semaine, un par mouvement de base. Les pourcentages changent chaque semaine (5, 3 et 5/3/1 répétitions, plus une semaine de décharge) et la dernière série est « autant que possible ». Le poids vient de ton max d'entraînement (TM), 90 % de ton 1RM, qui augmente seul à la fin de chaque cycle.",
@@ -992,7 +991,6 @@
 "Instalar en el móvil": "Installer sur le téléphone",
 "Instrucciones más seguras en los ejercicios con banda: cómo anclarla (puerta cerrada que abra hacia el otro lado, o un poste) y revisar que no tenga cortes; y el curl martillo con kettlebell, cogido por el centro del asa.": "Instructions plus sûres pour les exercices à l’élastique : comment l’ancrer (porte fermée qui s’ouvre de l’autre côté, ou un poteau) et vérifier qu’il n’a pas de coupures ; et le curl marteau au kettlebell, tenu par le milieu de la poignée.",
 "Instálala en tu móvil": "Installe-la sur ton téléphone",
-"Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de burpees, saltos y skipping. Unos 30 minutos.": "Intense et sans matériel : jambes, poussée, rowing à la serviette dans la porte et blocs de burpees, sauts et montées de genoux. Environ 30 minutes.",
 "Intermedio": "Intermédiaire",
 "Intervalos": "Intervalles",
 "Intervalos y cronómetro": "Intervalles et chronomètre",
@@ -3075,5 +3073,12 @@
 "Programas: sin saltos de verdad, bici y elíptica con sus 10 minutos, sin dominadas si no tienes barra y menos días de solo dos ejercicios.": "Programmes : vraiment sans sauts, vélo et elliptique avec leurs 10 minutes, pas de tractions sans barre et moins de séances à deux exercices.",
 "Hoy, con descansos más cortos.": "Aujourd’hui, avec des repos plus courts.",
 "Programas: ningún día se queda en dos ejercicios y el pecho va menos por detrás de los femorales.": "Programmes : plus aucune séance à deux exercices et les pectoraux sont moins en retard sur les ischios.",
-"«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.": "« Peu de temps » raccourcit d’abord les repos et retire moins d’exercices."
+"«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.": "« Peu de temps » raccourcit d’abord les repos et retire moins d’exercices.",
+"casi todo lo de hoy (hasta ~{0} h)": "presque tout ce qui est prévu aujourd’hui (jusqu’à ~{0} h)",
+"Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de cardio. Unos 40 minutos.": "Intense et sans matériel : jambes, poussée, tirage avec une serviette à la porte et blocs de cardio. Environ 40 minutes.",
+"Se queda como está: ya vas con las series mínimas. Si te cuesta, baja un poco el peso.": "Rien ne change : tu es déjà au minimum de séries. Si c’est dur, baisse un peu la charge.",
+"Si completas las repeticiones, sube el peso solo.": "Quand tu réussis les répétitions, la charge monte toute seule.",
+"Quien empieza en gimnasio ya no tiene peso muerto desde el suelo ni andar a gatas; «Me costó» no baja del mínimo semanal.": "En salle, les débutants n’ont plus de soulevé de terre ni de marche à quatre pattes ; « C’était dur » ne descend pas sous le minimum hebdomadaire.",
+"Avisa de estancamiento aunque bajes y subas varias veces; el 5/3/1 usa la unidad de cada ejercicio y la biblioteca pregunta si tienes barra.": "Les stagnations sont signalées même après des baisses répétées ; le 5/3/1 utilise l’unité de chaque exercice et la bibliothèque demande si tu as une barre.",
+"Menos texto repetido en Inicio, en «Volver con calma» y en el detalle de las rutinas.": "Moins de texte répété sur l’accueil, dans « Reprendre en douceur » et dans le détail des routines."
 }

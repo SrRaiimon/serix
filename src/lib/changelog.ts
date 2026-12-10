@@ -13,6 +13,9 @@ export const CHANGELOG: Release[] = [
     items: [
       ['Programas: ningún día se queda en dos ejercicios y el pecho va menos por detrás de los femorales.', 'Programs: no day is left with only two exercises and chest trails hamstrings less.'],
       ['«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.', '“Short on time” shortens rests first and leaves out fewer exercises.'],
+      ['Quien empieza en gimnasio ya no tiene peso muerto desde el suelo ni andar a gatas; «Me costó» no baja del mínimo semanal.', 'Beginners in the gym no longer get floor deadlifts or crawls; “It was hard” never goes below the weekly minimum.'],
+      ['Avisa de estancamiento aunque bajes y subas varias veces; el 5/3/1 usa la unidad de cada ejercicio y la biblioteca pregunta si tienes barra.', 'Stalls are flagged even if you drop and climb back repeatedly; 5/3/1 uses each exercise’s unit and the library asks if you have a bar.'],
+      ['Menos texto repetido en Inicio, en «Volver con calma» y en el detalle de las rutinas.', 'Less repeated text on Home, in “Ease back in” and in routine details.'],
     ],
   },
   {

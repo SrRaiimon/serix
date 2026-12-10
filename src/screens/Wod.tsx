@@ -47,7 +47,7 @@ export function WodScreen() {
       <div className="screen with-nav">
         <section className="card wod-hero">
           <span className="small muted">{day(Date.now())}{wod.benchmark ? ` · ${t('prueba del sábado', 'Saturday test')}` : ''}</span>
-          <h1 className="wod-title">{wod.benchmark ? benchName(wod.benchmark) : formatTitle(wod)}</h1>
+          <h2 className="wod-title">{wod.benchmark ? benchName(wod.benchmark) : formatTitle(wod)}</h2>
           {wod.benchmark && <span className="bold">{formatTitle(wod)}</span>}
           <span className="small muted">{formatHint(wod)}</span>
           <ol className="wod-moves">

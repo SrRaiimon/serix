@@ -429,7 +429,18 @@ export function stall(exerciseId: string, sessions: Session[]): Stall | undefine
   const lastDeload = points.findLastIndex((p) => p.deload)
   const down = points.findLastIndex((p) => p.down)
   const normal = points.map((p, i) => ({ ...p, i })).filter((p) => !p.deload && p.i >= down)
-  if (normal.length <= STALL_SESSIONS) return undefined
+  if (normal.length <= STALL_SESSIONS) {
+    // Bajar, volver y bajar otra vez: cada bajada reiniciaba la cuenta y nunca avisaba. Con dos bajadas separadas
+    // y sin superar desde la primera lo de antes, también está atascado.
+    const downs = points.flatMap((p, i) => (p.down && !points[i - 1]?.down ? [i] : []))
+    const from = downs.at(-2)
+    if (from === undefined || lastDeload > from) return undefined
+    const best = Math.max(...points.slice(0, from).filter((p) => !p.deload).map((p) => p.e1rm))
+    const since = points.slice(from).filter((p) => !p.deload)
+    if (since.length < STALL_SESSIONS || !Number.isFinite(best) || since.some((p) => p.e1rm > best + 0.01)) return undefined
+    const end = points[points.length - 1]
+    return { exerciseId, name: end.name, best, last: end.date }
+  }
   const recent = normal.slice(-STALL_SESSIONS)
   if (lastDeload > recent[0].i) return undefined
   const top = Math.max(...recent.map((p) => p.e1rm))

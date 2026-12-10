@@ -631,6 +631,10 @@ const trainedOnToday = (sessions: { start: number }[]) => sessions.some((s) => s
 /** Recordatorio de copia: los datos solo están en este móvil. */
 /** «Pecho, Espalda (~25 h), Hombros (~12 h)»: los que tardan lo mismo van juntos, en vez de repetir la cifra en cada uno. */
 function recoveryText(tired: { label: string; hoursLeft: number }[]) {
+  if (tired.length >= 4) {
+    const hours = Math.max(...tired.map((g) => g.hoursLeft))
+    return t(`casi todo lo de hoy (hasta ~${hours} h)`, `most of today's muscles (up to ~${hours} h)`)
+  }
   const byHours = new Map<number, string[]>()
   for (const g of tired) byHours.set(g.hoursLeft, [...(byHours.get(g.hoursLeft) ?? []), g.label])
   return [...byHours].map(([h, labels]) => `${labels.join(', ')} (~${h} h)`).join(' · ')
