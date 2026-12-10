@@ -17,6 +17,7 @@ test('poco tiempo: cabe en los minutos pedidos, iguala series, quedan 3 ejercici
   assert.ok(minutesOf(list) <= 45 && list.length >= 3)
   const counts = list.map((e) => e.sets.length)
   assert.ok(Math.max(...counts) - Math.min(...counts) <= 1)
+  assert.ok(list.every((e) => e.rest <= 120 && e.fullRest === undefined || e.fullRest === 120))
   const tiny = day()
   assert.deepEqual(trimToTime(tiny, 5).length, 2)
   assert.ok(tiny.length === 3 && tiny.every((e) => e.sets.length === 2))

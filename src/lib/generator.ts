@@ -1285,7 +1285,7 @@ function dropSpareCurl(w: Week) {
 }
 
 function tidySingleSets(w: Week) {
-  const { days, c, ranges, mainGroup, totals, floor, fits } = w
+  const { days, c, fits } = w
   // Ningún ejercicio a una sola serie (los «Escaladores 1×15-20» de relleno no aportan nada): a dos si cabe y, si no, fuera (menos el acondicionamiento).
   // Un día se queda con 2 ejercicios como mínimo, y sin tocar el volumen de un grupo que ya iba justo.
   for (const day of days) {
@@ -1299,6 +1299,11 @@ function tidySingleSets(w: Week) {
       else if (p.kind !== 'conditioning' && dayMinutes(day.map((q) => (q === p ? { ...q.ex, sets: 2 } : q.ex))) <= c.minutes + 2 * TIME_SLACK) p.ex.sets = 2
     }
   }
+  evenArms(w)
+}
+
+function evenArms(w: Week) {
+  const { days, c, ranges, mainGroup, totals, floor, fits } = w
   // Bíceps y tríceps del mismo día, como mucho a una serie de diferencia (Torso B salía con curl 4× y francés 2×):
   // una serie pasa del que más tiene al otro si cabe.
   for (const day of days) {
@@ -1464,6 +1469,30 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   addDirectShoulders(w)
   // Otra vez: lo que añaden las últimas fases quedaba detrás del abdomen.
   coreLast(days)
+  return w
+}
+
+/**
+ * Ningún día con dos ejercicios: se añade un tercero corto a dos series, quitando antes una serie a los que
+ * llevan cuatro si hace falta para que quepa.
+ */
+function thirdExercise(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
+  days.forEach((day, d) => {
+    if (day.length !== 2) return
+    const legs = day.some((p) => p.ex.exercise.bodyPart === 'legs')
+    const slots: SlotName[] = legs ? ['calves', 'core', 'legCurl'] : ['core', 'lateralRaise', 'rearDelt']
+    for (const slot of slots) {
+      if (slot === 'core' && day.some((p) => p.ex.exercise.muscle === 'abs')) continue
+      const found = add(d, slot)
+      if (!found) continue
+      const next = [...day.map((p) => ({ ...p.ex, sets: Math.min(p.ex.sets, 3) })), { ...found.ex, sets: 2 }]
+      if (dayMinutes(next) > c.minutes + TIME_SLACK) continue
+      day.forEach((p, i) => { p.ex.sets = next[i].sets })
+      day.push({ ...found, ex: { ...found.ex, sets: 2 } })
+      return
+    }
+  })
+  coreLast(days)
 }
 
 /** Bici y elíptica: en gimnasio, el cardio de máquina de toda la vida (diez minutos seguidos, no series). */
@@ -1576,12 +1605,19 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
       undefined,
       template.slots.slice(n).filter(([s]) => s !== 'conditioning')))
   })
-  balanceWeek(picked, c, (d, slot, repeat) => {
+  const addPick = (d: number, slot: SlotName, repeat?: boolean): Picked | undefined => {
     const day = picked[d]
     const found = choose(templates[d], slot, d, day.map((p) => p.ex), new Set((repeat ? [day] : picked).flatMap((x) => x.map((p) => p.ex.exercise.id))))
     return found && { ex: { exercise: found.exercise, ...schemeFor(found, day) }, kind: found.slot.kind }
-  }, templates.map((x) => [fullBodyA, fullBodyB, fullBodyC].includes(x)))
+  }
+  const week = balanceWeek(picked, c, addPick, templates.map((x) => [fullBodyA, fullBodyB, fullBodyC].includes(x)))
   cardioMachines(picked, c, catalog)
+  // La bici quita series de pierna y deja sitio: se vuelve a cubrir lo que quede corto y a igualar pecho y femoral.
+  raiseLowGroups(week)
+  evenChestHams(week)
+  dropSpareCurl(week)
+  evenArms(week)
+  thirdExercise(picked, c, addPick)
   const days = templates.map((_, index) => ({ name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(templates, index)}`, exercises: picked[index].map((p) => p.ex) }))
 
   const warned = shortGroups(days, c).length >= SHORT_GROUPS_WARNING

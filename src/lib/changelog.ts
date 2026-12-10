@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.107',
+    items: [
+      ['Programas: ningún día se queda en dos ejercicios y el pecho va menos por detrás de los femorales.', 'Programs: no day is left with only two exercises and chest trails hamstrings less.'],
+      ['«Poco tiempo» acorta antes los descansos y deja fuera menos ejercicios.', '“Short on time” shortens rests first and leaves out fewer exercises.'],
+    ],
+  },
+  {
     version: '0.1.106',
     items: [
       ['«Poco tiempo» recorta menos: el primer ejercicio se queda en 3 series y, si sobra tiempo, vuelven series.', '“Short on time” cuts less: the first exercise keeps 3 sets and sets come back if time allows.'],

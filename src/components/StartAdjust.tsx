@@ -87,5 +87,6 @@ export default function StartAdjust({ session }: { session: Session }) {
 
 function shortText(s: Session): string {
   const base = t(`Entreno de hoy acortado a unos ${minutesOf(s.exercises)} min. Tu rutina no cambia.`, `Today's workout shortened to about ${minutesOf(s.exercises)} min. Your routine stays the same.`)
-  return s.shortened?.length ? `${base} ${t(`Hoy fuera: ${s.shortened.join(', ')}.`, `Left out today: ${s.shortened.join(', ')}.`)}` : base
+  const rests = s.exercises.some((e) => e.fullRest !== undefined) ? ` ${t('Hoy, con descansos más cortos.', 'Shorter rests today.')}` : ''
+  return s.shortened?.length ? `${base}${rests} ${t(`Hoy fuera: ${s.shortened.join(', ')}.`, `Left out today: ${s.shortened.join(', ')}.`)}` : base + rests
 }

@@ -41,7 +41,7 @@ function addSet(e: SessionExercise, id: () => string): void {
 
 /**
  * Recorta hasta que quepa en `minutes`: primero se igualan las series (quita del que más tiene; a igualdad, del
- * último) sin bajar de 2 (el primero, el básico del día, de 3); después sale algún ejercicio entero, antes uno de
+ * último) sin bajar de 2 (el primero, el básico del día, de 3); luego se acortan los descansos y, si no basta, sale algún ejercicio entero, antes uno de
  * un músculo que ya trabaja otro (quedan al menos 3). Si al quitarlo sobra tiempo, vuelven series. La rutina no se toca. Devuelve los nombres que han salido.
  */
 export function trimToTime(list: SessionExercise[], minutes: number): string[] {
@@ -50,10 +50,20 @@ export function trimToTime(list: SessionExercise[], minutes: number): string[] {
   const before = new Map(list.map((e) => [e, units(e)]))
   const first = list[0]
   let basic = 3
+  let rushed = false
   while (minutesOf(list) > minutes) {
     const spare = list.filter((e) => units(e) > (e === first ? basic : 2))
     const most = Math.max(...spare.map(units))
     if (spare.length && removeSet(spare.findLast((e) => units(e) === most)!)) continue
+    // Antes de dejar ejercicios fuera, descansos más cortos (75 s; 2 min en el básico).
+    if (!rushed) {
+      rushed = true
+      for (const e of list) {
+        const cap = e === first ? 120 : 75
+        if (e.rest > cap) { e.fullRest ??= e.rest; e.rest = cap }
+      }
+      continue
+    }
     const twice = (e: SessionExercise) => list.some((x) => x !== e && groupOf(x.muscle) === groupOf(e.muscle))
     let at = list.length > 3 ? list.findLastIndex((e, i) => i > 0 && untouched(e) && twice(e)) : -1
     if (at < 0 && list.length > 3) at = list.findLastIndex((e, i) => i > 0 && untouched(e))

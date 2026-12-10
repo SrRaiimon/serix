@@ -137,7 +137,7 @@ function sessionExercise(v: unknown): SessionExercise | undefined {
   if (!isObj(v) || typeof v.exerciseId !== 'string') return undefined
   return {
     id: str(v.id, uid(), 50), exerciseId: str(v.exerciseId, '', 200), name: str(v.name, t('Ejercicio', 'Exercise')), muscle: str(v.muscle, '', 50),
-    rest: num(v.rest, 0, 900, 90), repsMin: num(v.repsMin, 0, 100, 0), repsMax: num(v.repsMax, 0, 100, 0),
+    rest: num(v.rest, 0, 900, 90), fullRest: v.fullRest === undefined ? undefined : num(v.fullRest, 0, 900, 90), repsMin: num(v.repsMin, 0, 100, 0), repsMax: num(v.repsMax, 0, 100, 0),
     tracking: oneOf(v.tracking, TRACKING), targetSeconds: optNum(v.targetSeconds, 1, 7200),
     groupId: typeof v.groupId === 'string' ? v.groupId.slice(0, 50) : undefined,
     deload: v.deload === true ? true : undefined,

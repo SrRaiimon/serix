@@ -402,7 +402,7 @@ export function repeatSession(past: Session) {
         // última vez sin el cálculo y sin el tempo. La rutina puede haberse borrado o cambiado de ejercicios.
         const own = d.routines.find((r) => r.id === past.routineId)?.exercises.find((x) => x.exerciseId === e.exerciseId)
         return blockDeload(d, sessionExercise({
-          exerciseId: e.exerciseId, name: e.name, muscle: e.muscle, rest: e.rest, repsMin: e.repsMin, repsMax: e.repsMax,
+          exerciseId: e.exerciseId, name: e.name, muscle: e.muscle, rest: e.fullRest ?? e.rest, repsMin: e.repsMin, repsMax: e.repsMax,
           sets: plannedSets(e, d.routines.find((r) => r.id === past.routineId)),
           tracking: e.tracking, targetSeconds: e.targetSeconds, groupId: e.groupId,
           ...(e.tempo ?? own?.tempo ? { tempo: e.tempo ?? own?.tempo } : {}),
@@ -559,7 +559,7 @@ export function saveAsRoutine(session: Session, name = session.name) {
           sets: plannedSets(e),
           repsMin: reps.length ? Math.max(1, Math.min(...reps)) : 8,
           repsMax: reps.length ? Math.max(1, ...reps) : 12,
-          rest: e.rest,
+          rest: e.fullRest ?? e.rest,
           tracking: e.tracking,
           targetSeconds: e.targetSeconds,
           groupId: e.groupId,

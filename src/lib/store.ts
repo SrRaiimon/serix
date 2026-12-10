@@ -93,6 +93,8 @@ export interface SessionExercise {
   name: string
   muscle: string
   rest: number
+  /** El descanso de verdad, si «poco tiempo» lo ha acortado hoy: es el que se hereda al repetir o guardar como rutina. */
+  fullRest?: number
   /** Objetivo heredado de la rutina (0 = sin objetivo). */
   repsMin: number
   repsMax: number
