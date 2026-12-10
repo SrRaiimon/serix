@@ -2,7 +2,7 @@ import { GoalsSheet } from './FoodGoals'
 import { dayPlan, weekDone } from '../lib/schedule'
 import { Bell, CalendarDays, Star, Check, ChevronLeft, ChevronRight, Ellipsis, Shuffle, Sparkles, Plus, RotateCcw, Target, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, useRef } from 'react'
-import { ActionSheet, Card, LargeTitle, Sheet, useToast } from '../components/ui'
+import { ActionSheet, Card, LargeTitle, Sheet, useToast, Status } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { dataLang, locale, t } from '../lib/i18n'
 import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit, atCurrentWeight, underweight } from '../lib/nutrition'
@@ -156,7 +156,7 @@ export function FoodScreen() {
         <button className="icon-btn" disabled={day >= tomorrow} onClick={() => setDay(shiftDay(day, 1))} aria-label={t('Día siguiente', 'Next day')}><ChevronRight size={20} /></button>
       </div>
 
-      {nowUnderweight && <p className="card small" role="status" style={{ margin: 0 }}>{t('Con tu última pesada estás por debajo del peso saludable para tu altura: ya no restamos calorías. Si te preocupa tu peso o tu forma de comer, háblalo con tu médico.', 'With your latest weigh-in you are below the healthy weight for your height: we no longer subtract calories. If your weight or the way you eat worries you, talk to a doctor.')}</p>}
+      {nowUnderweight && <Status as="p" className="card small" style={{ margin: 0 }}>{t('Con tu última pesada estás por debajo del peso saludable para tu altura: ya no restamos calorías. Si te preocupa tu peso o tu forma de comer, háblalo con tu médico.', 'With your latest weigh-in you are below the healthy weight for your height: we no longer subtract calories. If your weight or the way you eat worries you, talk to a doctor.')}</Status>}
       {advice && baseGoals && <WeightAdviceCard advice={advice} goals={adviceGoals!} />}
       {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={!!goalOpts.training && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
         // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.

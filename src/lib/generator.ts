@@ -626,6 +626,8 @@ const BICEPS_GROUP = groupOf('biceps')
 /** Para el reparto de la semana (evenOut): el femoral, como mucho estas series
  * por encima del cuádriceps; y desde cuántas series de bíceps se recorta. */
 const LEG_GAP = 3
+/** Series que el femoral puede llevarle de ventaja al pecho. */
+const HAM_OVER_CHEST = 2
 const BICEPS_MANY = 18
 /** Y el pecho, al menos esta parte del mayor entre hombro y cuádriceps. */
 const CHEST_SHARE = 0.75
@@ -1250,11 +1252,30 @@ function evenOut(w: Week) {
     const v = totals()
     const done = (v[HAM_GROUP] > v[QUAD_GROUP] + LEG_GAP && (raise(QUAD_GROUP) || lower(HAM_GROUP)))
       || (v[BICEPS_GROUP] > BICEPS_MANY && lower(BICEPS_GROUP))
+      // El femoral no se lleva más series que el pecho (en 4-5 días lo pasaba por 6 o más): una más de pecho si
+      // cabe y, si no, una menos de femoral.
+      || (v[HAM_GROUP] > v[chest] + HAM_OVER_CHEST && ((v[N] + 1 <= PUSH_PULL_EVEN * v[N + 1] && raise(chest)) || lower(HAM_GROUP)))
       // Pecho aún corto: una serie más a un press o apertura que ya esté, con las mismas condiciones de tiempo y rangos.
       || (v[chest] < CHEST_SHARE * Math.max(v[groupOf('delts')], v[QUAD_GROUP]) && v[N] + 1 <= PUSH_PULL_EVEN * v[N + 1] && raise(chest))
       // Empuje claramente por delante del tirón: más remo si cabe y, si no, menos hombro, tríceps o pecho.
       || (v[N] > PUSH_PULL_EVEN * v[N + 1] && (raise(BACK_GROUP) || lower(groupOf('delts')) || lower(groupOf('triceps')) || lower(groupOf('pectorals'))))
     if (!done) break
+  }
+  dropSpareCurl(w)
+}
+
+// Si el femoral sigue muy por delante del pecho y ese día ya tiene otro de femoral, sobra el segundo (el curl en
+// accesorio no baja de 2 series: solo se puede quitar entero), sin dejar el femoral bajo su mínimo.
+function dropSpareCurl(w: Week) {
+  const { days, ranges, mainGroup, totals } = w
+  const chest = groupOf('pectorals')
+  for (const day of days) {
+    const v = totals()
+    if (v[HAM_GROUP] <= v[chest] + HAM_OVER_CHEST || day.length <= 3) continue
+    const hams = day.filter((p) => p.kind !== 'conditioning' && mainGroup(p) === HAM_GROUP)
+    const spare = hams.findLast((p) => p.kind === 'accessory')
+    if (hams.length < 2 || !spare || v[HAM_GROUP] - spare.ex.sets < ranges[HAM_GROUP][0] + 2) continue
+    day.splice(day.indexOf(spare), 1)
   }
 }
 
@@ -1438,6 +1459,39 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
   coreLast(days)
 }
 
+/** Bici y elíptica: en gimnasio, el cardio de máquina de toda la vida (diez minutos seguidos, no series). */
+const CARDIO_MACHINES = ['Bicycling_Stationary', 'Elliptical_Trainer']
+
+/**
+ * Repaso del acondicionamiento en gimnasio: una máquina en uno de cada dos huecos, en lugar de lo de suelo para
+ * quien empieza (andar a gatas en un gimnasio) y de los balanceos cuando el femoral ya va muy por delante del
+ * pecho. Solo si cabe en el tiempo del día.
+ */
+function cardioMachines(days: Picked[][], c: GeneratorConfig, catalog: Catalog) {
+  if (c.equipment !== 'gym') return
+  const sets = (group: number) => days.flat().reduce((n, p) => n + (countsForVolume(p.ex.exercise.id, p.ex.exercise.category)
+    ? groupShares(p.ex.exercise.muscle, p.ex.exercise.secondaryMuscles)[group] * p.ex.sets : 0), 0)
+  let slot = 0, used = 0
+  for (const day of days) {
+    day.forEach((p, i) => {
+      if (p.kind !== 'conditioning') return
+      const surplus = p.ex.exercise.muscle === 'hamstrings' && sets(groupOf('hamstrings')) > sets(groupOf('pectorals')) + HAM_OVER_CHEST
+      const turn = slot++ % 2 === 1
+      if (!surplus && !turn && !EASY_CONDITIONING.includes(p.ex.exercise.id)) return
+      const swap = (id: string, patch: Partial<GeneratedExercise> = {}) => {
+        const exercise = catalog.get(id)
+        if (!exercise || day.some((q) => q.ex.exercise.id === id)) return false
+        const next = { ...p, ex: { ...p.ex, ...patch, exercise } }
+        if (dayMinutes(day.map((q) => (q === p ? next.ex : q.ex))) > c.minutes + TIME_SLACK) return false
+        day[i] = next
+        return true
+      }
+      if (swap(CARDIO_MACHINES[used % CARDIO_MACHINES.length], { sets: 1 })) used++
+      else if (surplus) void (swap('Mountain_Climbers') || swap('Battling_Ropes'))
+    })
+  }
+}
+
 /**
  * El nombre de un día con su letra por orden de aparición: con Torso / Pierna + Cuerpo completo salían «Cuerpo
  * completo C» sin A ni B, y en la biblioteca, «Empuje» y «Empuje B». Un tipo que solo sale una vez va sin letra, y
@@ -1520,6 +1574,7 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
     const found = choose(templates[d], slot, d, day.map((p) => p.ex), new Set((repeat ? [day] : picked).flatMap((x) => x.map((p) => p.ex.exercise.id))))
     return found && { ex: { exercise: found.exercise, ...schemeFor(found, day) }, kind: found.slot.kind }
   }, templates.map((x) => [fullBodyA, fullBodyB, fullBodyC].includes(x)))
+  cardioMachines(picked, c, catalog)
   const days = templates.map((_, index) => ({ name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(templates, index)}`, exercises: picked[index].map((p) => p.ex) }))
 
   const warned = shortGroups(days, c).length >= SHORT_GROUPS_WARNING

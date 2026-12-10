@@ -7,7 +7,7 @@ import { addPartnerSet, partnerLast, partnerNames, partnerSets, removePartnerSet
 import { finishedSessions, getData, nameKey, withUndo, type Session, type SessionExercise } from '../lib/store'
 import { repsWord, trackingOf } from '../lib/tracking'
 import { editSession } from '../lib/workout'
-import { Card, Chip, Sheet } from './ui'
+import { Card, Chip, Sheet, Status } from './ui'
 
 const setText = (s: PartnerSet, unit: Unit) => (s.weight ? `${weight(s.weight, unit)} × ${s.reps}` : `${s.reps} ${repsWord()}`)
 
@@ -41,7 +41,7 @@ export function PartnerButton({ session }: { session: Session }) {
           {names.length > 0 && <div className="chip-row wrap">{names.map((n) => <Chip key={n} label={n} active={name === n} onClick={() => setName(n)} />)}</div>}
           <p className="small muted" style={{ margin: 0 }}>{t('Os turnáis con este móvil: sus series se apuntan debajo de cada ejercicio, aparte de las tuyas. No cuentan en tus récords ni en tus retos, se guardan en este móvil (y en tus copias) y al terminar puedes enviárselas.',
             'You take turns on this phone: their sets are logged under each exercise, separate from yours. They do not count in your records or challenges, they are stored on this phone (and in your backups), and you can send them when you finish.')}</p>
-          {partner && logged > 0 && name.trim() && nameKey(name) !== nameKey(partner.name) && <p className="small" role="status" style={{ margin: 0, color: 'var(--orange-text)' }}>{t(`Lo ya apuntado de ${partner.name} pasará a este nombre. Si es otra persona, quita antes a ${partner.name}.`, `What is logged for ${partner.name} will move to this name. If it is someone else, remove ${partner.name} first.`)}</p>}
+          {partner && logged > 0 && name.trim() && nameKey(name) !== nameKey(partner.name) && <Status as="p" className="small" style={{ margin: 0, color: 'var(--orange-text)' }}>{t(`Lo ya apuntado de ${partner.name} pasará a este nombre. Si es otra persona, quita antes a ${partner.name}.`, `What is logged for ${partner.name} will move to this name. If it is someone else, remove ${partner.name} first.`)}</Status>}
           {partner && <button className="btn secondary danger" onClick={remove}>{partner.exercises.length ? t('Quitar y borrar sus series', 'Remove and delete their sets') : t('Quitar', 'Remove')}</button>}
         </Sheet>
       )}

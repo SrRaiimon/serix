@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { CONTACT, feedbackTitle, sendTo, type FeedbackKind } from '../lib/feedback'
 import { t } from '../lib/i18n'
-import { Sheet } from './ui'
+import { Sheet, Status } from './ui'
 
 /**
  * Contar un fallo o proponer una idea: se escribe y se elige por qué red mandarlo al creador.
@@ -33,7 +33,7 @@ export function FeedbackSheet({ kind, initial = '', onClose }: { kind: FeedbackK
           </button>
         ))}
       </div>
-      {sent ? <span className="small" style={{ color: 'var(--green-text)' }} role="status">{sent}</span>
+      {sent ? <Status as="span" className="small" style={{ color: 'var(--green-text)' }}>{sent}</Status>
         : <span className="small muted">{t('El mensaje lleva arriba si es un fallo o una idea, y abajo la versión y el tipo de móvil (nada de tus datos).', 'The message says at the top whether it is a bug or an idea, and at the bottom the version and phone type (none of your data).')}</span>}
     </Sheet>
   )

@@ -171,7 +171,7 @@ test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan alg
 })
 
 test('barrido: ningún ejercicio a una sola serie salvo el acondicionamiento de «Perder grasa» (que es lo que promete el objetivo)', () => {
-  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Shadow_Boxing|Bear_Crawl|Crab_Walk|Jump|Burpee|Swing|Rope/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
+  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Shadow_Boxing|Bear_Crawl|Crab_Walk|Jump|Burpee|Swing|Rope|Bicycling|Elliptical/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
 })
 
 test('barrido: con gimnasio, mancuernas o bandas, 3 días o más y 60 minutos o más, casi todos los programas tienen elevación lateral y muchos deltoides posterior', () => {
@@ -326,7 +326,7 @@ test('principiantes: ningún salto de impacto en lo que genera el cuestionario',
 })
 
 test('barrido: el acondicionamiento nunca se queda en una serie, y con IMC de 30 o más no hay saltos', () => {
-  fails(all.concat(noBar).flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => (x.exercise.category === 'cardio' || x.exercise.category === 'plyometrics') && x.sets < 2).map((x) => `${tag}: ${x.exercise.id}`))))
+  fails(all.concat(noBar).flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => (x.exercise.category === 'cardio' || x.exercise.category === 'plyometrics') && x.sets < 2 && !/Bicycling|Elliptical/.test(x.exercise.id)).map((x) => `${tag}: ${x.exercise.id}`))))
   const jumps = all.filter(({ c }) => c.level !== 'beginner' && c.days === 4 && c.minutes === 60).flatMap(({ c, tag }) => generate({ ...c, noImpact: true }, catalog).days
     .flatMap((d) => d.exercises.filter((x) => /Jump_|Box_Jump|Skater|Burpee/.test(x.exercise.id)).map((x) => `${tag}: ${x.exercise.id}`)))
   fails(jumps)

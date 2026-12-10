@@ -5,7 +5,7 @@ import { day, weight } from '../lib/format'
 import { t } from '../lib/i18n'
 import { loadOf, unitFor } from '../lib/weightLadder'
 import { finishedSessions, getData, rpeOn, type SessionExercise, type Settings } from '../lib/store'
-import { Chip, Sheet } from './ui'
+import { Chip, Sheet, Status } from './ui'
 
 // Consejos durante el entrenamiento (ver lib/autoreg.ts): ajustar el peso según el RPE y avisar si un
 // ejercicio molestó la última vez. Siempre son propuestas: nada cambia sin tocar «Aplicar».
@@ -25,8 +25,8 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
   const down = s.to < s.from
   const n = s.apply.length
   return (
-    <div className={`coach-box ${down ? 'down' : 'up'}`} role="status">
-      <span className="small row" style={{ gap: 6, alignItems: 'flex-start' }}>
+    <div className={`coach-box ${down ? 'down' : 'up'}`}>
+      <Status as="span" className="small row" style={{ gap: 6, alignItems: 'flex-start' }}>
         <Gauge size={16} style={{ flexShrink: 0 }} />
         <span>
           {down
@@ -38,7 +38,7 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
             : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, unit)}.`,
               `That set was RPE ${s.rpe} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, unit)}.`)}
         </span>
-      </span>
+      </Status>
       <div className="row" style={{ gap: 8 }}>
         <button className="btn small secondary" onClick={() => { onApply(s.apply, s.to); setDismissed(s.setId) }}>{t('Aplicar', 'Apply')}</button>
         <button className="btn small plain" onClick={() => setDismissed(s.setId)}>{t('Seguir igual', 'Keep it')}</button>
@@ -57,14 +57,14 @@ export function PainWarning({ last, onLighter, onAlternatives, assisted }: {
   const [hidden, setHidden] = useState(false)
   if (hidden || last.pain < PAIN_WARN) return null
   return (
-    <div className="coach-box pain" role="status">
-      <span className="small row" style={{ gap: 6, alignItems: 'flex-start' }}>
+    <div className="coach-box pain">
+      <Status as="span" className="small row" style={{ gap: 6, alignItems: 'flex-start' }}>
         <HeartPulse size={16} style={{ flexShrink: 0 }} />
         <span>
           {t(`La última vez (${day(last.date).toLowerCase()}) te molestó: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Prueba con menos peso o una alternativa, y si el dolor sigue, consúltalo con un profesional.`,
             `Last time (${day(last.date)}) it hurt: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Try less weight or an alternative, and if the pain persists, see a professional.`)}
         </span>
-      </span>
+      </Status>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="btn small secondary" onClick={() => { onLighter(); setHidden(true) }}>{assisted ? t('Aumentar ayuda un 10 %', 'Increase assistance by 10%') : t('Bajar un 10 %', 'Go 10% lighter')}</button>
         <button className="btn small plain" onClick={onAlternatives}>{t('Ver alternativas', 'Alternatives')}</button>

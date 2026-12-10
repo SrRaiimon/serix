@@ -1,6 +1,6 @@
 import { Flag, Medal, Plus, Share2, UserPlus } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { ActionSheet, Card, Chip, Progress, Sheet, useCatalog, useToast } from '../components/ui'
+import { ActionSheet, Card, Chip, Progress, Sheet, useCatalog, useToast, Status } from '../components/ui'
 import { int, relative, shortDay, toKg, tons, type Unit } from '../lib/format'
 import {
   challengeProgress,
@@ -326,7 +326,7 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
           {metric === 'improve' && <span className="muted">%</span>}
         </label>
       </div>
-      {unloaded && <span className="small" role="status" style={{ color: 'var(--orange-text)' }}>{t('Para el reto de mejora elige un ejercicio con peso.', 'For a progress challenge, pick a weighted exercise.')}</span>}
+      {unloaded && <Status as="span" className="small" style={{ color: 'var(--orange-text)' }}>{t('Para el reto de mejora elige un ejercicio con peso.', 'For a progress challenge, pick a weighted exercise.')}</Status>}
       {metric === 'improve' && <span className="small muted">{t('Cuenta cuánto sube tu máximo estimado respecto al de los 3 meses anteriores (o tus dos primeros días), así compite igual quien lleva poco.', 'It counts how much your estimated max rises over the previous 3 months (or your first two days), so beginners compete on equal terms.')}</span>}
       {(team || metric === 'improve') && <span className="small muted">{t('Todos necesitáis tener Serix actualizada.', 'Everyone needs an updated Serix.')}</span>}
       {valid && (

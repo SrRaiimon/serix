@@ -58,11 +58,13 @@ export interface SetRpe {
   picked: (rpe: number | undefined) => void
 }
 
-export function SetRow({ set, label, previous, current, context, rpe, onChange, onDelete, onCompleted, carryWeight }: {
+export function SetRow({ set, label, previous, current, tempoHere, context, rpe, onChange, onDelete, onCompleted, carryWeight }: {
   set: SetEntry
   label: string
   previous?: SetEntry
   current: boolean
+  /** Dónde sale «Marcar tempo» (por defecto, la serie que toca). */
+  tempoHere?: boolean
   context: SetContext
   rpe: SetRpe
   onChange: (patch: Partial<SetEntry>) => void
@@ -273,7 +275,7 @@ export function SetRow({ set, label, previous, current, context, rpe, onChange, 
             : t('Escribe el tiempo y vuelve a tocar ○.', 'Type the time and tap ○ again.')}
       </p>
     )}
-    {current && !set.done && tracking === 'weight_reps' && tempo && <TempoPlayer tempo={tempo} />}
+    {(tempoHere ?? current) && !set.done && tracking === 'weight_reps' && tempo && <TempoPlayer tempo={tempo} />}
     {!set.done && tracking === 'time' && (current || countdownElapsed(set.id) !== undefined) && (
       <SetCountdown persistKey={set.id} seconds={set.duration || targetSeconds}
         onStop={(done) => change({ duration: done })}

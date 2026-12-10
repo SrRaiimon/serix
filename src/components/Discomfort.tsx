@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Card, Chip, Sheet } from './ui'
+import { Card, Chip, Sheet, Status } from './ui'
 import { DISCOMFORT_ZONES, discomfortSide, discomfortZone, recentDiscomfort, repeatedDiscomfort, type Discomfort, type DiscomfortSide } from '../lib/discomfort'
 import { volumeBeforeDiscomfort } from '../lib/extras'
 import { shortDay } from '../lib/format'
@@ -23,7 +23,7 @@ export function DiscomfortSheet({ value, onSave, onClose }: { value?: Discomfort
   </Sheet>
 }
 export function DiscomfortAdvice() {
-  return <p className="discomfort-advice" role="status">{t('Has registrado molestias en esta zona al menos 3 veces en 14 días. Consulta con un profesional sanitario.', 'You have logged discomfort in this area at least 3 times in 14 days. Consult a healthcare professional.')}</p>
+  return <Status as="p" className="discomfort-advice">{t('Has registrado molestias en esta zona al menos 3 veces en 14 días. Consulta con un profesional sanitario.', 'You have logged discomfort in this area at least 3 times in 14 days. Consult a healthcare professional.')}</Status>
 }
 export function RecentDiscomfortCard({ sessions }: { sessions: Session[] }) {
   const records = recentDiscomfort(sessions)

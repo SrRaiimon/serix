@@ -1,3 +1,4 @@
+import { defaultTracking, programSeconds, targetText } from '../lib/tracking'
 import { Anchor, Anvil, ArrowRightLeft, Barcode, BicepsFlexed, Building2, ChartBar, ChartLine, ChevronLeft, ChevronRight, CircleCheck, Circle, Dumbbell, Flame, Heart, PersonStanding, RotateCcw, ShieldCheck, Sparkles, Target, Timer, Utensils, WandSparkles, Weight, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { CatalogContext, Chip, Segmented, StatBand } from '../components/ui'
@@ -6,7 +7,7 @@ import { dayMinutes, equipmentInfo, equipmentProfiles, exerciseCount, generate, 
 import { navigate } from '../lib/router'
 import { getData, updateSettings, useData } from '../lib/store'
 import { ProgramPreview, PullupBarRow } from '../components/Program'
-import { saveProgram } from '../lib/programs'
+import { dropJumps, saveProgram } from '../lib/programs'
 import { SIMPLE_HIDDEN } from '../lib/features'
 import { lang, LANGS, t } from '../lib/i18n'
 
@@ -157,6 +158,7 @@ export function OnboardingScreen() {
       // «Saltar» o terminar: la próxima vez el cuestionario empieza desde el principio.
       try { sessionStorage.removeItem('onb-step') } catch { /* sin almacenamiento */ }
       if (p) saveProgram(p)
+      else if (catalog && needsLowImpact(getData())) dropJumps(generate({ ...config, noImpact: true }, catalog, variation))
       // A quien empieza de cero le basta lo básico: el modo sencillo oculta RPE y opciones avanzadas (se
       // cambia en Perfil). Solo la primera vez: al repetir el cuestionario no se toca lo que ya usa.
       const firstTime = settings.simpleMode === undefined && getData().sessions.length === 0
@@ -381,7 +383,7 @@ export function OnboardingScreen() {
                 <h2 className="onb-label">{t('Tu primer entreno', 'Your first workout')}</h2>
                 <strong className="onb-first-name">{firstDay.name.replace(/^[^·]*·\s*/, '')}</strong>
                 <ol className="onb-first-list">
-                  {firstDay.exercises.slice(0, 4).map((x) => <li key={x.exercise.id}><span className="grow">{x.exercise.name}</span><span className="muted">{x.sets} × {x.repsMin}-{x.repsMax}</span></li>)}
+                  {firstDay.exercises.slice(0, 4).map((x) => <li key={x.exercise.id}><span className="grow">{x.exercise.name}</span><span className="muted">{targetText({ ...x, tracking: defaultTracking(x.exercise), targetSeconds: programSeconds(x.exercise.id) })}</span></li>)}
                 </ol>
                 {firstDay.exercises.length > 4 && <span className="small muted">{t(`y ${firstDay.exercises.length - 4} más`, `and ${firstDay.exercises.length - 4} more`)}</span>}
               </section>

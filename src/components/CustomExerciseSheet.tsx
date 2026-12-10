@@ -4,7 +4,7 @@ import { EQUIPMENT_KEYS, equipmentLabel, MUSCLE_KEYS, muscleLabel } from '../lib
 import { locale, t } from '../lib/i18n'
 import { getData, nameKey, update, updateSettings, withUndo } from '../lib/store'
 import { defaultTargetSeconds, trackingOptions, type Tracking } from '../lib/tracking'
-import { ActionSheet, Chip, Segmented, Sheet, useCatalog } from './ui'
+import { ActionSheet, Chip, Segmented, Sheet, useCatalog, Status } from './ui'
 
 // Crear o editar un ejercicio propio (ver lib/customExercises.ts).
 
@@ -76,7 +76,7 @@ export function CustomExerciseSheet({ existing, initialName = '', onClose, onSav
           <input className="field grow" style={{ textAlign: 'right' }} maxLength={MAX_CUSTOM_NAME} autoFocus={!existing}
             placeholder={t('p. ej. Press pecho máquina azul', 'e.g. Blue chest press machine')} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        {twin && <p className="list-row small muted" role="status" style={{ margin: 0 }}>{t('Ya hay un ejercicio con ese nombre. Si es otro, añade algo que lo distinga.', 'An exercise with that name already exists. If this one is different, add something that tells them apart.')}</p>}
+        {twin && <Status as="p" className="list-row small muted" style={{ margin: 0 }}>{t('Ya hay un ejercicio con ese nombre. Si es otro, añade algo que lo distinga.', 'An exercise with that name already exists. If this one is different, add something that tells them apart.')}</Status>}
         <label className="list-row">
           <span className="grow">{t('Músculo principal', 'Main muscle')}</span>
           <select className="select" value={muscle} onChange={(e) => setMuscle(e.target.value)}>

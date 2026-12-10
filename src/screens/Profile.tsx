@@ -5,7 +5,7 @@ import { PlacesSettings } from '../components/Places'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
 import { newsDue } from '../lib/newsDue'
-import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast, announce } from '../components/ui'
+import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast, announce, Status } from '../components/ui'
 import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
 import { navigate } from '../lib/router'
@@ -477,7 +477,7 @@ function LockScreenTestResult() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
   if (!test || Date.now() < test.endAt + 1500 || test.pageAt === undefined) return null
-  return <div className="list-row small" role="status" style={{ display: 'block' }}>{testVerdict(test)}</div>
+  return <Status className="list-row small" style={{ display: 'block' }}>{testVerdict(test)}</Status>
 }
 
 function testVerdict(test: LockScreenTest): ReactNode {

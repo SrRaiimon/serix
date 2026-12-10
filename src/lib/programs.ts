@@ -1,6 +1,8 @@
 // Guarda los programas generados como rutinas y activa el programa nuevo.
 import { uid } from './format'
-import { update, type Settings } from './store'
+import { getData, update, withUndo, type Settings } from './store'
+import { isHighImpact } from './generator'
+import { t } from './i18n'
 import { defaultTracking, programSeconds } from './tracking'
 import type { GeneratedProgram } from './generator'
 
@@ -47,4 +49,20 @@ export function saveProgram(program: GeneratedProgram, perWeek?: number) {
       d.settings.weeklyGoal = perWeek
     }
   })
+}
+
+/**
+ * El cuestionario pregunta peso y altura después de guardar el programa: si con ellos tocaba sin saltos (IMC de 30
+ * o más) y el guardado los tiene, se cambia por el mismo programa sin ellos. Solo sin haber entrenado nada aún.
+ */
+export function dropJumps(program: GeneratedProgram): boolean {
+  const { routines, sessions, settings } = getData()
+  const name = settings.activeProgram
+  const saved = routines.filter((r) => r.programName === name)
+  if (!name || sessions.length || !saved.some((r) => r.exercises.some((e) => isHighImpact(e.exerciseId)))) return false
+  withUndo(t('Programa ajustado a tu peso: sin saltos', 'Program adjusted to your weight: no jumps'), () => {
+    update((d) => { d.routines = d.routines.filter((r) => r.programName !== name) })
+    saveProgram(program)
+  })
+  return true
 }

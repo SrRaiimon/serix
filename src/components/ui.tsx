@@ -260,6 +260,21 @@ export function announce(text: string) {
   setTimeout(() => { region.textContent = text }, 60)
 }
 
+/**
+ * Un aviso que aparece con su texto ya puesto: como `role="status"` nacía lleno y muchos lectores no lo decían,
+ * se anuncia desde la zona fija al aparecer o cambiar.
+ */
+export function Status({ as: Tag = 'div', ...props }: { as?: 'div' | 'p' | 'span' } & React.HTMLAttributes<HTMLElement>) {
+  const ref = useRef<HTMLElement>(null)
+  const said = useRef('')
+  useEffect(() => {
+    const text = ref.current?.textContent?.trim() ?? ''
+    if (text && text !== said.current) announce(text)
+    said.current = text
+  })
+  return <Tag ref={ref as React.Ref<never>} {...props} />
+}
+
 // Historial compartido: Atrás cierra solo la última capa abierta, sin perder el entreno.
 /** `onClose` devuelve 'keep' cuando no cierra (pregunta antes): la capa recupera la entrada que Atrás se llevó. */
 export type CloseResult = void | 'keep'

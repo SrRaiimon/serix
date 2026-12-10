@@ -4,7 +4,7 @@ import { DiscomfortAdvice, DiscomfortSheet } from '../components/Discomfort'
 import { navigate } from '../lib/router'
 import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
-import { ActionSheet, Thumb } from '../components/ui'
+import { ActionSheet, Thumb, Status } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
 import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
@@ -272,7 +272,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       {exercise.pain !== undefined && (
         <button className="pain-pill" onClick={() => setPainOpen(true)}>{t('Molestia', 'Discomfort')} {exercise.pain}/10{exercise.painNote ? ` · ${exercise.painNote}` : ''}</button>
       )}
-      {previousDiscomfort && !exercise.discomfort && <div className="discomfort-warning" role="status">
+      {previousDiscomfort && !exercise.discomfort && <Status className="discomfort-warning">
         <strong>{t(`La última vez te molestó ${discomfortZone(previousDiscomfort.discomfort.zone, true)}`, `Last time you had discomfort in ${discomfortZone(previousDiscomfort.discomfort.zone, true)}`)}</strong>
         {previousDiscomfort.discomfort.side && <span className="small muted">{discomfortSide(previousDiscomfort.discomfort.side)}</span>}
         <div className="discomfort-actions">
@@ -283,7 +283,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
           <button className="btn small secondary" onClick={() => setReplacing(true)}>{t('Cambiar de ejercicio', 'Change exercise')}</button>
           <button className="btn small plain" onClick={() => update((d) => resolveDiscomfort(d.sessions, previousDiscomfort))}>{t('Ya no me molesta', 'It no longer bothers me')}</button>
         </div>
-      </div>}
+      </Status>}
       {exercise.discomfort && <button className="pain-pill" onClick={() => setPainOpen(true)}>{t('Molestia', 'Discomfort')} · {discomfortZone(exercise.discomfort.zone)}{exercise.discomfort.side ? ` · ${discomfortSide(exercise.discomfort.side)}` : ''}</button>}
       {recurringDiscomfort && <DiscomfortAdvice />}
       {tracking === 'weight_reps' && (
@@ -358,6 +358,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         const sideNext = set.side === 'L' && next?.side === 'R' && !next.done
         const row = (
           <SetRow key={set.id} set={set} label={label} previous={prev} current={set.id === currentSet} context={setContext}
+            tempoHere={foldWarm && !warmOpen && warmups.some((s) => s.id === currentSet) ? set.id === exercise.sets.find((s) => !s.warmup && !s.done)?.id : undefined}
             onChange={(patch) => edit((e) => { Object.assign(e.sets.find((s) => s.id === set.id)!, patch) })}
             onDelete={() => {
               // La de al lado: la siguiente o, si era la última, la anterior.

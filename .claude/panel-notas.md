@@ -697,7 +697,6 @@ Para evaluar una compilación local: `vite preview` la sirve en la **raíz** (`h
 - (perf) Aviso de peso saludable (región nace con texto); `.undo-toast` fuera de zonas; «Marcar tempo» oculto con calentamiento plegado.
 
 Arreglado en la 0.1.105 antes de publicar: los dos altos; libras, consejos que chocan, «poco tiempo», foco y anuncios;
-menú vegetariano, HIIT en casa, edición de entrenos, dos pestañas y casi todos los bajos. Sigue abierto: pecho por
-debajo de femorales en 4-5 días, cardio sin bici ni elíptica en gimnasio (el intento rompe cuatro pruebas del
-generador), IMC 30+ en el primer programa, «Marcar tempo» con el calentamiento plegado y las regiones `role=status`
-de las sugerencias, que nacen con el texto.
+menú vegetariano, HIIT en casa, edición de entrenos, dos pestañas y casi todos los bajos. Después se cerró también lo que quedaba (cardio de máquina, IMC 30+ en el primer programa, «Marcar tempo» y los
+avisos que nacían con el texto). Pecho frente a femorales mejora pero no del todo: con 4 series o más de desfase quedan
+17 de 144 programas de gimnasio (eran 29) y 29 con mancuernas (eran 41), como mucho 7,5.
