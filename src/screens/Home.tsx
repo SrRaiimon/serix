@@ -30,6 +30,7 @@ import { shareReminderDue } from '../lib/friendReminder'
 
 // El entrenador tira del generador y de las alternativas; las novedades, de la lista entera: se cargan
 // después de pintar Inicio.
+const Moments = lazy(() => import('../components/Moments'))
 const CoachCard = lazy(() => import('../components/Coach').then((m) => ({ default: m.CoachCard })))
 const PosterFigure = lazy(() => import('../components/PosterFigure'))
 
@@ -99,6 +100,8 @@ export function HomeScreen() {
         </Card>
       )}
       <IosDataWarning />
+
+      {!active && <Suspense fallback={null}><Moments /></Suspense>}
 
       {/* Un solo aviso a la vez, el más urgente: antes se apilaban novedades, resumen, racha, copia…
           y lo útil (la semana, las comidas) quedaba a dos pantallas. Al cerrarlo sale el siguiente. */}

@@ -375,7 +375,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
             <span className="muted"> / {int(goals.protein)} g {t('de proteína', 'of protein')}</span>
           </span>
         </div>
-        <div className="food-bar" role="progressbar" aria-label={t('Proteína del día', 'Protein today')} aria-valuemin={0} aria-valuemax={goals.protein} aria-valuenow={Math.round(totals.p)}>
+        <div className={missing > 0 ? 'food-bar' : 'food-bar hit'} role="progressbar" aria-label={t('Proteína del día', 'Protein today')} aria-valuemin={0} aria-valuemax={goals.protein} aria-valuenow={Math.round(totals.p)}>
           <div style={{ transform: `scaleX(${pct(totals.p, goals.protein) / 100})` }} />
         </div>
         <span className="small muted food-left">{missing > 0 ? t(`Te quedan ${g(missing)} g`, `${g(missing)} g left`) : t('Objetivo cumplido', 'Goal reached')}</span>
@@ -438,7 +438,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
             <span className="tiny muted">{m.label}</span>
             <span className="food-macro-value"><strong>{g(m.value)}</strong><span className="muted"> / {int(m.goal)} g</span></span>
             {/* 18: pasarse (más de un 10 %) se distingue de cumplirlo; la proteína de más no es un exceso. */}
-            <div className={`food-bar thin ${m.goal > 0 && m.value > m.goal * 1.1 && m.label !== t('Proteína', 'Protein') ? 'over' : ''}`} aria-hidden="true"><div style={{ transform: `scaleX(${pct(m.value, m.goal) / 100})` }} /></div>
+            <div className={`food-bar thin ${m.goal > 0 && m.value > m.goal * 1.1 && m.label !== t('Proteína', 'Protein') ? 'over' : ''} ${m.goal > 0 && m.value >= m.goal && m.label === t('Proteína', 'Protein') ? 'hit' : ''}`} aria-hidden="true"><div style={{ transform: `scaleX(${pct(m.value, m.goal) / 100})` }} /></div>
           </div>
         ))}
       </div>

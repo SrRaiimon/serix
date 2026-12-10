@@ -201,7 +201,7 @@ export function recordCardSVG({ record, unit, previous, setText }: { record: Per
   // Con menos de 1 kg de mejora, «+0 kg» parecía que no había mejorado: un decimal.
   const up = previous && record.e1rm > previous ? fromKg(record.e1rm - previous, unit) : 0
   const gain = up > 0 ? `+${up < 10 ? Math.max(0.1, up).toLocaleString(locale(), { maximumFractionDigits: 1 }) : int(up)} ${unit}` : undefined
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SANS}">
   ${cardChrome(W, H, date)}
   <text x="60" y="300" font-size="34" font-weight="700" letter-spacing="3" fill="${C.accent}">${esc(t('NUEVO RÉCORD', 'NEW RECORD'))}</text>
   ${cardTitle(record.name.length > 26 ? `${record.name.slice(0, 25)}…` : record.name, 390, record.name.length > 18 ? 60 : 72)}
@@ -211,6 +211,22 @@ export function recordCardSVG({ record, unit, previous, setText }: { record: Per
     [`${int(fromKg(record.e1rm, unit))} ${unit}`, t('Máximo estimado', 'Estimated max')],
     [gain ?? '—', t('Más que tu marca anterior', 'Over your previous best')],
   ], 2)}
+  ${cardFooter(W, H)}
+</svg>`
+}
+
+/** Reto ganado: el nombre del reto, tu cifra y a cuántos has ganado. */
+export function challengeCardSVG({ title, value, rivals, team, date }: { title: string; value: string; rivals: number; team: boolean; date: number }): string {
+  const H = POST_H
+  const when = new Date(date).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
+  const detail = team ? t('Objetivo del equipo cumplido', 'Team goal reached') : rivals === 1 ? t('Por delante de 1 amigo', 'Ahead of 1 friend') : t(`Por delante de ${rivals} amigos`, `Ahead of ${rivals} friends`)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${SANS}">
+  ${cardChrome(W, H, when)}
+  <text x="60" y="300" font-size="34" font-weight="700" letter-spacing="3" fill="${C.accent}">${esc(t('RETO GANADO', 'CHALLENGE WON'))}</text>
+  ${cardTitle(cut(title, 30), 390, title.length > 18 ? 52 : 66)}
+  <text x="60" y="680" font-family="${DISPLAY}" font-size="${value.length > 10 ? 110 : 160}" font-weight="800" fill="${C.text}" style="font-stretch:106%">${esc(value)}</text>
+  ${rule(780, W)}
+  <text x="60" y="880" font-size="36" fill="${C.text2}">${esc(detail)}</text>
   ${cardFooter(W, H)}
 </svg>`
 }

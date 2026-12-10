@@ -2986,5 +2986,18 @@
 "¡Buenas noches!": "Boa noite!",
 "Gira el móvil": "Roda o telemóvel",
 "Serix se usa en vertical.": "O Serix usa-se na vertical.",
-"Serix se usa en vertical: si giras el móvil, un aviso te pide volver a ponerlo recto (en Android instalada, además, se bloquea el giro).": "O Serix usa-se na vertical: se rodares o telemóvel, um aviso pede-te que o voltes a pôr direito (no Android instalada, a rotação também fica bloqueada)."
+"Serix se usa en vertical: si giras el móvil, un aviso te pide volver a ponerlo recto (en Android instalada, además, se bloquea el giro).": "O Serix usa-se na vertical: se rodares o telemóvel, um aviso pede-te que o voltes a pôr direito (no Android instalada, a rotação também fica bloqueada).",
+"¡Meta cumplida!": "Meta cumprida!",
+"¡Reto ganado!": "Desafio ganho!",
+"Bloque {0} terminado": "Bloco {0} terminado",
+"Genial": "Boa",
+"Has llegado a {0} desde {1}.": "Chegaste aos {0} partindo de {1}.",
+"Meta de peso alcanzada": "Meta de peso alcançada",
+"Objetivo del equipo cumplido": "Objetivo da equipa cumprido",
+"Por delante de {0} amigos": "À frente de {0} amigos",
+"Por delante de 1 amigo": "À frente de 1 amigo",
+"RETO GANADO": "DESAFIO GANHO",
+"Más momentos que se celebran: al cumplir una meta de fuerza sale en el resumen con confeti dorado, e Inicio te avisa una vez de los logros de comida, cuerpo y retos, de tu meta de peso, de un reto ganado (para compartirlo) y del resumen de cada bloque terminado.": "Mais momentos para celebrar: ao cumprir uma meta de força, aparece no resumo com confetes dourados, e o Início avisa-te uma vez das conquistas de comida, corpo e desafios, da tua meta de peso, de um desafio ganho (para partilhar) e do resumo de cada bloco terminado.",
+"Al llegar a la proteína del día, la barra se pone verde y da un latido.": "Ao atingir a proteína do dia, a barra fica verde e pulsa.",
+"La imagen para compartir un récord ya no sale con letra de periódico en los textos pequeños.": "A imagem para partilhar um recorde já não mostra os textos pequenos com letra de jornal."
 }

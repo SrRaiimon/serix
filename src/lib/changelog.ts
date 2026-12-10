@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.98',
+    items: [
+      ['La imagen para compartir un récord ya no sale con letra de periódico en los textos pequeños.', 'The record share image no longer uses a newspaper-style font for the small text.'],
+      ['Más momentos que se celebran: al cumplir una meta de fuerza sale en el resumen con confeti dorado, e Inicio te avisa una vez de los logros de comida, cuerpo y retos, de tu meta de peso, de un reto ganado (para compartirlo) y del resumen de cada bloque terminado.', 'More moments worth celebrating: reaching a strength goal shows up in the workout summary with golden confetti, and Home tells you once about food, body and challenge achievements, your weight goal, a challenge you won (ready to share) and a recap of each finished block.'],
+      ['Al llegar a la proteína del día, la barra se pone verde y da un latido.', 'When you hit your daily protein, the bar turns green and gives a pulse.'],
+    ],
+  },
+  {
     version: '0.1.97',
     items: [
       ['Serix se usa en vertical: si giras el móvil, un aviso te pide volver a ponerlo recto (en Android instalada, además, se bloquea el giro).', 'Serix works in portrait: if you turn your phone sideways, a notice asks you to turn it back (on an installed Android app the rotation is also locked).'],

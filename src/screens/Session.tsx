@@ -1,8 +1,9 @@
-import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon, Pencil, RotateCcw, Share2, StickyNote, Trash2, Trophy, Utensils } from 'lucide-react'
+import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon, Pencil, RotateCcw, Share2, StickyNote, Target, Trash2, Trophy, Utensils } from 'lucide-react'
 import { shows } from '../lib/features'
 import { MAX_SESSION_NOTES } from '../lib/backup'
 import { useEffect, useMemo, useState } from 'react'
 import { Confetti } from '../components/Confetti'
+import { liftGoalsReached } from '../lib/celebrations'
 import { ActionSheet, Card, Empty, NavBar, Segmented, Sheet, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import { day, duration, int, shortDay, time, tons, weight, type Unit } from '../lib/format'
 import { addsLoad, bodyweightAt, liftText } from '../lib/bodyweight'
@@ -252,6 +253,8 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const unit = data.settings.unit
   const history = useMemo(() => finishedSessions(data), [data])
   const records = useMemo(() => newRecords(session, history), [session, history])
+  const goalsDone = useMemo(() => liftGoalsReached(data.settings.liftGoals ?? [], session, history), [data.settings.liftGoals, session, history])
+  const catalog = useCatalog()
   const week = useMemo(() => weekProgress(session, history), [session, history])
   const milestone = useMemo(() => streakMilestone(session, history), [session, history])
   const mood = useMemo(() => sessionMood(session, history), [session, history])
@@ -271,7 +274,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
     <Sheet title="" label={t('Resumen del entreno', 'Workout summary')} onClose={onClose}
       left={<button className="icon-btn" onClick={() => share(session, unit, () => showToast(t('Copiado al portapapeles', 'Copied to clipboard')))} aria-label={t('Compartir', 'Share')}><Share2 size={18} /></button>}
       right={<button className="nav-btn bold" onClick={onClose}>{t('Listo', 'Done')}</button>}>
-      <Confetti big={records.length > 0} />
+      <Confetti big={records.length > 0 || goalsDone.length > 0} />
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
         <div className={records.length ? 'done-badge gold' : 'done-badge'}>
           {records.length ? <Trophy size={52} color="var(--gold)" /> : <BadgeCheck size={52} color="var(--accent-text)" />}
@@ -303,6 +306,16 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
           <span className="done-chip"><Trophy size={14} color="var(--gold)" /> {records.length === 1 ? t('Nuevo récord personal', 'New personal record') : t(`${records.length} récords personales`, `${records.length} personal records`)}</span>
         )}
       </div>
+      {goalsDone.map((g) => {
+        const name = catalog.get(g.exerciseId)?.name ?? g.name
+        return (
+          <div key={g.id} className="card moment">
+            <span className="moment-icon gold"><Target size={30} aria-hidden="true" /></span>
+            <strong className="moment-title">{t('¡Meta cumplida!', 'Goal reached!')}</strong>
+            <span>{name} · {weight(g.kg, unit)}</span>
+          </div>
+        )
+      })}
       <SessionStats session={session} unit={unit} celebrate />
       <BurnLine session={session} />
       <button className="btn secondary" onClick={() => { onClose(); navigate('timer', 'cooldown', focusFor(session.exercises.map((e) => e.muscle))) }}>
