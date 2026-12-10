@@ -1,3 +1,4 @@
+import { exerciseUnit } from '../lib/weightLadder'
 import { Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
 import { ActionSheet, Sheet } from '../components/ui'
@@ -126,6 +127,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
 
       {draft.exercises.map((e, ei) => {
         const tracking = trackingOf(e)
+        const own = exerciseUnit(e.exerciseId, unit)
         return (
           <section key={e.id} className="card edit-exercise">
             <div className="row">
@@ -135,7 +137,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             <div className={`edit-set-grid edit-set-head`}>
               <span>{t('SERIE', 'SET')}</span>
               {/* Como en el entreno en curso: ayuda, lastre o peso de cada mancuerna. */}
-              {tracking === 'weight_reps' && <><span>{e.assisted ? t('AYUDA', 'ASSIST') : addsLoad(e) ? t('LASTRE', `+${unit.toUpperCase()}`) : e.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span><span>REPS</span></>}
+              {tracking === 'weight_reps' && <><span>{e.assisted ? t('AYUDA', 'ASSIST') : addsLoad(e) ? t('LASTRE', `+${own.toUpperCase()}`) : e.perHand ? `${own.toUpperCase()} ${t('C/U', 'EACH')}` : own.toUpperCase()}</span><span>REPS</span></>}
               {tracking === 'time' && <><span>{t('SEG', 'SEC')}</span><span /></>}
               {tracking === 'distance_time' && <><span>KM</span><span>MIN</span></>}
               <span />
@@ -144,7 +146,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
               <div key={x.id} className="edit-set-grid">
                 <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length || 1}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
                 {tracking === 'weight_reps' && <>
-                  <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, unit)} value={x.weight ? fromKg(x.weight, unit) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, unit) })} />
+                  <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, own)} value={x.weight ? fromKg(x.weight, own) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, own) })} />
                   <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
                 </>}
                 {tracking === 'time' && <>

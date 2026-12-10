@@ -1,4 +1,4 @@
-import { unitFor } from '../lib/weightLadder'
+import { unitFor, exerciseUnit } from '../lib/weightLadder'
 import { ArrowUpDown, BadgeCheck, Flame, Wind, ChevronRight, Dumbbell, ImageIcon, Pencil, RotateCcw, Share2, StickyNote, Target, Trash2, Trophy, Utensils } from 'lucide-react'
 import { shows } from '../lib/features'
 import { MAX_SESSION_NOTES } from '../lib/backup'
@@ -218,8 +218,9 @@ function ComparisonCard({ session, history, unit }: { session: Session; history:
   // como «menos movidos».
   const deloadSession = deloadSummary(data, session, c.exercises.map((x) => x.exerciseId))
   const text = (x: ExerciseChange) => {
+    const own = exerciseUnit(x.exerciseId, unit)
     const sign = x.delta > 0 ? '+' : '−'
-    if (x.kind === 'weight') return `${sign}${weight(Math.abs(x.delta), unit)}${x.assist ? ` ${t('de ayuda', 'assist')}` : ''}`
+    if (x.kind === 'weight') return `${sign}${weight(Math.abs(x.delta), own)}${x.assist ? ` ${t('de ayuda', 'assist')}` : ''}`
     if (x.kind === 'reps') return t(`${sign}${Math.abs(x.delta)} rep.`, `${sign}${Math.abs(x.delta)} reps`)
     if (x.kind === 'time') return `${sign}${Math.abs(x.delta)} s`
     return t('igual', 'same')

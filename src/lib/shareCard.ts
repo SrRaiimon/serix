@@ -1,3 +1,4 @@
+import { exerciseUnit } from './weightLadder'
 import { DECOR, HEAD, REGIONS, SILHOUETTE } from '../components/muscleShapes'
 import { day, duration, fromKg, int, tons, weight, type Unit } from './format'
 import { sessionDuration, sessionReps, sessionSets, sessionVolume, setUnits, workingSets, type PersonalRecord } from './stats'
@@ -81,8 +82,9 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
     // Con ayuda, la mejor es la que menos ayuda lleva.
     const score = (x: typeof sets[number]) => (e.assisted && tracking === 'weight_reps' ? -x.weight * 1000 + x.reps : tracking === 'weight_reps' ? x.weight * x.reps + x.reps / 1000 : tracking === 'distance_time' ? (x.distance ?? 0) * 1e6 + (x.duration ?? 0) : x.duration ?? 0)
     const best = sets.reduce((a, b) => (score(b) > score(a) ? b : a), sets[0])
-    const bestText = tracking !== 'weight_reps' ? setShortText(best, tracking, unit)
-      : best.weight > 0 ? `${weight(best.weight, unit)} × ${best.reps}` : `${best.reps} rep.`
+    const own = exerciseUnit(e.exerciseId, unit)
+    const bestText = tracking !== 'weight_reps' ? setShortText(best, tracking, own)
+      : best.weight > 0 ? `${e.assisted ? `${t('ayuda', 'assist')} ` : ''}${weight(best.weight, own)} × ${best.reps}` : `${best.reps} rep.`
     return [cut(e.name, 34), `${plural(setUnits(sets).length, ['serie', 'series'], ['set', 'sets'])} · ${bestText}`]
   })
   const record = records[0]

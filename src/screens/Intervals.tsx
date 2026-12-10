@@ -1,6 +1,6 @@
 import { Pause, Play, Plus, Square, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Card, NavBar, Overlay, Segmented, useScrollLock, useTick } from '../components/ui'
+import { Card, NavBar, Overlay, Segmented, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, rest } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
 import { buildSegments, DEFAULTS, guided, positionAt, totalSeconds, type IntervalConfig, type IntervalMode, type Segment } from '../lib/intervals'
@@ -111,6 +111,8 @@ const phaseName = (s: Segment, mode: IntervalMode) =>
 
 function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; segments: Segment[]; onClose: () => void }) {
   useScrollLock()
+  const box = useRef<HTMLDivElement>(null)
+  useCover(box)
   const now = useTick(200)
   const [startAt] = useState(() => Date.now())
   const [paused, setPaused] = useState<{ at: number } | undefined>()
@@ -182,7 +184,7 @@ function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; se
 
   return (
     <Overlay>
-      <div className="rest-full interval-run" role="timer" aria-label={`${phaseName(pos.segment, config.mode)}: ${Math.ceil(pos.remaining)} s`}>
+      <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={t('Temporizador', 'Timer')}>
         <span className="interval-phase" style={{ color }}>{pos.done ? t('¡TERMINADO!', 'DONE!') : phaseName(pos.segment, config.mode)}</span>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -197,7 +199,7 @@ function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; se
                 : pos.segment.round > 0 ? (config.mode === 'emom' ? t(`Minuto ${pos.segment.round} de ${work}`, `Interval ${pos.segment.round} of ${work}`) : t(`Ronda ${pos.segment.round} de ${work}`, `Round ${pos.segment.round} of ${work}`))
                   : ''}
             </span>
-            <span className={`rest-full-time ${pos.remaining <= 3 && !pos.done ? 'last' : ''}`}>{clock(Math.ceil(pos.remaining))}</span>
+            <span role="timer" className={`rest-full-time ${pos.remaining <= 3 && !pos.done ? 'last' : ''}`}>{clock(Math.ceil(pos.remaining))}</span>
             <span className="rest-full-label">{t('Total', 'Total')} {clock(Math.ceil(Math.max(0, pos.totalRemaining)))}</span>
           </div>
         </div>

@@ -32,6 +32,10 @@ test('recuperación: una pregunta por semana; la rutina cambia al terminar y «d
   const group = recoveryGroup(s, [past])!
   assert.deepEqual(applyRecovery(s, r, group, 'easy', id, limits, [past]), { name: 'press', sets: 4 })
   assert.equal(r.exercises[0].sets, 3)
+  // Sin hacer la serie de más, la rutina no sube.
+  finishRecovery(s, r)
+  assert.equal(r.exercises[0].sets, 3)
+  s.exercises[0].sets.forEach((x) => { x.done = true })
   finishRecovery(s, r)
   assert.equal(r.exercises[0].sets, 4)
   assert.equal(recoveryGroup(s, [past]), undefined)

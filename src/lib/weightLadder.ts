@@ -1,3 +1,4 @@
+import { getData } from './store'
 import { fromKg, increment, toKg, type Unit } from './format'
 import { isIsolation } from './isolation'
 import type { Session } from './store'
@@ -43,9 +44,15 @@ export const unitFor = (modes: Record<string, { unit?: Unit }> | undefined, exer
 
 /** Un peso redondo en esa unidad: al apuntar en la otra, 40 kg no son 88,18 lb en ninguna máquina. */
 export function roundTo(kg: number, unit: Unit): number {
+  // Lo que ya es un número limpio en esa unidad (una kettlebell de 53 lb, 11 kg) se queda como está.
+  const value = fromKg(kg, unit)
+  if (Math.abs(value * 4 - Math.round(value * 4)) < 0.02) return kg
   const step = unit === 'lb' ? 2.5 : 1.25
   return toKg(Math.round(fromKg(kg, unit) / step) * step, unit)
 }
+
+/** La unidad en la que se apunta ese ejercicio (la suya o la de la app). */
+export const exerciseUnit = (exerciseId: string, fallback: Unit): Unit => unitFor(getData().settings.exerciseModes, exerciseId, fallback)
 
 export function loadOf(
   e: { exerciseId: string; muscle?: string; assisted?: boolean; sets?: { weight: number; warmup?: boolean; kind?: string }[] },

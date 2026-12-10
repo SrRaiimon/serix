@@ -1,4 +1,4 @@
-import { unitFor } from '../lib/weightLadder'
+import { unitFor, exerciseUnit } from '../lib/weightLadder'
 import { ChartLine, Info, PencilLine, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
@@ -160,7 +160,7 @@ function ExerciseRowContent({ exercise, favorite, thumb = 56, usage, unit }: { e
       </span>
       {usage && unit && (
         <span className="ex-last">
-          <strong>{setShortText(usage.top, trackingOf(usage.exercise), unit, addsLoad(usage.exercise)).replace(' × ', '×').replace(/ @[\d,.]+$/, '')}</strong>
+          <strong>{setShortText(usage.top, trackingOf(usage.exercise), exerciseUnit(exercise.id, unit), addsLoad(usage.exercise)).replace(' × ', '×').replace(/ @[\d,.]+$/, '')}</strong>
           <span className="tiny muted">{relative(usage.last)}</span>
         </span>
       )}

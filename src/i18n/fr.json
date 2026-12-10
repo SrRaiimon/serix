@@ -576,7 +576,6 @@
 "Descanso terminado. Siguiente: {0}": "Repos terminé. Suivant : {0}",
 "Descanso · termina a las {0}": "Repos · fini à {0}",
 "Descanso −{0} s: te sobraba fuerza": "Repos −{0} s : il te restait de la marge",
-"Descanso: quedan {0} segundos": "Repos : plus que {0} secondes",
 "Descarga": "Décharge",
 "Descarga de este ejercicio: menos series y un 10 % menos de peso. La próxima vez vuelves a tu peso.": "Décharge pour cet exercice : moins de séries et 10 % de poids en moins. La prochaine fois, tu reprends ta charge.",
 "Descarga más fina: los ejercicios por lados quedan con las mismas series en cada lado, la 5/3/1 cuenta igual en Inicio y en el entreno, y descargar un solo ejercicio se avisa en ese ejercicio.": "Décharge plus fine : les exercices par côté gardent les mêmes séries de chaque côté, le 5/3/1 compte pareil sur l'Accueil et en séance, et décharger un seul exercice est signalé sur cet exercice.",
@@ -3066,5 +3065,12 @@
 "Arreglos de lectores de pantalla y teclado, de la edición de entrenos y de las sugerencias en libras.": "Corrections pour les lecteurs d’écran et le clavier, la modification des séances et les suggestions en livres.",
 "Se queda como está: ya vas en el límite o aún faltan repeticiones.": "Rien ne change : vous êtes à la limite ou il manque encore des répétitions.",
 "Programa ajustado a tu peso: sin saltos": "Programme adapté à votre poids : sans sauts",
-"En gimnasio, si el tiempo da, el cardio incluye bici o elíptica; y el pecho ya no queda tan por detrás de los femorales.": "En salle, si le temps le permet, le cardio inclut le vélo ou l’elliptique ; et les pectoraux ne sont plus autant en retard sur les ischios."
+"En gimnasio, si el tiempo da, el cardio incluye bici o elíptica; y el pecho ya no queda tan por detrás de los femorales.": "En salle, si le temps le permet, le cardio inclut le vélo ou l’elliptique ; et les pectoraux ne sont plus autant en retard sur les ischios.",
+"Descanso saltado": "Repos passé",
+"Deshecho": "Annulé",
+"«Poco tiempo» recorta menos: el primer ejercicio se queda en 3 series y, si sobra tiempo, vuelven series.": "« Peu de temps » coupe moins : le premier exercice garde 3 séries et des séries reviennent s’il reste du temps.",
+"La pregunta de recuperación va rotando de músculo, y la serie de más solo pasa a la rutina si la haces.": "La question de récupération change de muscle à chaque fois, et la série en plus n’entre dans ta routine que si tu la fais.",
+"Los ejercicios en libras se ven en libras también en rutinas, marcas, lista, comparación e imagen de compartir.": "Les exercices notés en livres s’affichent en livres aussi dans les routines, les records, la liste, les comparaisons et l’image à partager.",
+"Temporizador, WOD y descanso: mejor con teclado y lector de pantalla; Escape reduce el descanso.": "Minuteur, WOD et repos : meilleurs au clavier et avec un lecteur d’écran ; Échap réduit le repos.",
+"Programas: sin saltos de verdad, bici y elíptica con sus 10 minutos, sin dominadas si no tienes barra y menos días de solo dos ejercicios.": "Programmes : vraiment sans sauts, vélo et elliptique avec leurs 10 minutes, pas de tractions sans barre et moins de séances à deux exercices."
 }

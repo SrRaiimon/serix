@@ -585,7 +585,8 @@ export function compareWithLast(session: Session, history: Session[]): Compariso
     const now = topSet(session, e.exerciseId)
     const before = topSet(previous, e.exerciseId)
     if (!now || !before) continue
-    const change: ExerciseChange = Math.abs(now.weight - before.weight) > 0.01 ? { exerciseId: e.exerciseId, name: e.name, kind: 'weight', delta: now.weight - before.weight, ...(e.assisted ? { assist: true } : {}), ...(e.auto?.kind === 'down' && now.weight < before.weight ? { planned: true } : {}) }
+    const change: ExerciseChange = // Menos de medio kilo es solo el redondeo entre unidades (40 kg → 87,5 lb), no una bajada.
+      Math.abs(now.weight - before.weight) >= 0.5 ? { exerciseId: e.exerciseId, name: e.name, kind: 'weight', delta: now.weight - before.weight, ...(e.assisted ? { assist: true } : {}), ...(e.auto?.kind === 'down' && now.weight < before.weight ? { planned: true } : {}) }
       : now.reps !== before.reps && (now.reps || before.reps) ? { exerciseId: e.exerciseId, name: e.name, kind: 'reps', delta: now.reps - before.reps }
         : (now.duration ?? 0) !== (before.duration ?? 0) ? { exerciseId: e.exerciseId, name: e.name, kind: 'time', delta: (now.duration ?? 0) - (before.duration ?? 0) }
           : { exerciseId: e.exerciseId, name: e.name, kind: 'same', delta: 0 }

@@ -19,7 +19,7 @@ import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
 import { equipmentLabel, muscleSummary } from '../lib/labels'
 import { breakDays } from '../lib/extras'
 import { comeBack } from '../lib/readiness'
-import { equipmentOf } from '../lib/weightLadder'
+import { equipmentOf, exerciseUnit } from '../lib/weightLadder'
 import { RECOVERING, useRecovery } from '../components/Recovery'
 import { BlockStatus } from '../components/Block'
 import { blockWeek } from '../lib/block'
@@ -364,7 +364,7 @@ function BeforeGoing({ routine }: { routine: Routine }) {
   const gear = [...new Set(routine.exercises.map((e) => equipmentOf(e.exerciseId)).filter((k): k is string => !!k && k !== 'bodyweight' && k !== 'other'))]
   const loads = preview.flatMap((e) => {
     const first = e.sets.find((s) => !s.warmup && s.weight > 0)
-    return first ? [`${e.name} ${weight(first.weight, data.settings.unit)}`] : []
+    return first ? [`${e.name} ${weight(first.weight, exerciseUnit(e.exerciseId, data.settings.unit))}`] : []
   }).slice(0, 3)
   return (
     <>

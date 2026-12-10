@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.106',
+    items: [
+      ['«Poco tiempo» recorta menos: el primer ejercicio se queda en 3 series y, si sobra tiempo, vuelven series.', '“Short on time” cuts less: the first exercise keeps 3 sets and sets come back if time allows.'],
+      ['La pregunta de recuperación va rotando de músculo, y la serie de más solo pasa a la rutina si la haces.', 'The recovery question rotates between muscles, and the extra set only reaches your routine if you do it.'],
+      ['Los ejercicios en libras se ven en libras también en rutinas, marcas, lista, comparación e imagen de compartir.', 'Exercises logged in pounds now show in pounds in routines, records, the list, comparisons and the share image.'],
+      ['Temporizador, WOD y descanso: mejor con teclado y lector de pantalla; Escape reduce el descanso.', 'Timer, WOD and rest: better with keyboard and screen reader; Escape shrinks the rest screen.'],
+      ['Programas: sin saltos de verdad, bici y elíptica con sus 10 minutos, sin dominadas si no tienes barra y menos días de solo dos ejercicios.', 'Programs: really no jumps, bike and elliptical show their 10 minutes, no pull-ups without a bar and fewer two-exercise days.'],
+    ],
+  },
+  {
     version: '0.1.105',
     items: [
       ['Al empezar un entreno: «Hoy voy con poco tiempo» lo acorta a 30, 45 o 60 minutos sin tocar tu rutina.', 'When starting a workout, “Short on time today” cuts it to 30, 45 or 60 minutes without changing your routine.'],

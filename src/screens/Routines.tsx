@@ -1,3 +1,4 @@
+import { exerciseUnit } from '../lib/weightLadder'
 import { BlockCard } from '../components/Block'
 import { trainingMaxFrom } from '../lib/progression'
 import { todayWhy } from '../lib/exerciseHints'
@@ -296,7 +297,7 @@ export function RoutineDetailScreen({ id }: { id: string }) {
   // dominadas con lastre no deben tapar al press de banca) y escrita como en el resto de la app.
   const bestSet = last?.exercises.flatMap((e) => workingSets(e).filter((s) => s.weight > 0 && s.reps > 0 && !(e.assisted && e.bodyweight !== undefined)).map((s) => ({
     name: e.name, reps: s.reps, e1rm: e1rm(s.weight, s.reps),
-    text: e.bodyweight === undefined ? liftText(s, unit, addsLoad(e)) : bodyweightText(s.weight, unit),
+    text: e.bodyweight === undefined ? liftText(s, exerciseUnit(e.exerciseId, unit), addsLoad(e)) : bodyweightText(s.weight, unit),
   })))
     .reduce<{ name: string; text: string; reps: number; e1rm: number } | undefined>((a, b) => (!a || b.e1rm > a.e1rm ? b : a), undefined)
   const muscles = routine.exercises.map((e) => ({ muscle: e.muscle, secondaryMuscles: catalog.get(e.exerciseId)?.secondaryMuscles ?? [] }))
@@ -347,12 +348,12 @@ export function RoutineDetailScreen({ id }: { id: string }) {
                     {e.name}
                   </span>
                   <span className="small muted row" style={{ gap: 6, flexWrap: 'wrap', rowGap: 0 }}>
-                    <span>{e.progression === 'wave531' ? `5/3/1${e.trainingMax ? ` · TM ${weight(e.trainingMax, unit)}` : ''}` : e.progression === 'percent' ? `${targetText(week.exercises[i])} · ${Math.round((e.percent ?? 0.75) * 100)} %` : targetText(week.exercises[i])}</span>
+                    <span>{e.progression === 'wave531' ? `5/3/1${e.trainingMax ? ` · TM ${weight(e.trainingMax, exerciseUnit(e.exerciseId, unit))}` : ''}` : e.progression === 'percent' ? `${targetText(week.exercises[i])} · ${Math.round((e.percent ?? 0.75) * 100)} %` : targetText(week.exercises[i])}</span>
                     <span className="row" style={{ gap: 3, whiteSpace: 'nowrap' }} aria-label={t('Descanso', 'Rest')}><Clock size={12} /> {slot.letter && !slot.last ? t('sin descanso', 'no rest') : rest(e.rest)}</span>
                   </span>
                 </span>
-                {planned[i] && <TodayTarget planned={planned[i]} unit={unit} />}
-                {planned[i] && <WarmupLine planned={planned[i]} unit={unit} />}
+                {planned[i] && <TodayTarget planned={planned[i]} unit={exerciseUnit(e.exerciseId, unit)} />}
+                {planned[i] && <WarmupLine planned={planned[i]} unit={exerciseUnit(e.exerciseId, unit)} />}
               </button>
             )
           })}
@@ -460,7 +461,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
     if (p === 'percent') ex.percent ??= 0.75
     if (p === 'wave531' && !ex.trainingMax) {
       const best = records(finishedSessions(data)).find((x) => x.exerciseId === ex.exerciseId)?.e1rm
-      if (best) ex.trainingMax = trainingMaxFrom(best, data.settings.unit)
+      if (best) ex.trainingMax = trainingMaxFrom(best, exerciseUnit(ex.exerciseId, data.settings.unit))
       ex.tmSince = Date.now()
     }
   })
@@ -575,14 +576,14 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
               <label className="edit-field">
                 <span className="grow bold" style={{ fontSize: 15 }}>{t('Máx. de entreno (TM)', 'Training max (TM)')}</span>
                 <input className="field" inputMode="decimal" style={{ width: 90 }}
-                  defaultValue={e.trainingMax ? editable(fromKg(e.trainingMax, data.settings.unit)) : ''} placeholder={data.settings.unit}
+                  defaultValue={e.trainingMax ? editable(fromKg(e.trainingMax, exerciseUnit(e.exerciseId, data.settings.unit))) : ''} placeholder={exerciseUnit(e.exerciseId, data.settings.unit)}
                   aria-label={t('Máximo de entrenamiento', 'Training max')}
                   onChange={(ev) => {
                     const v = parseDecimal(ev.target.value)
                     // Hasta 1.000 kg (2.200 lb): una cifra de más no debe romper el cálculo de los pesos del ciclo.
-                    const ok = !!v && v > 0 && toKg(v, data.settings.unit) <= 1000
+                    const ok = !!v && v > 0 && toKg(v, exerciseUnit(e.exerciseId, data.settings.unit)) <= 1000
                     ev.target.setAttribute('aria-invalid', String(!!ev.target.value.trim() && !ok))
-                    edit((r) => { r.exercises[i].trainingMax = ok ? toKg(v!, data.settings.unit) : undefined; r.exercises[i].tmSince = Date.now() })
+                    edit((r) => { r.exercises[i].trainingMax = ok ? toKg(v!, exerciseUnit(e.exerciseId, data.settings.unit)) : undefined; r.exercises[i].tmSince = Date.now() })
                   }} />
               </label>
             )}

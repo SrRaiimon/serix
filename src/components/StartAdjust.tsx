@@ -73,7 +73,7 @@ export default function StartAdjust({ session }: { session: Session }) {
         </div>
       )}
       {/* Solo mientras la respuesta siga apuntada: al deshacer, el texto se va con ella. */}
-      {changed && session.recovery && <span className="small muted">{changed.text}</span>}
+      {changed && session.recovery && !session.shortened && <span className="small muted">{changed.text}</span>}
       {session.shortened ? <span className="small muted">{shortText(session)}</span>
         : times.length > 0 && (open ? (
           <div className="start-adjust-row" role="group" aria-label={t('Tiempo que tienes', 'Time you have')}>

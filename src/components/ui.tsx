@@ -249,15 +249,20 @@ function liveZone(): HTMLElement | undefined {
   return liveRegion
 }
 if (typeof document !== 'undefined') liveZone()
+let queued: string[] = []
 /**
- * Lo dice el lector de pantalla. Una sola zona fija, colgada de body y fuera de lo que una hoja vuelve inerte;
+ * Lo dice el lector de pantalla. Lo pedido a la vez se junta: el aviso de «Deshacer» pisaba el resultado.
+ * Una sola zona fija, colgada de body y fuera de lo que una hoja vuelve inerte;
  * se vacía y se escribe en otro turno para que se anuncie aunque el texto se repita (o la zona sea nueva).
  */
 export function announce(text: string) {
   const region = liveZone()
   if (!region) return
-  region.textContent = ''
-  setTimeout(() => { region.textContent = text }, 60)
+  if (!queued.length) {
+    region.textContent = ''
+    setTimeout(() => { region.textContent = queued.join(' '); queued = [] }, 60)
+  }
+  if (!queued.includes(text)) queued.push(text)
 }
 
 /**

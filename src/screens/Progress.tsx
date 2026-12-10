@@ -1,4 +1,4 @@
-import { unitFor } from '../lib/weightLadder'
+import { unitFor, exerciseUnit } from '../lib/weightLadder'
 import { RecentDiscomfortCard } from '../components/Discomfort'
 import { AlertTriangle, Utensils, Scale, Calendar, ChartColumn, ChartLine, Dumbbell, FileText, Info, PersonStanding, Plus, Search, Sparkles, Target, X, Share2, TrendingDown, Trophy } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
@@ -487,20 +487,20 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
     <div className="card stat-poster">
       <span className="small poster-label row"><Trophy size={15} aria-hidden="true" /> {t('Tus mejores marcas', 'Your best lifts')}</span>
       <div className={`best-lifts n${top.length}`}>
-        {top.map((r) => (
+        {top.map((r) => { const own = exerciseUnit(r.exerciseId, unit); return (
           <button key={r.exerciseId} onClick={() => navigate('progress', 'exercise', r.exerciseId)}>
-            <strong>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, unit))}<small> {unit}</small></strong>
+            <strong>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, own))}<small> {own}</small></strong>
             {/* Dominadas, fondos…: el máximo incluye el peso corporal; sin decirlo, 124 kg en dominadas desconcierta.
                 Va con el nombre (no en una línea más) para no descuadrar las columnas. */}
             <span className="clamp-2">{r.name}{r.added !== undefined && <span className="muted"> · {r.added > 0
-              ? t(`con tu peso, +${int(fromKg(r.added, unit))} ${unit}`, `incl. bodyweight, +${int(fromKg(r.added, unit))} ${unit}`)
+              ? t(`con tu peso, +${int(fromKg(r.added, own))} ${own}`, `incl. bodyweight, +${int(fromKg(r.added, own))} ${own}`)
               : t('con tu peso', 'incl. bodyweight')}</span>}</span>
             {gain(r) >= 0.5 ? (
-              <em title={t('Mejora en los últimos 30 días', 'Gain in the last 30 days')}>+{int(fromKg(r.e1rm - before.get(r.exerciseId)!, unit))} {unit} · 30 d</em>
+              <em title={t('Mejora en los últimos 30 días', 'Gain in the last 30 days')}>+{int(fromKg(r.e1rm - before.get(r.exerciseId)!, own))} {own} · 30 d</em>
             ) : anyGain && <em aria-hidden="true">{'\u00a0'}</em>}
             <Spark values={exerciseHistory(r.exerciseId, sessions).slice(-8).map((p) => p.e1rm)} />
           </button>
-        ))}
+        ) })}
       </div>
       <span className="small muted">{t('Máximo estimado a una repetición. Toca uno para ver su evolución.', 'Estimated one-rep max. Tap one to see its progress.')}</span>
     </div>
@@ -547,8 +547,8 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
         return (
           <button key={g.id} className="goal-row" onClick={() => setMenu(g)}>
             <span className="row between">
-              <span className="bold clamp-1">{g.name} · {int(fromKg(g.kg, unit))} {unit}</span>
-              <span className="small muted">{st.doneAt ? '✓' : `${int(fromKg(st.current, unit))} ${unit}`}</span>
+              <span className="bold clamp-1">{g.name} · {int(fromKg(g.kg, exerciseUnit(g.exerciseId, unit)))} {exerciseUnit(g.exerciseId, unit)}</span>
+              <span className="small muted">{st.doneAt ? '✓' : `${int(fromKg(st.current, exerciseUnit(g.exerciseId, unit)))} ${exerciseUnit(g.exerciseId, unit)}`}</span>
             </span>
             <span className="food-bar" role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(st.progress * 100)}>
               <span style={{ transform: `scaleX(${st.progress})` }} />
@@ -714,7 +714,7 @@ function Stalls({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           <Thumb exerciseId={x.exerciseId} size={36} />
           <span className="grow">
             <span className="bold clamp-2" style={{ fontSize: 15 }}>{x.name}</span>
-            <span className="small muted">{t(`Igual ${STALL_SESSIONS} veces · máx. est. ${int(fromKg(x.best, unit))} ${unit}`, `Same ${STALL_SESSIONS} times · est. max ${int(fromKg(x.best, unit))} ${unit}`)}</span>
+            <span className="small muted">{t(`Igual ${STALL_SESSIONS} veces · máx. est. ${int(fromKg(x.best, exerciseUnit(x.exerciseId, unit)))} ${exerciseUnit(x.exerciseId, unit)}`, `Same ${STALL_SESSIONS} times · est. max ${int(fromKg(x.best, exerciseUnit(x.exerciseId, unit)))} ${exerciseUnit(x.exerciseId, unit)}`)}</span>
           </span>
         </button>
       ))}
@@ -788,7 +788,7 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             <Thumb exerciseId={r.exerciseId} size={44} />
             <span className="grow">
               <span className="bold clamp-2" style={{ fontSize: 15 }}>{r.name}</span>
-              <span className="small muted">{liftText(r, unit, addsLoad(r))} × {r.reps} · {shortDay(r.date)}</span>
+              <span className="small muted">{liftText(r, exerciseUnit(r.exerciseId, unit), addsLoad(r))} × {r.reps} · {shortDay(r.date)}</span>
             </span>
             <span style={{ textAlign: 'right' }}>
               <span className="bold" style={{ display: 'block' }}>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, unit))} {unit}</span>

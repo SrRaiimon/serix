@@ -344,9 +344,24 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
   )
 }
 
+/** Al irse el botón que se pulsó, el foco va a algo que siga a la vista, no al principio de la página. */
+function focusRestBar() {
+  requestAnimationFrame(() => document.querySelector<HTMLElement>('.rest-expand')?.focus({ preventScroll: true }))
+}
+function focusScreen() {
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>('.focus-mode h2') ?? document.querySelector<HTMLElement>('h1')
+    if (!el) return
+    el.tabIndex = -1
+    el.focus({ preventScroll: true })
+  })
+}
+
 export function RestBar() {
   const timer = useRestTimer()
   const now = useTick(250)
+  const over = !timer.endAt && !!timer.finishedAt && now - timer.finishedAt < 5000
+  useEffect(() => { if (over) announce(t('¡Descanso terminado!', 'Rest is over!')) }, [over])
   // Aviso visible unos segundos al terminar: útil si el móvil está en silencio (el iPhone, además,
   // no vibra desde una web).
   if (!timer.endAt && timer.finishedAt && now - timer.finishedAt < 5000) {
@@ -386,7 +401,7 @@ export function RestBar() {
         <div className="rest-actions">
           <button className="btn small plain" onClick={() => addRest(-15)} aria-label={`−15 s: ${t('15 segundos menos', '15 seconds less')}`}>−15 s</button>
           <button className="btn small plain" onClick={() => addRest(15)} aria-label={`+15 s: ${t('15 segundos más', '15 seconds more')}`}>+15 s</button>
-          <button className="btn small primary" onClick={stopRest} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
+          <button className="btn small primary" onClick={() => { stopRest(); announce(t('Descanso saltado', 'Rest skipped')); focusScreen() }} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
         </div>
       </div>
     </div>
@@ -400,13 +415,18 @@ function RestFullScreen({ remaining, progress }: { remaining: number; progress: 
   useScrollLock()
   const box = useRef<HTMLDivElement>(null)
   useCover(box)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setRestBig(false); focusRestBar() } }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [])
   const r = 46
   const c = 2 * Math.PI * r
   const last = remaining <= 5
   return (
     <Overlay>
-      <div ref={box} tabIndex={-1} className="rest-full" role="dialog" aria-modal="true" aria-label={t(`Descanso: quedan ${Math.ceil(remaining)} segundos`, `Rest: ${Math.ceil(remaining)} seconds left`)}>
-        <button className="rest-full-min" onClick={() => setRestBig(false)} aria-label={t('Reducir', 'Shrink')}><Minimize2 size={22} /></button>
+      <div ref={box} tabIndex={-1} className="rest-full" role="dialog" aria-modal="true" aria-label={t('Descanso', 'Rest')}>
+        <button className="rest-full-min" onClick={() => { setRestBig(false); focusRestBar() }} aria-label={t('Reducir', 'Shrink')}><Minimize2 size={22} /></button>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <circle cx="50" cy="50" r={r} className="rest-full-track" strokeWidth="4" fill="none" />

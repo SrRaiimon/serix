@@ -67,6 +67,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.99 (publicada) | 9,5 | 9,2 | 9,5 | 9,1 (Lighthouse 99/100/100/100, LCP 2,3 s; axe 0 críticas, 2 serias; el aviso de giro tapa escritorios bajos) | 9,3 (9,325) |
 | 0.1.103 (publicada) | 9,4 | 9,3 | 9,4 | 9,4 (Lighthouse 98/100/100/100 en 2 pasadas, LCP 2,3 s; axe 0 críticas, 1 seria) | 9,4 (9,375) |
 | 0.1.105 (local, sin publicar) | 9,2 | 9,2 | 9,1 | 9,5 (Lighthouse 98-99/100/100/100 en local con HTTP/2, LCP 2,3 s; axe 0 en 68 estados) | 9,3 (9,25) |
+| 0.1.105 (publicada) | 9,3 | 9,3 | 9,4 | 9,3 (Lighthouse 99-100/100/100/100 en 5 pasadas, LCP 0,9-2,3 s; axe 0 en 72 estados; 4 avisos «region» en temporizador y WOD) | 9,3 (9,325) |
 
 ## Rotación de zonas (serix-code)
 
@@ -82,7 +83,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.103 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.105 |
-| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
+| Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.105 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
@@ -674,29 +675,32 @@ Zona más antigua ahora: mirar la tabla de rotación.
 - (ux) Aviso de peso saludable junto a «quita 100-200 kcal»; «12» sin unidad; liga «racha / 34»; dos «Apuntar» naranjas en el menú.
 - (perf) Aviso de giro sin `inert`; aviso de peso saludable sin `role`; LCP 2,3 s.
 
-## Pendientes tras 0.1.105 local (global 9,3 (9,25); ux 9,2, code 9,2, coach 9,1, perf 9,5)
-
-Para evaluar una compilación local: `vite preview` la sirve en la **raíz** (`http://localhost:PUERTO/`), no en `/serix/`.
-
-### Altos
-- (coach, ux, code) Recuperación (`adapt.ts`, `StartAdjust.tsx`): sin tope semanal ni por sesión (pecho de 9 a 15 series en 7 semanas), varias preguntas seguidas, cambia la rutina sin «Deshacer» (también si se descarta el entreno) y tras «poco tiempo» un «De sobra» puede bajar series en la rutina.
-- (coach) Falso estancado tras la bajada automática (`stats.ts`, `stall`): compara con el 1RM de antes de bajar.
+## Pendientes tras 0.1.105 publicada (global 9,3 (9,325); ux 9,3, code 9,3, coach 9,4, perf 9,3)
 
 ### Medios
-- (code, ux, coach) Libras por ejercicio: la sugerencia por RPE (`Coaching.tsx`) y «Volver con calma» (`readiness.ts`, `Home.tsx`) calculan en kg; resumen, ficha e historial en kg; precargas como 132,28 lb.
-- (ux) Consejos que chocan: el entrenador propone semana de descarga mientras la progresión va a bajar el peso; «algo menos de peso» donde se propone subir. En pausa, Inicio no cambia casi nada.
-- (ux, coach) «Poco tiempo»: recorte desigual, no mira músculos, no dice qué ha quitado; tras «Deshacer» sigue diciendo «acortado».
-- (coach) Menú vegetariano en déficit +14 % a +23 % de calorías (`mealPlan.ts`); pocos platos.
-- (coach) Pecho < femoral en 4-5 días; HIIT en casa casi sin femoral y repite el día A; gimnasio sin bici ni elíptica.
-- (code) Pesada de hoy antes de las 12:00 no cuenta ese día (`Profile.tsx`); editar un entreno deja sueltas las series de la pareja (`editedExercises`); `mergeSettings`: `cycleStarts` sin orden y `exerciseModes` entero.
-- (perf) Foco a `body` y sin anuncio en Pausa y `StartAdjust`; el tempo se anuncia cada segundo; descanso a pantalla completa y aviso de giro sin `inert`.
+- (ux, code) «De sobra» y luego «poco tiempo»: la rutina sube una serie que no se ha hecho (`recoveryPlan` no se anula al
+  recortar; `finishRecovery` no mira si la serie se hizo).
+- (ux, perf) El resultado de recuperación y de «poco tiempo» no se oye: el `announce` del «Deshacer» lo pisa.
+- (code) `dropJumps` va antes de `updateSettings`, que anula el «Deshacer»: el programa cambia sin avisar.
+- (code) La precarga en la otra unidad redondea pesos que existen (kettlebell 53 lb → 52,5; mancuerna 11 kg → 11,25).
+- (ux, code, coach) Libras: rutina, récords, lista de ejercicios, comparación («−0,31 kg» en rojo por redondeo), «Última
+  vez» con 88,18, editar entreno, imagen de compartir, «Empiezas con» y 5/3/1 siguen en la unidad de la app.
+- (coach) La pregunta de recuperación cae casi siempre en el mismo grupo (12 de 12 «Pecho» con 4-5 días): rotar.
+- (coach) Sin saltos aún salen `Plank_Jacks`, `Sprawl` y `High_Knees`.
+- (coach) Pecho < femoral (gimnasio 19/120, mancuernas 31/120 con 4 series o más).
+- (code) Bici y elíptica salen como «1 serie · 0:30»; `cardioMachines` va después de equilibrar y deja algún grupo corto.
+- (ux) «Poco tiempo» recorta de más (a 30 min, 24 min y 5 de 8 ejercicios fuera); (coach) deja el básico a 2 series.
+- (perf) Temporizador y WOD en marcha: fondo sin `inert`, foco tapado, sin `role="dialog"`.
+- (perf) Foco a `body`: «Marcar tempo»/«Parar», «Saltar» de la barra, «Reducir» desde la barra, fin de cuenta atrás.
+- (code, zona Generador) Biblioteca «Funcional» con solo peso corporal y sin barra pone dominadas; días de 2
+  ejercicios con 30 min (35 de 360).
 
 ### Bajos
-- (code) MEAT_OR_FISH aún incompleto («Pollo vegetal» cuenta como carne); asistidas en la imagen de compartir; fechas año 0002 en medidas y pausa; SessionEdit: valor en rojo perdido al añadir ejercicio, serie sin lado, segundos truncados; fotos duplicadas al importar con otra pestaña.
-- (coach) IMC 30+ no llega al primer programa.
-- (perf) Aviso de peso saludable (región nace con texto); `.undo-toast` fuera de zonas; «Marcar tempo» oculto con calentamiento plegado.
-
-Arreglado en la 0.1.105 antes de publicar: los dos altos; libras, consejos que chocan, «poco tiempo», foco y anuncios;
-menú vegetariano, HIIT en casa, edición de entrenos, dos pestañas y casi todos los bajos. Después se cerró también lo que quedaba (cardio de máquina, IMC 30+ en el primer programa, «Marcar tempo» y los
-avisos que nacían con el texto). Pecho frente a femorales mejora pero no del todo: con 4 series o más de desfase quedan
-17 de 144 programas de gimnasio (eran 29) y 29 con mancuernas (eran 41), como mucho 7,5.
+- (perf) Escape no cierra el descanso en grande; fin del descanso sin anuncio; su `aria-label` cambia cada segundo;
+  dos `h1` en el WOD; 61 KiB de JS sin usar en la bienvenida.
+- (ux) «Volver con calma» repite el aviso en cada ejercicio; «Aún recuperándose» enumera casi todo; detalle de rutina largo.
+- (coach) Oso y cangrejo en 6 de 48 programas de gimnasio; peso muerto desde el suelo a principiantes; «Me costó» sin
+  suelo semanal.
+- (code) Ayuda sin la palabra en la imagen de compartir; «estancado» nunca avisa con ciclos cortos de bajada repetidos;
+  «HIIT en casa» promete 30 min y salen 38-40; 1RM de 0,5 kg da TM 0; la biblioteca no pregunta por la barra al cambiar
+  de material; `balance.ts` `neglected` sin uso.

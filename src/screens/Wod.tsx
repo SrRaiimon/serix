@@ -1,6 +1,6 @@
 import { Flag, ListChecks, Pause, Play, Plus, RefreshCw, Square, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Card, NavBar, Overlay, Sheet, Thumb, useCatalog, useScrollLock, useTick } from '../components/ui'
+import { Card, NavBar, Overlay, Sheet, Thumb, useCatalog, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, day, fromKg, parseDecimal, relative, toKg } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
 import { positionAt, type Segment } from '../lib/intervals'
@@ -130,6 +130,8 @@ function segmentsOf(wod: Wod): Segment[] {
 
 function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onDone: (r: { start: number; end: number; rounds: number; seconds?: number }) => void }) {
   useScrollLock()
+  const box = useRef<HTMLDivElement>(null)
+  useCover(box)
   const catalog = useCatalog()
   const now = useTick(200)
   const segments = useMemo(() => segmentsOf(wod), [wod])
@@ -198,7 +200,7 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
 
   return (
     <Overlay>
-      <div className="rest-full interval-run" role="timer" aria-label={clock(big)}>
+      <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={formatTitle(wod)}>
         <span className="interval-phase" style={{ color }}>{prep ? t('PREPÁRATE', 'GET READY') : wod.format === 'emom' ? t(`MINUTO ${pos.segment.round} DE ${wod.minutes}`, `MINUTE ${pos.segment.round} OF ${wod.minutes}`) : formatTitle(wod).toUpperCase()}</span>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -208,7 +210,7 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
           </svg>
           <div className="rest-full-center">
             <span className="rest-full-label">{wod.format === 'emom' ? '' : plural(rounds, ['ronda', 'rondas'], ['round', 'rounds'])}</span>
-            <span className={`rest-full-time ${pos.remaining <= 3 && !pos.done ? 'last' : ''}`}>{clock(big)}</span>
+            <span role="timer" className={`rest-full-time ${pos.remaining <= 3 && !pos.done ? 'last' : ''}`}>{clock(big)}</span>
             <span className="rest-full-label">{wod.format === 'forTime' && !prep ? t(`Límite ${wod.minutes} min`, `Cap ${wod.minutes} min`) : ''}</span>
           </div>
         </div>

@@ -156,6 +156,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
     if (warning) return setCheck(warning)
     complete()
   }
+  const tick = useRef<HTMLButtonElement>(null)
   const complete = () => {
     setPop(true)
     closeKeyboard()
@@ -225,7 +226,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
         <DurationInput setLabel={spoken} seconds={set.duration ?? 0} placeholder={tracking === 'time' ? timePlaceholder : '0:00'} invalid={invalid}
           onChange={(duration) => change({ duration })} />
       )}
-      <button className={`set-check ${set.done ? 'done' : ''} ${pop && set.done ? 'pop' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
+      <button ref={tick} className={`set-check ${set.done ? 'done' : ''} ${pop && set.done ? 'pop' : ''}`} onClick={toggle} aria-label={set.done ? t(`Desmarcar ${spoken}`, `Untick ${spoken}`) : t(`Marcar ${spoken}`, `Tick ${spoken}`)}>
         {set.done
           ? <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M7 12.5l3.2 3.2L17 9" style={{ stroke: 'var(--on-ink)' }} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           : <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>}
@@ -279,7 +280,12 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
     {!set.done && tracking === 'time' && (current || countdownElapsed(set.id) !== undefined) && (
       <SetCountdown persistKey={set.id} seconds={set.duration || targetSeconds}
         onStop={(done) => change({ duration: done })}
-        onFinish={(total) => { change({ duration: total }); complete() }} />
+        onFinish={(total) => {
+          // La cuenta atrás desaparece al marcarse la serie: el foco pasa a su casilla.
+          const inside = document.activeElement?.closest('.set-countdown')
+          change({ duration: total }); complete()
+          if (inside) requestAnimationFrame(() => tick.current?.focus({ preventScroll: true }))
+        }} />
     )}
     {/* Con el peso a 0 sobran: sin lastre no hay nada que subir, y sin peso aún, se escribe (un «+2,5 kg» suelto no ayudaba). */}
     {current && !set.done && tracking === 'weight_reps' && !set.warmup && set.weight > 0 && (
@@ -403,17 +409,17 @@ function TempoPlayer({ tempo }: { tempo: string }) {
   const label = { down: t('Baja', 'Lower'), hold: t('Pausa', 'Pause'), up: t('Sube', 'Lift'), top: t('Arriba', 'Top') }
   return (
     <div className="set-countdown">
-      {at ? (
-        <>
-          <strong className="set-countdown-time">{label[at.phase]} · {at.left}</strong>
-          <span className="small muted">{t(`rep. ${at.rep}`, `rep ${at.rep}`)}</span>
-          <button className="btn secondary btn-sm" onClick={() => { setStart(undefined); announce(t('Tempo parado', 'Tempo stopped')) }}>{t('Parar', 'Stop')}</button>
-        </>
-      ) : (
-        <button className="btn secondary btn-sm" onClick={() => { unlockAudio(); setStart(Date.now()); announce(t(`Marcando tempo ${tempo}`, `Pacing tempo ${tempo}`)) }}>
-          <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Marcar tempo ${tempo}`, `Pace tempo ${tempo}`)}
-        </button>
-      )}
+      {at && <>
+        <strong className="set-countdown-time">{label[at.phase]} · {at.left}</strong>
+        <span className="small muted">{t(`rep. ${at.rep}`, `rep ${at.rep}`)}</span>
+      </>}
+      {/* Un solo botón que cambia: con dos, el foco del teclado se perdía. */}
+      <button key="toggle" className="btn secondary btn-sm" onClick={() => {
+        if (at) { setStart(undefined); announce(t('Tempo parado', 'Tempo stopped')); return }
+        unlockAudio(); setStart(Date.now()); announce(t(`Marcando tempo ${tempo}`, `Pacing tempo ${tempo}`))
+      }}>
+        {at ? t('Parar', 'Stop') : <><Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Marcar tempo ${tempo}`, `Pace tempo ${tempo}`)}</>}
+      </button>
     </div>
   )
 }

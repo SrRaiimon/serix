@@ -28,7 +28,8 @@ function fmt() {
 
 export const num = (v: number) => fmt().number.format(Math.round(v * 100) / 100)
 export const int = (v: number) => fmt().int.format(Math.round(v))
-export const weightValue = (kg: number, unit: Unit) => num(fromKg(kg, unit))
+// En libras, con un decimal: lo apuntado en kilos salía como «88,18».
+export const weightValue = (kg: number, unit: Unit) => num(unit === 'lb' ? Math.round(fromKg(kg, unit) * 10) / 10 : fromKg(kg, unit))
 export const weight = (kg: number, unit: Unit) => `${weightValue(kg, unit)} ${unit}`
 const volume = (kg: number, unit: Unit) => `${int(fromKg(kg, unit))} ${unit}`
 /**

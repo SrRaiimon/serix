@@ -158,7 +158,6 @@ export function OnboardingScreen() {
       // «Saltar» o terminar: la próxima vez el cuestionario empieza desde el principio.
       try { sessionStorage.removeItem('onb-step') } catch { /* sin almacenamiento */ }
       if (p) saveProgram(p)
-      else if (catalog && needsLowImpact(getData())) dropJumps(generate({ ...config, noImpact: true }, catalog, variation))
       // A quien empieza de cero le basta lo básico: el modo sencillo oculta RPE y opciones avanzadas (se
       // cambia en Perfil). Solo la primera vez: al repetir el cuestionario no se toca lo que ya usa.
       const firstTime = settings.simpleMode === undefined && getData().sessions.length === 0
@@ -167,6 +166,8 @@ export function OnboardingScreen() {
       const keepFood = !!getData().settings.nutrition || settings.goal === 'fatLoss'
       // Quien empieza no tiene «novedades» que ver: ya lo estrena todo.
       updateSettings({ onboarded: true, seenVersion: __APP_VERSION__, ...(firstTime && settings.level === 'beginner' ? { simpleMode: true, hidden: keepFood ? SIMPLE_HIDDEN.filter((f) => f !== 'food') : SIMPLE_HIDDEN } : {}) })
+      // Lo último: un cambio posterior anulaba el «Deshacer» y el programa cambiaba sin avisar.
+      if (!p && catalog && needsLowImpact(getData())) dropJumps(generate({ ...config, noImpact: true }, catalog, variation))
     }
     finishAtStart.current = complete
     // Volver antes de desmontar: GoalsSheet sigue abierta y su limpieza ya no encuentra su entrada.

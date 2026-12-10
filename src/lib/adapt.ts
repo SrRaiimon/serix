@@ -1,3 +1,4 @@
+import { uid } from './format'
 import { MAIN_GROUPS } from './labels'
 import { setUnits } from './stats'
 import type { Routine, Session, SessionExercise, SetEntry } from './store'
@@ -40,21 +41,39 @@ function addSet(e: SessionExercise, id: () => string): void {
 
 /**
  * Recorta hasta que quepa en `minutes`: primero se igualan las series (quita del que más tiene; a igualdad, del
- * último) sin bajar de 2; después sale algún ejercicio entero, antes uno de un músculo que ya trabaja otro
- * (quedan al menos 3). La rutina no se toca. Devuelve los nombres que han salido.
+ * último) sin bajar de 2 (el primero, el básico del día, de 3); después sale algún ejercicio entero, antes uno de
+ * un músculo que ya trabaja otro (quedan al menos 3). Si al quitarlo sobra tiempo, vuelven series. La rutina no se toca. Devuelve los nombres que han salido.
  */
 export function trimToTime(list: SessionExercise[], minutes: number): string[] {
   const removed: string[] = []
   const untouched = (e: SessionExercise) => !e.sets.some((s) => s.done)
+  const before = new Map(list.map((e) => [e, units(e)]))
+  const first = list[0]
+  let basic = 3
   while (minutesOf(list) > minutes) {
-    const most = Math.max(...list.map(units))
-    if (most > 2 && removeSet(list.findLast((e) => units(e) === most)!)) continue
-    if (list.length <= 3) break
+    const spare = list.filter((e) => units(e) > (e === first ? basic : 2))
+    const most = Math.max(...spare.map(units))
+    if (spare.length && removeSet(spare.findLast((e) => units(e) === most)!)) continue
     const twice = (e: SessionExercise) => list.some((x) => x !== e && groupOf(x.muscle) === groupOf(e.muscle))
-    let at = list.findLastIndex((e, i) => i > 0 && untouched(e) && twice(e))
-    if (at < 0) at = list.findLastIndex((e, i) => i > 0 && untouched(e))
-    if (at < 0) break
+    let at = list.length > 3 ? list.findLastIndex((e, i) => i > 0 && untouched(e) && twice(e)) : -1
+    if (at < 0 && list.length > 3) at = list.findLastIndex((e, i) => i > 0 && untouched(e))
+    if (at < 0) {
+      if (basic === 2) break
+      basic = 2
+      continue
+    }
     removed.push(...list.splice(at, 1).map((e) => e.name))
+  }
+  // Un ejercicio entero libera más de lo que faltaba: se devuelven series mientras quepan.
+  for (let changed = true; changed;) {
+    changed = false
+    for (const e of list) {
+      if (units(e) >= before.get(e)!) continue
+      const sets = [...e.sets]
+      addSet(e, uid)
+      if (minutesOf(list) > minutes) e.sets = sets
+      else changed = true
+    }
   }
   return removed
 }
@@ -74,7 +93,9 @@ export function recoveryGroup(session: Session, history: Session[], now = sessio
   const before = history.filter((s) => s.id !== session.id && s.end !== undefined && s.start < now)
   if ([...before, session].some((s) => s.start >= now - 6 * DAY && s.recovery)) return undefined
   const groups = [...new Set(session.exercises.filter(adjustable).map((e) => groupOf(e.muscle)))].filter((g) => g >= 0)
-  return groups.find((g) => before.some((s) => s.start >= now - 10 * DAY && s.exercises.some((e) => groupOf(e.muscle) === g && e.sets.some((x) => x.done && isWork(x)))))
+  // Primero el que hace más que no se pregunta: salía casi siempre el primero del día (pecho).
+  const asked = (g: number) => Math.max(0, ...before.filter((s) => s.recovery?.[g] !== undefined).map((s) => s.start))
+  return groups.sort((a, b) => asked(a) - asked(b)).find((g) => before.some((s) => s.start >= now - 10 * DAY && s.exercises.some((e) => groupOf(e.muscle) === g && e.sets.some((x) => x.done && isWork(x)))))
 }
 
 export interface RecoveryLimits {
@@ -119,5 +140,10 @@ export function applyRecovery(session: Session, routine: Routine | undefined, gr
 export function finishRecovery(session: Session, routine: Routine | undefined): void {
   const change = session.recoveryPlan
   const e = change && routine?.exercises.find((x) => x.exerciseId === change.exerciseId)
-  if (e) e.sets = Math.max(1, e.sets + change.delta)
+  if (!e) return
+  // La de más, solo si se ha hecho: con «poco tiempo» o sin llegar a ella, la rutina subía una serie que no existió.
+  const done = session.exercises.filter((x) => x.exerciseId === e.exerciseId)
+    .reduce((n, x) => n + setUnits(x.sets.filter((s) => s.done && isWork(s))).length, 0)
+  if (change.delta > 0 && done <= e.sets) return
+  e.sets = Math.max(1, e.sets + change.delta)
 }

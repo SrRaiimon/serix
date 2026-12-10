@@ -3,7 +3,7 @@ import { uid } from './format'
 import { getData, update, withUndo, type Settings } from './store'
 import { isHighImpact } from './generator'
 import { t } from './i18n'
-import { defaultTracking, programSeconds } from './tracking'
+import { CARDIO_SECONDS, defaultTracking, programSeconds } from './tracking'
 import type { GeneratedProgram } from './generator'
 
 /**
@@ -35,7 +35,7 @@ export function saveProgram(program: GeneratedProgram, perWeek?: number) {
           return {
             exerciseId: g.exercise.id, name: g.exercise.name, muscle: g.exercise.muscle,
             sets: g.sets, repsMin: g.repsMin, repsMax: g.repsMax, rest: g.rest, tracking,
-            ...(tracking === 'time' ? { targetSeconds: programSeconds(g.exercise.id) } : {}),
+            ...(tracking === 'time' || programSeconds(g.exercise.id) === CARDIO_SECONDS ? { targetSeconds: programSeconds(g.exercise.id) } : {}),
             // Los programas generados suben el peso solos (doble progresión salvo que se indique otra).
             ...(tracking === 'weight_reps' ? { progression: g.progression ?? 'double' } : {}),
             ...(g.trainingMax ? { trainingMax: g.trainingMax, tmSince: Date.now() } : {}),

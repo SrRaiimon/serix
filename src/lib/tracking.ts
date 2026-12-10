@@ -44,8 +44,9 @@ export const defaultTargetSeconds = 45
 /** Objetivo de las series por tiempo en los programas generados (lo que se guarda al crear el programa). */
 export const PROGRAM_TARGET_SECONDS = 60
 
-/** Andar como un oso o un cangrejo un minuto entero no es para empezar: 30 s. */
-export const programSeconds = (id: string) => (/^(Bear_Crawl|Crab_Walk)$/.test(id) ? 30 : PROGRAM_TARGET_SECONDS)
+/** Andar como un oso o un cangrejo un minuto entero no es para empezar: 30 s. La bici y la elíptica van 10 minutos. */
+export const programSeconds = (id: string) => (/^(Bear_Crawl|Crab_Walk)$/.test(id) ? 30 : /^(Bicycling_Stationary|Elliptical_Trainer)$/.test(id) ? CARDIO_SECONDS : PROGRAM_TARGET_SECONDS)
+export const CARDIO_SECONDS = 600
 
 /**
  * Segundos estimados de un ejercicio: ~45 s por serie de fuerza, el objetivo en las de tiempo, ~10 min en las de
@@ -113,6 +114,8 @@ export function setShortText(set: SetEntry, t: Tracking, unit: Unit, lastre = fa
 export function targetText(e: { tracking?: Tracking; sets: number; repsMin: number; repsMax: number; targetSeconds?: number }): string {
   const t = trackingOf(e)
   if (t === 'time') return `${e.sets} × ${clock(e.targetSeconds ?? defaultTargetSeconds)}`
+  // La bici y la elíptica llevan sus minutos: «1 serie» no decía cuánto.
+  if (t === 'distance_time' && (e.targetSeconds ?? 0) >= CARDIO_SECONDS) return `${e.sets > 1 ? `${e.sets} × ` : ''}${Math.round(e.targetSeconds! / 60)} min`
   if (t === 'distance_time') return e.sets === 1 ? tr('1 serie', '1 set') : tr(`${e.sets} series`, `${e.sets} sets`)
   return `${e.sets} × ${e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}-${e.repsMax}`} ${repsWord()}`
 }

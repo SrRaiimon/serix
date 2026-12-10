@@ -228,7 +228,7 @@ function dayRules(chosen: GeneratedExercise[]): PickRules {
     pushupsFull: chosen.filter((x) => PUSHUP.test(x.exercise.id)).length >= 2 }
 }
 
-const HIGH_IMPACT = /Jump|(?:^|_)Hops?(?![a-z])|_Bound(?![a-z])|Burpee|Skater|Double_Unders/
+const HIGH_IMPACT = /Jump|(?:^|_)Hops?(?![a-z])|_Bound(?![a-z])|Burpee|Skater|Double_Unders|Plank_Jacks|Sprawl|High_Knees/
 /** Acondicionamiento sin impacto para principiantes: sin los saltos quedaban los escaladores todos los días. */
 /** Salto de impacto (la comba, de saltos mínimos, no cuenta). */
 export const isHighImpact = (id: string) => HIGH_IMPACT.test(id) && id !== 'Rope_Jumping'
@@ -534,12 +534,17 @@ function fitToTime(picked: Picked[], { minutes, fill }: TimeFit): Picked[] {
   // sentadilla y press (el remo era el último en entrar y el primero en salir).
   const pull = (p: Picked) => PULL_DAY.includes(p.ex.exercise.muscle)
   const onlyPull = (i: number) => pull(picked[i]) && picked.filter(pull).length === 1 && picked.some((p, j) => j > 0 && j !== i && p.kind !== 'conditioning')
-  for (const strict of [true, false]) {
-    for (let i = picked.length - 1; i > 0 && over(); i--) {
-      if (picked[i].kind !== 'conditioning' && (!strict || repeated(i)) && !onlyPull(i)) picked.splice(i, 1)
+  const drop = (floor: number) => {
+    for (const strict of [true, false]) {
+      for (let i = picked.length - 1; i > 0 && over() && picked.length > floor; i--) {
+        if (picked[i].kind !== 'conditioning' && (!strict || repeated(i)) && !onlyPull(i)) picked.splice(i, 1)
+      }
     }
   }
+  // Antes de quedarse en dos ejercicios, todo a 2 series; solo si ni así cabe, sale otro.
+  drop(3)
   trim(() => true, 2)
+  drop(1)
   if (fill && Number.isFinite(minutes)) fillTime(picked, minutes, fill)
   return picked
 }
@@ -1289,7 +1294,9 @@ function tidySingleSets(w: Week) {
       if (fits(day)) continue
       p.ex.sets = 1
       // El acondicionamiento de «Perder grasa» se queda aunque sea a una serie: es lo que promete el objetivo.
-      if (p.kind !== 'conditioning' && day.length > 2) day.splice(day.indexOf(p), 1)
+      if (p.kind !== 'conditioning' && day.length > 3) day.splice(day.indexOf(p), 1)
+      // Con tres justos, antes dos series y un par de minutos más que quedarse en dos ejercicios.
+      else if (p.kind !== 'conditioning' && dayMinutes(day.map((q) => (q === p ? { ...q.ex, sets: 2 } : q.ex))) <= c.minutes + 2 * TIME_SLACK) p.ex.sets = 2
     }
   }
   // Bíceps y tríceps del mismo día, como mucho a una serie de diferencia (Torso B salía con curl 4× y francés 2×):
@@ -1718,7 +1725,8 @@ export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfi
       // extra). Sentadilla y peso muerto con barra, no los dos el mismo día (peso muerto y sentadilla frontal
       // juntos es demasiado; sentadilla y rumano, sí), salvo en las pautas cerradas: el 5×5 los junta a propósito.
       (name, variant, chosen, used) => pickOrSubstitute(name, variant, allowed, used, catalog, {
-        noImpact, level: p.level, bar: (p.equipment ?? equipment) === 'gym' || allowed.has('other') || pullupBar, equipment: p.equipment ?? equipment,
+        noImpact, level: p.level, // La barra, solo si la tienes: «otro material» (cajón, mochila) la daba por hecha y salían dominadas sin ella.
+        bar: (p.equipment ?? equipment) === 'gym' || pullupBar, equipment: p.equipment ?? equipment,
         // `generated`: las exclusiones de principiante en gimnasio valen también aquí, salvo en las pautas cerradas (el 5×5 lleva sentadilla a propósito).
         strict: !(p.extraEquipment ?? []).includes('other'), generated: !p.fixed, ...dayRules(chosen), axialUsed: false, bigLiftUsed: !p.fixed && dayRules(chosen).bigLiftUsed,
       }),
