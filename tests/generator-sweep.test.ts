@@ -78,7 +78,8 @@ test('barrido: los días de cuerpo completo llevan empuje (y ninguna semana sale
   // Antes, 125 días de cuerpo completo sin empuje y 2 semanas sin ningún press (Perder grasa, 2 días de 30 minutos).
   // Excepción conocida: con peso corporal, principiante, 5 días de 30 minutos, el día C no tiene sitio para un press sin
   // quitar el único curl o el abdomen de la semana.
-  const known = new Set(['fatLoss/beginner/bodyweight/5d/30 Día 3 · Cuerpo completo'])
+  // Y con kettlebell, 6 días de 30 minutos: al quitar los saltos a principiantes, el sexto día se queda con curl y abdomen.
+  const known = new Set(['fatLoss/beginner/bodyweight/5d/30 Día 3 · Cuerpo completo', 'fatLoss/beginner/kettlebell/6d/30 Día 6 · Cuerpo completo B'])
   const pushes = (x: { exercise: { id: string; category: string; muscle: string; secondaryMuscles: string[] } }) =>
     countsForVolume(x.exercise.id, x.exercise.category) && pushPullShares(x.exercise.muscle, x.exercise.secondaryMuscles)[0] > 0
   fails(all.flatMap(({ p, tag }) => [
@@ -169,7 +170,7 @@ test('barrido: con 45 minutos o más y 3 días o más, pocos programas dejan alg
 })
 
 test('barrido: ningún ejercicio a una sola serie salvo el acondicionamiento de «Perder grasa» (que es lo que promete el objetivo)', () => {
-  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Jump|Burpee|Swing|Rope/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
+  fails(all.flatMap(({ p, tag }) => p.days.flatMap((d) => d.exercises.filter((x) => x.sets === 1 && !/Mountain_Climbers|Shadow_Boxing|Bear_Crawl|Crab_Walk|Jump|Burpee|Swing|Rope/.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`))))
 })
 
 test('barrido: con gimnasio, mancuernas o bandas, 3 días o más y 60 minutos o más, casi todos los programas tienen elevación lateral y muchos deltoides posterior', () => {
@@ -316,4 +317,9 @@ test('barrido sin barra: los repetidos en días seguidos son sobre todo el únic
     return d.exercises.filter((x) => prev.has(x.exercise.id) && !onlyRow.test(x.exercise.id)).map((x) => `${tag} ${d.name}: ${x.exercise.id}`)
   }))
   fails(repeats, 300)
+})
+
+test('principiantes: ningún salto de impacto en lo que genera el cuestionario', () => {
+  fails([...all, ...noBar].filter((x) => x.c.level === 'beginner').flatMap((x) => x.p.days.flatMap((d) => d.exercises.map((e) => e.exercise.id))
+    .filter((id) => /Jump_|Box_Jump|Skater|Burpee/.test(id)).map((id) => `${x.tag}: ${id}`)))
 })

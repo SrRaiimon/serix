@@ -223,10 +223,17 @@ function dayRules(chosen: GeneratedExercise[]): PickRules {
     pushupsFull: chosen.filter((x) => PUSHUP.test(x.exercise.id)).length >= 2 }
 }
 
+const HIGH_IMPACT = /Jump|(?:^|_)Hops?(?![a-z])|_Bound(?![a-z])|Burpee|Skater|Double_Unders/
+/** Acondicionamiento sin impacto para principiantes: sin los saltos quedaban los escaladores todos los días. */
+const EASY_CONDITIONING = ['Shadow_Boxing', 'Bear_Crawl', 'Crab_Walk']
+
 function suits(e: Exercise, r: PickRules): boolean {
   if (r.strict && /kipping/i.test(e.id)) return false
   if (r.bar === false && NEEDS_BAR.test(e.id)) return false
   if (r.level === 'beginner' && (e.level === 'expert' || HARD_START.test(e.id))) return false
+  // Sin saltos para quien empieza: salía la sentadilla con salto en casi todos los programas de perder grasa, y quien
+  // llega con sobrepeso o sin base se castiga las rodillas. La comba (saltos mínimos) se queda.
+  if (r.generated && r.level === 'beginner' && HIGH_IMPACT.test(e.id) && e.id !== 'Rope_Jumping') return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift/i.test(e.id)) return false
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
@@ -318,7 +325,8 @@ function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<strin
   const strengthy = (e: Exercise) => slot.kind === 'conditioning' || e.category !== 'stretching'
   // Lo de no juntar sentadilla y peso muerto se mira al elegir, no al ordenar: si no, quitar el peso muerto
   // correría la variante un puesto y la Pierna A perdería el rumano tras la sentadilla.
-  const preferred = slot.preferred.map((id) => catalog.get(id)).filter((e): e is Exercise => !!e && usable(e) && strengthy(e) && suits(e, { ...rules, bigLiftUsed: false }))
+  const ids = rules.generated && rules.level === 'beginner' && slot === slots.conditioning ? [...slot.preferred, ...EASY_CONDITIONING] : slot.preferred
+  const preferred = ids.map((id) => catalog.get(id)).filter((e): e is Exercise => !!e && usable(e) && strengthy(e) && suits(e, { ...rules, bigLiftUsed: false }))
   // Los fondos en banco cargan mucho el hombro por delante: a quien empieza se le ponen solo si no hay otra opción de tríceps.
   if (rules.level === 'beginner' && preferred.some((e) => e.id !== 'Bench_Dips' && slot.muscles.includes('triceps'))) {
     const at = preferred.findIndex((e) => e.id === 'Bench_Dips')
@@ -1463,7 +1471,7 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
         const room = (e: Exercise) => ['cardio', 'plyometrics'].includes(e.category)
           || chosen.filter((x) => x.exercise.muscle === e.muscle && !['cardio', 'plyometrics'].includes(x.exercise.category)).reduce((n, x) => n + x.sets, 0) <= MAX_SETS_PER_SESSION - 2
         const fitsDay = slots[name].kind !== 'conditioning' || (!!other && room(other.exercise))
-        return other && fitsDay && (loose || !usual || (other.slot === usual.slot && other.slot.preferred.includes(other.exercise.id))) ? other : usual
+        return other && fitsDay && (loose || !usual || (other.slot === usual.slot && (other.slot.preferred.includes(other.exercise.id) || EASY_CONDITIONING.includes(other.exercise.id)))) ? other : usual
       },
       (found, _name, done) => schemeFor(found, done),
       undefined,

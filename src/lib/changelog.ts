@@ -9,6 +9,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.99',
+    items: [
+      ['Los programas nuevos para principiantes ya no llevan saltos (sentadilla con salto, burpees…): el acondicionamiento es de bajo impacto. Si tienes uno creado antes, genéralo otra vez para cambiarlo.', 'New programs for beginners no longer include jumps (jump squats, burpees…): conditioning is now low impact. If you made one earlier, generate it again to change it.'],
+    ],
+  },
+  {
     version: '0.1.98',
     items: [
       ['La imagen para compartir un récord ya no sale con letra de periódico en los textos pequeños.', 'The record share image no longer uses a newspaper-style font for the small text.'],
