@@ -115,7 +115,7 @@ export const WEEKS = 8
 const MUSCLE_DAYS = 28
 const MAX_CHALLENGES = 10
 /** Un reto terminado se sigue compartiendo dos semanas (para ver quién ganó). */
-const CHALLENGE_GRACE = 14 * 86400000
+export const CHALLENGE_GRACE = 14 * 86400000
 
 // MARK: Retos
 

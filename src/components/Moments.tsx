@@ -1,5 +1,5 @@
 import { Award, CalendarCheck, Scale, Share2, Trophy } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { markSeen, moments, pendingMoment, type Moment } from '../lib/celebrations'
 import { tons, weight } from '../lib/format'
 import { plural, t } from '../lib/i18n'
@@ -7,15 +7,22 @@ import { shareImage, challengeCardSVG, svgToPng } from '../lib/shareCard'
 import { useData } from '../lib/store'
 import { challengeTitle, challengeValue, useExerciseName } from '../screens/FriendsChallenges'
 import { Confetti } from './Confetti'
+import { announce } from './ui'
 
-/** En Inicio, un momento cada vez; al pulsar «Genial» no vuelve a salir. */
+/** En Inicio, un momento por visita; al pulsar «Genial» no vuelve a salir (el siguiente, la próxima vez). */
 export default function Moments() {
   const data = useData()
-  const [seen, setSeen] = useState(0)
-  // `seen` en las dependencias: al cerrar uno, se mira cuál es el siguiente.
-  const moment = useMemo(() => pendingMoment(moments(data)), [data, seen])
+  const [closed, setClosed] = useState(false)
+  const moment = useMemo(() => (closed ? undefined : pendingMoment(moments(data))), [data, closed])
   if (!moment) return null
-  return <MomentCard key={moment.id} moment={moment} onClose={() => { markSeen(moment.id); setSeen((n) => n + 1) }} />
+  const close = () => {
+    markSeen(moment.id)
+    setClosed(true)
+    // El botón desaparece con la tarjeta: sin esto, el foco se perdía en <body>.
+    const title = document.querySelector<HTMLElement>('.screen .large-title h1')
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }) }
+  }
+  return <MomentCard key={moment.id} moment={moment} onClose={close} />
 }
 
 function MomentCard({ moment, onClose }: { moment: Moment; onClose: () => void }) {
@@ -23,9 +30,10 @@ function MomentCard({ moment, onClose }: { moment: Moment; onClose: () => void }
   const exercise = useExerciseName()
   const title = moment.kind === 'achievement' ? t('¡Nuevo logro!', 'New achievement!')
     : moment.kind === 'weight' ? t('Meta de peso alcanzada', 'Weight goal reached')
-    : moment.kind === 'challenge' ? t('¡Reto ganado!', 'Challenge won!')
+    : moment.kind === 'challenge' ? (moment.tie ? t('¡Empate en cabeza!', 'Tied for the lead!') : t('¡Reto ganado!', 'Challenge won!'))
     : t(`Bloque ${moment.cycle} terminado`, `Block ${moment.cycle} done`)
   const Icon = moment.kind === 'weight' ? Scale : moment.kind === 'block' ? CalendarCheck : moment.kind === 'challenge' ? Trophy : Award
+  useEffect(() => announce(title), [title])
   const share = async (m: Extract<Moment, { kind: 'challenge' }>) => {
     const name = challengeTitle(m.challenge, unit, exercise)
     const blob = await svgToPng(challengeCardSVG({ title: name, value: challengeValue(m.challenge, m.value, unit), rivals: m.of - 1, team: !!m.challenge.team, date: m.challenge.end - 1 }))
@@ -47,7 +55,7 @@ function MomentCard({ moment, onClose }: { moment: Moment; onClose: () => void }
         </>
       )}
       <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
-        {moment.kind === 'challenge' && <button className="btn small secondary" onClick={() => void share(moment)}><Share2 size={14} /> {t('Compartir', 'Share')}</button>}
+        {moment.kind === 'challenge' && !moment.tie && <button className="btn small secondary" onClick={() => void share(moment)}><Share2 size={14} /> {t('Compartir', 'Share')}</button>}
         <button className="btn small primary" onClick={onClose}>{t('Genial', 'Nice')}</button>
       </div>
     </section>

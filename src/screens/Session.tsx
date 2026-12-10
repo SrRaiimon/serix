@@ -217,7 +217,7 @@ function ComparisonCard({ session, history, unit }: { session: Session; history:
   const deloadSession = deloadSummary(data, session, c.exercises.map((x) => x.exerciseId))
   const text = (x: ExerciseChange) => {
     const sign = x.delta > 0 ? '+' : '−'
-    if (x.kind === 'weight') return `${sign}${weight(Math.abs(x.delta), unit)}`
+    if (x.kind === 'weight') return `${sign}${weight(Math.abs(x.delta), unit)}${x.assist ? ` ${t('de ayuda', 'assist')}` : ''}`
     if (x.kind === 'reps') return t(`${sign}${Math.abs(x.delta)} rep.`, `${sign}${Math.abs(x.delta)} reps`)
     if (x.kind === 'time') return `${sign}${Math.abs(x.delta)} s`
     return t('igual', 'same')
@@ -239,7 +239,8 @@ function ComparisonCard({ session, history, unit }: { session: Session; history:
       ) : (
         <div key={x.exerciseId} className="row between small">
           <span className="clamp-1">{x.name}</span>
-          <strong className={x.delta > 0 ? 'up-text' : x.delta < 0 ? 'down-text' : 'muted'} style={{ whiteSpace: 'nowrap' }}>
+          {/* En asistidas, menos ayuda es mejorar. */}
+          <strong className={x.delta === 0 ? 'muted' : (x.delta > 0) !== !!x.assist ? 'up-text' : 'down-text'} style={{ whiteSpace: 'nowrap' }}>
             {text(x)}
           </strong>
         </div>

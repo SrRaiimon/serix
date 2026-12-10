@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.100',
+    items: [
+      ['El aviso de girar el móvil ya no sale en ordenadores y se puede cerrar para seguir en horizontal.', 'The rotate-your-phone notice no longer appears on computers, and you can close it to continue in landscape.'],
+      ['«¡Reto ganado!» solo sale con el resultado definitivo (y dice si es empate), y al cambiar tu meta de peso se mide desde hoy.', '“Challenge won!” only appears once the result is final (and says if it is a tie), and changing your weight goal measures it from today.'],
+      ['Cambiar de ejercicio y el WOD ya no proponen saltos a principiantes, y el cardio se cambia por cardio.', 'Swapping exercises and the WOD no longer suggest jumps to beginners, and cardio is swapped for cardio.'],
+      ['Lo que se celebra sale arriba en Inicio, de uno en uno. Y mejor con lector de pantalla en el modo foco.', 'Celebrations now show at the top of Home, one at a time. Focus mode also works better with screen readers.'],
+      ['Arreglados: la imagen para compartir en ejercicios por tiempo, las máquinas asistidas marcadas en rojo al mejorar y un parón al abrir Inicio.', 'Fixed: the share image for timed exercises, assisted machines shown in red when you improved, and a freeze when opening Home.'],
+    ],
+  },
+  {
     version: '0.1.99',
     items: [
       ['Los programas nuevos para principiantes ya no llevan saltos (sentadilla con salto, burpees…): el acondicionamiento es de bajo impacto. Si tienes uno creado antes, genéralo otra vez para cambiarlo.', 'New programs for beginners no longer include jumps (jump squats, burpees…): conditioning is now low impact. If you made one earlier, generate it again to change it.'],

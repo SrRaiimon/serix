@@ -1177,7 +1177,6 @@
 "Meta de peso corporal con fecha: a qué ritmo vas y si llegas a tiempo.": "Meta de peso corporal com data: a que ritmo vais e se chegas a tempo.",
 "Meta quitada": "Meta retirada",
 "Meta: elige el ejercicio": "Meta: escolhe o exercício",
-"Meta: {0} reps": "Meta: {0} reps",
 "Metas de fuerza en Progreso: «100 kg en banca» con previsión de cuándo llegas.": "Metas de força em Progresso: «100 kg no supino» com previsão de quando lá chegas.",
 "Mi resumen en Serix": "O meu resumo no Serix",
 "Mi {0} entrenando": "O meu {0} a treinar",
@@ -3000,5 +2999,13 @@
 "Más momentos que se celebran: al cumplir una meta de fuerza sale en el resumen con confeti dorado, e Inicio te avisa una vez de los logros de comida, cuerpo y retos, de tu meta de peso, de un reto ganado (para compartirlo) y del resumen de cada bloque terminado.": "Mais momentos para celebrar: ao cumprir uma meta de força, aparece no resumo com confetes dourados, e o Início avisa-te uma vez das conquistas de comida, corpo e desafios, da tua meta de peso, de um desafio ganho (para partilhar) e do resumo de cada bloco terminado.",
 "Al llegar a la proteína del día, la barra se pone verde y da un latido.": "Ao atingir a proteína do dia, a barra fica verde e pulsa.",
 "La imagen para compartir un récord ya no sale con letra de periódico en los textos pequeños.": "A imagem para partilhar um recorde já não mostra os textos pequenos com letra de jornal.",
-"Los programas nuevos para principiantes ya no llevan saltos (sentadilla con salto, burpees…): el acondicionamiento es de bajo impacto. Si tienes uno creado antes, genéralo otra vez para cambiarlo.": "Os novos programas para principiantes já não têm saltos (agachamento com salto, burpees…): o condicionamento é de baixo impacto. Se já tinhas um, gera-o outra vez para o mudar."
+"Los programas nuevos para principiantes ya no llevan saltos (sentadilla con salto, burpees…): el acondicionamiento es de bajo impacto. Si tienes uno creado antes, genéralo otra vez para cambiarlo.": "Os novos programas para principiantes já não têm saltos (agachamento com salto, burpees…): o condicionamento é de baixo impacto. Se já tinhas um, gera-o outra vez para o mudar.",
+"¡Empate en cabeza!": "Empate na liderança!",
+"Llega a {0} reps para subir": "Chega a {0} reps para subir",
+"Seguir en horizontal": "Continuar na horizontal",
+"El aviso de girar el móvil ya no sale en ordenadores y se puede cerrar para seguir en horizontal.": "O aviso para rodar o telemóvel já não aparece em computadores e pode ser fechado para continuar na horizontal.",
+"«¡Reto ganado!» solo sale con el resultado definitivo (y dice si es empate), y al cambiar tu meta de peso se mide desde hoy.": "«Desafio ganho!» só aparece com o resultado final (e indica se é empate), e mudar a tua meta de peso mede-a a partir de hoje.",
+"Cambiar de ejercicio y el WOD ya no proponen saltos a principiantes, y el cardio se cambia por cardio.": "Trocar de exercício e o WOD já não propõem saltos a principiantes, e o cardio é trocado por cardio.",
+"Lo que se celebra sale arriba en Inicio, de uno en uno. Y mejor con lector de pantalla en el modo foco.": "As celebrações aparecem no topo do Início, uma de cada vez. O modo de foco também funciona melhor com leitor de ecrã.",
+"Arreglados: la imagen para compartir en ejercicios por tiempo, las máquinas asistidas marcadas en rojo al mejorar y un parón al abrir Inicio.": "Corrigidos: a imagem para partilhar em exercícios por tempo, as máquinas assistidas a vermelho quando melhoravas e uma paragem ao abrir o Início."
 }

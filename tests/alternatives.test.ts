@@ -37,7 +37,8 @@ test('cambios: en todos los ejercicios de los programas, el mismo movimiento y n
   for (const { id: equipment } of equipmentProfiles) for (const { id: level } of levels) for (const id of ids) {
     const e = catalog.get(id)
     const pattern = e && patternOf(e)
-    if (!e || !pattern) continue
+    // El cardio va aparte (abajo).
+    if (!e || !pattern || e.category === 'cardio' || e.category === 'plyometrics') continue
     for (const to of alternatives(catalog, { exerciseId: id, muscle: e.muscle }, equipment, new Set(), { level, bar: false }).slice(0, 3)) {
       if (!SWAPS[pattern].includes(patternOf(to)!) || /clean|snatch|jerk|devil|clam/i.test(to.id)) bad.push(`${equipment}/${level}: ${id} → ${to.id}`)
     }
@@ -52,4 +53,14 @@ test('cambios: curl femoral a peso muerto o curl, jalón sin barra a remo, face 
   assert.match(first('Wide-Grip_Lat_Pulldown', 'dumbbells').id, /Row/i)
   assert.match(first('Seated_Cable_Rows', 'dumbbells').id, /Dumbbell.*Row/i)
   assert.notEqual(first('Face_Pull', 'bodyweight')?.id, 'Pike_Push_Up')
+})
+
+test('cambios: el cardio por cardio (en el gimnasio, antes máquinas) y sin saltos a quien empieza', () => {
+  const swaps = (id: string, equipment: 'gym' | 'bodyweight') => alternatives(catalog, { exerciseId: id, muscle: catalog.get(id)!.muscle }, equipment, new Set(), { level: 'beginner', bar: false })
+  for (const equipment of ['gym', 'bodyweight'] as const) for (const id of ['Shadow_Boxing', 'Mountain_Climbers', 'Rowing_Machine']) {
+    const list = swaps(id, equipment)
+    assert.ok(list.every((e) => e.category === 'cardio' || e.category === 'plyometrics'), `${equipment} ${id}`)
+    assert.deepEqual(list.filter((e) => e.id !== 'Rope_Jumping' && /Jump|Burpee|Skater/.test(e.id)).map((e) => e.id), [])
+  }
+  assert.equal(swaps('Shadow_Boxing', 'gym')[0].equipment, 'machine')
 })

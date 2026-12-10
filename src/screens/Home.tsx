@@ -92,6 +92,9 @@ export function HomeScreen() {
         </div>
       </header>
 
+      {/* Lo que se celebra, arriba: debajo del entreno quedaba tras la barra, con confeti sin saber por qué. */}
+      {!active && <Suspense fallback={null}><Moments /></Suspense>}
+
       {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo (también el de iPhone: antes ocupaba la primera pantalla). */}
       {active ? <ContinueCard session={active} week={posterWeek} /> : next ? <NextCard routine={next} sessions={sessions} week={posterWeek} /> : guideVisible(data, sessions.length) ? null : (
         <Card title={data.routines.length ? t('Prepara tu próxima rutina', 'Set up your next routine') : t('Crea tu primer programa', 'Create your first program')} icon={WandSparkles}>
@@ -101,7 +104,6 @@ export function HomeScreen() {
       )}
       <IosDataWarning />
 
-      {!active && <Suspense fallback={null}><Moments /></Suspense>}
 
       {/* Un solo aviso a la vez, el más urgente: antes se apilaban novedades, resumen, racha, copia…
           y lo útil (la semana, las comidas) quedaba a dos pantallas. Al cerrarlo sale el siguiente. */}

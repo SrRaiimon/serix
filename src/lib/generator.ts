@@ -2,7 +2,7 @@ import type { Catalog, Exercise } from './catalog'
 import { t } from './i18n'
 import { isIsolation } from './isolation'
 import { MAIN_GROUPS } from './labels'
-import { defaultTracking, exerciseSeconds, PROGRAM_TARGET_SECONDS } from './tracking'
+import { defaultTracking, exerciseSeconds, programSeconds } from './tracking'
 import type { Progression } from './store'
 import { ABS_GROUP, countsForVolume, groupRange, groupShares, PUSH_MUSCLES, pushPullShares } from './volume'
 import { fullBodyA, fullBodyB, fullBodyC, legsA, legsB, lowerA, lowerB, pullA, pullB, pushA, pushB, slots, strengthLowerB, strengthUpperB, T, upperA, upperB, type Kind, type Slot, type SlotName, type Template } from './generatorSlots'
@@ -303,6 +303,8 @@ export function canDoWith(e: Exercise, equipment: EquipmentProfile, bar: boolean
 export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel): boolean {
   return canDoWith(e, equipment, bar) && suits(e, { level, equipment, bar: equipment === 'gym' || bar, strict: true })
     && (level === 'advanced' || !HARD_START.test(e.id))
+    // Ni saltos de impacto a quien empieza (la comba sí), igual que en los programas.
+    && (level !== 'beginner' || !HIGH_IMPACT.test(e.id) || e.id === 'Rope_Jumping')
     // En los cambios, tampoco el de kettlebell a una pierna a quien empieza (los programas lo tienen sin alternativa).
     && (level !== 'beginner' || !/One-Legged_Deadlift/i.test(e.id))
 }
@@ -422,7 +424,7 @@ export function dayMinutes(list: GeneratedExercise[]): number {
   return list.reduce((n, e) => n + exerciseSeconds(asRoutineExercise(e)), 0) / 60
 }
 /** Un ejercicio generado como quedará en la rutina (registro y objetivo de tiempo). */
-const asRoutineExercise = (e: GeneratedExercise) => ({ sets: e.sets, rest: e.rest, tracking: defaultTracking(e.exercise), targetSeconds: PROGRAM_TARGET_SECONDS })
+const asRoutineExercise = (e: GeneratedExercise) => ({ sets: e.sets, rest: e.rest, tracking: defaultTracking(e.exercise), targetSeconds: programSeconds(e.exercise.id) })
 /** Lo que añade una serie más (para rellenar el tiempo). */
 const setSeconds = (e: GeneratedExercise) => exerciseSeconds({ ...asRoutineExercise(e), sets: 1 }) - 150 - e.rest
 

@@ -4,7 +4,7 @@ import type { GeneratedProgram } from '../lib/generator'
 import { t } from '../lib/i18n'
 import { weeklyGoalChange } from '../lib/programs'
 import { routineMinutes, useData, type Routine } from '../lib/store'
-import { defaultTracking, PROGRAM_TARGET_SECONDS, targetText } from '../lib/tracking'
+import { defaultTracking, programSeconds, targetText } from '../lib/tracking'
 
 // Vista previa y opciones del programa que comparten Rutinas y el cuestionario inicial. Aparte para
 // que la bienvenida no descargue la pantalla de Rutinas entera (con ejercicios, gráficas y compartir).
@@ -24,7 +24,7 @@ export function PullupBarRow({ value, onChange }: { value: boolean; onChange: (v
 
 /** Duración estimada de un día de programa, con routineMinutes: la misma cuenta que Inicio y Rutinas. */
 export const programDayMinutes = (d: GeneratedProgram['days'][number]) =>
-  routineMinutes({ exercises: d.exercises.map((g) => ({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: PROGRAM_TARGET_SECONDS })) } as unknown as Routine)
+  routineMinutes({ exercises: d.exercises.map((g) => ({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: programSeconds(g.exercise.id) })) } as unknown as Routine)
 
 /** Antes de guardar: lo que cambiará de la meta semanal. */
 export function GoalNote({ perWeek }: { perWeek: number }) {
@@ -82,7 +82,7 @@ export function ProgramPreview({ program }: { program: GeneratedProgram }) {
                 <Thumb exerciseId={g.exercise.id} size={44} />
                 <span className="grow">
                   <span className="bold clamp-2" style={{ fontSize: 15 }}>{g.exercise.name}</span>
-                  <span className="small muted">{targetText({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: PROGRAM_TARGET_SECONDS })} · {rest(g.rest)}</span>
+                  <span className="small muted">{targetText({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: programSeconds(g.exercise.id) })} · {rest(g.rest)}</span>
                 </span>
               </div>
             ))}

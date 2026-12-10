@@ -8,7 +8,7 @@ import { buildLibraryProgram, equipmentInfo, equipmentProfiles, generate, goals,
 import { navigate } from '../lib/router'
 import { finishedSessions, updateSettings, useData } from '../lib/store'
 import { records } from '../lib/stats'
-import { defaultTracking, PROGRAM_TARGET_SECONDS, SET_LIMITS, targetText } from '../lib/tracking'
+import { defaultTracking, programSeconds, SET_LIMITS, targetText } from '../lib/tracking'
 import { GoalNote, programDayMinutes, ProgramPreview, PullupBarRow } from '../components/Program'
 import { saveProgram } from '../lib/programs'
 import { t } from '../lib/i18n'
@@ -136,7 +136,7 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
               <div key={g.exercise.id} className="row" style={{ gap: 10 }}>
                 <Thumb exerciseId={g.exercise.id} size={40} />
                 <span className="grow clamp-2">{g.exercise.name}</span>
-                <span className="small muted" style={{ whiteSpace: 'nowrap' }}>{targetText({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: PROGRAM_TARGET_SECONDS })}</span>
+                <span className="small muted" style={{ whiteSpace: 'nowrap' }}>{targetText({ ...g, tracking: defaultTracking(g.exercise), targetSeconds: programSeconds(g.exercise.id) })}</span>
               </div>
             ))}
           </Card>

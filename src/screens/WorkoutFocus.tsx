@@ -2,7 +2,7 @@ import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
 import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
-import { Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
+import { announce, Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
 import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
 import { loadOf, stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
@@ -21,6 +21,12 @@ import { lighten, readinessLevel, type Readiness } from '../lib/readiness'
 
 /** «1 rep», «8 reps» (la misma palabra en español e inglés). */
 const repsText = (n: number) => `${n} ${n === 1 ? 'rep' : 'reps'}`
+
+/** Lo que aparece de golpe en pantalla, dicho también al lector de pantalla. */
+function Say({ text }: { text: string }) {
+  useEffect(() => announce(text), [text])
+  return null
+}
 
 /** «¿Cómo estás hoy?»: tres toques antes de empezar; con una nota baja, propone aligerar el día. */
 export function ReadinessCheck({ session, unit, warmup }: { session: Session; unit: Unit; warmup: () => void }) {
@@ -143,6 +149,9 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
   // Al abrir, el foco al nombre del ejercicio (antes se quedaba en el título del entreno, tapado), y Escape cierra.
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus() }, [])
+  // «Hecha» desaparece al empezar el descanso (y «Saltar descanso», al acabar): el foco no se queda en <body>.
+  const phase = `${set?.id}:${!!resting}`
+  useEffect(() => { if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true }) }, [phase])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
     document.addEventListener('keydown', onKey)
@@ -229,6 +238,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
         <button className="link-btn small technique-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDetail(true)}>{t('Ver técnica', 'View technique')}</button>
         {detail && <ExerciseSheet exerciseId={exercise.exerciseId} onClose={() => setDetail(false)} />}
         <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${unitNo} de ${units}`, `Set ${unitNo} of ${units}`)}{sideLabel ? ` · ${sideLabel}` : ''}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} reps`}` : ''}</span>
+        {lastSet && <Say text={t('Última serie', 'Last set')} />}
         {lastSet && <span className="focus-last">{t('Última serie', 'Last set')}</span>}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
@@ -239,6 +249,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
         </span>
         {resting ? (
           <div className="focus-rest focus-enter">
+            {justFinished && <Say text={t(`${justFinished.name} completado`, `${justFinished.name} done`)} />}
             {justFinished && <span className="focus-finished"><Check size={18} aria-hidden="true" /> {t(`${justFinished.name} completado`, `${justFinished.name} done`)}</span>}
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
             <strong className={(timer.endAt! - now) / 1000 <= 3 ? 'rest-low' : undefined}>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>

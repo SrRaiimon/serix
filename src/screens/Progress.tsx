@@ -549,7 +549,7 @@ function GoalsCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
               <span className="bold clamp-1">{g.name} · {int(fromKg(g.kg, unit))} {unit}</span>
               <span className="small muted">{st.doneAt ? '✓' : `${int(fromKg(st.current, unit))} ${unit}`}</span>
             </span>
-            <span className="food-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(st.progress * 100)}>
+            <span className="food-bar" role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(st.progress * 100)}>
               <span style={{ transform: `scaleX(${st.progress})` }} />
             </span>
             <span className="small muted">
@@ -595,7 +595,7 @@ function WeightGoalRow({ unit, onEdit }: { unit: Unit; onEdit: () => void }) {
         <span className="bold clamp-1">{t('Peso corporal', 'Body weight')} · {kg(goal.kg)}</span>
         <span className="small muted">{st?.doneAt ? '✓' : st ? kg(st.current) : ''}</span>
       </span>
-      <span className="food-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((st?.progress ?? 0) * 100)}>
+      <span className="food-bar" role="progressbar" aria-label={t('Peso corporal', 'Body weight')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((st?.progress ?? 0) * 100)}>
         <span style={{ transform: `scaleX(${st?.progress ?? 0})` }} />
       </span>
       <span className="small muted">
@@ -615,10 +615,13 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
   const latest = [...measurements].filter((m) => m.weight).sort((a, b) => b.date - a.date)[0]?.weight
   const goal = settings.weightGoal
   const [kgText, setKgText] = useState(goal ? num(fromKg(goal.kg, unit)) : '')
+  const [initialKg] = useState(kgText)
   const [by, setBy] = useState(goal?.by ? dayKey(goal.by) : '')
+  // Cambiar el peso es poner otra meta: se mide desde hoy. Si no, una pesada antigua la daba por cumplida al guardar.
+  const same = !!goal && kgText === initialKg
   const value = parseDecimal(kgText)
-  const kg = value ? toKg(value, unit) : 0
-  const from = goal?.from ?? latest
+  const kg = same ? goal.kg : value ? toKg(value, unit) : 0
+  const from = same ? goal.from : latest ?? goal?.from
   // Una fecha ya pasada (escrita a mano, el calendario no deja) no sirve de meta.
   const pastDate = !!by && by < dayKey()
   const valid = !!from && kg >= 30 && kg <= 300 && Math.abs(kg - from) >= 0.5 && !pastDate
@@ -626,7 +629,7 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
   const tooLow = kg >= 30 && !!from && kg < from && underweight({ weightKg: kg, heightCm: settings.nutrition?.heightCm })
   const save = () => {
     if (!valid || !from) return
-    updateSettings({ weightGoal: { kg, from, createdAt: goal?.createdAt ?? Date.now(), ...(by ? { by: new Date(`${by}T12:00:00`).getTime() } : {}) } })
+    updateSettings({ weightGoal: { kg, from, createdAt: same ? goal.createdAt : Date.now(), ...(by ? { by: new Date(`${by}T12:00:00`).getTime() } : {}) } })
     onClose()
   }
   return (

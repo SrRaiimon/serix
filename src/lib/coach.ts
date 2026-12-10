@@ -110,7 +110,8 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
   const tired = recent.length === 3 && recent.reduce((n, s) => n + readinessScore(s.readiness!), 0) / 3 < 2.5
   const easing = settings.easyWeek === week || blockWeek(settings.block, now)?.deload
   // Con la semana ya cumplida, «hacerla esta semana» no tiene sentido: se propone la que viene, el lunes.
-  if (!easing && !weekDone({ sessions, settings }, now) && streakWeeks(sessions, now) >= 4 && (stuck.length >= 3 || tired)) {
+  // Con un bloque en marcha la descarga ya tiene su semana: no se propone otra por fuera.
+  if (!easing && !blockWeek(settings.block, now) && !weekDone({ sessions, settings }, now) && streakWeeks(sessions, now) >= 4 && (stuck.length >= 3 || tired)) {
     tips.push({ id: 'easy', kind: 'easyWeek', stalled: stuck.length, tired })
   }
 

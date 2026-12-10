@@ -74,8 +74,9 @@ const POOL: Entry[] = [
   ['Single_Leg_Deadlift', 'none', 'hinge', R(10), 0],
   ['Sit-Up', 'none', 'core', R(15), 0], ['V_Up', 'none', 'core', R(10), 1], ['Hollow_Rock', 'none', 'core', R(15), 0], ['Plank_Shoulder_Taps', 'none', 'core', R(20), 0],
   ['Toes_To_Bar', 'bar', 'core', R(10), 1], ['Knees_To_Elbows', 'bar', 'core', R(10), 0], ['GHD_Sit_Up', 'machine', 'core', R(12), 1],
-  ['Burpee', 'none', 'engine', R(10), 0], ['Sprawl', 'none', 'engine', R(10), 0], ['Mountain_Climbers', 'none', 'engine', R(20), 0], ['Skater_Jumps', 'none', 'engine', R(20), 0],
-  ['Jumping_Jacks', 'none', 'engine', S(40), 0], ['High_Knees', 'none', 'engine', S(30), 0], ['Shuttle_Run', 'none', 'engine', R(6), 0],
+  ['Burpee', 'none', 'engine', R(10), 1], ['Sprawl', 'none', 'engine', R(10), 0], ['Mountain_Climbers', 'none', 'engine', R(20), 0], ['Skater_Jumps', 'none', 'engine', R(20), 1],
+  ['Jumping_Jacks', 'none', 'engine', S(40), 1], ['High_Knees', 'none', 'engine', S(30), 0], ['Shuttle_Run', 'none', 'engine', R(6), 0],
+  ['Shadow_Boxing', 'none', 'engine', S(40), 0], ['Bear_Crawl', 'none', 'engine', S(20), 0],
   ['Rowing_Machine', 'machine', 'engine', M(250), 0], ['Ski_Erg', 'machine', 'engine', M(250), 0], ['Assault_Bike', 'machine', 'engine', S(45), 0],
   ['Double_Unders', 'rope', 'engine', R(30), 1], ['Rope_Jumping', 'rope', 'engine', S(45), 0], ['Burpee_Box_Jump_Over', 'box', 'engine', R(8), 1],
 ]
@@ -132,7 +133,9 @@ function benchmark(n: number, equipment: EquipmentProfile, level: TrainingLevel)
   // El primer ejercicio que permita tu material y tu nivel (si ninguno, el último, el más sencillo).
   const fits = (x: string) => { const e = entry(x); return kit.has(e?.[1] ?? 'none') && (e?.[4] ?? 0) <= LEVEL[level] }
   const moves = b.moves.map(([ids, amount]) => {
-    const id = ids.find(fits) ?? ids.at(-1)!
+    // A quien empieza, sprawl en vez de burpee: sin salto.
+    const last = ids.at(-1)!
+    const id = ids.find(fits) ?? (last === 'Burpee' ? 'Sprawl' : last)
     const e = entry(id)
     // Las distancias solo valen para las máquinas; si no hay, idas y vueltas. Las repeticiones, según el nivel.
     const use = e?.[3].meters ? { meters: amount.meters ?? e[3].meters } : amount.reps ? scaled({ reps: amount.reps }, SCALE[level]) : e?.[3] ?? amount

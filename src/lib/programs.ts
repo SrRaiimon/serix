@@ -1,7 +1,7 @@
 // Guarda los programas generados como rutinas y activa el programa nuevo.
 import { uid } from './format'
 import { update, type Settings } from './store'
-import { defaultTracking, PROGRAM_TARGET_SECONDS } from './tracking'
+import { defaultTracking, programSeconds } from './tracking'
 import type { GeneratedProgram } from './generator'
 
 /**
@@ -33,7 +33,7 @@ export function saveProgram(program: GeneratedProgram, perWeek?: number) {
           return {
             exerciseId: g.exercise.id, name: g.exercise.name, muscle: g.exercise.muscle,
             sets: g.sets, repsMin: g.repsMin, repsMax: g.repsMax, rest: g.rest, tracking,
-            ...(tracking === 'time' ? { targetSeconds: PROGRAM_TARGET_SECONDS } : {}),
+            ...(tracking === 'time' ? { targetSeconds: programSeconds(g.exercise.id) } : {}),
             // Los programas generados suben el peso solos (doble progresión salvo que se indique otra).
             ...(tracking === 'weight_reps' ? { progression: g.progression ?? 'double' } : {}),
             ...(g.trainingMax ? { trainingMax: g.trainingMax, tmSince: Date.now() } : {}),

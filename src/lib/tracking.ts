@@ -41,6 +41,9 @@ export const defaultTargetSeconds = 45
 /** Objetivo de las series por tiempo en los programas generados (lo que se guarda al crear el programa). */
 export const PROGRAM_TARGET_SECONDS = 60
 
+/** Andar como un oso o un cangrejo un minuto entero no es para empezar: 30 s. */
+export const programSeconds = (id: string) => (/^(Bear_Crawl|Crab_Walk)$/.test(id) ? 30 : PROGRAM_TARGET_SECONDS)
+
 /**
  * Segundos estimados de un ejercicio: ~45 s por serie de fuerza, el objetivo en las de tiempo, ~10 min en las de
  * distancia, más el descanso de cada serie y ~2,5 min para prepararlo (cargar discos, ajustar la máquina, calentar).

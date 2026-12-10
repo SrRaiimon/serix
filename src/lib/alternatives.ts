@@ -91,8 +91,12 @@ export function alternatives(
   const base = catalog.get(current.exerciseId)
   const baseWords = base ? movementWords(base) : new Set<string>()
   const pattern = base && patternOf(base)
-  const wanted = equipment && pattern ? SWAPS[pattern] : undefined
   const overhead = (e: Exercise) => /overhead/i.test(e.nameEn)
+  // El cardio se cambia por cardio, trabaje lo que trabaje: por músculo, la sombra acababa en un press de hombro.
+  const isCardio = (e: Exercise) => e.category === 'cardio' || e.category === 'plyometrics'
+  const cardio = !!base && isCardio(base)
+  // La máquina de remo tiene nombre de remo, pero no se cambia por un remo con mancuerna.
+  const wanted = equipment && pattern && !cardio ? SWAPS[pattern] : undefined
   const score = (e: Exercise) => {
     let shared = 0
     for (const w of movementWords(e)) if (baseWords.has(w)) shared++
@@ -105,10 +109,13 @@ export function alternatives(
       || harder(/renegade|one.?leg|single.?leg/i)
     // En un gimnasio, bandas y suspensión quedan para el final: proponía «Jalón con banda» teniendo polea.
     const homeOnly = equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id) ? 60 : 0
-    return same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
+    // En el gimnasio, antes las máquinas (bici, elíptica, remo).
+    const machine = cardio && equipment === 'gym' && e.category === 'cardio' && e.equipment === 'machine' ? 60 : 0
+    return machine + same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
   }
   // Con otro movimiento reconocido vale cualquier músculo de la misma familia (jalón → remo, curl femoral → peso muerto).
   const fits = (e: Exercise) => {
+    if (cardio) return isCardio(e)
     if (!wanted) return e.muscle === current.muscle && (!equipment || (!!base && COMPLEX.test(base.nameEn)) || !COMPLEX.test(e.nameEn))
     const p = patternOf(e)
     return !!p && wanted.includes(p) && (family(e.muscle) === family(current.muscle))

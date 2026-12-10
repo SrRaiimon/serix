@@ -3,7 +3,7 @@
 import { bodyAchievements, challengeAchievements, foodAchievements, type AchievementState } from './achievements'
 import { blockWeek } from './block'
 import { addDays, startOfWeek } from './format'
-import { challengeResult, type Challenge } from './friends'
+import { CHALLENGE_GRACE, challengeResult, friendKey, settleChallenges, type Challenge } from './friends'
 import { goalStatus, weightGoalStatus, type LiftGoal } from './goals'
 import { dayGoalOptions, goalsForDay } from './nutrition'
 import { newRecords, records, sessionSets, sessionVolume } from './stats'
@@ -12,7 +12,7 @@ import type { AppData, Session } from './store'
 export type Moment =
   | { id: string; kind: 'achievement'; achievement: AchievementState }
   | { id: string; kind: 'weight'; kg: number; from: number }
-  | { id: string; kind: 'challenge'; challenge: Challenge; value: number; of: number }
+  | { id: string; kind: 'challenge'; challenge: Challenge; value: number; of: number; tie: boolean }
   | { id: string; kind: 'block'; cycle: number; workouts: number; sets: number; volume: number; records: number; gains: { name: string; kg: number }[] }
 
 /** Lo que ha dado de sí un bloque ya terminado, o nada si no se entrenó en él. */
@@ -34,15 +34,29 @@ export function blockSummary(start: number, end: number, sessions: Session[]) {
   }
 }
 
+/**
+ * ¿El resultado ya no puede cambiar? En equipo lo sumado solo sube; en individual hace falta que cada rival haya
+ * mandado un resumen posterior al final, o que hayan pasado las dos semanas de margen. Antes se celebraba un
+ * «ganado» con la cifra de un amigo a mitad del reto.
+ */
+function resultIsFinal(c: Challenge, data: AppData, now: number): boolean {
+  if (c.team || now >= c.end + CHALLENGE_GRACE) return true
+  return (c.final ?? []).every((r) => r.me || data.friends.some((f) => friendKey(f.name) === friendKey(r.name) && f.at >= c.end && f.challenges?.some((e) => e.challenge.id === c.id)))
+}
+
 /** Todo lo conseguido hasta ahora (lo ya visto se descarta aparte, en `pendingMoments`). */
 export function moments(data: AppData, now = Date.now()): Moment[] {
   const out: Moment[] = []
   const sessions = data.sessions.filter((s) => s.end !== undefined)
   const goals = data.settings.nutrition
+  // Una vez para todos los días: calcularlo en cada uno dejaba Inicio medio segundo parado.
+  const options = goals && data.nutrition.entries.length ? dayGoalOptions(data, now) : undefined
   const food = goals || data.nutrition.entries.length
-    ? foodAchievements(data.nutrition.entries, (day) => goals && goalsForDay(goals, data.nutrition.entries, day, dayGoalOptions(data)))
+    ? foodAchievements(data.nutrition.entries, (day) => goals && options && goalsForDay(goals, data.nutrition.entries, day, options))
     : []
-  const social = data.challenges.length ? challengeAchievements(data.challenges) : []
+  // Los trofeos se guardan al entrar en Amigos: aquí se calculan igual, sin tener que pasar por allí.
+  const challenges = data.challenges.length ? (settleChallenges(data, sessions, now) ?? data.challenges).filter((c) => resultIsFinal(c, data, now)) : []
+  const social = challenges.length ? challengeAchievements(challenges) : []
   for (const a of [...food, ...bodyAchievements(data.measurements, data.settings.firstPhotoAt), ...social]) {
     if (a.unlockedAt !== undefined) out.push({ id: `ach:${a.id}`, kind: 'achievement', achievement: a })
   }
@@ -51,9 +65,10 @@ export function moments(data: AppData, now = Date.now()): Moment[] {
     const weighIns = data.measurements.flatMap((m) => (m.weight !== undefined ? [{ date: m.date, weight: m.weight }] : []))
     if (weightGoalStatus(weight, weighIns, now)?.doneAt !== undefined) out.push({ id: `weight:${weight.createdAt}:${weight.kg}`, kind: 'weight', kg: weight.kg, from: weight.from })
   }
-  for (const c of data.challenges) {
+  for (const c of challenges) {
     const r = challengeResult(c)
-    if (r && r.value > 0 && (c.team ? r.completed : r.medal === 'gold')) out.push({ id: `win:${c.id}`, kind: 'challenge', challenge: c, value: r.value, of: r.of })
+    const tie = !c.team && !!r && (c.final ?? []).filter((x) => x.value === r.value).length > 1
+    if (r && r.value > 0 && (c.team ? r.completed : r.medal === 'gold')) out.push({ id: `win:${c.id}`, kind: 'challenge', challenge: c, value: r.value, of: r.of, tie })
   }
   const block = data.settings.block
   const current = blockWeek(block, now)

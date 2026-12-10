@@ -64,6 +64,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.95 (local, 3.ª pasada) | 9,8 | 9,3 | 9,4 | 9,8 (Lighthouse 100/100/100/92 y 93/100/100/92, LCP 0,8 y 3,2 s; axe 0 en 108) | 9,6 (9,575) |
 | 0.1.95 (publicada) | 9,7 | 9,4 | 9,4 | 9,9 (Lighthouse 99/100/100/100/agentic 100, LCP 2,3 s; axe 0 en 108) | 9,6 (9,6) |
 | 0.1.96 (local, sin publicar) | 9,6 | 9,4 | 9,4 | 9,7 (Lighthouse local 100/100/100/92, axe 1 crítica: select de tiempo sin nombre) | 9,5 (9,525) |
+| 0.1.99 (publicada) | 9,5 | 9,2 | 9,5 | 9,1 (Lighthouse 99/100/100/100, LCP 2,3 s; axe 0 críticas, 2 serias; el aviso de giro tapa escritorios bajos) | 9,3 (9,325) |
 
 ## Rotación de zonas (serix-code)
 
@@ -76,7 +77,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.88 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.96 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.95 |
-| Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.81 |
+| Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
@@ -626,15 +627,23 @@ Zona más antigua ahora: mirar la tabla de rotación (las de 0.1.77-0.1.79 ya se
 ### serix-perf-a11y (9,9)
 - Lighthouse 99/100/100/100 y agentic 100 (robots.txt, llms.txt, sitemap devuelven 404 en GitHub Pages y Lighthouse no lo cuenta como fallo); LCP 2,3 s simulado; chunk 106 KB gzip; enlaces de Legal 25 px (cumplen 2.5.8); «Hecha» apagada 3,16:1 en claro y 4,28:1 en oscuro (texto grande: pasa AA, margen justo; subir a 0,8-0,85 en claro); SW y sin conexión OK (probado con perfil nuevo, sin datos).
 
-## Pendientes tras 0.1.96 local (global 9,5 (9,525); ux 9,6, code 9,4, coach 9,4, perf 9,7)
-Zona más antigua ahora: Estadísticas, metas y logros (0.1.81).
+## Pendientes tras 0.1.99 publicada (global 9,3 (9,325); ux 9,5, code 9,2, coach 9,5, perf 9,1)
+Zona más antigua ahora: mirar la tabla de rotación.
 
-### Reales, por gravedad
-- **Alto (ux, confirmado leyendo `WorkoutFocus.tsx`):** el modo foco nunca pregunta el RPE (no hay ninguna mención a RPE en el archivo; el comentario de la línea 86 dice que «funciona igual»). Quien entrena en foco no registra RPE y la progresión con RPE 9,5-10 no se entera. Poner los chips de RPE en la pantalla de descanso del foco.
-- **Crítico a11y (perf, axe `select-name`):** `<select>` de tiempo de `Routines.tsx` ~521 sin nombre accesible: `aria-label={t('Tiempo','Time')}`. Preexistente, no auditado antes.
-- **Real (coach):** `Freehand_Jump_Squat` 3×15-20 r30 a principiantes de «Perder grasa» en 88/90 programas (148/360 de principiantes); el generador no tiene IMC ni bajo impacto. Mínimo: saltos solo desde intermedio o sustituir en principiante.
-- **Medios (ux):** Retos con amigos: retos activos bajo «Tu resumen» (~640 px); «Mes pasado, a esta altura» sin diferencia/flecha.
-- **Bajos (code, friends.ts):** `at: 0` aceptado en un resumen sin fecha (:474); id de reto truncado a 16 antes de validar (:422); nombres sin limpiar control/bidi (U+202E) (:407); sin tests de esos casos ni de `Friends.tsx`; `unitNo` duplica `setUnits` (extraer y probar); `prevTime` sin distancia; `crypto.randomUUID()`; «Dernière fois : 5 reps» sin traducir «reps».
-- **Menores (coach):** `Mountain_Climbers` 1× (138; mínimo 2 series en acondicionamiento); `Pushups`+`Push-Up_Wide` (68; hueco `chestFly`); `Barbell_Deadlift` a principiante (15, solo meta de fuerza); abdomen en suspensión por tiempo (63, 4 series de core); sin dieta vegetariana; mujer IMC 22 «perder» a 1200 kcal sin aviso; `maxed` mira RPE máximo.
-- **Bajos (ux):** series por grupo en detalle de amigo sin leyenda; liga con «racha / 34» huérfano; dos «Tiempo» en la tarjeta del editor; Legal sin plegables; copia + «Tu entrenador» en Inicio; dos botones naranjas en foco por tiempo.
-- **Retirado/aclarado:** «Hecha» con 0 reps no se reproduce (bloqueada por `isSetFilled`). `Natural_Glute_Ham_Raise` ya no sale a principiantes (0).
+### Altos
+- (perf) `RotateNotice.tsx:11` tapa ordenadores con pantalla baja (960×540, 1024×600): exigir `(pointer: coarse)`.
+- (perf) WCAG 1.3.4 Orientación: manifiesto, `orientation.lock` y capa sin cierre. Decisión de producto.
+
+### Medios
+- (code) «¡Reto ganado!» puede ser provisional (resumen del rival a medias) y el empate sale como oro; sin visitar Amigos no se avisa (`celebrations.ts:54`).
+- (code) Editar la meta de peso conserva `from`/`createdAt` y puede darse por cumplida (`Progress.tsx:629`).
+- (code) `celebrations.ts:43` recalcula `dayGoalOptions` por cada día de comida (500 ms con mucho historial).
+- (code) Imagen de compartir: serie equivocada en ejercicios por tiempo (`shareCard.ts:79`). Asistidas: mejorar sale en rojo (`Session.tsx:220,242`).
+- (coach) «Cambiar ejercicio» y WOD de principiante siguen con saltos; un cardio se cambia por fuerza de hombro; oso y cangrejo 3×1:00; en gimnasio, bici/elíptica primero.
+- (ux) Avisos de Inicio bajo el pliegue y con confeti invisible; «Meta cumplida» sin decir «máximo estimado»; el entrenador pide descarga con un bloque en marcha; «Meta: 12 reps» sin explicar.
+- (perf) Momentos y «Última serie»/«completado» no se anuncian (`liveZone`); foco a `body` tras «Genial» y «Hecha»; barras de «Tus metas» sin nombre (`Progress.tsx:552,598`).
+
+### Bajos
+- (code) Avalancha: dos primeros retos ganados el mismo día = 4 momentos, no sale ninguno; test de saltos con patrón distinto al del generador; `goals.ts:55` meta puesta por la tarde; `insights.ts:68` porcentaje; `coach.ts:179` pierde `tempo`; friends.ts (`at: 0`, id truncado, bidi), `unitNo`, `prevTime`, `randomUUID`, «reps» sin traducir.
+- (coach) Sin IMC/bajo impacto en otros niveles; acondicionamiento a 1 serie; pecho < isquios 490/864; mujer IMC 22 a 1200 kcal sin aviso; sin vegetariana.
+- (ux) «12» sin unidad; botones ±15 s con nombre distinto al texto; liga «racha / 34»; dos «Tiempo»; Legal sin plegables; dos botones naranjas en foco por tiempo.

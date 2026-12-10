@@ -522,6 +522,8 @@ export interface ExerciseChange {
   /** Mejor serie: subida o bajada de peso (kg) o, con el mismo peso, de repeticiones; en las de tiempo, segundos. */
   kind: 'weight' | 'reps' | 'time' | 'same'
   delta: number
+  /** El peso es la ayuda de una máquina asistida: bajar es mejorar. */
+  assist?: boolean
 }
 
 export interface Comparison {
@@ -570,7 +572,7 @@ export function compareWithLast(session: Session, history: Session[]): Compariso
     const now = topSet(session, e.exerciseId)
     const before = topSet(previous, e.exerciseId)
     if (!now || !before) continue
-    const change: ExerciseChange = Math.abs(now.weight - before.weight) > 0.01 ? { exerciseId: e.exerciseId, name: e.name, kind: 'weight', delta: now.weight - before.weight }
+    const change: ExerciseChange = Math.abs(now.weight - before.weight) > 0.01 ? { exerciseId: e.exerciseId, name: e.name, kind: 'weight', delta: now.weight - before.weight, ...(e.assisted ? { assist: true } : {}) }
       : now.reps !== before.reps && (now.reps || before.reps) ? { exerciseId: e.exerciseId, name: e.name, kind: 'reps', delta: now.reps - before.reps }
         : (now.duration ?? 0) !== (before.duration ?? 0) ? { exerciseId: e.exerciseId, name: e.name, kind: 'time', delta: (now.duration ?? 0) - (before.duration ?? 0) }
           : { exerciseId: e.exerciseId, name: e.name, kind: 'same', delta: 0 }
