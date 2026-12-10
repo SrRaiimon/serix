@@ -539,7 +539,10 @@ export function mergeData(theirs: AppData, ours: AppData, common?: AppData): App
     // esta pestaña y un entreno terminado en la otra volvía a estar «en curso».
     sessions: mergeList(theirs.sessions, ours.sessions, common?.sessions, (t, o, b) => ({
       ...mergeRecord(withoutExercises(t), withoutExercises(o), b && withoutExercises(b)),
-      exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({ ...oe, sets: mergeList(te.sets, oe.sets, be?.sets) })),
+      exercises: mergeList(t.exercises, o.exercises, b?.exercises, (te, oe, be) => ({
+        // El resto del ejercicio, campo a campo: con `...oe` se perdían el dolor o la molestia apuntados en la otra pestaña.
+        ...mergeRecord(te, oe, be), sets: mergeList(te.sets, oe.sets, be?.sets),
+      })),
       // Las series de la pareja, ejercicio a ejercicio: como un solo valor se perdían las de la otra pestaña.
       // El nombre, de quien lo cambió; y si las dos tocaron el mismo ejercicio, el que tiene más series.
       ...(t.partner && o.partner ? { partner: {

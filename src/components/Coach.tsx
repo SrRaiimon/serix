@@ -56,7 +56,7 @@ export function CoachCard() {
   const data = useData()
   const catalog = useCatalog()
   const sessions = useMemo(() => finishedSessions(data), [data])
-  const tips = useMemo(() => coachTips({ routines: data.routines, sessions, settings: data.settings, catalog }), [data.routines, sessions, data.settings, catalog])
+  const tips = useMemo(() => coachTips({ routines: data.routines, sessions, settings: data.settings, catalog, measurements: data.measurements }), [data.routines, sessions, data.settings, data.measurements, catalog])
   const [toast, showToast] = useToast()
   const easy = data.settings.easyWeek === startOfWeek(Date.now()).getTime()
   if (!tips.length && !easy) return toast

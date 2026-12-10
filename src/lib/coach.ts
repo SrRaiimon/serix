@@ -2,7 +2,7 @@ import { alternatives } from './alternatives'
 import { blockWeek } from './block'
 import type { Catalog, Exercise } from './catalog'
 import { startOfWeek } from './format'
-import { addedScheme, STAPLES, suitsAdd } from './generator'
+import { addedScheme, STAPLES, suitsAdd , needsLowImpact } from './generator'
 import { MAIN_GROUPS } from './labels'
 import { readinessScore } from './readiness'
 import { stalls, streakWeeks } from './stats'
@@ -76,6 +76,8 @@ export interface CoachInput {
   sessions: Session[]
   settings: Settings
   catalog: Catalog
+  /** Para el peso (IMC): con 30 o más no se proponen saltos. */
+  measurements?: { date: number; weight?: number }[]
   now?: number
 }
 
@@ -96,7 +98,7 @@ function addRank(e: Exercise, settings: Settings): number {
   return light + (LAST_ADD.test(e.id) ? 8_000 : 0) + (HEAVY_ADD.test(e.id) ? 2_000 : 0) + (STAPLE_ORDER.get(e.id) ?? 5_000)
 }
 
-export function coachTips({ routines: all, sessions, settings, catalog, now = Date.now() }: CoachInput, max = 3): CoachTip[] {
+export function coachTips({ routines: all, sessions, settings, catalog, measurements, now = Date.now() }: CoachInput, max = 3): CoachTip[] {
   if (sessions.length < COACH_MIN_SESSIONS) return []
   const routines = programRoutines({ routines: all, settings })
   const tips: CoachTip[] = []
@@ -123,7 +125,7 @@ export function coachTips({ routines: all, sessions, settings, catalog, now = Da
     const owners = routines.filter((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId))
     const muscle = owners[0]?.exercises.find((e) => e.exerciseId === s.exerciseId)?.muscle ?? catalog.get(s.exerciseId)?.muscle ?? ''
     const exclude = new Set(owners.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
-    const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar })[0]
+    const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact({ measurements: measurements ?? [], settings }) })[0]
     if (alt) tips.push({ id: `swap:${s.exerciseId}`, kind: 'swap', exerciseId: s.exerciseId, name: catalog.get(s.exerciseId)?.name ?? s.name, alt, routines: owners.map((r) => r.id) })
   }
 

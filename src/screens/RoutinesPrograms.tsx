@@ -100,7 +100,8 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
   const [chosen, setChosen] = useState<LibraryProgram>()
   const [equipment, setEquipment] = useState<EquipmentProfile>(data.settings.equipment)
   const [minutes, setMinutes] = useState(data.settings.minutes)
-  const program = useMemo(() => (chosen ? buildLibraryProgram(chosen, equipment, catalog, !!data.settings.pullupBar, minutes) : undefined), [chosen, equipment, catalog, data.settings.pullupBar, minutes])
+  const noImpact = needsLowImpact(data)
+  const program = useMemo(() => (chosen ? buildLibraryProgram(chosen, equipment, catalog, !!data.settings.pullupBar, minutes, noImpact) : undefined), [chosen, equipment, catalog, data.settings.pullupBar, minutes, noImpact])
 
   const add = () => {
     if (!program) return

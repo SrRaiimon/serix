@@ -3,7 +3,7 @@ import { MAX_CUSTOM_EXERCISES, MAX_CUSTOM_NAME, newCustomId, type CustomExercise
 import { EQUIPMENT_KEYS, equipmentLabel, MUSCLE_KEYS, muscleLabel } from '../lib/labels'
 import { locale, t } from '../lib/i18n'
 import { getData, nameKey, update, updateSettings, withUndo } from '../lib/store'
-import { trackingOptions, type Tracking } from '../lib/tracking'
+import { defaultTargetSeconds, trackingOptions, type Tracking } from '../lib/tracking'
 import { ActionSheet, Chip, Segmented, Sheet, useCatalog } from './ui'
 
 // Crear o editar un ejercicio propio (ver lib/customExercises.ts).
@@ -40,7 +40,14 @@ export function CustomExerciseSheet({ existing, initialName = '', onClose, onSav
         const i = d.customExercises.findIndex((c) => c.id === existing.id)
         if (i >= 0) d.customExercises[i] = { ...d.customExercises[i], ...fields }
         // El nombre nuevo también en las rutinas (el historial conserva el que tenía).
-        for (const r of d.routines) for (const e of r.exercises) if (e.exerciseId === id) { e.name = fields.name; e.muscle = muscle }
+        for (const r of d.routines) for (const e of r.exercises) if (e.exerciseId === id) {
+          e.name = fields.name; e.muscle = muscle
+          // Y cómo se registra, si lo has cambiado: la rutina seguía pidiendo kg × reps a algo que ya es por tiempo.
+          if (existing.tracking !== tracking) {
+            e.tracking = tracking
+            if (tracking === 'time') e.targetSeconds ??= defaultTargetSeconds
+          }
+        }
       } else {
         d.customExercises.push({ id, ...fields, createdAt: Date.now() })
       }

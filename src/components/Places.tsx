@@ -2,7 +2,7 @@ import { MapPin, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { alternatives } from '../lib/alternatives'
 import { uid } from '../lib/format'
-import { canDoWith, equipmentInfo, equipmentProfiles, type EquipmentProfile } from '../lib/generator'
+import { canDoWith, equipmentInfo, equipmentProfiles, type EquipmentProfile, needsLowImpact } from '../lib/generator'
 import { plural, t } from '../lib/i18n'
 import { updateSettings, useData, withUndo, update, type Session } from '../lib/store'
 import { editSession, replaceSessionExercise } from '../lib/workout'
@@ -56,7 +56,8 @@ export function PlacesSettings() {
 }
 
 export function PlaceBar({ session }: { session: Session }) {
-  const { places, level, pullupBar } = useData().settings
+  const data = useData()
+  const { places, level, pullupBar } = data.settings
   const catalog = useCatalog()
   // Los cambios, plegados: con cuatro o cinco, la cabecera tapaba el entreno.
   const [open, setOpen] = useState(false)
@@ -69,7 +70,7 @@ export function PlaceBar({ session }: { session: Session }) {
     const bar = !!pullupBar
     // Sin series (se cambió y solo queda lo de la pareja o la molestia) ya no hay nada que cambiar: salía otro sustituto.
     if (!known || !e.sets.length || canDoWith(known, place.equipment, bar) || e.sets.some((s) => s.done)) return []
-    const to = alternatives(catalog, { exerciseId: e.exerciseId, muscle: known.muscle }, place.equipment, used, { level, bar })[0]
+    const to = alternatives(catalog, { exerciseId: e.exerciseId, muscle: known.muscle }, place.equipment, used, { level, bar, noImpact: needsLowImpact(data) })[0]
     // Dos ejercicios no se cambian por el mismo.
     if (to) used.add(to.id)
     return [{ e, to }]

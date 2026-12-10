@@ -169,15 +169,18 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div><strong>{int(result.fat)}</strong><span>{t('Grasa g', 'Fat g')}</span></div>
         </div>
       )}
-      {(healthyWeight && !manual) && <p className="list-footer" style={{ margin: 0 }}><strong>{t('Tu peso ya es saludable para tu altura: no necesitas bajarlo. Para definir, suele ir mejor «Mantener» y entrenar fuerza.', 'Your weight is already healthy for your height: you do not need to lose any. To get leaner, “Maintain” plus strength training usually works better.')}</strong></p>}
+      {(healthyWeight && !manual) && <p className="list-footer" style={{ margin: 0 }} role="status"><strong>{t('Tu peso ya es saludable para tu altura: no necesitas bajarlo. Para definir, suele ir mejor «Mantener» y entrenar fuerza.', 'Your weight is already healthy for your height: you do not need to lose any. To get leaner, “Maintain” plus strength training usually works better.')}</strong></p>}
       {veryLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t(`${int(result!.kcal)} kcal es muy poco para el día a día. Si notas cansancio, mareos o cambios en la regla, cambia a «Mantener» y háblalo con tu médico.`, `${int(result!.kcal)} kcal is very little for everyday life. If you notice tiredness, dizziness or changes in your period, switch to “Maintain” and talk to a doctor.`)}</strong></p>}
       {manualLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t('Menos de 1200 kcal al día no se recomienda sin supervisión médica.', 'Under 1,200 kcal a day is not recommended without medical supervision.')}</strong></p>}
+      {!manual && ready && w! / (h! / 100) ** 2 >= 30 && (
+        <p className="list-footer" style={{ margin: 0 }}>{t('Con tu altura y tu peso, los programas nuevos y el WOD irán sin saltos. Si ya tienes un programa, puedes generarlo de nuevo en Rutinas.', 'With your height and weight, new programs and the WOD will have no jumps. If you already have a program, you can generate it again in Routines.')}</p>
+      )}
       {!manual && (
         <p className="list-footer" style={{ margin: 0 }}>
           {aim === 'gain'
             ? t('Para ganar músculo: si en 2-3 semanas no subes de peso, añade 100-200 kcal.', 'To build muscle: if your weight has not gone up after 2-3 weeks, add 100-200 kcal.')
             : aim === 'lose'
-              ? t('Para perder grasa: si en 2-3 semanas no bajas de peso, quita 100-200 kcal.', 'To lose fat: if your weight has not gone down after 2-3 weeks, remove 100-200 kcal.')
+              ? !healthyWeight && t('Para perder grasa: si en 2-3 semanas no bajas de peso, quita 100-200 kcal.', 'To lose fat: if your weight has not gone down after 2-3 weeks, remove 100-200 kcal.')
               : t('Para mantener: si en 2-3 semanas tu peso cambia más de 1 kg, ajusta 100-200 kcal.', 'To maintain: if your weight changes by more than 1 kg in 2-3 weeks, adjust by 100-200 kcal.')}
           <br />
           {/* Lo que sale de verdad (con el tope del 35 % de las calorías), no lo elegido: antes decía 2,2 y daba 1,9. */}

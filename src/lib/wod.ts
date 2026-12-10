@@ -1,6 +1,6 @@
 import type { Catalog } from './catalog'
 import { clock, dayKey, uid } from './format'
-import type { EquipmentProfile, TrainingLevel } from './generator'
+import { isHighImpact, type EquipmentProfile, type TrainingLevel } from './generator'
 import { plural, t } from './i18n'
 import type { Session, SessionExercise, SetEntry } from './store'
 
@@ -127,11 +127,11 @@ const entry = (id: string) => POOL.find((e) => e[0] === id)
 /** Escalera de la prueba 1 según el nivel: 21-15-9 es mucho para empezar. */
 const LADDER: Record<TrainingLevel, number[]> = { beginner: [12, 9, 6], intermediate: [21, 15, 9], advanced: [21, 15, 9] }
 
-function benchmark(n: number, equipment: EquipmentProfile, level: TrainingLevel): Wod {
+function benchmark(n: number, equipment: EquipmentProfile, level: TrainingLevel, noImpact: boolean): Wod {
   const b = BENCHMARKS[n - 1]
   const kit = new Set(KITS[equipment])
   // El primer ejercicio que permita tu material y tu nivel (si ninguno, el último, el más sencillo).
-  const fits = (x: string) => { const e = entry(x); return kit.has(e?.[1] ?? 'none') && (e?.[4] ?? 0) <= LEVEL[level] }
+  const fits = (x: string) => { const e = entry(x); return kit.has(e?.[1] ?? 'none') && (e?.[4] ?? 0) <= LEVEL[level] && !(noImpact && isHighImpact(x)) }
   const moves = b.moves.map(([ids, amount]) => {
     // A quien empieza, sprawl en vez de burpee: sin salto.
     const last = ids.at(-1)!
@@ -165,17 +165,17 @@ export function loadHint(equipment: string, level: TrainingLevel): string | unde
 export const wodDay = (at = Date.now()) => dayKey(at)
 
 /** El WOD de un día (variante 0) u otro distinto del mismo día (1, 2…), según tu material y nivel. */
-export function wodOf(day: string, equipment: EquipmentProfile, level: TrainingLevel, variant = 0, catalog?: Catalog): Wod {
+export function wodOf(day: string, equipment: EquipmentProfile, level: TrainingLevel, variant = 0, catalog?: Catalog, noImpact = false): Wod {
   const date = new Date(`${day}T12:00:00`)
   // Sábados: la prueba fija (cada semana una de las cuatro).
   if (date.getDay() === 6 && variant === 0) {
     const week = Math.floor(date.getTime() / (7 * 86400000))
-    return benchmark((week % BENCHMARKS.length) + 1, equipment, level)
+    return benchmark((week % BENCHMARKS.length) + 1, equipment, level, noImpact)
   }
   const rnd = random(`${day}|${equipment}|${level}|${variant}`)
   const pick = <T>(list: T[]) => list[Math.floor(rnd() * list.length)]
   const kit = new Set(KITS[equipment])
-  const pool = POOL.filter((e) => kit.has(e[1]) && e[4] <= LEVEL[level] && (!catalog || catalog.get(e[0])))
+  const pool = POOL.filter((e) => kit.has(e[1]) && e[4] <= LEVEL[level] && (!catalog || catalog.get(e[0])) && !(noImpact && isHighImpact(e[0])))
   const ofRole = (role: Role, used: Set<string>) => pool.filter((e) => e[2] === role && !used.has(e[0]))
   const roll = rnd()
   const format: WodFormat = roll < 0.4 ? 'amrap' : roll < 0.75 ? 'forTime' : 'emom'

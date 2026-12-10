@@ -10,6 +10,7 @@ import type { TrainingLevel } from '../lib/generator'
 import { playTone, unlockAudio } from '../lib/timer'
 import { speak } from '../lib/voice'
 import { amountText, better, loadHint, formatHint, formatTitle, previousTries, scoreText, wodDay, wodOf, wodSession, type Wod, type WodRecord } from '../lib/wod'
+import { needsLowImpact } from '../lib/generator'
 import { keepScreenOn } from '../lib/workout'
 import { ExerciseSheet } from './Exercises'
 
@@ -30,7 +31,8 @@ export function WodScreen() {
   const [today] = useState(wodDay)
   const [variant, setVariantState] = useState(savedVariant.day === today ? savedVariant.variant : 0)
   const setVariant = (v: number) => { savedVariant = { day: today, variant: v }; setVariantState(v) }
-  const wod = useMemo(() => wodOf(today, data.settings.equipment, data.settings.level, variant, catalog), [today, data.settings.equipment, data.settings.level, variant, catalog])
+  const noImpact = needsLowImpact(data)
+  const wod = useMemo(() => wodOf(today, data.settings.equipment, data.settings.level, variant, catalog, noImpact), [today, data.settings.equipment, data.settings.level, variant, catalog, noImpact])
   const sessions = useMemo(() => finishedSessions(data), [data])
   const tries = previousTries(sessions, wod.key)
   const best = tries.reduce<typeof tries[number] | undefined>((b, s) => (!b || better(s.wod!, b.wod!) ? s : b), undefined)

@@ -14,7 +14,7 @@ import { navigate } from '../lib/router'
 import { exerciseHistory, exerciseUsage, type ExerciseUsage } from '../lib/stats'
 import { alternatives } from '../lib/alternatives'
 import { orderPickerExercises } from '../lib/exercisePicker'
-import { equipmentInfo, equipmentProfiles, STAPLES, type EquipmentProfile } from '../lib/generator'
+import { equipmentInfo, equipmentProfiles, STAPLES, type EquipmentProfile, needsLowImpact } from '../lib/generator'
 import { finishedSessions, update, updateSettings, useData } from '../lib/store'
 import { defaultTargetSeconds, defaultTracking, setShortText, trackingOf } from '../lib/tracking'
 import { addsLoad } from '../lib/bodyweight'
@@ -437,7 +437,8 @@ function needsSpotter(e: Exercise): boolean {
 /** Ejercicios parecidos para el mismo músculo que puedes hacer con tu material (por si falta máquina o barra). */
 function Alternatives({ exercise }: { exercise: Exercise }) {
   const catalog = useCatalog()
-  const { settings } = useData()
+  const data = useData()
+  const { settings } = data
   const usage = useUsage()
   const gear = equipmentInfo(settings.equipment)
   const list = useMemo(() => {
@@ -449,7 +450,7 @@ function Alternatives({ exercise }: { exercise: Exercise }) {
         : e.equipment === 'band' && own.length > 1 ? 2
           : e.equipment === 'bodyweight' && own.length > 0 ? 3
             : own.includes(e.equipment) ? 0 : 1
-    return alternatives(catalog, { exerciseId: exercise.id, muscle: exercise.muscle }, settings.equipment, new Set(), { level: settings.level, bar: !!settings.pullupBar })
+    return alternatives(catalog, { exerciseId: exercise.id, muscle: exercise.muscle }, settings.equipment, new Set(), { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact(data) })
       .filter((e) => e.equipment !== exercise.equipment || !gear.allowed.includes(exercise.equipment))
       .slice(0, 12)
       .map((e, i) => ({ e, k: tier(e) * 100 + i }))

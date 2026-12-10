@@ -65,6 +65,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.95 (publicada) | 9,7 | 9,4 | 9,4 | 9,9 (Lighthouse 99/100/100/100/agentic 100, LCP 2,3 s; axe 0 en 108) | 9,6 (9,6) |
 | 0.1.96 (local, sin publicar) | 9,6 | 9,4 | 9,4 | 9,7 (Lighthouse local 100/100/100/92, axe 1 crítica: select de tiempo sin nombre) | 9,5 (9,525) |
 | 0.1.99 (publicada) | 9,5 | 9,2 | 9,5 | 9,1 (Lighthouse 99/100/100/100, LCP 2,3 s; axe 0 críticas, 2 serias; el aviso de giro tapa escritorios bajos) | 9,3 (9,325) |
+| 0.1.103 (publicada) | 9,4 | 9,3 | 9,4 | 9,4 (Lighthouse 98/100/100/100 en 2 pasadas, LCP 2,3 s; axe 0 críticas, 1 seria) | 9,4 (9,375) |
 
 ## Rotación de zonas (serix-code)
 
@@ -78,7 +79,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.96 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.95 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
-| Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.82 |
+| Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.103 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.84 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.85 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
@@ -647,3 +648,27 @@ Zona más antigua ahora: mirar la tabla de rotación.
 - (code) Avalancha: dos primeros retos ganados el mismo día = 4 momentos, no sale ninguno; test de saltos con patrón distinto al del generador; `goals.ts:55` meta puesta por la tarde; `insights.ts:68` porcentaje; `coach.ts:179` pierde `tempo`; friends.ts (`at: 0`, id truncado, bidi), `unitNo`, `prevTime`, `randomUUID`, «reps» sin traducir.
 - (coach) Sin IMC/bajo impacto en otros niveles; acondicionamiento a 1 serie; pecho < isquios 490/864; mujer IMC 22 a 1200 kcal sin aviso; sin vegetariana.
 - (ux) «12» sin unidad; botones ±15 s con nombre distinto al texto; liga «racha / 34»; dos «Tiempo»; Legal sin plegables; dos botones naranjas en foco por tiempo.
+
+## Pendientes tras 0.1.103 publicada (global 9,4 (9,375); ux 9,4, code 9,3, coach 9,4, perf 9,4)
+
+### Altos
+- (coach) «HIIT en casa», para principiantes: Burpee 4×20-30 con 20 s de descanso y Jumping_Jacks, y el día A se repite (`generator.ts`, `HIIT.conditioning`).
+- (coach) Menú vegetariano con 4-5 huevos al día de media y hasta 11 (`mealPlan.ts`); pocos platos.
+
+### Medios
+- (coach, code) `MEAT_OR_FISH` no detecta lubina, trucha, sepia, salami, mortadela, morcilla, albóndigas… y descarta «Hamburguesa vegetal».
+- (code, coach) IMC 30+: no llega al primer programa (la altura se pide después), ni a «Cambiar ejercicio», biblioteca o WOD.
+- (code) Reto de equipo ganado en falso si un amigo se renombra (`friends.ts:222-228`, clasificación por nombre).
+- (code) Juntar pestañas pisa dolor, molestia, descarga o «por lados» del ejercicio (`store.ts:542`).
+- (code) Cambiar el modo de registro de un ejercicio propio no llega a las rutinas (`CustomExerciseSheet.tsx:43`).
+- (coach) Pecho < femoral en mancuernas y bandas (el primer ejercicio del día no se recorta).
+- (ux) Modo foco baja el peso sin explicarlo y el resumen lo pinta en rojo; tres consejos distintos para el mismo atasco.
+- (ux) «¡Meta cumplida! 39 kg» sin «máximo estimado»; «Llega a 12 reps para subir» sin explicar; un momento en Inicio deja «Empezar» fuera de la primera pantalla.
+- (perf) Foco a `body` al acabar el modo foco y al pulsar «Empezar» en series por tiempo; cuenta atrás anunciada cada segundo (`aria-live`).
+- (perf) ±15 s y «Ver la cuenta atrás en grande»: nombre distinto del texto (la seria de axe).
+
+### Bajos
+- (code) Imagen de compartir sin lastre y en asistidas elige la primera serie; avalancha; meta de peso del mismo día; `insights.ts` porcentaje; `coach.ts` pierde `tempo`; friends.ts (`at: 0`, id, bidi), `unitNo`, `prevTime`, `randomUUID`; patrón del test de saltos; listas de ajustes como un solo valor entre pestañas; «Borrar todo» con pestaña atrasada junta; importar rutinas sin tope de 500 ejercicios propios.
+- (coach) Gimnasio: el generador no programa bici ni elíptica; límite del barrido subido a 7,2 %.
+- (ux) Aviso de peso saludable junto a «quita 100-200 kcal»; «12» sin unidad; liga «racha / 34»; dos «Apuntar» naranjas en el menú.
+- (perf) Aviso de giro sin `inert`; aviso de peso saludable sin `role`; LCP 2,3 s.

@@ -1,3 +1,4 @@
+import { AutoNote } from './WorkoutExercise'
 import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
 import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
@@ -164,7 +165,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
     return (
       <>
         <div className="focus-mode" role="region" aria-label={t('Modo foco', 'Focus mode')}>
-          <h2>{t('¡Todo hecho!', 'All done!')}</h2>
+          <h2 tabIndex={-1} ref={heading}>{t('¡Todo hecho!', 'All done!')}</h2>
           <p className="muted">{t('Has hecho todas las series. Guarda el entreno o vuelve a la lista para añadir algo.', 'You have done every set. Save the workout or go back to the list to add something.')}</p>
           {rpeRow}
           <button className="btn primary focus-done" onClick={onFinish}>{t('Terminar y guardar', 'Finish and save')}</button>
@@ -240,6 +241,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
         <span className="muted">{set.warmup ? `${t('Calentamiento', 'Warm-up')} · ${t(`${warmups.indexOf(set) + 1} de ${warmups.length}`, `${warmups.indexOf(set) + 1} of ${warmups.length}`)}` : t(`Serie ${unitNo} de ${units}`, `Set ${unitNo} of ${units}`)}{sideLabel ? ` · ${sideLabel}` : ''}{!timed && reps ? ` · ${reps === '1' ? '1 rep' : `${reps} ${repsWord()}`}` : ''}</span>
         {lastSet && <Say text={t('Última serie', 'Last set')} />}
         {lastSet && <span className="focus-last">{t('Última serie', 'Last set')}</span>}
+        {/* Una bajada de peso propuesta por la app se explica también aquí (el foco se abre solo y no se veía el porqué). */}
+        {exercise.auto?.kind === 'down' && !exercise.deload && !resting && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
@@ -254,8 +257,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
             <span className="small muted">{t('DESCANSO', 'REST')}</span>
             <strong className={(timer.endAt! - now) / 1000 <= 3 ? 'rest-low' : undefined}>{clock(Math.ceil((timer.endAt! - now) / 1000))}</strong>
             <div className="focus-rest-adjust">
-              <button className="btn secondary" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
-              <button className="btn secondary" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
+              <button className="btn secondary" onClick={() => addRest(-15)} aria-label={`−15 s: ${t('15 segundos menos', '15 seconds less')}`}>−15 s</button>
+              <button className="btn secondary" onClick={() => addRest(15)} aria-label={`+15 s: ${t('15 segundos más', '15 seconds more')}`}>+15 s</button>
             </div>
             <button className="btn secondary" onClick={stopRest}>{t('Saltar descanso', 'Skip rest')}</button>
             {upNext && <span className="focus-upnext">{t(`A continuación: ${upNext}`, `Up next: ${upNext}`)}</span>}
@@ -372,13 +375,14 @@ export function RestBar() {
     <div className="rest-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45 }}>
       <span className="rest-line" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <div className="rest-row">
-        <button className="rest-expand" onClick={() => setRestBig(true)} aria-label={t('Ver la cuenta atrás en grande', 'Show the countdown full screen')}>
+        <button className="rest-expand" onClick={() => setRestBig(true)}>
           <span className="rest-label">{t('Descanso', 'Rest')}</span>
           <span className={remaining <= 3 ? 'rest-time rest-low' : 'rest-time'}>{clock(Math.ceil(remaining))}</span>
+          <span className="sr-only">{t('Ver la cuenta atrás en grande', 'Show the countdown full screen')}</span>
         </button>
         <div className="rest-actions">
-          <button className="btn small plain" onClick={() => addRest(-15)} aria-label={t('15 segundos menos', '15 seconds less')}>−15 s</button>
-          <button className="btn small plain" onClick={() => addRest(15)} aria-label={t('15 segundos más', '15 seconds more')}>+15 s</button>
+          <button className="btn small plain" onClick={() => addRest(-15)} aria-label={`−15 s: ${t('15 segundos menos', '15 seconds less')}`}>−15 s</button>
+          <button className="btn small plain" onClick={() => addRest(15)} aria-label={`+15 s: ${t('15 segundos más', '15 seconds more')}`}>+15 s</button>
           <button className="btn small primary" onClick={stopRest} aria-label={t('Saltar el descanso', 'Skip the rest')}>{t('Saltar', 'Skip')}</button>
         </div>
       </div>

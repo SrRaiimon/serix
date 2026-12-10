@@ -4145,3 +4145,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
   0%, 100% { transform: scaleY(1); }
   40% { transform: scaleY(1.9); }
 }
+
+/* Más bajas: con un momento arriba, «Empezar» quedaba fuera de la primera pantalla. */
+.card.moment { gap: 4px; padding-block: 12px; }
+.card.moment .moment-icon { width: 44px; height: 44px; }
+.card.moment .moment-icon svg { width: 22px; height: 22px; }

@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.104',
+    items: [
+      ['Los programas y el menú, repasados: «HIIT en casa» con muchos menos burpees, un solo plato de huevo al día en el menú vegetariano y platos nuevos con tofu y legumbres.', 'Programs and menu reviewed: Home HIIT has far fewer burpees, the vegetarian menu has one egg dish a day and new tofu and legume dishes.'],
+      ['Con un IMC de 30 o más, tampoco hay saltos en la biblioteca, el WOD ni al cambiar de ejercicio.', 'With a BMI of 30 or more, there are no jumps in the library, the WOD or exercise swaps either.'],
+      ['Arreglado: un reto de equipo ya no cuenta dos veces a un amigo que se cambia el nombre, y con dos pestañas no se pierde el dolor apuntado.', 'Fixed: a team challenge no longer counts a renamed friend twice, and with two tabs logged pain is no longer lost.'],
+      ['El modo foco explica por qué baja el peso, y esa bajada ya no sale en rojo en el resumen.', 'Focus mode explains why the weight drops, and that drop is no longer shown in red in the summary.'],
+    ],
+  },
+  {
     version: '0.1.103',
     items: [
       ['Detalles: el apartado Legal se puede plegar, las tabletas pequeñas ya no ven el aviso de giro y en las series por tiempo del modo foco solo hay un botón naranja.', 'Small fixes: the Legal section can now be folded, small tablets no longer see the rotate notice and timed sets in focus mode have a single orange button.'],

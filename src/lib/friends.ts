@@ -35,6 +35,8 @@ export interface Challenge {
 }
 
 export interface FinalRow {
+  /** Identificador del amigo: si se cambia el nombre, sigue siendo la misma fila. */
+  id?: string
   name: string
   value: number
   me?: boolean
@@ -179,6 +181,7 @@ export function newChallenge(fields: Omit<Challenge, 'id' | 'start' | 'end'>, da
 }
 
 export interface Standing {
+  id?: string
   name: string
   me?: boolean
   value: number
@@ -191,7 +194,7 @@ export function standings(c: Challenge, myName: string, myValue: number, friends
   const rows: Standing[] = [{ name: myName, me: true, value: myValue, at: now }]
   for (const f of friends) {
     const entry = f.challenges?.find((e) => e.challenge.id === c.id)
-    if (entry) rows.push({ name: f.name, value: entry.value, at: f.at })
+    if (entry) rows.push({ id: f.id, name: f.name, value: entry.value, at: f.at })
   }
   return rows.sort((a, b) => b.value - a.value || (a.me ? -1 : b.me ? 1 : 0))
 }
@@ -222,10 +225,14 @@ export function settleChallenges(d: AppData, sessions: Session[], now = Date.now
     const key = (r: { name: string; me?: boolean }) => (r.me ? '\u0000me' : friendKey(r.name))
     for (const r of c.final ?? []) rows.set(key(r), r)
     for (const r of live) {
-      const prev = rows.get(key(r))
+      // Con el mismo identificador es la misma persona aunque haya cambiado de nombre: antes salía dos veces y el
+      // total de equipo podía dar el reto por ganado sin estarlo.
+      const old = r.me ? undefined : [...rows].find(([, x]) => !x.me && !!r.id && x.id === r.id)
+      if (old && old[0] !== key(r)) rows.delete(old[0])
+      const prev = old?.[1] ?? rows.get(key(r))
       // Lo propio se recalcula (por si se editó un entrenamiento); lo de los amigos solo sube.
       const value = r.me ? r.value : Math.max(prev?.value ?? 0, r.value)
-      rows.set(key(r), { name: r.me ? r.name : prev?.name ?? r.name, value, ...(r.me ? { me: true } : {}) })
+      rows.set(key(r), { name: r.name, value, ...(r.me ? { me: true } : {}), ...(!r.me && r.id ? { id: r.id } : {}) })
     }
     const final = [...rows.values()].sort((a, b) => b.value - a.value || (a.me ? -1 : b.me ? 1 : 0))
     if (JSON.stringify(final) === JSON.stringify(c.final)) return c
@@ -434,7 +441,7 @@ export function cleanChallenge(v: unknown): Challenge | undefined {
     ...(target > 0 && !byExercise && (o.team === 1 || o.team === true) ? { team: true } : {}),
     ...(byExercise ? { exerciseId, exerciseName: text(o.exerciseName, 80) || exerciseId } : {}),
     ...(Array.isArray(o.final) ? {
-      final: o.final.slice(0, 100).filter(isObj).map((r) => ({ name: text(r.name, 40) || '?', value: int(r.value, 1e8), ...(r.me === true ? { me: true } : {}) })),
+      final: o.final.slice(0, 100).filter(isObj).map((r) => ({ name: text(r.name, 40) || '?', value: int(r.value, 1e8), ...(r.me === true ? { me: true } : {}), ...(text(r.id, 40) ? { id: text(r.id, 40) } : {}) })),
     } : {}),
   }
 }

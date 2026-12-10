@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { parseBackup } from '../src/lib/backup'
 import { dueMeals, mealByTime, requestAdd, takePendingAdd } from '../src/lib/foodReminders'
-import { buildDishes, fitDish, makePlan, mealTargets, pickDish, rateDish, rateRemoved, usualFoods } from '../src/lib/mealPlan'
+import { buildDishes, isMeatOrFish, fitDish, makePlan, mealTargets, pickDish, rateDish, rateRemoved, usualFoods } from '../src/lib/mealPlan'
 import { adjustGoals, clampAdjust, computeGoals, dayFiber, recipeValues, waterGoal, dayGoalOptions, dayKey, dayStatus, dayTotals, dayText, goalsForDay, lastWeek, MEALS, trainingShift, weekdayOf, weeklyIntake, weekTemplate, weightAdvice, type BasicFood, type FoodEntry, type MealKey } from '../src/lib/nutrition'
 
 const { foods } = JSON.parse(readFileSync('public/foods.json', 'utf8')) as { foods: BasicFood[] }
@@ -348,4 +348,17 @@ test('menú vegetariano: sin carne ni pescado y con comidas y cenas de sobra par
   // Lo que tú repites tampoco se propone si lleva carne; «pimiento» o «champiñones» no son carne.
   const mine = ['2026-02-20', '2026-02-21'].flatMap((d) => [entry(d, 'lunch', 'chicken-breast', 150), entry(d, 'dinner', 'pepper', 100), entry(d, 'dinner', 'mushrooms', 100)])
   assert.deepEqual(buildDishes(foods, mine, '2026-03-01', true).filter((d) => d.mine).map((d) => d.meal), ['dinner'])
+})
+
+test('menú vegetariano: reconoce más carne y pescado, y no confunde lo vegetal; un plato de huevo al día', () => {
+  for (const n of ['Lubina a la plancha', 'Salami', 'Albóndigas en salsa', 'Trucha', 'Cocido madrileño', 'Paté']) assert.ok(isMeatOrFish(n), n)
+  for (const n of ['Hamburguesa vegetal', 'Salchichas de tofu', 'Carne de membrillo', 'Tomate corazón de buey', 'Huevo cocido', 'Garbanzos cocidos', 'Vegan burger']) assert.ok(!isMeatOrFish(n), n)
+  const dishes = buildDishes(foods, [], '2026-03-01', true)
+  let twice = 0
+  for (let seed = 1; seed <= 200; seed++) {
+    const plan = makePlan(dishes, { entries: [], prefs: undefined }, '2026-03-01', seed)
+    const eggs = Object.values(plan.meals).filter((m) => dishes.find((d) => d.id === m.dish)!.items.some((i) => i.role === 'p' && i.key.startsWith('egg'))).length
+    if (eggs > 1) twice++
+  }
+  assert.ok(twice <= 10, `${twice} de 200 días con dos platos de huevo`)
 })

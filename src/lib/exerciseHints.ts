@@ -13,6 +13,7 @@ export function todayWhy(planned: SessionExercise, unit: Unit): string {
       : auto?.kind === 'reps' ? (auto.harder ? t('Prueba una variante', 'Try a harder variation') : `↑ ${auto.to} reps`)
       : auto?.kind === 'wave' && auto.reset ? t('5/3/1 · TM −10 %', '5/3/1 · TM −10%')
       : auto?.kind === 'wave' ? t(`5/3/1 · sem. ${auto.week}`, `5/3/1 · wk ${auto.week}`)
+        : auto?.kind === 'hold' && auto.mode === 'double' && (auto.reps ?? 0) > planned.repsMax ? t(`Salto grande: llega a ${auto.reps} reps`, `Big jump: reach ${auto.reps} reps`)
         : auto?.kind === 'hold' && auto.mode === 'double' ? t(`Llega a ${auto.reps ?? planned.repsMax} reps para subir`, `Reach ${auto.reps ?? planned.repsMax} reps to move up`)
           : auto?.kind === 'hold' ? t('Repite el peso', 'Repeat the weight')
             // Sin cambio, nada: «Igual que antes» repetido en cada fila era ruido.

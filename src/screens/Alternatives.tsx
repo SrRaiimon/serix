@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Sheet, Thumb, useCatalog } from '../components/ui'
 import { alternatives } from '../lib/alternatives'
 import type { Exercise } from '../lib/catalog'
-import { equipmentInfo } from '../lib/generator'
+import { equipmentInfo, needsLowImpact } from '../lib/generator'
 import { equipmentLabel, muscleLabel } from '../lib/labels'
 import { useData } from '../lib/store'
 import { t } from '../lib/i18n'
@@ -17,7 +17,8 @@ export function AlternativesSheet({ current, onPick, onClose }: {
   onClose: () => void
 }) {
   const catalog = useCatalog()
-  const { settings } = useData()
+  const data = useData()
+  const { settings } = data
   const [onlyMine, setOnlyMine] = useState(settings.equipment !== 'gym')
   const [query, setQuery] = useState('')
 
@@ -27,7 +28,7 @@ export function AlternativesSheet({ current, onPick, onClose }: {
       return catalog.filter({ query, favoritesOnly: false }, [])
         .filter((e) => e.id !== current.exerciseId && (!allowed || allowed.has(e.equipment)))
     }
-    return alternatives(catalog, current, onlyMine ? settings.equipment : null, new Set(), { level: settings.level, bar: !!settings.pullupBar })
+    return alternatives(catalog, current, onlyMine ? settings.equipment : null, new Set(), { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact(data) })
   }, [catalog, current, onlyMine, query, settings.equipment, settings.level, settings.pullupBar])
 
   return (

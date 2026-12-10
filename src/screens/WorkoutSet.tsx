@@ -1,6 +1,6 @@
 import { Play, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ActionSheet, useTick } from '../components/ui'
+import { ActionSheet, announce, useTick } from '../components/ui'
 import { clock, editable, fromKg, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
 import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t, colon } from '../lib/i18n'
@@ -433,6 +433,7 @@ export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, on
     stopCountdown(persistKey)
     playTone('end')
     navigator.vibrate?.([200, 100, 200])
+    announce(t('Tiempo', 'Time'))
     onFinish(run.total)
   }, [now, run])
   // Últimos 3 segundos: un pitido corto cada segundo.
@@ -440,16 +441,15 @@ export function SetCountdown({ seconds: wanted, onStop, onFinish, persistKey, on
   if (seconds <= 0) return null
   return (
     <div className="set-countdown">
-      {run ? (
-        <>
-          <strong className="set-countdown-time" aria-live="polite">{clock(left)}</strong>
-          <button className="btn secondary btn-sm" onClick={() => { const done = countdownElapsed(persistKey) ?? 0; stopCountdown(persistKey); onStop(done) }}>{t('Parar', 'Stop')}</button>
-        </>
-      ) : (
-        <button className="btn primary btn-sm" onClick={() => { unlockAudio(); startCountdown(persistKey, seconds) }}>
-          <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Empezar ${clock(seconds)}`, `Start ${clock(seconds)}`)}
-        </button>
-      )}
+      {/* Sin aria-live: el lector leía cada segundo. Se anuncia al empezar y al acabar. */}
+      {run && <strong className="set-countdown-time" role="timer">{clock(left)}</strong>}
+      {/* Un solo botón que cambia: con dos, al pulsar «Empezar» el foco del teclado se perdía. */}
+      <button key="toggle" className={`btn ${run ? 'secondary' : 'primary'} btn-sm`} onClick={() => {
+        if (run) { const done = countdownElapsed(persistKey) ?? 0; stopCountdown(persistKey); onStop(done); return }
+        unlockAudio(); startCountdown(persistKey, seconds); announce(t(`Cuenta atrás de ${clock(seconds)}`, `Counting down ${clock(seconds)}`))
+      }}>
+        {run ? t('Parar', 'Stop') : <><Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Empezar ${clock(seconds)}`, `Start ${clock(seconds)}`)}</>}
+      </button>
     </div>
   )
 }

@@ -86,7 +86,7 @@ export function alternatives(
   current: { exerciseId: string; muscle: string },
   equipment: EquipmentProfile | null,
   exclude: Set<string>,
-  who: { level: TrainingLevel; bar: boolean },
+  who: { level: TrainingLevel; bar: boolean; noImpact?: boolean },
 ): Exercise[] {
   const base = catalog.get(current.exerciseId)
   const baseWords = base ? movementWords(base) : new Set<string>()
@@ -122,7 +122,7 @@ export function alternatives(
   }
   return catalog.exercises
     .filter((e) => e.id !== current.exerciseId && !exclude.has(e.id) && !(equipment && NEEDS_PARTNER.test(e.id)) && fits(e))
-    .filter((e) => !equipment || (suitsSwap(e, equipment, who.bar, who.level) && (base?.category !== 'strength' || e.category === 'strength')))
+    .filter((e) => !equipment || (suitsSwap(e, equipment, who.bar, who.level, who.noImpact) && (base?.category !== 'strength' || e.category === 'strength')))
     .map((e) => ({ e, s: score(e) }))
     .sort((a, b) => b.s - a.s || a.e.name.length - b.e.name.length)
     .map(({ e }) => e)

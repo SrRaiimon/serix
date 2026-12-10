@@ -240,7 +240,7 @@ function ComparisonCard({ session, history, unit }: { session: Session; history:
         <div key={x.exerciseId} className="row between small">
           <span className="clamp-1">{x.name}</span>
           {/* En asistidas, menos ayuda es mejorar. */}
-          <strong className={x.delta === 0 ? 'muted' : (x.delta > 0) !== !!x.assist ? 'up-text' : 'down-text'} style={{ whiteSpace: 'nowrap' }}>
+          <strong className={x.delta === 0 || x.planned ? 'muted' : (x.delta > 0) !== !!x.assist ? 'up-text' : 'down-text'} style={{ whiteSpace: 'nowrap' }}>
             {text(x)}
           </strong>
         </div>
@@ -313,7 +313,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
           <div key={g.id} className="card moment">
             <span className="moment-icon gold"><Target size={30} aria-hidden="true" /></span>
             <strong className="moment-title">{t('¡Meta cumplida!', 'Goal reached!')}</strong>
-            <span>{name} · {weight(g.kg, unit)}</span>
+            <span>{name} · {t(`${weight(g.kg, unit)} de máximo estimado`, `${weight(g.kg, unit)} estimated max`)}</span>
           </div>
         )
       })}

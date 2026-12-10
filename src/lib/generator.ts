@@ -230,6 +230,9 @@ function dayRules(chosen: GeneratedExercise[]): PickRules {
 
 const HIGH_IMPACT = /Jump|(?:^|_)Hops?(?![a-z])|_Bound(?![a-z])|Burpee|Skater|Double_Unders/
 /** Acondicionamiento sin impacto para principiantes: sin los saltos quedaban los escaladores todos los días. */
+/** Salto de impacto (la comba, de saltos mínimos, no cuenta). */
+export const isHighImpact = (id: string) => HIGH_IMPACT.test(id) && id !== 'Rope_Jumping'
+
 const EASY_CONDITIONING = ['Shadow_Boxing', 'Bear_Crawl', 'Crab_Walk']
 
 function suits(e: Exercise, r: PickRules): boolean {
@@ -238,7 +241,7 @@ function suits(e: Exercise, r: PickRules): boolean {
   if (r.level === 'beginner' && (e.level === 'expert' || HARD_START.test(e.id))) return false
   // Sin saltos para quien empieza: salía la sentadilla con salto en casi todos los programas de perder grasa, y quien
   // llega con sobrepeso o sin base se castiga las rodillas. La comba (saltos mínimos) se queda.
-  if (r.generated && (r.level === 'beginner' || r.noImpact) && HIGH_IMPACT.test(e.id) && e.id !== 'Rope_Jumping') return false
+  if ((r.noImpact || (r.generated && r.level === 'beginner')) && isHighImpact(e.id)) return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift/i.test(e.id)) return false
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
@@ -305,11 +308,11 @@ export function canDoWith(e: Exercise, equipment: EquipmentProfile, bar: boolean
 }
 
 /** ¿Vale como sustituto? Se puede hacer allí y no es algo que Serix nunca pondría en un programa de ese nivel. */
-export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel): boolean {
+export function suitsSwap(e: Exercise, equipment: EquipmentProfile, bar: boolean, level: TrainingLevel, noImpact = false): boolean {
   return canDoWith(e, equipment, bar) && suits(e, { level, equipment, bar: equipment === 'gym' || bar, strict: true })
     && (level === 'advanced' || !HARD_START.test(e.id))
     // Ni saltos de impacto a quien empieza (la comba sí), igual que en los programas.
-    && (level !== 'beginner' || !HIGH_IMPACT.test(e.id) || e.id === 'Rope_Jumping')
+    && ((level !== 'beginner' && !noImpact) || !isHighImpact(e.id))
     // En los cambios, tampoco el de kettlebell a una pierna a quien empieza (los programas lo tienen sin alternativa).
     && (level !== 'beginner' || !/One-Legged_Deadlift/i.test(e.id))
 }
@@ -332,7 +335,7 @@ function pick(slot: Slot, variant: number, allowed: Set<string>, used: Set<strin
   const strengthy = (e: Exercise) => slot.kind === 'conditioning' || e.category !== 'stretching'
   // Lo de no juntar sentadilla y peso muerto se mira al elegir, no al ordenar: si no, quitar el peso muerto
   // correría la variante un puesto y la Pierna A perdería el rumano tras la sentadilla.
-  const ids = rules.generated && (rules.level === 'beginner' || rules.noImpact) && slot === slots.conditioning ? [...slot.preferred, ...EASY_CONDITIONING] : slot.preferred
+  const ids = (rules.noImpact || (rules.generated && rules.level === 'beginner')) && slot === slots.conditioning ? [...slot.preferred, ...EASY_CONDITIONING] : slot.preferred
   const preferred = ids.map((id) => catalog.get(id)).filter((e): e is Exercise => !!e && usable(e) && strengthy(e) && suits(e, { ...rules, bigLiftUsed: false }))
   // Los fondos en banco cargan mucho el hombro por delante: a quien empieza se le ponen solo si no hay otra opción de tríceps.
   if (rules.level === 'beginner' && preferred.some((e) => e.id !== 'Bench_Dips' && slot.muscles.includes('triceps'))) {
@@ -389,6 +392,8 @@ function fitScheme(e: Exercise, kind: Kind, s: { sets: number; repsMin: number; 
   const out = { ...s }
   // Pierna sin carga de verdad (sin material o con la mochila): 12-20 para que cueste.
   const unloadedLegs = (e.equipment === 'bodyweight' || e.id === 'Backpack_Squat') && ['quads', 'glutes', 'hamstrings'].includes(e.muscle)
+  // Burpees para quien empieza: pocos y bien hechos, no series de 20-30 (el «HIIT en casa» sumaba más de 80 por sesión).
+  if (/burpee/i.test(e.id) && level === 'beginner') return { ...out, sets: Math.min(out.sets, 3), repsMin: 6, repsMax: 10, rest: Math.max(out.rest, 45) }
   if (kind === 'conditioning' || kind === 'core') return out
   // El nórdico es durísimo: pocas repeticiones (bajando despacio) y descanso largo, nunca 12-20.
   if (/glute.?ham/i.test(e.id)) Object.assign(out, { repsMin: 3, repsMax: 6, rest: Math.max(out.rest, 120) })
@@ -1409,7 +1414,7 @@ function evenChestHams(w: Week) {
     const raised = v[chest] < ranges[chest][1] && days.some((day) => day.some((p) => p.kind !== 'conditioning'
       && mainGroup(p) === chest && p.ex.sets < setCap(p.kind, c.level) && tryRaise(day, p, v)))
     if (raised) continue
-    const q = days.flatMap((day) => day.filter((p, i) => i > 0 && p.kind !== 'conditioning' && mainGroup(p) === ham && p.ex.sets > floor(p)))
+    const q = days.flatMap((day) => day.filter((p, i) => p.kind !== 'conditioning' && mainGroup(p) === ham && p.ex.sets > Math.max(floor(p), i ? 0 : 3)))
       .sort((a, b) => b.ex.sets - a.ex.sets)[0]
     if (!q) return
     q.ex.sets--
@@ -1574,7 +1579,7 @@ const HYPERTROPHY: Record<Kind, SchemeRow> = { compound: [3, 6, 10, 120], access
 const BEGINNER: Record<Kind, SchemeRow> = { compound: [3, 8, 12, 90], accessory: [2, 10, 15, 60], core: [2, 12, 15, 45], conditioning: [3, 10, 15, 45] }
 const STRENGTH_5X5: Record<Kind, SchemeRow> = { compound: [5, 5, 5, 180], accessory: [3, 8, 12, 90], core: [3, 10, 15, 60], conditioning: [3, 10, 15, 45] }
 const FUNCTIONAL: Record<Kind, SchemeRow> = { compound: [4, 6, 10, 90], accessory: [3, 10, 15, 60], core: [3, 10, 15, 45], conditioning: [4, 12, 20, 45] }
-const HIIT: Record<Kind, SchemeRow> = { compound: [3, 10, 15, 30], accessory: [3, 12, 15, 30], core: [3, 10, 20, 20], conditioning: [4, 20, 30, 20] }
+const HIIT: Record<Kind, SchemeRow> = { compound: [3, 10, 15, 30], accessory: [3, 12, 15, 30], core: [3, 10, 20, 20], conditioning: [3, 15, 20, 30] }
 const HOME: Record<Kind, SchemeRow> = { compound: [3, 10, 15, 75], accessory: [3, 12, 20, 45], core: [3, 15, 20, 30], conditioning: [3, 30, 40, 30] }
 
 const strengthA = T(['Fuerza A', 'Strength A'], [['squat', 0], ['chestPress', 0], ['horizontalPull', 0]])
@@ -1647,7 +1652,7 @@ export const LIBRARY: LibraryProgram[] = [
  * en las series que caben en ese tiempo (un Torso / Pierna entero son 24 series, más de una hora):
  * se recortan los últimos ejercicios, que son los accesorios.
  */
-export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfile, catalog: Catalog, pullupBar = false, minutes?: number): GeneratedProgram {
+export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfile, catalog: Catalog, pullupBar = false, minutes?: number, noImpact = false): GeneratedProgram {
   const time: TimeFit = { minutes: minutes && !p.fixed ? minutes : Infinity }
   const allowed = new Set([...equipmentInfo(p.equipment ?? equipment).allowed, ...(p.extraEquipment ?? [])])
   const days = p.templates.map((template, index) => {
@@ -1656,7 +1661,7 @@ export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfi
       // extra). Sentadilla y peso muerto con barra, no los dos el mismo día (peso muerto y sentadilla frontal
       // juntos es demasiado; sentadilla y rumano, sí), salvo en las pautas cerradas: el 5×5 los junta a propósito.
       (name, variant, chosen, used) => pickOrSubstitute(name, variant, allowed, used, catalog, {
-        level: p.level, bar: (p.equipment ?? equipment) === 'gym' || allowed.has('other') || pullupBar, equipment: p.equipment ?? equipment,
+        noImpact, level: p.level, bar: (p.equipment ?? equipment) === 'gym' || allowed.has('other') || pullupBar, equipment: p.equipment ?? equipment,
         // `generated`: las exclusiones de principiante en gimnasio valen también aquí, salvo en las pautas cerradas (el 5×5 lleva sentadilla a propósito).
         strict: !(p.extraEquipment ?? []).includes('other'), generated: !p.fixed, ...dayRules(chosen), axialUsed: false, bigLiftUsed: !p.fixed && dayRules(chosen).bigLiftUsed,
       }),
