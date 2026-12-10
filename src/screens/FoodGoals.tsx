@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Segmented, Sheet } from '../components/ui'
 import { editable, fromKg, int, parseDecimal, startOfDay, uid } from '../lib/format'
 import { t } from '../lib/i18n'
-import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, underweight, trainingShift, latestWeight, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
+import { ADULT, ACTIVITY, adjustGoals, AIMS, CARRY_OVER_MAX, clampAdjust, computeGoals, dayFloor, maintenanceKcal, proteinReference, underweight, trainingShift, latestWeight, MIN_KCAL, defaultProteinPerKg, PROTEIN_PER_KG, activeMeals, type Aim, type Sex } from '../lib/nutrition'
 import { update, updateSettings, useData } from '../lib/store'
 import { fillBodyweights } from '../lib/bodyweight'
 import { reminderTime } from '../lib/foodReminders'
@@ -32,6 +32,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const [carry, setCarry] = useState(data.settings.nutritionCarryOver !== false)
   const [split, setSplit] = useState(data.settings.nutritionTrainingSplit !== false)
   const [burned, setBurned] = useState(data.settings.nutritionBurned === true)
+  const [vegetarian, setVegetarian] = useState(data.settings.nutritionVegetarian === true)
   const [remind, setRemind] = useState(data.settings.foodReminders === true)
   const [permission, setPermission] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'default'))
   const [own, setOwn] = useState({ kcal: saved ? String(saved.kcal) : '', protein: saved ? String(saved.protein) : '', carbs: saved ? String(saved.carbs) : '', fat: saved ? String(saved.fat) : '' })
@@ -65,9 +66,15 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const noDeficit = aim === 'lose' && !!computed && !!maintenance && computed.kcal >= maintenance - 50
   // Por debajo de un 10 % de déficit se pierde muy despacio: se dice (con el suelo de calorías pasaba sin aviso).
   const smallDeficit = aim === 'lose' && !noDeficit && !!computed && !!maintenance && computed.kcal > maintenance * 0.9
+  // Avisos de salud sobre lo que va a guardarse: pocas calorías, o perder grasa con un peso ya saludable.
+  const healthyWeight = aim === 'lose' && ready && w! / (h! / 100) ** 2 < 25
+  const veryLow = !manual && aim === 'lose' && !noDeficit && !!result && result.kcal <= MIN_KCAL[sex!] + 100
+  const manualLow = manual && !!ownGoals && ownGoals.kcal < MIN_KCAL.f
   const save = () => {
     if (!result) return
-    updateSettings({ nutrition: { ...result, ...(proteinOnly ? { proteinOnly: true } : {}) }, nutritionCarryOver: carry, nutritionTrainingSplit: split, nutritionBurned: (split && burned) || undefined, foodReminders: remind || undefined })
+    updateSettings({ nutrition: { ...result, ...(proteinOnly ? { proteinOnly: true } : {}) }, nutritionCarryOver: carry, nutritionTrainingSplit: split, nutritionBurned: (split && burned) || undefined, nutritionVegetarian: vegetarian || undefined, foodReminders: remind || undefined })
+    // El menú ya propuesto puede llevar carne o pescado: se quita para proponer otro.
+    if (vegetarian && !data.settings.nutritionVegetarian) update((d) => { d.nutrition.plans = [] })
     // El peso escrito aquí cuenta como la pesada de hoy: antes Inicio lo volvía a preguntar un minuto después.
     if (!manual && ready && w !== null && weightText !== initialWeight) {
       const today = startOfDay(Date.now()).getTime()
@@ -162,6 +169,9 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div><strong>{int(result.fat)}</strong><span>{t('Grasa g', 'Fat g')}</span></div>
         </div>
       )}
+      {(healthyWeight && !manual) && <p className="list-footer" style={{ margin: 0 }}><strong>{t('Tu peso ya es saludable para tu altura: no necesitas bajarlo. Para definir, suele ir mejor «Mantener» y entrenar fuerza.', 'Your weight is already healthy for your height: you do not need to lose any. To get leaner, “Maintain” plus strength training usually works better.')}</strong></p>}
+      {veryLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t(`${int(result!.kcal)} kcal es muy poco para el día a día. Si notas cansancio, mareos o cambios en la regla, cambia a «Mantener» y háblalo con tu médico.`, `${int(result!.kcal)} kcal is very little for everyday life. If you notice tiredness, dizziness or changes in your period, switch to “Maintain” and talk to a doctor.`)}</strong></p>}
+      {manualLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t('Menos de 1200 kcal al día no se recomienda sin supervisión médica.', 'Under 1,200 kcal a day is not recommended without medical supervision.')}</strong></p>}
       {!manual && (
         <p className="list-footer" style={{ margin: 0 }}>
           {aim === 'gain'
@@ -187,6 +197,13 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <span className="small muted">{t('Oculta las calorías y el resto: para comer bien sin contar.', 'Hides calories and the rest: eat well without counting.')}</span>
         </span>
         <input type="checkbox" className="toggle" checked={proteinOnly} onChange={(e) => setProteinOnly(e.target.checked)} />
+      </label>
+      <label className="list-row card-row">
+        <span className="grow">
+          <span className="bold" style={{ display: 'block' }}>{t('Menú vegetariano', 'Vegetarian menu')}</span>
+          <span className="small muted">{t('El menú propuesto va sin carne ni pescado (con huevo y lácteos).', 'The suggested menu has no meat or fish (eggs and dairy included).')}</span>
+        </span>
+        <input type="checkbox" className="toggle" checked={vegetarian} onChange={(e) => setVegetarian(e.target.checked)} />
       </label>
       {!proteinOnly && !noLose && (
         <label className="list-row card-row">

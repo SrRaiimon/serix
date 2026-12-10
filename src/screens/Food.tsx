@@ -66,7 +66,8 @@ export function FoodScreen() {
   // Menú propuesto (hoy y mañana): platos base de la lista básica y platos tuyos.
   const [basic, setBasic] = useState<BasicFood[]>()
   useEffect(() => { loadBasicFoods().then(setBasic, () => {}) }, [])
-  const dishes = useMemo(() => (basic ? buildDishes(basic, data.nutrition.entries, today) : []), [basic, data.nutrition.entries, today])
+  const vegetarian = data.settings.nutritionVegetarian === true
+  const dishes = useMemo(() => (basic ? buildDishes(basic, data.nutrition.entries, today, vegetarian) : []), [basic, data.nutrition.entries, today, vegetarian])
   const tomorrow = shiftDay(today, 1)
   const canPlan = day === today || day === tomorrow
   const plan = canPlan ? planFor(data.nutrition, day) : undefined

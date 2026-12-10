@@ -182,6 +182,8 @@ export interface Settings {
   weeklyGoal: number
   /** Días de entreno: sumar las calorías estimadas de cada entreno en vez de una cantidad fija. */
   nutritionBurned?: boolean
+  /** Menú propuesto sin carne ni pescado (con huevo y lácteos). */
+  nutritionVegetarian?: boolean
   /** El entreno se abre en modo foco (una serie a la vez, en grande). Sin valor = sí; `false` = abrir la lista. */
   focusStart?: boolean
   /** Lunes (ms) de la semana en la que se cerró el resumen de la semana anterior. */

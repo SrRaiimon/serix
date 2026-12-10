@@ -561,7 +561,7 @@ export function withoutDeficit(goals: NutritionGoals): NutritionGoals {
 }
 
 /** Calorías mínimas que se proponen (si no pasan del mantenimiento). */
-const MIN_KCAL: Record<Sex, number> = { f: 1200, m: 1500 }
+export const MIN_KCAL: Record<Sex, number> = { f: 1200, m: 1500 }
 
 /**
  * Peso con el que se calcula la proteína: el tuyo, o con obesidad (IMC > 30) el de un IMC de 25 (con el peso total

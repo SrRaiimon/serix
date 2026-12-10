@@ -54,6 +54,9 @@ const BASE: { id: string; meal: MealKey; es: string; en: string; items: Spec[] }
   { id: 'l-lentils', meal: 'lunch', es: 'Lentejas con huevo y ensalada', en: 'Lentils with egg and salad', items: [['lentils', 'c', 300, 200, 500], ['egg-boiled', 'p', 60, 0, 180, true], ['lettuce', 'x', 80], ['olive-oil', 'f', 10, 5, 30]] },
   { id: 'l-beef-potato', meal: 'lunch', es: 'Ternera con patata asada y judías', en: 'Beef with baked potato and green beans', items: [['beef-steak', 'p', 150, 100, 250], ['potato-baked', 'c', 250, 120, 600], ['green-beans', 'x', 150], ['olive-oil', 'f', 10, 5, 30]] },
   { id: 'l-chickpeas-cod', meal: 'lunch', es: 'Garbanzos con bacalao y espinacas', en: 'Chickpeas with cod and spinach', items: [['chickpeas', 'c', 250, 150, 500], ['cod', 'p', 120, 80, 250], ['spinach', 'x', 60], ['olive-oil', 'f', 10, 5, 30]] },
+  { id: 'l-chickpeas-egg', meal: 'lunch', es: 'Garbanzos con huevo y espinacas', en: 'Chickpeas with egg and spinach', items: [['chickpeas', 'c', 250, 150, 500], ['egg-boiled', 'p', 120, 60, 180, true], ['spinach', 'x', 60], ['olive-oil', 'f', 10, 5, 30]] },
+  { id: 'l-tofu-quinoa', meal: 'lunch', es: 'Tofu con quinoa y brócoli', en: 'Tofu with quinoa and broccoli', items: [['tofu', 'p', 175, 100, 300], ['quinoa', 'c', 200, 100, 450], ['broccoli', 'x', 150], ['olive-oil', 'f', 10, 5, 30]] },
+  { id: 'l-pasta-mozzarella', meal: 'lunch', es: 'Pasta con mozzarella y tomate', en: 'Pasta with mozzarella and tomato', items: [['pasta', 'c', 220, 120, 500], ['mozzarella', 'p', 90, 60, 150], ['tomato', 'x', 150], ['olive-oil', 'f', 5, 5, 20]] },
   { id: 'l-turkey-rice', meal: 'lunch', es: 'Pavo con arroz integral y pimiento', en: 'Turkey with brown rice and pepper', items: [['turkey-breast', 'p', 150, 100, 250], ['rice-brown', 'c', 200, 100, 500], ['pepper', 'x', 150], ['olive-oil', 'f', 10, 5, 30]] },
 
   { id: 's-quark', meal: 'snack', es: 'Queso batido con arándanos y avena', en: 'Quark with blueberries and oats', items: [['quark', 'p', 250, 125, 500], ['blueberries', 'x', 75], ['oats', 'c', 30, 0, 60]] },
@@ -67,6 +70,8 @@ const BASE: { id: string; meal: MealKey; es: string; en: string; items: Spec[] }
   { id: 'd-hake', meal: 'dinner', es: 'Merluza con boniato y judías verdes', en: 'Hake with sweet potato and green beans', items: [['hake', 'p', 200, 150, 300], ['sweet-potato', 'c', 150, 0, 500], ['green-beans', 'x', 150], ['olive-oil', 'f', 10, 5, 30]] },
   { id: 'd-wrap', meal: 'dinner', es: 'Wraps de pollo', en: 'Chicken wraps', items: [['chicken-breast', 'p', 120, 80, 200], ['tortilla-wheat', 'c', 120, 60, 240, true], ['lettuce', 'x', 40], ['tomato', 'x', 60]] },
   { id: 'd-potato-tuna', meal: 'dinner', es: 'Ensalada de patata con atún y huevo', en: 'Potato salad with tuna and egg', items: [['potato-boiled', 'c', 200, 100, 500], ['tuna-canned', 'p', 112, 56, 168, true], ['egg-boiled', 'x', 60], ['tomato', 'x', 120], ['olive-oil', 'f', 10, 5, 30]] },
+  { id: 'd-eggs-potato', meal: 'dinner', es: 'Huevos revueltos con patata y espinacas', en: 'Scrambled eggs with potato and spinach', items: [['egg-scrambled', 'p', 150, 100, 250], ['potato-boiled', 'c', 200, 0, 500], ['spinach', 'x', 80]] },
+  { id: 'd-lentil-salad', meal: 'dinner', es: 'Ensalada de lentejas con mozzarella', en: 'Lentil salad with mozzarella', items: [['lentils', 'c', 200, 100, 400], ['mozzarella', 'p', 60, 30, 125], ['tomato', 'x', 120], ['pepper', 'x', 80], ['olive-oil', 'f', 10, 5, 30]] },
   { id: 'd-tofu', meal: 'dinner', es: 'Tofu salteado con arroz y champiñones', en: 'Stir-fried tofu with rice and mushrooms', items: [['tofu', 'p', 150, 100, 250], ['rice', 'c', 150, 0, 400], ['mushrooms', 'x', 100], ['olive-oil', 'f', 10, 5, 30]] },
 ]
 
@@ -95,8 +100,12 @@ function recentMeals(entries: FoodEntry[], today: string) {
   return [...groups.values()]
 }
 
+/** Carne, pescado o marisco, por el nombre (sin acentos): vale para la lista básica y para lo que tú apuntas. */
+const MEAT_OR_FISH = /\b(pollo|pavo|ternera|cerdo|buey|cordero|conejo|pato|carne|jamon|serrano|chorizo|salchich\w*|salchichon|embutido|fuet|bacon|beicon|lomo|solomillo|chuleta\w*|hamburgues\w*|atun|bonito|salmon|bacalao|merluza|sardina\w*|anchoa\w*|pescado|marisco|gamba\w*|langostino\w*|calamar\w*|pulpo|mejillon\w*|chicken|turkey|beef|pork|lamb|duck|meat|ham|sausage\w*|burger\w*|steak|tuna|salmon|cod|hake|sardine\w*|anchov\w*|fish|seafood|shrimp\w*|prawn\w*)\b/
+export const isMeatOrFish = (name: string) => MEAT_OR_FISH.test(fold(name).toLowerCase())
+
 /** Platos base que se pueden hacer con la lista básica y platos tuyos (lo que repites). */
-export function buildDishes(basic: BasicFood[], entries: FoodEntry[], today: string): Dish[] {
+export function buildDishes(basic: BasicFood[], entries: FoodEntry[], today: string, vegetarian = false): Dish[] {
   const en = dataLang() === 'en'
   const byId = new Map(basic.map((f) => [f.id, f]))
   const base: Dish[] = []
@@ -143,7 +152,8 @@ export function buildDishes(basic: BasicFood[], entries: FoodEntry[], today: str
     })
     mine.push({ id, meal: c.meal, name: items.map((i) => i.name).join(', '), items, mine: true, times: c.times })
   }
-  return [...mine, ...base]
+  const all = [...mine, ...base]
+  return vegetarian ? all.filter((d) => !d.items.some((i) => isMeatOrFish(i.name))) : all
 }
 
 // MARK: Cantidades

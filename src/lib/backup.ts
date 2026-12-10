@@ -241,6 +241,7 @@ function settings(v: unknown): Settings {
     defaultRest: num(s.defaultRest, 0, 900, d.defaultRest), weeklyGoal: num(s.weeklyGoal, 1, 7, d.weeklyGoal),
     recapSeen: optNum(s.recapSeen, EPOCH_MIN, EPOCH_MAX),
     nutritionBurned: s.nutritionBurned === true ? true : undefined,
+    nutritionVegetarian: s.nutritionVegetarian === true ? true : undefined,
     focusStart: s.focusStart === false ? false : undefined,
     mealNames: isObj(s.mealNames) ? Object.fromEntries(entries(s.mealNames)
       .filter(([k, v]) => (ALL_MEALS as string[]).includes(k) && typeof v === 'string' && v.trim()).map(([k, v]) => [k, (v as string).trim().slice(0, 24)])) : undefined,

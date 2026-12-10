@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.101',
+    items: [
+      ['Menú vegetariano: actívalo en Comidas → Objetivo y las propuestas van sin carne ni pescado. Hay platos nuevos.', 'Vegetarian menu: turn it on in Food → Goal and suggestions have no meat or fish. There are new dishes.'],
+      ['Al calcular tu objetivo, aviso si las calorías son muy pocas o si tu peso ya es saludable.', 'When working out your goal, you get a warning if the calories are very low or your weight is already healthy.'],
+    ],
+  },
+  {
     version: '0.1.100',
     items: [
       ['El aviso de girar el móvil ya no sale en ordenadores y se puede cerrar para seguir en horizontal.', 'The rotate-your-phone notice no longer appears on computers, and you can close it to continue in landscape.'],

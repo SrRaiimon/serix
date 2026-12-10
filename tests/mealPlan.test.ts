@@ -339,3 +339,13 @@ test('ajuste según el peso: un objetivo desconocido no revienta, simplemente no
   const flat = [-20, -16, -12, -8, -4, 0].map((d) => ({ date: now + d * day, weight: 80 }))
   assert.equal(weightAdvice(flat, { ...goals, aim: 'maintain' as never }, [], now), undefined)
 })
+
+test('menú vegetariano: sin carne ni pescado y con comidas y cenas de sobra para variar', () => {
+  const dishes = buildDishes(foods, [], '2026-03-01', true)
+  const names = dishes.flatMap((d) => d.items.map((i) => i.key))
+  assert.deepEqual(names.filter((k) => /chicken|turkey|beef|serrano|salmon|tuna|cod|hake/.test(k)), [])
+  for (const meal of ['breakfast', 'lunch', 'snack', 'dinner'] as const) assert.ok(dishes.filter((d) => d.meal === meal).length >= 3, meal)
+  // Lo que tú repites tampoco se propone si lleva carne; «pimiento» o «champiñones» no son carne.
+  const mine = ['2026-02-20', '2026-02-21'].flatMap((d) => [entry(d, 'lunch', 'chicken-breast', 150), entry(d, 'dinner', 'pepper', 100), entry(d, 'dinner', 'mushrooms', 100)])
+  assert.deepEqual(buildDishes(foods, mine, '2026-03-01', true).filter((d) => d.mine).map((d) => d.meal), ['dinner'])
+})
