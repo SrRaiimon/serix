@@ -38,6 +38,9 @@ export interface LoadInfo {
  * sin calentamientos, drop sets ni descargas) y de lo apuntado hoy. Antes cada pantalla lo deducía a su manera y la lista y el
  * modo foco proponían pesos distintos.
  */
+/** La unidad de este ejercicio: la suya (máquina marcada en libras, o al revés) o la de la app. */
+export const unitFor = (modes: Record<string, { unit?: Unit }> | undefined, exerciseId: string, fallback: Unit): Unit => modes?.[exerciseId]?.unit ?? fallback
+
 export function loadOf(
   e: { exerciseId: string; muscle?: string; assisted?: boolean; sets?: { weight: number; warmup?: boolean; kind?: string }[] },
   unit: Unit, barKg: number | undefined, history: Session[] = [],

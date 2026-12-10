@@ -1,3 +1,4 @@
+import { unitFor } from './weightLadder'
 import { alternatives } from './alternatives'
 import { blockWeek } from './block'
 import type { Catalog, Exercise } from './catalog'
@@ -129,7 +130,7 @@ export function coachTips({ routines: all, sessions, settings, catalog, measurem
     // Si en el próximo entreno la progresión va a bajar el peso, primero se prueba eso.
     const lowersNext = owners.some((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId && trackingOf(e) === 'weight_reps'
       && !settings.exerciseModes?.[e.exerciseId]?.assisted
-      && plan({ ...e, barKg: settings.barKg }, lastSets(e.exerciseId, sessions), sessions, settings.unit)?.auto?.kind === 'down'))
+      && plan({ ...e, barKg: settings.barKg }, lastSets(e.exerciseId, sessions), sessions, unitFor(settings.exerciseModes, e.exerciseId, settings.unit))?.auto?.kind === 'down'))
     if (lowersNext) continue
     const exclude = new Set(owners.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
     const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact({ measurements: measurements ?? [], settings }) })[0]

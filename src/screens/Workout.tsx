@@ -1,3 +1,5 @@
+import StartAdjust from '../components/StartAdjust'
+import { unitFor } from '../lib/weightLadder'
 import { BlockStatus } from '../components/Block'
 import { lastPain } from '../lib/autoreg'
 import { navigate } from '../lib/router'
@@ -81,11 +83,12 @@ export function WorkoutScreen({ session }: { session: Session }) {
   }
   const onSetDone = (e: SessionExercise, set: SetEntry) => {
     const best = bestSoFar(e.exerciseId)
+    const mine = unitFor(data.settings.exerciseModes, e.exerciseId, unit)
     if (set.warmup || (e.assisted && e.bodyweight === undefined) || best === undefined || trackingOf(e) !== 'weight_reps') return
     // En dominadas y fondos cuenta el peso corporal; en el aviso se dice lo apuntado («tu peso + 10 kg»).
     const load = setLoad(e, set)
     const value = e1rm(load, set.reps)
-    const shown = e.bodyweight === undefined ? liftText(set, unit, addsLoad(e)) : bodyweightText(e.assisted ? -set.weight : set.weight, unit)
+    const shown = e.bodyweight === undefined ? liftText(set, mine, addsLoad(e)) : bodyweightText(e.assisted ? -set.weight : set.weight, mine)
     // Récord real de repeticiones (p. ej. el mayor peso a 5): frente al historial y a lo ya hecho hoy.
     const today = session.exercises.filter((x) => x.exerciseId === e.exerciseId).flatMap(workingSets).filter((x) => x.id !== set.id)
     const earlier = [...history, { ...session, exercises: [{ ...e, sets: today }] }]
@@ -98,7 +101,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
       return
     }
     if (value > best + 0.01) {
-      showToast(t(`Nuevo récord en ${e.name}: ${shown} × ${set.reps} (máx. estimado ~${int(fromKg(value, unit))} ${unit})`, `New record on ${e.name}: ${shown} × ${set.reps} (est. max ~${int(fromKg(value, unit))} ${unit})`), 'record')
+      showToast(t(`Nuevo récord en ${e.name}: ${shown} × ${set.reps} (máx. estimado ~${int(fromKg(value, mine))} ${mine})`, `New record on ${e.name}: ${shown} × ${set.reps} (est. max ~${int(fromKg(value, mine))} ${mine})`), 'record')
       navigator.vibrate?.([60, 60, 120])
     }
   }
@@ -261,6 +264,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
               minimizeWorkout()
               navigate('timer', 'warmup', focusFor(session.exercises.map((e) => e.muscle)))
             }} />}
+            {!started && session.exercises.length > 0 && <StartAdjust session={session} />}
           </div>
 
           {runs.map((run) => {

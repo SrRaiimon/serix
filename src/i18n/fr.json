@@ -3038,5 +3038,21 @@
 "Racha en pausa": "Série en pause",
 "Reanudar": "Reprendre",
 "Vacaciones, enfermedad o lesión: pausar": "Vacances, maladie ou blessure : mettre en pause",
-"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pause vacances, maladie ou blessure (Profil → Entraînement) : ta série est protégée, sans rappels, et elle s’arrête quand tu reprends."
+"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pause vacances, maladie ou blessure (Profil → Entraînement) : ta série est protégée, sans rappels, et elle s’arrête quand tu reprends.",
+"¿Poco tiempo o cansancio? Ajusta el entreno": "Peu de temps ou fatigue ? Ajuste la séance",
+"{0}: ¿cómo te recuperaste de la última vez?": "{0} : comment as-tu récupéré de la dernière fois ?",
+"{0}: {1}, hoy y en tu rutina.": "{0} : {1}, aujourd’hui et dans ta routine.",
+"Apuntar en kilos (solo este ejercicio)": "Noter en kilos (cet exercice seulement)",
+"Apuntar en libras (solo este ejercicio)": "Noter en livres (cet exercice seulement)",
+"Bien": "Bien",
+"De sobra": "Facilement",
+"Entreno acortado": "Séance raccourcie",
+"Entreno de hoy acortado a unos {0} min. Tu rutina no cambia.": "Séance du jour raccourcie à environ {0} min. Ta routine ne change pas.",
+"Hoy voy con poco tiempo": "J’ai peu de temps aujourd’hui",
+"Me costó": "Avec peine",
+"Recuperación": "Récupération",
+"Tiempo que tienes": "Temps disponible",
+"Al empezar un entreno: «Hoy voy con poco tiempo» lo acorta a 30, 45 o 60 minutos sin tocar tu rutina.": "Au début d’une séance, « J’ai peu de temps » la raccourcit à 30, 45 ou 60 minutes sans modifier ta routine.",
+"Cada ejercicio puede apuntarse en kilos o en libras (menú del ejercicio → ajustes).": "Chaque exercice peut être noté en kilos ou en livres (menu de l’exercice → réglages).",
+"Una vez por semana te pregunta cómo te recuperaste de un músculo y suma o quita una serie (no en modo sencillo).": "Une fois par semaine, l’app demande comment un muscle a récupéré et ajoute ou retire une série (hors mode simple)."
 }

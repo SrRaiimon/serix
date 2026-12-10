@@ -3038,5 +3038,21 @@
 "Racha en pausa": "Sequência em pausa",
 "Reanudar": "Retomar",
 "Vacaciones, enfermedad o lesión: pausar": "Férias, doença ou lesão: pausar",
-"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pausa por férias, doença ou lesão (Perfil → Treino): a sequência fica protegida, sem avisos, e termina quando voltas."
+"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pausa por férias, doença ou lesão (Perfil → Treino): a sequência fica protegida, sem avisos, e termina quando voltas.",
+"¿Poco tiempo o cansancio? Ajusta el entreno": "Pouco tempo ou cansaço? Ajusta o treino",
+"{0}: ¿cómo te recuperaste de la última vez?": "{0}: como recuperaste da última vez?",
+"{0}: {1}, hoy y en tu rutina.": "{0}: {1}, hoje e na tua rotina.",
+"Apuntar en kilos (solo este ejercicio)": "Registar em quilos (só este exercício)",
+"Apuntar en libras (solo este ejercicio)": "Registar em libras (só este exercício)",
+"Bien": "Bem",
+"De sobra": "Com folga",
+"Entreno acortado": "Treino encurtado",
+"Entreno de hoy acortado a unos {0} min. Tu rutina no cambia.": "Treino de hoje encurtado para cerca de {0} min. A tua rotina não muda.",
+"Hoy voy con poco tiempo": "Hoje tenho pouco tempo",
+"Me costó": "Custou-me",
+"Recuperación": "Recuperação",
+"Tiempo que tienes": "Tempo disponível",
+"Al empezar un entreno: «Hoy voy con poco tiempo» lo acorta a 30, 45 o 60 minutos sin tocar tu rutina.": "Ao começar um treino, «Hoje tenho pouco tempo» encurta-o para 30, 45 ou 60 minutos sem mudar a rotina.",
+"Cada ejercicio puede apuntarse en kilos o en libras (menú del ejercicio → ajustes).": "Cada exercício pode ser registado em quilos ou libras (menu do exercício → definições).",
+"Una vez por semana te pregunta cómo te recuperaste de un músculo y suma o quita una serie (no en modo sencillo).": "Uma vez por semana pergunta como um músculo recuperou e acrescenta ou tira uma série (fora do modo simples)."
 }

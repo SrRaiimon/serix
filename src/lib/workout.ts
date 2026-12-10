@@ -11,7 +11,7 @@ import { playTone, resetRestView } from './timer'
 import { t } from './i18n'
 import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
-import { easier, equipmentOf, loadOf } from './weightLadder'
+import { easier, equipmentOf, loadOf, unitFor } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
 import { blockWeek } from './block'
@@ -122,6 +122,8 @@ export function addedSets(sets: SetEntry[]): SetEntry[] {
 
 function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = getData().settings.unit): SessionExercise {
   const mode = getData().settings.exerciseModes?.[ex.exerciseId] ?? {}
+  // Con su propia unidad, los saltos de peso salen en discos de esa unidad.
+  unit = mode.unit ?? unit
   // Por lados: la última vez se apuntó cada serie dos veces; para copiarla basta un lado.
   const lastAll = lastSets(ex.exerciseId, history)
   const last = mode.unilateral ? lastAll.filter((s) => s.side !== 'R') : lastAll
@@ -199,6 +201,7 @@ export const deloadSets = (n: number) => (n <= 1 ? n : Math.max(2, Math.round(n 
  * asistidas el peso es la ayuda: se sube un 10 % (bajarla hacía la descarga más dura).
  */
 export function applyDeload(e: SessionExercise, unit: Unit, history: Session[] = finishedSessions(getData())): void {
+  unit = unitFor(getData().settings.exerciseModes, e.exerciseId, unit)
   const used = usedWeights(e.exerciseId, history)
   const pending = e.sets.filter((s) => !s.done && !s.warmup && s.kind !== 'drop')
   // Por lados se cuentan parejas (izquierda y su derecha): con entradas sueltas, 4 series daban L, R, L, R, L.
@@ -332,10 +335,10 @@ export function previewRoutine(routine: Routine, d: AppData): SessionExercise[] 
  * mismo en el detalle de la rutina y al empezarla: antes el detalle enseñaba una rampa que el entreno no traía.
  */
 export function withWarmup(list: SessionExercise[], d: AppData, history = finishedSessions(d)): SessionExercise[] {
-  const unit = d.settings.unit
-  const bar = (e: SessionExercise) => (BARBELL_EQUIPMENT.has(equipmentOf(e.exerciseId) ?? '') ? d.settings.barKg ?? toKg(BARS[unit][0], unit) : undefined)
+  const bar = (e: SessionExercise, unit: Unit) => (BARBELL_EQUIPMENT.has(equipmentOf(e.exerciseId) ?? '') ? d.settings.barKg ?? toKg(BARS[unit][0], unit) : undefined)
   for (const e of list) {
-    const full = plannedWarmup(e, unit, bar(e), lastSets(e.exerciseId, history).map((x) => x.weight))
+    const unit = unitFor(d.settings.exerciseModes, e.exerciseId, d.settings.unit)
+    const full = plannedWarmup(e, unit, bar(e, unit), lastSets(e.exerciseId, history).map((x) => x.weight))
     if (!full.length) continue
     // En descarga, las dos más pesadas: con 2 series efectivas al 90 %, una rampa de 4 pesaba más que el trabajo.
     const ramp = e.deload ? full.slice(-2) : full

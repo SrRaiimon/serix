@@ -6,12 +6,12 @@ import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info
 import { Fragment, useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
-import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit } from '../lib/format'
+import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit, toKg } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
 import { t, colon } from '../lib/i18n'
 import { muscleLabel } from '../lib/labels'
 import { stallOffered } from '../lib/exerciseHints'
-import { easier, harder, loadOf } from '../lib/weightLadder'
+import { easier, harder, loadOf, unitFor } from '../lib/weightLadder'
 import { progressionHint, STALL_SESSIONS, type Stall } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type AutoProgress, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { startRest, stopRest } from '../lib/timer'
@@ -59,7 +59,7 @@ interface ExerciseEvents {
   effort: (setId: string, rpe: number | undefined, base: number) => void
 }
 
-export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextName, unit, kit, barKg, previous, upcoming, currentSet, stalled, rpeFor, on, lastPain: painBefore, startedAt, folded }: {
+export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextName, unit: appUnit, kit, barKg, previous, upcoming, currentSet, stalled, rpeFor, on, lastPain: painBefore, startedAt, folded }: {
   sessionId: string
   exercise: SessionExercise
   index: number
@@ -98,6 +98,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const [noteOpen, setNoteOpen] = useState(false)
   const [painOpen, setPainOpen] = useState(false)
   const data = useData()
+  const unit = unitFor(data.settings.exerciseModes, exercise.exerciseId, appUnit)
   // Lo que la escalera de pesos necesita de este ejercicio, igual para la lista, los botones, el drop set y las bajadas.
   const ladder = useMemo(() => loadOf(exercise, unit, data.settings.barKg, finishedSessions(data)), [exercise, unit, data])
   const { exerciseNotes, settings } = data
@@ -130,7 +131,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
     if (e) fn(e, s)
   })
   /** Asistido o por lados: en este entrenamiento y, para la próxima vez, en este ejercicio. */
-  const setMode = (change: { assisted?: boolean; unilateral?: boolean; perHand?: boolean }) => {
+  const setMode = (change: { assisted?: boolean; unilateral?: boolean; perHand?: boolean; unit?: Unit }) => {
     edit((e) => {
       if (change.assisted !== undefined) e.assisted = change.assisted || undefined
       if (change.perHand !== undefined) e.perHand = change.perHand || undefined
@@ -139,6 +140,11 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         // Se conservan el orden y las series ya hechas; solo cambian las pendientes.
         e.sets = change.unilateral ? toSides(e.sets) : fromSides(e.sets)
       }
+      // Al cambiar de unidad, lo pendiente pasa a un peso redondo de la nueva (40 kg no son 88,18 lb en ninguna máquina).
+      if (change.unit) {
+        const step = change.unit === 'lb' ? 2.5 : 1.25
+        for (const x of e.sets) if (!x.done && x.weight > 0) x.weight = toKg(Math.round(fromKg(x.weight, change.unit) / step) * step, change.unit)
+      }
     })
     update((d) => {
       const modes = { ...d.settings.exerciseModes }
@@ -146,6 +152,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       if (!mode.assisted) delete mode.assisted
       if (!mode.unilateral) delete mode.unilateral
       if (!mode.perHand) delete mode.perHand
+      if (!mode.unit || mode.unit === d.settings.unit) delete mode.unit
       if (Object.keys(mode).length) modes[exercise.exerciseId] = mode
       else delete modes[exercise.exerciseId]
       d.settings.exerciseModes = Object.keys(modes).length ? modes : undefined
@@ -526,7 +533,7 @@ function SettingsMenu({ exercise, kit: { barbell, pairs }, simple, unit, edit, s
   simple: boolean
   unit: Unit
   edit: (fn: (e: SessionExercise) => void) => void
-  setMode: (change: { assisted?: boolean; unilateral?: boolean; perHand?: boolean }) => void
+  setMode: (change: { assisted?: boolean; unilateral?: boolean; perHand?: boolean; unit?: Unit }) => void
   onRest: () => void
   onTracking: () => void
   onClose: () => void
@@ -550,6 +557,10 @@ function SettingsMenu({ exercise, kit: { barbell, pairs }, simple, unit, edit, s
       ...(tracking === 'weight_reps' && pairs ? [{
         label: exercise.perHand ? t('Apuntar el peso total (las dos juntas)', 'Log the total weight (both together)') : t('Apuntar el peso de cada mancuerna', 'Log the weight of each dumbbell'),
         onSelect: () => setMode({ perHand: !exercise.perHand }),
+      }] : []),
+      ...(tracking === 'weight_reps' ? [{
+        label: unit === 'kg' ? t('Apuntar en libras (solo este ejercicio)', 'Log in pounds (this exercise only)') : t('Apuntar en kilos (solo este ejercicio)', 'Log in kilos (this exercise only)'),
+        onSelect: () => setMode({ unit: unit === 'kg' ? 'lb' : 'kg' }),
       }] : []),
       ...(tracking === 'weight_reps' && !simple ? [exercise.deload
         ? { label: t('Quitar la descarga de hoy', 'Undo today\'s deload'), onSelect: () => edit((e) => undoDeload(e)) }

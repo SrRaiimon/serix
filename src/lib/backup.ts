@@ -185,6 +185,12 @@ function partner(v: unknown): Partner | undefined {
   return { name: v.name.trim().slice(0, 40), exercises: list(v.exercises, exercise, 100) }
 }
 
+function recovery(v: unknown): Session['recovery'] {
+  if (!isObj(v)) return undefined
+  const out = Object.fromEntries(entries(v).filter(([k, x]) => /^\d{1,2}$/.test(k) && (x === 'easy' || x === 'ok' || x === 'hard')))
+  return Object.keys(out).length ? out as Session['recovery'] : undefined
+}
+
 function session(v: unknown): Session | undefined {
   if (!isObj(v) || typeof v.start !== 'number') return undefined
   const start = num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now())
@@ -193,6 +199,7 @@ function session(v: unknown): Session | undefined {
     // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
     start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
     readiness: readiness(v.readiness),
+    recovery: recovery(v.recovery),
     partner: partner(v.partner),
     placeId: typeof v.placeId === 'string' ? v.placeId.slice(0, 50) : undefined,
     wod: wodRecord(v.wod),
@@ -324,7 +331,7 @@ function exerciseModes(v: unknown): Settings['exerciseModes'] {
   const modes: NonNullable<Settings['exerciseModes']> = {}
   for (const [id, m] of entries(v).slice(0, 2000)) {
     if (!isObj(m) || id.length > 200) continue
-    const mode = { ...(m.assisted === true ? { assisted: true } : {}), ...(m.unilateral === true ? { unilateral: true } : {}), ...(m.perHand === true ? { perHand: true } : {}) }
+    const mode = { ...(m.assisted === true ? { assisted: true } : {}), ...(m.unilateral === true ? { unilateral: true } : {}), ...(m.perHand === true ? { perHand: true } : {}), ...(m.unit === 'kg' || m.unit === 'lb' ? { unit: m.unit as 'kg' | 'lb' } : {}) }
     if (Object.keys(mode).length) modes[id] = mode
   }
   return Object.keys(modes).length ? modes : undefined

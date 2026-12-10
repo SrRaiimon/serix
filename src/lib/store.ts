@@ -154,6 +154,8 @@ export interface Session {
   /** Entreno en pareja: las series de la otra persona (ver lib/partner.ts). */
   partner?: Partner
   /** Cómo llegabas (1-5): sueño, energía y agujetas (5 = muchas). Ver lib/readiness.ts. */
+  /** Cómo te recuperaste de cada grupo (índice de MAIN_GROUPS), preguntado antes de empezar. */
+  recovery?: Record<string, 'easy' | 'ok' | 'hard'>
   readiness?: { sleep: number; energy: number; soreness: number }
   /** Resultado si fue un WOD (ver lib/wod.ts). */
   wod?: WodRecord
@@ -306,6 +308,8 @@ export interface ExerciseMode {
   unilateral?: boolean
   /** Mancuernas o pesas rusas: el peso apuntado es el de cada una (el peso movido cuenta las dos). */
   perHand?: boolean
+  /** Máquina o discos marcados en la otra unidad: este ejercicio se apunta en ella mientras entrenas. */
+  unit?: Unit
 }
 
 export interface AppData {

@@ -5,7 +5,7 @@ import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
 import { announce, Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
 import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
-import { loadOf, stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
+import { loadOf, stepDown, stepUp, type LoadInfo, unitFor } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
 import { finishedSessions, getData, updateSettings, type Session, type SetEntry } from '../lib/store'
 import { addRest, dismissRestDone, setRestBig, stopRest, useRestTimer } from '../lib/timer'
@@ -49,7 +49,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
     return (
       <div className="workout-pre">
         {!hidden && !session.readiness && <button className="chip" onClick={() => setOpen(true)}><HeartPulse size={15} aria-hidden="true" /> {t('¿Cómo estás hoy?', 'How do you feel today?')}</button>}
-        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()))); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+        {!hidden && level === 'low' && !lightened && <button className="chip" onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()), 0.1, getData().settings.exerciseModes)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         <button className="chip" onClick={warmup} aria-label={t('Movilidad 5 min: activación antes de empezar', 'Mobility 5 min: activation before you start')}><Flame size={15} aria-hidden="true" /> {t('Movilidad 5 min', 'Mobility 5 min')}</button>
       </div>
     )
@@ -80,7 +80,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
         <div className="small" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span>{t('Día flojo: entrenar ayuda, pero mejor sin forzar. Baja un poco el peso o haz una serie menos.', 'Rough day: training still helps, but do not push it. Lower the weight a little or do one set less.')}</span>
           {lightened ? <span className="muted">{t('Hecho: un 10 % menos de peso en todo lo de hoy.', 'Done: 10% less weight on everything today.')}</span>
-            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()))); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
+            : <button className="btn secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { editSession(session.id, (s) => lighten(s, unit, getData().settings.barKg, finishedSessions(getData()), 0.1, getData().settings.exerciseModes)); setLightened(true) }}>{t('Bajar un 10 % el peso de hoy', "Lower today's weights by 10%")}</button>}
         </div>
       )}
       {level === 'high' && <span className="small" style={{ color: 'var(--green-text)' }}>{t('Buen día para ir a por una marca.', 'A good day to go for a personal best.')}</span>}
@@ -94,7 +94,7 @@ export function ReadinessCheck({ session, unit, warmup }: { session: Session; un
  * siempre; la pregunta del esfuerzo (RPE) la hace la lista, y aquí se repite en el descanso (antes solo la veía quien salía
  * del foco, y el RPE no se apuntaba nunca a quien entrena en foco).
  */
-export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRpeDone, onEffort }: {
+export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpeFor, onRpeDone, onEffort }: {
   session: Session; unit: Unit; onClose: () => void; onFinish: () => void; auto?: boolean
   /** Serie cuyo RPE se está preguntando (la última marcada), y qué hacer al elegirlo. */
   rpeFor?: string; onRpeDone: () => void; onEffort: (setId: string, rpe: number | undefined, base: number) => void
@@ -158,6 +158,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
+  const unit = unitFor(getData().settings.exerciseModes, exercise?.exerciseId ?? '', appUnit)
   // Los botones − y + van por la escalera de pesos, como en la lista de series.
   const jump = (to: number) => Math.round(Math.abs(fromKg(to, unit) - fromKg(set?.weight ?? 0, unit)) * 100) / 100
   const load: LoadInfo = loadOf(exercise ?? { exerciseId: '' }, unit, getData().settings.barKg, finishedSessions(getData()))
@@ -243,6 +244,8 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
         {lastSet && <span className="focus-last">{t('Última serie', 'Last set')}</span>}
         {/* Una bajada de peso propuesta por la app se explica también aquí (el foco se abre solo y no se veía el porqué). */}
         {exercise.auto?.kind === 'down' && !exercise.deload && !resting && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
+        {/* Antes de la primera serie: los ajustes de hoy están en la lista, que el foco tapa. */}
+        {all.done === 0 && !resting && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={onClose}>{t('¿Poco tiempo o cansancio? Ajusta el entreno', 'Short on time or tired? Adjust the workout')}</button>}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
@@ -331,7 +334,7 @@ export function FocusMode({ session, unit, onClose, onFinish, auto, rpeFor, onRp
           return (
             <>
               {theirs !== exercise && <span className="tiny muted">{theirs.name}</span>}
-              <PartnerBlock key={theirs.id} session={session} exercise={theirs} unit={unit} />
+              <PartnerBlock key={theirs.id} session={session} exercise={theirs} unit={appUnit} />
             </>
           )
         })()}
