@@ -370,7 +370,7 @@ export function mySnapshot(data: AppData, sessions: Session[], now = Date.now())
     at: now,
     week: lite(periodStats(sessions, startOfWeek(now).getTime(), now + 1)),
     month: lite(periodStats(sessions, new Date(d.getFullYear(), d.getMonth(), 1).getTime(), now + 1)),
-    streak: streakWeeks(sessions, now),
+    streak: streakWeeks(sessions, now, data.settings.pauses),
     total: sessions.length,
     lifts: { bench: top(LIFTS.bench), squat: top(LIFTS.squat), deadlift: top(LIFTS.deadlift) },
     weeks: weeksHistory(sessions, now),

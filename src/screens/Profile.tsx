@@ -1,3 +1,4 @@
+import { activePause, endPause, startPause } from '../lib/pause'
 import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
 import { shows, type Feature } from '../lib/features'
 import { PlacesSettings } from '../components/Places'
@@ -207,6 +208,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
           )}
           {!!settings.trainingDays?.length && <span className="small muted">{t('El calendario del móvil te avisará 15 minutos antes, aunque Serix esté cerrada.', 'Your phone calendar will remind you 15 minutes before, even with Serix closed.')}</span>}
         </div>
+        <PauseRow />
         <label className="list-row">
           <span className="grow">
             {t('Empezar en modo foco', 'Start in focus mode')}
@@ -969,5 +971,33 @@ function OfflineRow() {
       <p className="list-footer">{t('Entrenar y apuntar comidas ya funciona sin conexión. Esto añade el escáner, los productos del súper y el lector de etiquetas.', 'Training and food logging already work offline. This adds the scanner, supermarket products and the label reader.')}</p>
       {toast}
     </>
+  )
+}
+
+/** Pausar la racha por vacaciones, enfermedad o lesión, también desde un día ya pasado (si te acuerdas tarde). */
+function PauseRow() {
+  const { pauses } = useData().settings
+  const [from, setFrom] = useState(dayKey())
+  const pause = activePause(pauses)
+  return (
+    <div className="list-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+      <span>
+        {t('Pausa', 'Pause')}
+        <span className="small muted" style={{ display: 'block' }}>{pause
+          ? t(`En pausa desde el ${shortDay(pause.from)}. Se quita sola al terminar un entreno`, `Paused since ${shortDay(pause.from)}. It ends by itself when you finish a workout`)
+          : t('Por vacaciones, enfermedad o lesión: no pierdes la racha ni salen avisos de entrenar', 'For holidays, illness or injury: your streak is safe and you get no reminders to train')}</span>
+      </span>
+      {pause ? (
+        <button className="btn secondary btn-sm" onClick={() => updateSettings({ pauses: endPause(pauses) })}>{t('Reanudar', 'Resume')}</button>
+      ) : (
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <label className="row" style={{ gap: 6 }}>
+            <span className="small muted">{t('Desde', 'From')}</span>
+            <input type="date" className="field" style={{ width: 'auto', padding: '6px 10px' }} value={from} max={dayKey()} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <button className="btn secondary btn-sm grow" disabled={!from || from > dayKey()} onClick={() => updateSettings({ pauses: startPause(pauses, new Date(`${from}T12:00:00`).getTime()) })}>{t('Pausar', 'Pause')}</button>
+        </div>
+      )}
+    </div>
   )
 }

@@ -3030,5 +3030,13 @@
 "Es normal atascarse. Si tu rutina sube el peso sola, primero probará a bajarlo un poco; si sigues igual, te propondremos una descarga (menos series y un 10 % menos de peso) o un ejercicio parecido.": "C’est normal de stagner. Si ta routine augmente la charge toute seule, elle essaie d’abord de la baisser un peu ; si rien ne change, on te proposera une décharge (moins de séries et 10 % de charge en moins) ou un exercice proche.",
 "Ante un ejercicio atascado, un solo consejo a la vez: primero se prueba bajando el peso y, solo si sigue igual, se propone descargar o cambiarlo.": "Face à un exercice qui stagne, un seul conseil à la fois : on baisse d’abord la charge et, seulement si rien ne change, on propose une décharge ou un remplacement.",
 "Pulidos: los retos dicen la unidad, la imagen de compartir elige tu mejor serie, la última vez en cardio muestra la distancia y al cambiar un ejercicio se conserva el tempo.": "Retouches : les défis affichent l’unité, l’image à partager choisit ta meilleure série, la dernière fois en cardio montre la distance et remplacer un exercice conserve son tempo.",
-"Más seguro con dos pestañas abiertas: no se pierden metas ni favoritos, y restaurar o borrar todo ya no se mezcla con la otra.": "Plus sûr avec deux onglets ouverts : objectifs et favoris ne se perdent plus, et restaurer ou tout effacer ne se mélange plus avec l’autre onglet."
+"Más seguro con dos pestañas abiertas: no se pierden metas ni favoritos, y restaurar o borrar todo ya no se mezcla con la otra.": "Plus sûr avec deux onglets ouverts : objectifs et favoris ne se perdent plus, et restaurer ou tout effacer ne se mélange plus avec l’autre onglet.",
+"Desde": "Depuis",
+"En pausa desde el {0}: no pierdes la racha ni te avisamos para entrenar. Se quita sola al terminar un entreno.": "En pause depuis le {0} : ta série est protégée et on ne te rappelle pas de t’entraîner. La pause s’arrête toute seule quand tu termines une séance.",
+"En pausa desde el {0}. Se quita sola al terminar un entreno": "En pause depuis le {0}. Elle s’arrête toute seule quand tu termines une séance",
+"Por vacaciones, enfermedad o lesión: no pierdes la racha ni salen avisos de entrenar": "Vacances, maladie ou blessure : ta série est protégée et aucun rappel d’entraînement",
+"Racha en pausa": "Série en pause",
+"Reanudar": "Reprendre",
+"Vacaciones, enfermedad o lesión: pausar": "Vacances, maladie ou blessure : mettre en pause",
+"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pause vacances, maladie ou blessure (Profil → Entraînement) : ta série est protégée, sans rappels, et elle s’arrête quand tu reprends."
 }

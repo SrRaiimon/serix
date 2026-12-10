@@ -13,7 +13,7 @@ import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
 import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
-import { finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
+import { getData, finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
 import { deloadSummary, joinsRoutine, nextRoutine, repeatSession, saveAsRoutine } from '../lib/workout'
@@ -256,8 +256,8 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
   const records = useMemo(() => newRecords(session, history), [session, history])
   const goalsDone = useMemo(() => liftGoalsReached(data.settings.liftGoals ?? [], session, history), [data.settings.liftGoals, session, history])
   const catalog = useCatalog()
-  const week = useMemo(() => weekProgress(session, history), [session, history])
-  const milestone = useMemo(() => streakMilestone(session, history), [session, history])
+  const week = useMemo(() => weekProgress(session, history, getData().settings.pauses), [session, history])
+  const milestone = useMemo(() => streakMilestone(session, history, getData().settings.pauses), [session, history])
   const mood = useMemo(() => sessionMood(session, history), [session, history])
   const goal = data.settings.weeklyGoal
   // Cerrar el día mirando al siguiente: qué toca y, si hay días de entreno elegidos, cuándo.

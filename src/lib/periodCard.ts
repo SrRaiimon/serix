@@ -1,3 +1,4 @@
+import type { Pause } from './pause'
 import { addDays, duration, fromKg, int, shortDay, startOfDay, startOfWeek, type Unit, tons, weight } from './format'
 import { locale, t } from './i18n'
 import { MAIN_GROUPS } from './labels'
@@ -45,7 +46,7 @@ export function periodRange(period: Period, now = Date.now()): { from: number; t
   }
 }
 
-export function summarize(sessions: Session[], period: Period, now = Date.now()): PeriodSummary {
+export function summarize(sessions: Session[], period: Period, now = Date.now(), pauses?: Pause[]): PeriodSummary {
   const { from, to } = periodRange(period, now)
   const inside = sessions.filter((s) => s.start >= from && s.start < to)
   const stats = periodStats(sessions, from, to)
@@ -58,7 +59,7 @@ export function summarize(sessions: Session[], period: Period, now = Date.now())
 
   // Racha: semanas (de lunes a domingo) seguidas entrenando hasta el final del periodo, contando las de
   // antes; la misma cifra que Inicio y Progreso en el periodo actual.
-  const bestStreak = streakWeeks(sessions.filter((s) => s.start < to), Math.min(to - 1, now))
+  const bestStreak = streakWeeks(sessions.filter((s) => s.start < to), Math.min(to - 1, now), pauses)
 
   const byExercise = new Map<string, { name: string; sets: number }>()
   const groups = MAIN_GROUPS.map(() => 0)

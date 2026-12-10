@@ -1,3 +1,4 @@
+import { pausedWeek, type Pause } from './pause'
 import { startOfWeek, toKg, type Unit } from './format'
 import { e1rm, exerciseVolume, loadSets, STREAK_MILESTONES, streakWeeks } from './stats'
 import { dayKey, dayStatus, dayTotals, shiftDay, type FoodEntry, type NutritionGoals } from './nutrition'
@@ -128,7 +129,7 @@ export function achievementDefs(unit: Unit): AchievementDef[] {
   ]
 }
 
-export function achievements(sessions: Session[], measurements: Measurement[], unit: Unit): AchievementState[] {
+export function achievements(sessions: Session[], measurements: Measurement[], unit: Unit, pauses?: Pause[]): AchievementState[] {
   const states = new Map<string, AchievementState>(achievementDefs(unit).map((d) => [d.id, { ...d }]))
   const unlock = (id: string, s: Session) => {
     const a = states.get(id)
@@ -158,6 +159,8 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
       weeks.add(week)
       const previous = new Date(week)
       previous.setDate(previous.getDate() - 7)
+      // Las semanas de pausa entre medias no cortan la racha.
+      while (previous.getTime() !== lastWeek && pausedWeek(pauses, previous.getTime())) previous.setDate(previous.getDate() - 7)
       streak = lastWeek === previous.getTime() ? streak + 1 : 1
       lastWeek = week
       for (const target of STREAKS) if (streak >= target) unlock(`streak-${target}`, s)
@@ -208,7 +211,7 @@ export function achievements(sessions: Session[], measurements: Measurement[], u
   const progress: Record<string, [number, number]> = {}
   for (const target of SESSIONS) progress[`sessions-${target}`] = [sorted.length, target]
   // La racha actual (si ya se cortó, empieza de cero), no la última que hubo.
-  const current = streakWeeks(sorted)
+  const current = streakWeeks(sorted, Date.now(), pauses)
   for (const target of STREAKS) progress[`streak-${target}`] = [current, target]
   for (const target of TONNES) progress[`volume-${target}`] = [Math.floor(volume / 1000), target]
   for (const target of RECORDS) progress[`records-${target}`] = [recordCount, target]

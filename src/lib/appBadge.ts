@@ -1,3 +1,4 @@
+import { activePause } from './pause'
 import { useEffect } from 'react'
 import { addDays, startOfDay } from './format'
 import { dueToday } from './schedule'
@@ -8,7 +9,7 @@ export function trainingBadge(data: Pick<AppData, 'settings' | 'sessions'>, now 
   const today = startOfDay(now).getTime()
   const tomorrow = addDays(new Date(today), 1).getTime()
   const finishedToday = data.sessions.some((s) => s.end !== undefined && s.end >= today && s.end < tomorrow)
-  return data.settings.appBadge !== false && data.settings.onboarded && !finishedToday && dueToday(data, now) ? 1 : 0
+  return data.settings.appBadge !== false && data.settings.onboarded && !finishedToday && !activePause(data.settings.pauses, now) && dueToday(data, now) ? 1 : 0
 }
 
 type BadgeAPI = { setAppBadge?: (value: number) => Promise<void>; clearAppBadge?: () => Promise<void> }

@@ -1,3 +1,4 @@
+import { pausedWeek, type Pause } from './pause'
 import { addDays, startOfDay, startOfWeek } from './format'
 import { locale } from './i18n'
 import type { Session, SessionExercise, SetEntry } from './store'
@@ -223,14 +224,14 @@ export function muscleLoad(sessions: Session[], since: number, secondaryOf: (exe
   return load
 }
 
-/** Semanas seguidas con al menos un entrenamiento; la semana actual no rompe la racha. */
-export function streakWeeks(sessions: Session[], now = Date.now()): number {
+/** Semanas seguidas con al menos un entrenamiento; la semana actual no rompe la racha, y las de pausa tampoco (ni suman). */
+export function streakWeeks(sessions: Session[], now = Date.now(), pauses?: Pause[]): number {
   const weeks = new Set(sessions.map((s) => startOfWeek(s.start).getTime()))
   let week = startOfWeek(now)
   if (!weeks.has(week.getTime())) week = addDays(week, -7)
   let streak = 0
-  while (weeks.has(week.getTime())) {
-    streak++
+  while (weeks.has(week.getTime()) || pausedWeek(pauses, week.getTime())) {
+    if (weeks.has(week.getTime())) streak++
     week = addDays(week, -7)
   }
   return streak
@@ -240,10 +241,10 @@ export function streakWeeks(sessions: Session[], now = Date.now()): number {
 export const STREAK_MILESTONES = [4, 12, 26, 52, 104]
 
 /** Si este entreno es el que alcanza un hito de racha (solo el primero de esa semana: los demás no lo repiten). */
-export function streakMilestone(session: Session, history: Session[]): number | undefined {
+export function streakMilestone(session: Session, history: Session[], pauses?: Pause[]): number | undefined {
   const others = history.filter((s) => s.end !== undefined && s.id !== session.id && s.start <= session.start)
-  const after = streakWeeks([...others, session], session.start)
-  return after > streakWeeks(others, session.start) && STREAK_MILESTONES.includes(after) ? after : undefined
+  const after = streakWeeks([...others, session], session.start, pauses)
+  return after > streakWeeks(others, session.start, pauses) && STREAK_MILESTONES.includes(after) ? after : undefined
 }
 
 /** Tras cuántos días sin entrenar se celebra la vuelta. */
@@ -265,11 +266,11 @@ export function sessionMood(session: Session, history: Session[]): { kind: 'firs
  * Cuántos entrenos lleva la semana (lunes a domingo) al terminar este, contándolo, y la racha de semanas seguidas.
  * Solo cuenta lo terminado hasta este entreno: si lo abres días después, el resumen dice lo de ese momento.
  */
-export function weekProgress(session: Session, history: Session[]): { count: number; streak: number } {
+export function weekProgress(session: Session, history: Session[], pauses?: Pause[]): { count: number; streak: number } {
   const week = startOfWeek(session.start).getTime()
   const until = history.filter((s) => s.end !== undefined && s.start <= session.start)
   const count = until.filter((s) => startOfWeek(s.start).getTime() === week).length
-  return { count: Math.max(count, 1), streak: streakWeeks(until, session.start) }
+  return { count: Math.max(count, 1), streak: streakWeeks(until, session.start, pauses) }
 }
 
 export interface ExercisePoint {

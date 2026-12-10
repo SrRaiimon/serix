@@ -3030,5 +3030,13 @@
 "Es normal atascarse. Si tu rutina sube el peso sola, primero probará a bajarlo un poco; si sigues igual, te propondremos una descarga (menos series y un 10 % menos de peso) o un ejercicio parecido.": "É normal estagnar. Se a tua rotina sobe o peso sozinha, primeiro tenta baixá-lo um pouco; se continuares igual, propomos uma descarga (menos séries e menos 10 % de peso) ou um exercício parecido.",
 "Ante un ejercicio atascado, un solo consejo a la vez: primero se prueba bajando el peso y, solo si sigue igual, se propone descargar o cambiarlo.": "Num exercício estagnado, um conselho de cada vez: primeiro baixa-se o peso e só se continuar igual se propõe descarga ou troca.",
 "Pulidos: los retos dicen la unidad, la imagen de compartir elige tu mejor serie, la última vez en cardio muestra la distancia y al cambiar un ejercicio se conserva el tempo.": "Retoques: os desafios mostram a unidade, a imagem de partilha escolhe a tua melhor série, a última vez no cardio mostra a distância e trocar um exercício mantém o tempo.",
-"Más seguro con dos pestañas abiertas: no se pierden metas ni favoritos, y restaurar o borrar todo ya no se mezcla con la otra.": "Mais seguro com dois separadores abertos: já não se perdem metas nem favoritos, e restaurar ou apagar tudo já não se mistura com o outro."
+"Más seguro con dos pestañas abiertas: no se pierden metas ni favoritos, y restaurar o borrar todo ya no se mezcla con la otra.": "Mais seguro com dois separadores abertos: já não se perdem metas nem favoritos, e restaurar ou apagar tudo já não se mistura com o outro.",
+"Desde": "Desde",
+"En pausa desde el {0}: no pierdes la racha ni te avisamos para entrenar. Se quita sola al terminar un entreno.": "Em pausa desde {0}: não perdes a sequência nem te lembramos de treinar. Termina sozinha quando acabas um treino.",
+"En pausa desde el {0}. Se quita sola al terminar un entreno": "Em pausa desde {0}. Termina sozinha quando acabas um treino",
+"Por vacaciones, enfermedad o lesión: no pierdes la racha ni salen avisos de entrenar": "Férias, doença ou lesão: não perdes a sequência nem recebes avisos para treinar",
+"Racha en pausa": "Sequência em pausa",
+"Reanudar": "Retomar",
+"Vacaciones, enfermedad o lesión: pausar": "Férias, doença ou lesão: pausar",
+"Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pausa por férias, doença ou lesão (Perfil → Treino): a sequência fica protegida, sem avisos, e termina quando voltas."
 }

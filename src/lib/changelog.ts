@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.105',
     items: [
+      ['Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.', 'Pause for holidays, illness or injury (Profile → Training): your streak is safe, no training reminders, and it ends by itself when you return.'],
       ['Ante un ejercicio atascado, un solo consejo a la vez: primero se prueba bajando el peso y, solo si sigue igual, se propone descargar o cambiarlo.', 'For a stuck exercise, one piece of advice at a time: first the weight is lowered, and only if it stays stuck do we suggest a deload or a swap.'],
       ['Pulidos: los retos dicen la unidad, la imagen de compartir elige tu mejor serie, la última vez en cardio muestra la distancia y al cambiar un ejercicio se conserva el tempo.', 'Polish: challenges show the unit, the share image picks your best set, last time in cardio shows the distance and swapping an exercise keeps its tempo.'],
       ['Más seguro con dos pestañas abiertas: no se pierden metas ni favoritos, y restaurar o borrar todo ya no se mezcla con la otra.', 'Safer with two tabs open: goals and favourites are no longer lost, and restoring or erasing everything no longer mixes with the other tab.'],

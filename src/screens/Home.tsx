@@ -1,4 +1,5 @@
-import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
+import { activePause, endPause, pausedWeek, startPause } from '../lib/pause'
+import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, PauseCircle, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
 import { shows, SIMPLE_HIDDEN, MORE_AFTER } from '../lib/features'
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { Card, Progress, useTick, useToast } from '../components/ui'
@@ -6,13 +7,13 @@ import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
 import { weekRecap } from '../lib/recap'
 import { photoDue, streakAtRisk, weighDue } from '../lib/reminders'
 import { fillBodyweights } from '../lib/bodyweight'
-import { addDays, clock, day, int, parseDecimal, relative, startOfDay, startOfWeek, toKg, tons, uid, weight } from '../lib/format'
+import { addDays, clock, day, int, parseDecimal, relative, startOfDay, startOfWeek, toKg, tons, uid, weight, shortDay } from '../lib/format'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay, mealLabel } from '../lib/nutrition'
 import { dueMeals } from '../lib/foodReminders'
 import { isIOS, isStandalone, promptInstall, useCanPromptInstall } from '../lib/pwa'
 import { navigate } from '../lib/router'
 import { sessionVolume, streakWeeks } from '../lib/stats'
-import { activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
+import { getData, activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
 import { nextRoutine, openWorkout, previewRoutine, routineFacts, startEmpty, startRoutine } from '../lib/workout'
 import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
 import { equipmentLabel, muscleSummary } from '../lib/labels'
@@ -48,7 +49,10 @@ export function HomeScreen() {
   const prevWeekStart = addDays(new Date(weekStart), -7).getTime()
   const lastWeek = sessions.filter((s) => s.start >= prevWeekStart && s.start < weekStart)
   const thisMonth = sessions.filter((s) => new Date(s.start).getMonth() === new Date().getMonth() && new Date(s.start).getFullYear() === new Date().getFullYear())
-  const risk = streakAtRisk(sessions.map((s) => s.start), streakWeeks(sessions))
+  const pause = activePause(settings.pauses)
+  const streak = streakWeeks(sessions, Date.now(), settings.pauses)
+  // Con la semana en pausa la racha ya está a salvo: nada que avisar.
+  const risk = pausedWeek(settings.pauses, Date.now()) ? undefined : streakAtRisk(sessions.map((s) => s.start), streak)
   const recapDue = useMemo(() => weekdayIndex(Date.now()) <= 1 && data.settings.recapSeen !== weekStart && !!weekRecap(data, addDays(new Date(weekStart), -7).getTime()), [data, weekStart])
   // Si la tarjeta de «Siguiente» ya avisa de que sigues recuperándote, la copia espera: dos avisos juntos empujaban la semana fuera de la pantalla.
   const recovery = useRecovery(sessions)
@@ -67,7 +71,7 @@ export function HomeScreen() {
 
   // Las cifras de la semana (racha, mes, peso movido) en una línea.
   const weekFacts: string[] | undefined = sessions.length > 0 ? [
-        streakWeeks(sessions) === 1 ? t('Racha de 1 semana', '1-week streak') : t(`Racha de ${streakWeeks(sessions)} semanas`, `${streakWeeks(sessions)}-week streak`),
+        streak === 1 ? t('Racha de 1 semana', '1-week streak') : t(`Racha de ${streak} semanas`, `${streak}-week streak`),
         // Sin ningún entreno este mes (a principios de mes) «0 este mes» no dice nada: se omite.
         ...(thisMonth.length ? [t(`${thisMonth.length} este mes`, `${thisMonth.length} this month`)] : []),
         // Lo de esta semana con dos entrenos o más. Con uno solo, su volumen ya sale en «Últimos entrenamientos», y sin
@@ -81,7 +85,7 @@ export function HomeScreen() {
       ] : undefined
   const weekProps: WeekProps = { sessions: thisWeek, goal: weeklyGoal, weekStart, planned: data.settings.trainingDays }
   // Con cartel, de las cifras queda solo la racha, junto al calendario (el mes y lo movido ya están en Progreso).
-  const posterWeek: WeekProps = { ...weekProps, streak: streakWeeks(sessions) > 0 ? weekFacts?.[0] : undefined }
+  const posterWeek: WeekProps = { ...weekProps, streak: streak > 0 ? weekFacts?.[0] : undefined }
 
   return (
     <div className="screen">
@@ -104,6 +108,13 @@ export function HomeScreen() {
       )}
       <IosDataWarning />
 
+      {pause && !active && (
+        <Card title={t('Racha en pausa', 'Streak paused')} icon={PauseCircle}>
+          <span className="small muted">{t(`En pausa desde el ${shortDay(pause.from)}: no pierdes la racha ni te avisamos para entrenar. Se quita sola al terminar un entreno.`, `Paused since ${shortDay(pause.from)}: your streak is safe and we will not remind you to train. It ends by itself when you finish a workout.`)}</span>
+          <button className="btn secondary" onClick={() => updateSettings({ pauses: endPause(settings.pauses) })}>{t('Reanudar', 'Resume')}</button>
+        </Card>
+      )}
+
 
       {/* Un solo aviso a la vez, el más urgente: antes se apilaban novedades, resumen, racha, copia…
           y lo útil (la semana, las comidas) quedaba a dos pantallas. Al cerrarlo sale el siguiente. */}
@@ -114,6 +125,7 @@ export function HomeScreen() {
               <span className="small muted">{risk!.daysLeft === 1
                 ? t('Esta semana aún no has entrenado: hoy es el último día para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: today is the last day to keep it. Even a short workout counts.')
                 : t('Esta semana aún no has entrenado: entrena hoy o mañana para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: train today or tomorrow to keep it. Even a short workout counts.')}</span>
+              <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => updateSettings({ pauses: startPause(settings.pauses, Date.now()) })}>{t('Vacaciones, enfermedad o lesión: pausar', 'Holiday, illness or injury: pause')}</button>
             </Card>
           )
           case 'backup': return <BackupCard lastBackupAt={data.settings.lastBackupAt} />
@@ -291,7 +303,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
         // Cada dato entero: «14» se quedaba al final de una línea y «series» sola en la siguiente.
         ].map((x) => x.replace(/ /g, '\u00a0')).join(' · ')}
       </span>
-      {(daysOff !== undefined && daysOff >= 3) || forgotten ? (
+      {!activePause(getData().settings.pauses) && ((daysOff !== undefined && daysOff >= 3) || forgotten) ? (
         <span className="small hero-note">
           {[
             daysOff !== undefined && daysOff >= 3 ? t(`Último entreno hace ${daysOff} días`, `Last workout ${daysOff} days ago`) : '',
@@ -313,7 +325,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       {/* «Esta semana» dentro del cartel de hoy: antes era otra tarjeta que competía con él. */}
       <div className="poster-week"><WeekStrip {...week} /></div>
       <button className={`btn ${optional ? 'secondary' : 'primary'} start`} onClick={() => startRoutine(routine)}><Play size={19} fill="currentColor" /> {optional ? t('Empezar igualmente', 'Start anyway') : t('Empezar', 'Start')}</button>
-      {away !== undefined && (
+      {away !== undefined && !activePause(getData().settings.pauses) && (
         <button className="btn secondary" onClick={() => startGently(routine, away)}>
           {t(`Volver con calma (${away >= 28 ? '−20' : '−10'} %)`, `Ease back in (${away >= 28 ? '−20' : '−10'}%)`)}
         </button>

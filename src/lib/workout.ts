@@ -1,3 +1,4 @@
+import { activePause, endPause } from './pause'
 import { useSyncExternalStore } from 'react'
 import type { Exercise } from './catalog'
 import { startOfWeek, toKg, uid, type Unit } from './format'
@@ -483,6 +484,8 @@ export function finishSession(id: string) {
     }
     session.end = Date.now()
     saved = true
+    // Volver a entrenar termina la pausa: olvidada, protegería la racha para siempre.
+    if (activePause(d.settings.pauses)) d.settings.pauses = endPause(d.settings.pauses)
   })
   resetRestView()
   // Si se abrió el calentamiento desde el entreno, debajo quedaba el temporizador: al cerrar el resumen

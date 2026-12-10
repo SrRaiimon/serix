@@ -10,7 +10,7 @@ import { addDays, dayKey, duration, fromKg, int, monthYear, num, parseDecimal, s
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
 import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
-import { finishedSessions, updateSettings, useData, withUndo, type Session } from '../lib/store'
+import { getData, finishedSessions, updateSettings, useData, withUndo, type Session } from '../lib/store'
 import type { Unit } from '../lib/format'
 import { ExerciseSheet } from './Exercises'
 import { SessionRow } from '../components/SessionRow'
@@ -266,7 +266,7 @@ function ShareSummaryCard({ sessions, unit, initial }: { sessions: Session[]; un
   const shown = yearly ? card : 'numbers'
   const [image, setImage] = useState<{ file: File; url: string }>()
   const [toast, showToast] = useToast()
-  const summary = useMemo(() => summarize(sessions, period), [sessions, period])
+  const summary = useMemo(() => summarize(sessions, period, Date.now(), getData().settings.pauses), [sessions, period])
   // La imagen se prepara antes de tocar «Compartir»: el menú del sistema tiene que abrirse al instante.
   useEffect(() => {
     let cancelled = false
@@ -405,7 +405,7 @@ function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
           <StatBand items={[
             { value: sessions.length, label: t('Entrenos totales', 'Total workouts') },
             { value: hours(totalTime), label: t('Tiempo total', 'Total time') },
-            { value: streakWeeks(sessions), label: t('Semanas seguidas', 'Weeks in a row') },
+            { value: streakWeeks(sessions, Date.now(), getData().settings.pauses), label: t('Semanas seguidas', 'Weeks in a row') },
             { value: tons(sessions.reduce((v, s) => v + sessionVolume(s), 0), unit), label: t('Peso movido en total', 'Total weight moved') },
           ]} />
           <Card title={t('Peso movido cada semana', 'Weight moved each week')} icon={ChartColumn}>

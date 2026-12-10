@@ -1,3 +1,4 @@
+import { cleanPauses } from './pause'
 import { cleanDiscomfort } from './discomfort'
 import { FEATURES } from './features'
 import { equipmentProfiles } from './generator'
@@ -278,6 +279,7 @@ function settings(v: unknown): Settings {
     block: cleanBlock(s.block),
     cycleTracking: s.cycleTracking === true ? true : undefined,
     cycleStarts: cleanCycle(s.cycleStarts),
+    pauses: cleanPauses(s.pauses),
     exerciseModes: exerciseModes(s.exerciseModes),
     simpleMode: typeof s.simpleMode === 'boolean' ? s.simpleMode : undefined,
     moreAsked: s.moreAsked === true ? true : undefined,

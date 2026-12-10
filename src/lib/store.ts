@@ -1,3 +1,4 @@
+import type { Pause } from './pause'
 import type { MeasureGoals } from './measures'
 import type { Feature } from './features'
 import type { Cheer } from './friends'
@@ -214,6 +215,8 @@ export interface Settings {
   trainingTime?: string
   /** Días fijos de entreno (0 = lunes … 6 = domingo); sin valor, solo cuenta cuántos a la semana. */
   trainingDays?: number[]
+  /** Pausas por vacaciones, enfermedad o lesión (ver pause.ts). */
+  pauses?: Pause[]
   activeProgram: string
   onboarded: boolean
   goal: TrainingGoal

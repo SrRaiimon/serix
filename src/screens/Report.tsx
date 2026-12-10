@@ -40,7 +40,7 @@ export function ReportScreen() {
     const totals = [...days.values()].map((list) => ({ day: list[0].day, v: dayTotals(list) }))
     const avg = (k: 'kcal' | 'p') => (totals.length ? totals.reduce((n, x) => n + x.v[k], 0) / totals.length : 0)
     const met = goals ? totals.filter((x) => dayStatus(x.v, goalsForDay(goals, data.nutrition.entries, x.day, opts)) === 'met').length : 0
-    return { sessions, stats, beaten, weights, lastMeasure, food: { days: totals.length, kcal: avg('kcal'), p: avg('p'), met }, streak: streakWeeks(all.filter((s) => s.start < to), Math.min(to - 1, Date.now())) }
+    return { sessions, stats, beaten, weights, lastMeasure, food: { days: totals.length, kcal: avg('kcal'), p: avg('p'), met }, streak: streakWeeks(all.filter((s) => s.start < to), Math.min(to - 1, Date.now()), data.settings.pauses) }
   }, [data, from, to])
 
   // «1 día» / «2 días» (antes «1 días apuntados»).

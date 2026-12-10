@@ -13,7 +13,8 @@ const ICONS: Record<AchievementGroup, LucideIcon> = {
 }
 
 export function useAchievements(sessions: Session[], measurements: Measurement[], unit: Unit) {
-  return useMemo(() => achievements(sessions, measurements, unit), [sessions, measurements, unit])
+  const pauses = useData().settings.pauses
+  return useMemo(() => achievements(sessions, measurements, unit, pauses), [sessions, measurements, unit, pauses])
 }
 
 function Badge({ a }: { a: AchievementState }) {
