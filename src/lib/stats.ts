@@ -414,27 +414,33 @@ export interface Stall {
 /**
  * Ejercicio estancado: en sus últimas `STALL_SESSIONS` sesiones (sin contar descargas) no se ha
  * superado el mejor 1RM estimado de las anteriores. Tras una sesión de descarga la cuenta empieza de
- * nuevo. `sessions` son las terminadas, en cualquier orden. Si la app ya bajó el peso en una de las últimas,
- * ese remedio se está probando: aún no se avisa ni se propone otra cosa (salían tres consejos distintos a la vez).
+ * nuevo. `sessions` son las terminadas, en cualquier orden. Si la app bajó el peso, ese remedio se prueba tres
+ * sesiones más y el progreso se mide desde la bajada: comparando con la marca de antes salía «estancado» a quien
+ * estaba remontando.
  */
 export function stall(exerciseId: string, sessions: Session[]): Stall | undefined {
-  const latest = sessions.filter((s) => s.exercises.some((e) => e.exerciseId === exerciseId && !e.deload && e.sets.some((x) => x.done)))
-    .sort((a, b) => b.start - a.start).slice(0, STALL_SESSIONS)
-  if (latest.some((s) => s.exercises.some((e) => e.exerciseId === exerciseId && e.auto?.kind === 'down'))) return undefined
-  const points: { e1rm: number; deload: boolean; date: number; name: string }[] = []
+  const points: { e1rm: number; weight: number; deload: boolean; down: boolean; date: number; name: string }[] = []
   for (const s of [...sessions].sort((a, b) => a.start - b.start)) {
     const exercises = s.exercises.filter((e) => e.exerciseId === exerciseId)
     const sets = exercises.flatMap(loadSets).filter((x) => x.kind !== 'drop' && x.weight > 0 && x.reps > 0)
     if (!sets.length) continue
-    points.push({ e1rm: Math.max(...sets.map((x) => e1rm(x.weight, x.reps))), deload: exercises.some((e) => e.deload), date: s.start, name: exercises[0].name })
+    points.push({ e1rm: Math.max(...sets.map((x) => e1rm(x.weight, x.reps))), weight: Math.max(...sets.map((x) => x.weight)), deload: exercises.some((e) => e.deload), down: exercises.some((e) => e.auto?.kind === 'down'), date: s.start, name: exercises[0].name })
   }
   const lastDeload = points.findLastIndex((p) => p.deload)
-  const normal = points.map((p, i) => ({ ...p, i })).filter((p) => !p.deload)
+  const down = points.findLastIndex((p) => p.down)
+  const normal = points.map((p, i) => ({ ...p, i })).filter((p) => !p.deload && p.i >= down)
   if (normal.length <= STALL_SESSIONS) return undefined
   const recent = normal.slice(-STALL_SESSIONS)
   if (lastDeload > recent[0].i) return undefined
-  const before = Math.max(...normal.slice(0, -STALL_SESSIONS).map((p) => p.e1rm))
-  if (Math.max(...recent.map((p) => p.e1rm)) > before + 0.01) return undefined
+  const top = Math.max(...recent.map((p) => p.e1rm))
+  let before = Math.max(...normal.slice(0, -STALL_SESSIONS).map((p) => p.e1rm))
+  if (top > before + 0.01) {
+    // De vuelta al peso de antes de la bajada y sin pasar de aquella marca: sigue atascado.
+    const old = points.slice(0, Math.max(0, down)).filter((p) => !p.deload)
+    if (!old.length || recent.some((p) => p.weight < old[old.length - 1].weight)) return undefined
+    before = Math.max(...old.map((p) => p.e1rm))
+    if (top > before + 0.01) return undefined
+  }
   const last = points[points.length - 1]
   return { exerciseId, name: last.name, best: before, last: last.date }
 }

@@ -156,6 +156,10 @@ export interface Session {
   /** Cómo llegabas (1-5): sueño, energía y agujetas (5 = muchas). Ver lib/readiness.ts. */
   /** Cómo te recuperaste de cada grupo (índice de MAIN_GROUPS), preguntado antes de empezar. */
   recovery?: Record<string, 'easy' | 'ok' | 'hard'>
+  /** Serie de más o de menos que pasa a la rutina al terminar (si el entreno se descarta, no cambia nada). */
+  recoveryPlan?: { exerciseId: string; delta: 1 | -1 }
+  /** Ejercicios que «poco tiempo» dejó fuera hoy (lista vacía: solo recortó series). */
+  shortened?: string[]
   readiness?: { sleep: number; energy: number; soreness: number }
   /** Resultado si fue un WOD (ver lib/wod.ts). */
   wod?: WodRecord
@@ -537,6 +541,8 @@ function nested<T extends object>(theirs: T, ours: T, common: T | undefined, key
 /** Ajustes clave a clave y, en las listas que se van llenando, elemento a elemento: dos pestañas que añaden una meta cada una se quedan con las dos. */
 function mergeSettings(theirs: Settings, ours: Settings, common: Settings | undefined): Settings {
   const out = mergeRecord(theirs, ours, common)
+  // Los modos, ejercicio a ejercicio: como un solo valor se perdía la unidad puesta en la otra pestaña.
+  if (theirs.exerciseModes && ours.exerciseModes) out.exerciseModes = mergeRecord(theirs.exerciseModes, ours.exerciseModes, common?.exerciseModes)
   const lists = out as unknown as Record<string, unknown>
   const of = (s: Settings | undefined, k: keyof Settings) => (s?.[k] ?? []) as unknown[]
   for (const k of ['favorites', 'leftChallenges', 'cycleStarts', 'hidden'] as const) {
@@ -544,6 +550,8 @@ function mergeSettings(theirs: Settings, ours: Settings, common: Settings | unde
     const t = of(theirs, k), o = of(ours, k), c = common && of(common, k)
     // Se queda lo que sigue en los dos lados y lo que cualquiera de los dos haya añadido; lo quitado, quitado.
     lists[k] = [...new Set([...o, ...t])].filter((x) => !c || !c.includes(x) || (t.includes(x) && o.includes(x)))
+    // La media del ciclo cuenta con las fechas en orden.
+    if (k === 'cycleStarts') (lists[k] as number[]).sort((a, b) => a - b)
   }
   // Escrito así: scripts/i18n lee un par entre corchetes como un texto (español, inglés).
   for (const k of 'liftGoals places'.split(' ') as (keyof Settings)[]) {

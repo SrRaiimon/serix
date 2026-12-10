@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { loadSuggestion, PAIN_WARN, targetRpe } from '../lib/autoreg'
 import { day, weight } from '../lib/format'
 import { t } from '../lib/i18n'
-import { loadOf } from '../lib/weightLadder'
+import { loadOf, unitFor } from '../lib/weightLadder'
 import { finishedSessions, getData, rpeOn, type SessionExercise, type Settings } from '../lib/store'
 import { Chip, Sheet } from './ui'
 
@@ -19,7 +19,8 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
 }) {
   const [dismissed, setDismissed] = useState<string>()
   if (!rpeOn(settings)) return null
-  const s = loadSuggestion(exercise, targetRpe(settings.block, at), loadOf(exercise, settings.unit, settings.barKg, finishedSessions(getData())))
+  const unit = unitFor(settings.exerciseModes, exercise.exerciseId, settings.unit)
+  const s = loadSuggestion(exercise, targetRpe(settings.block, at), loadOf(exercise, unit, settings.barKg, finishedSessions(getData())))
   if (!s || dismissed === s.setId) return null
   const down = s.to < s.from
   const n = s.apply.length
@@ -30,12 +31,12 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
         <span>
           {down
             ? n === 1
-              ? t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, settings.unit)} la que queda para mantener la técnica.`,
-                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, settings.unit)} for the remaining set to keep good form.`)
-              : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, settings.unit)} las ${n} que quedan para mantener la técnica.`,
-                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, settings.unit)} for the ${n} remaining sets to keep good form.`)
-            : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, settings.unit)}.`,
-              `That set was RPE ${s.rpe} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, settings.unit)}.`)}
+              ? t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} la que queda para mantener la técnica.`,
+                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the remaining set to keep good form.`)
+              : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} las ${n} que quedan para mantener la técnica.`,
+                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the ${n} remaining sets to keep good form.`)
+            : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, unit)}.`,
+              `That set was RPE ${s.rpe} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, unit)}.`)}
         </span>
       </span>
       <div className="row" style={{ gap: 8 }}>

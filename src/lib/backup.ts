@@ -200,6 +200,9 @@ function session(v: unknown): Session | undefined {
     start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
     readiness: readiness(v.readiness),
     recovery: recovery(v.recovery),
+    recoveryPlan: isObj(v.recoveryPlan) && typeof v.recoveryPlan.exerciseId === 'string' && (v.recoveryPlan.delta === 1 || v.recoveryPlan.delta === -1)
+      ? { exerciseId: v.recoveryPlan.exerciseId.slice(0, 200), delta: v.recoveryPlan.delta } : undefined,
+    shortened: Array.isArray(v.shortened) ? list(v.shortened, (x) => (typeof x === 'string' ? x.slice(0, 120) : undefined), 30) : undefined,
     partner: partner(v.partner),
     placeId: typeof v.placeId === 'string' ? v.placeId.slice(0, 50) : undefined,
     wod: wodRecord(v.wod),

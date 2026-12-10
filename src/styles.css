@@ -3148,7 +3148,8 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 /* Los dos accesos de antes de empezar, en una sola línea de chips (si no caben, se desliza): la serie 1, arriba. */
 /* padding/margin en vertical: con overflow-x, el ::after de 44 px se recortaba a la altura del chip (36). */
 /* Ajustes antes de empezar (poco tiempo, recuperación). */
-.start-adjust { display: flex; flex-direction: column; gap: 8px; }
+.start-adjust { display: flex; flex-direction: column; gap: 8px; outline: none; }
+.start-adjust:empty:not(:focus) { display: none; }
 .start-adjust-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 .workout-pre { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -403,12 +403,12 @@ function TempoPlayer({ tempo }: { tempo: string }) {
     <div className="set-countdown">
       {at ? (
         <>
-          <strong className="set-countdown-time" aria-live="polite">{label[at.phase]} · {at.left}</strong>
+          <strong className="set-countdown-time">{label[at.phase]} · {at.left}</strong>
           <span className="small muted">{t(`rep. ${at.rep}`, `rep ${at.rep}`)}</span>
-          <button className="btn secondary btn-sm" onClick={() => setStart(undefined)}>{t('Parar', 'Stop')}</button>
+          <button className="btn secondary btn-sm" onClick={() => { setStart(undefined); announce(t('Tempo parado', 'Tempo stopped')) }}>{t('Parar', 'Stop')}</button>
         </>
       ) : (
-        <button className="btn secondary btn-sm" onClick={() => { unlockAudio(); setStart(Date.now()) }}>
+        <button className="btn secondary btn-sm" onClick={() => { unlockAudio(); setStart(Date.now()); announce(t(`Marcando tempo ${tempo}`, `Pacing tempo ${tempo}`)) }}>
           <Play size={16} fill="currentColor" aria-hidden="true" /> {t(`Marcar tempo ${tempo}`, `Pace tempo ${tempo}`)}
         </button>
       )}

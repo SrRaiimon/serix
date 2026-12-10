@@ -6,12 +6,12 @@ import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info
 import { Fragment, useMemo, useState } from 'react'
 import { ActionSheet, Thumb } from '../components/ui'
 import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
-import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit, toKg } from '../lib/format'
+import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
 import { t, colon } from '../lib/i18n'
 import { muscleLabel } from '../lib/labels'
 import { stallOffered } from '../lib/exerciseHints'
-import { easier, harder, loadOf, unitFor } from '../lib/weightLadder'
+import { easier, harder, loadOf, unitFor, roundTo } from '../lib/weightLadder'
 import { progressionHint, STALL_SESSIONS, type Stall } from '../lib/stats'
 import { finishedSessions, update, useData, withUndo, type AutoProgress, type Session, type SessionExercise, type SetEntry } from '../lib/store'
 import { startRest, stopRest } from '../lib/timer'
@@ -142,8 +142,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       }
       // Al cambiar de unidad, lo pendiente pasa a un peso redondo de la nueva (40 kg no son 88,18 lb en ninguna máquina).
       if (change.unit) {
-        const step = change.unit === 'lb' ? 2.5 : 1.25
-        for (const x of e.sets) if (!x.done && x.weight > 0) x.weight = toKg(Math.round(fromKg(x.weight, change.unit) / step) * step, change.unit)
+        for (const x of e.sets) if (!x.done && x.weight > 0) x.weight = roundTo(x.weight, change.unit)
       }
     })
     update((d) => {

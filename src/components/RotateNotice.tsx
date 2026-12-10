@@ -1,5 +1,6 @@
+import { Overlay, useCover } from './ui'
 import { Smartphone } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
 
 /**
@@ -33,12 +34,20 @@ export function RotateNotice() {
   }, [])
   useEffect(() => { if (!flat) setClosed(false) }, [flat])
   if (!flat || closed) return null
+  return <Notice onClose={() => setClosed(true)} />
+}
+
+function Notice({ onClose }: { onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  useCover(box)
   return (
-    <div className="rotate-notice" role="alert">
+    <Overlay>
+    <div ref={box} tabIndex={-1} className="rotate-notice" role="alertdialog" aria-modal="true" aria-label={t('Gira el móvil', 'Rotate your phone')}>
       <Smartphone size={56} aria-hidden="true" className="rotate-icon" />
       <strong>{t('Gira el móvil', 'Rotate your phone')}</strong>
       <span>{t('Serix se usa en vertical.', 'Serix works in portrait.')}</span>
-      <button className="btn small secondary" autoFocus onClick={() => setClosed(true)}>{t('Seguir en horizontal', 'Continue in landscape')}</button>
+      <button className="btn small secondary" onClick={onClose}>{t('Seguir en horizontal', 'Continue in landscape')}</button>
     </div>
+    </Overlay>
   )
 }

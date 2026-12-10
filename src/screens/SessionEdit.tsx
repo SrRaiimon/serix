@@ -46,10 +46,11 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   const edit = (fn: (s: Session) => void) => setDraft((d) => { const next = structuredClone(d); fn(next); return next })
   const editSet = (ei: number, si: number, patch: Partial<SetEntry>) => edit((s) => { Object.assign(s.exercises[ei].sets[si], patch) })
 
-  const start = new Date(`${date}T${clock || '00:00'}:00`).getTime()
+  // Sin tocar el día ni la hora, la de antes con sus segundos.
+  const start = date === dateText(session.start) && clock === timeText(session.start) ? session.start : new Date(`${date}T${clock || '00:00'}:00`).getTime()
   const mins = parseDecimal(minutes)
   // Solo cuentan las series con datos; un ejercicio sin series se quita (salvo si guarda una molestia).
-  const cleaned = editedExercises(draft.exercises)
+  const cleaned = editedExercises(draft.exercises, draft)
   const problem = !Number.isFinite(start) ? t('Revisa la fecha y la hora.', 'Check the date and time.')
     : start > Date.now() ? t('La fecha no puede ser futura.', 'The date cannot be in the future.')
       // 01/01/1900 se guardaba y descolocaba el historial y las gráficas.
@@ -95,8 +96,6 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
       s.exercises.push(loggedExercise({ exerciseId: x.id, name: x.name, muscle: x.muscle, rest: settings.defaultRest, ...(tracking !== 'weight_reps' ? { tracking } : {}) }))
     }
   })
-
-  if (picking) return <ExercisePicker title={t('Añadir ejercicios', 'Add exercises')} onClose={() => setPicking(false)} onDone={(list) => { addExercises(list); setPicking(false) }} />
 
   return (
     <Sheet title={isNew ? t('Apuntar entrenamiento', 'Log a workout') : t('Editar entrenamiento', 'Edit workout')} onClose={onClose}
@@ -160,12 +159,14 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
               </div>
             ))}
             <button className="nav-btn" style={{ alignSelf: 'flex-start' }} onClick={() => edit((s) => {
-              s.exercises[ei].sets.push(...addedSets(s.exercises[ei].sets))
+              s.exercises[ei].sets.push(...addedSets(s.exercises[ei].sets, s.exercises[ei].unilateral))
             })}><Plus size={17} /> {t('Añadir serie', 'Add set')}</button>
           </section>
         )
       })}
       <button className="btn secondary" onClick={() => setPicking(true)}><Plus size={18} /> {t('Añadir ejercicio', 'Add exercise')}</button>
+      {/* Encima de esta hoja, no en su lugar: al volver, lo escrito sin guardar (en rojo) seguía perdido. */}
+      {picking && <ExercisePicker title={t('Añadir ejercicios', 'Add exercises')} onClose={() => setPicking(false)} onDone={(list) => { addExercises(list); setPicking(false) }} />}
       {discarding && <ActionSheet title={t('¿Descartar los cambios?', 'Discard the changes?')} onClose={() => setDiscarding(false)}
         cancelLabel={t('Seguir editando', 'Keep editing')}
         // La pregunta se desmonta primero: si no, el foco no puede volver al botón de debajo.

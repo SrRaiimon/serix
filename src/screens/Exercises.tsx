@@ -1,3 +1,4 @@
+import { unitFor } from '../lib/weightLadder'
 import { ChartLine, Info, PencilLine, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
@@ -327,7 +328,7 @@ function useInstructions(exercise: Exercise): string[] {
 
 export function ExerciseDetailContent({ exercise, actions }: { exercise: Exercise; actions?: ReactNode }) {
   const data = useData()
-  const unit = data.settings.unit
+  const unit = unitFor(data.settings.exerciseModes, exercise.id, data.settings.unit)
   const sessions = useMemo(() => finishedSessions(data), [data])
   const points = useMemo(() => exerciseHistory(exercise.id, sessions), [exercise.id, sessions])
   const usage = useMemo(() => exerciseUsage(sessions).get(exercise.id), [sessions, exercise.id])

@@ -1,4 +1,5 @@
 import { activePause, endPause } from './pause'
+import { finishRecovery } from './adapt'
 import { useSyncExternalStore } from 'react'
 import type { Exercise } from './catalog'
 import { startOfWeek, toKg, uid, type Unit } from './format'
@@ -11,7 +12,7 @@ import { playTone, resetRestView } from './timer'
 import { t } from './i18n'
 import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
-import { easier, equipmentOf, loadOf, unitFor } from './weightLadder'
+import { easier, equipmentOf, loadOf, unitFor, roundTo } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
 import { blockWeek } from './block'
@@ -114,10 +115,10 @@ export function loggedExercise(ex: Pick<SessionExercise, 'exerciseId' | 'name' |
 }
 
 /** Otra serie copiando la última; por lados, la pareja entera (con una sola quedaba una derecha suelta). */
-export function addedSets(sets: SetEntry[]): SetEntry[] {
+export function addedSets(sets: SetEntry[], unilateral?: boolean): SetEntry[] {
   const last = sets.at(-1)
   const copy = (x: SetEntry | undefined, side?: 'L' | 'R'): SetEntry => ({ ...(x ?? { weight: 0, reps: 0 }), id: uid(), done: true, warmup: false, kind: undefined, rpe: undefined, note: undefined, side })
-  return last?.side ? [copy(sets.findLast((x) => x.side === 'L') ?? last, 'L'), copy(sets.findLast((x) => x.side === 'R') ?? last, 'R')] : [copy(last)]
+  return last?.side || (!last && unilateral) ? [copy(sets.findLast((x) => x.side === 'L') ?? last, 'L'), copy(sets.findLast((x) => x.side === 'R') ?? last, 'R')] : [copy(last)]
 }
 
 function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = getData().settings.unit): SessionExercise {
@@ -134,6 +135,8 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
   const input = { ...ex, barKg: getData().settings.barKg }
   const auto = trackingOf(ex) !== 'weight_reps' ? undefined : mode.assisted ? planAssisted(input, last, unit) : plan(input, last, history, unit)
   const sets = auto?.sets ?? prefillSets(count, last)
+  // Con otra unidad en este ejercicio, lo precargado también es un peso que existe en ella.
+  if (mode.unit && mode.unit !== getData().settings.unit) for (const x of sets) if (x.weight > 0) x.weight = roundTo(x.weight, mode.unit)
   const bodyweight = BODYWEIGHT_LIFTS.has(ex.exerciseId) ? bodyweightAt(getData(), Date.now()) : undefined
   return {
     ...(mode.assisted ? { assisted: true } : {}),
@@ -487,6 +490,7 @@ export function finishSession(id: string) {
     }
     session.end = Date.now()
     saved = true
+    finishRecovery(session, d.routines.find((r) => r.id === session.routineId))
     // Volver a entrenar termina la pausa: olvidada, protegería la racha para siempre.
     if (activePause(d.settings.pauses)) d.settings.pauses = endPause(d.settings.pauses)
   })
@@ -507,10 +511,11 @@ export function finishSession(id: string) {
  * quedan sin ninguna, salvo los que guardan una molestia (finishSession también los conserva): antes, corregir un
  * peso del entreno borraba las molestias apuntadas en un ejercicio sin series.
  */
-export function editedExercises(exercises: SessionExercise[]): SessionExercise[] {
+export function editedExercises(exercises: SessionExercise[], session?: Session): SessionExercise[] {
   return exercises
     .map((e) => ({ ...e, sets: e.sets.filter((x) => isSetFilled(x, trackingOf(e))) }))
-    .filter((e) => e.sets.length > 0 || e.discomfort)
+    // Con series de la pareja, el ejercicio se queda aunque tú no tengas ninguna: si no, quedaban sueltas.
+    .filter((e) => e.sets.length > 0 || e.discomfort || (!!session && partnerSets(session, e.id).length > 0))
 }
 
 export function discardSession(id: string) {

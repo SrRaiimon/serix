@@ -1,11 +1,11 @@
-import { activePause, endPause, startPause } from '../lib/pause'
+import { activePause, endPause, startPause, type Pause } from '../lib/pause'
 import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
 import { shows, type Feature } from '../lib/features'
 import { PlacesSettings } from '../components/Places'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
 import { newsDue } from '../lib/newsDue'
-import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast } from '../components/ui'
+import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast, announce } from '../components/ui'
 import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
 import { navigate } from '../lib/router'
@@ -686,7 +686,7 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
     const value = f.key === 'weight' ? toKg(v, unit) : v
     return value < min || value > max
   })
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(new Date(`${date}T12:00:00`).getTime()) && date <= dayKey()
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(new Date(`${date}T12:00:00`).getTime()) && date >= '2000-01-01' && date <= dayKey()
   const empty = Object.values(parsed).every((v) => v === null)
   // Grasa estimada con cintura y cuello (y cadera, en mujeres), si no se escribe a mano.
   const { nutrition } = useData().settings
@@ -696,7 +696,7 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
   const save = () => {
     update((d) => {
       const sameDay = entry && dayKey(entry.date) === date
-      const m: Measurement = { id: entry?.id ?? uid(), date: sameDay ? entry.date : new Date(`${date}T12:00:00`).getTime() }
+      const m: Measurement = { id: entry?.id ?? uid(), date: sameDay ? entry.date : Math.min(new Date(`${date}T12:00:00`).getTime(), Date.now()) }
       for (const f of measureFields) {
         const v = parsed[f.key]
         if (entry && values[f.key] === initial[f.key] && entry[f.key] !== undefined) m[f.key] = entry[f.key]
@@ -979,8 +979,15 @@ function PauseRow() {
   const { pauses } = useData().settings
   const [from, setFrom] = useState(dayKey())
   const pause = activePause(pauses)
+  const row = useRef<HTMLDivElement>(null)
+  // El botón pulsado cambia por otro: el foco se queda en la fila y se dice lo que ha pasado.
+  const change = (next: Pause[], said: string) => {
+    updateSettings({ pauses: next })
+    row.current?.focus({ preventScroll: true })
+    announce(said)
+  }
   return (
-    <div className="list-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+    <div ref={row} tabIndex={-1} className="list-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
       <span>
         {t('Pausa', 'Pause')}
         <span className="small muted" style={{ display: 'block' }}>{pause
@@ -988,14 +995,14 @@ function PauseRow() {
           : t('Por vacaciones, enfermedad o lesión: no pierdes la racha ni salen avisos de entrenar', 'For holidays, illness or injury: your streak is safe and you get no reminders to train')}</span>
       </span>
       {pause ? (
-        <button className="btn secondary btn-sm" onClick={() => updateSettings({ pauses: endPause(pauses) })}>{t('Reanudar', 'Resume')}</button>
+        <button className="btn secondary btn-sm" onClick={() => change(endPause(pauses), t('Pausa terminada', 'Pause ended'))}>{t('Reanudar', 'Resume')}</button>
       ) : (
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <label className="row" style={{ gap: 6 }}>
             <span className="small muted">{t('Desde', 'From')}</span>
-            <input type="date" className="field" style={{ width: 'auto', padding: '6px 10px' }} value={from} max={dayKey()} onChange={(e) => setFrom(e.target.value)} />
+            <input type="date" className="field" style={{ width: 'auto', padding: '6px 10px' }} value={from} min="2000-01-01" max={dayKey()} onChange={(e) => setFrom(e.target.value)} />
           </label>
-          <button className="btn secondary btn-sm grow" disabled={!from || from > dayKey()} onClick={() => updateSettings({ pauses: startPause(pauses, new Date(`${from}T12:00:00`).getTime()) })}>{t('Pausar', 'Pause')}</button>
+          <button className="btn secondary btn-sm grow" disabled={!from || from < '2000-01-01' || from > dayKey()} onClick={() => change(startPause(pauses, new Date(`${from}T12:00:00`).getTime()), t('Racha en pausa', 'Streak paused'))}>{t('Pausar', 'Pause')}</button>
         </div>
       )}
     </div>

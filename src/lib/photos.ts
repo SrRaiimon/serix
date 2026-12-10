@@ -201,6 +201,8 @@ export async function importPhotos(file: Blob): Promise<number> {
   if (!indexEntry) throw new Error('index')
   const raw = JSON.parse(new TextDecoder().decode(indexEntry.data)) as { app?: string; photos?: unknown[] }
   if (raw.app !== 'serix' || !Array.isArray(raw.photos)) throw new Error('index')
+  // Leídas de nuevo: otra pestaña puede haber importado el mismo archivo.
+  await reload()
   // Cuántas hay ya de cada fecha y postura: dos fotos del mismo día y postura son legítimas (repetir una toma), así que el zip
   // aporta las que sobren sobre las que ya tienes (antes se descartaba la segunda como «repetida»).
   const existing = new Map<string, number>()

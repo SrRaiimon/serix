@@ -77,6 +77,10 @@ const BASE: { id: string; meal: MealKey; es: string; en: string; items: Spec[] }
   { id: 'd-potato-tuna', meal: 'dinner', es: 'Ensalada de patata con atún y huevo', en: 'Potato salad with tuna and egg', items: [['potato-boiled', 'c', 200, 100, 500], ['tuna-canned', 'p', 112, 56, 168, true], ['egg-boiled', 'x', 60], ['tomato', 'x', 120], ['olive-oil', 'f', 10, 5, 30]] },
   { id: 'd-eggs-potato', meal: 'dinner', es: 'Huevos revueltos con patata y espinacas', en: 'Scrambled eggs with potato and spinach', items: [['egg-scrambled', 'p', 150, 100, 250], ['potato-boiled', 'c', 200, 0, 500], ['spinach', 'x', 80]] },
   { id: 'd-lentil-salad', meal: 'dinner', es: 'Ensalada de lentejas con mozzarella', en: 'Lentil salad with mozzarella', items: [['lentils', 'c', 200, 100, 400], ['mozzarella', 'p', 60, 30, 125], ['tomato', 'x', 120], ['pepper', 'x', 80], ['olive-oil', 'f', 10, 5, 30]] },
+  { id: 'd-scramble-greens', meal: 'dinner', es: 'Revuelto de champiñones y espinacas', en: 'Mushroom and spinach scramble', items: [['egg-scrambled', 'p', 150, 80, 250], ['mushrooms', 'x', 120], ['spinach', 'x', 80], ['bread-whole', 'c', 40, 0, 200, true]] },
+  { id: 'd-tofu-greens', meal: 'dinner', es: 'Tofu con brócoli y calabacín', en: 'Tofu with broccoli and courgette', items: [['tofu', 'p', 150, 80, 300], ['broccoli', 'x', 150], ['zucchini', 'x', 150], ['olive-oil', 'f', 5, 0, 20]] },
+  { id: 'd-egg-salad', meal: 'dinner', es: 'Ensalada de huevo, tomate y pepino', en: 'Egg, tomato and cucumber salad', items: [['egg-boiled', 'p', 120, 60, 180, true], ['tomato', 'x', 120], ['cucumber', 'x', 100], ['lettuce', 'x', 60], ['olive-oil', 'f', 5, 5, 15], ['bread', 'c', 60, 0, 200]] },
+  { id: 'l-tofu-potato', meal: 'lunch', es: 'Tofu con patata y judías verdes', en: 'Tofu with potato and green beans', items: [['tofu', 'p', 175, 100, 300], ['potato-boiled', 'c', 200, 80, 500], ['green-beans', 'x', 150], ['olive-oil', 'f', 5, 5, 25]] },
   { id: 'd-tofu', meal: 'dinner', es: 'Tofu salteado con arroz y champiñones', en: 'Stir-fried tofu with rice and mushrooms', items: [['tofu', 'p', 150, 100, 250], ['rice', 'c', 150, 0, 400], ['mushrooms', 'x', 100], ['olive-oil', 'f', 10, 5, 30]] },
 ]
 
@@ -106,9 +110,9 @@ function recentMeals(entries: FoodEntry[], today: string) {
 }
 
 /** Carne, pescado o marisco, por el nombre (sin acentos): vale para la lista básica y para lo que tú apuntas. */
-const MEAT_OR_FISH = /\b(pollo|pavo|ternera|cerdo|buey|cordero|conejo|pato|carne|jamon|serrano|chorizo|salchich\w*|salchichon|embutido|fuet|bacon|beicon|lomo|solomillo|chuleta\w*|hamburgues\w*|atun|bonito|salmon|bacalao|merluza|sardina\w*|anchoa\w*|pescado|marisco|gamba\w*|langostino\w*|calamar\w*|pulpo|mejillon\w*|chicken|turkey|beef|pork|lamb|duck|meat|ham|sausage\w*|burger\w*|steak|tuna|salmon|cod|hake|sardine\w*|anchov\w*|fish|seafood|shrimp\w*|prawn\w*|lubina|dorada|trucha|boqueron\w*|caballa|sepia|almeja\w*|berberecho\w*|navajas|ostra\w*|vieira\w*|gulas|surimi|emperador|rape|lenguado|rodaballo|anguila|salami|mortadela|panceta|sobrasada|morcilla|lacon|cecina|bresaola|costill\w*|albondiga\w*|nugget\w*|kebab|pepperoni|paella|callos|cocido madrileno|fabada|foie|pate|codorniz|perdiz|ciervo|jabali|bologn\w*|bolones\w*|trout|mackerel|squid|clam\w*|mussel\w*|sea ?bass)\b/
+const MEAT_OR_FISH = /\b(pollo|pavo|ternera|cerdo|buey|cordero|conejo|pato|carne|jamon|serrano|chorizo|salchich\w*|salchichon|embutido|fuet|bacon|beicon|lomo|solomillo|chuleta\w*|hamburgues\w*|atun|bonito|salmon|bacalao|merluza|sardina\w*|anchoa\w*|pescado|marisco|gamba\w*|langostino\w*|calamar\w*|pulpo|mejillon\w*|chicken|turkey|beef|pork|lamb|duck|meat|ham|sausage\w*|burger\w*|steak|tuna|salmon|cod|hake|sardine\w*|anchov\w*|fish|seafood|shrimp\w*|prawn\w*|lubina|dorada|trucha|boqueron\w*|caballa|sepia|almeja\w*|berberecho\w*|navajas|ostra\w*|vieira\w*|gulas|surimi|emperador|rape|lenguado|rodaballo|anguila|salami|mortadela|panceta|sobrasada|morcilla|lacon|cecina|bresaola|costill\w*|albondiga\w*|nugget\w*|kebab|pepperoni|paella|callos|cocido madrileno|fabada|foie|pate|codorniz|perdiz|ciervo|jabali|bologn\w*|entrecot|chuleton|pechuga|secreto iberico|pescadilla|arenques?|jurel|carrillada|churrasco|sushi|escalope|magret|pez espada|mero|cigalas?|longaniza|butifarra|chistorra|torreznos?|lechazo|bolones\w*|trout|mackerel|squid|clam\w*|mussel\w*|sea ?bass)\b/
 // Lo que lleva nombre de carne sin serlo: «hamburguesa vegetal», «salchichas de tofu», «carne de membrillo».
-const FAKE_MEAT = /\b(hamburgues\w*|salchich\w*|burger\w*|sausage\w*|nugget\w*|albondiga\w*|chorizo|pate|paella|cocido|kebab|fabada|lomo|embutido|carne|jamon)\s+(vegetal\w*|vegan\w*|vegetarian\w*|veggie|de tofu|de soja|de seitan|de lentejas|de garbanzos|de verduras?|de membrillo)\b|\b(vegan|vegetarian|veggie|tofu|soy|plant)\s+(burger\w*|sausage\w*|meat|ham|nugget\w*)\b|\bcorazon de buey\b/g
+const FAKE_MEAT = /\b(hamburgues\w*|salchich\w*|burger\w*|sausage\w*|nugget\w*|albondiga\w*|chorizo|pate|paella|cocido|kebab|fabada|lomo|embutido|carne|jamon|pollo|atun|pechuga)\s+(vegetal\w*|vegan\w*|vegetarian\w*|veggie|de tofu|de soja|de seitan|de lentejas|de garbanzos|de verduras?|de membrillo|de quinoa|de avena|de alubias)\b|\b(vegan|vegetarian|veggie|tofu|soy|plant)\s+(burger\w*|sausage\w*|meat|ham|nugget\w*)\b|\bcorazon de buey\b/g
 export const isMeatOrFish = (name: string) => MEAT_OR_FISH.test(fold(name).toLowerCase().replace(FAKE_MEAT, ' '))
 
 /** Platos base que se pueden hacer con la lista básica y platos tuyos (lo que repites). */
@@ -169,11 +173,20 @@ export interface PlannedItem { key: string; name: string; per100: Per100; ref?: 
 
 const amount = (items: { per100: Per100 }[], grams: number[], k: 'kcal' | 'p' | 'c' | 'f') => items.reduce((n, x, i) => n + (x.per100[k] * grams[i]) / 100, 0)
 
+/** El plato ajustado; si con las raciones mínimas aún se pasa más de un 15 %, se admiten raciones más pequeñas. */
+export function fitDish(dish: Dish, target: { kcal: number; p: number }, removed: string[] = []): PlannedItem[] {
+  const out = portions(dish, target, removed)
+  if (dish.mine || dayKcal(out) <= target.kcal * 1.15) return out
+  return portions({ ...dish, items: dish.items.map((i) => (i.min === i.max || i.min === 0 ? i : { ...i, min: Math.max(i.step, i.min * 0.65) })) }, target, removed)
+}
+
+const dayKcal = (items: PlannedItem[]) => items.reduce((n, x) => n + (x.per100.kcal * x.grams) / 100, 0)
+
 /**
  * Cantidades del plato para unas calorías y una proteína: los alimentos «p» se ajustan a la proteína,
  * los «c» a las calorías que faltan, dentro de sus límites, y se redondea a cantidades de verdad.
  */
-export function fitDish(dish: Dish, target: { kcal: number; p: number }, removed: string[] = []): PlannedItem[] {
+function portions(dish: Dish, target: { kcal: number; p: number }, removed: string[]): PlannedItem[] {
   const items = dish.items.filter((i) => !removed.includes(i.key))
   const grams = items.map((i) => i.g)
   const clamp = (i: DishItem, g: number) => Math.min(i.max, Math.max(i.min, g))
@@ -269,7 +282,9 @@ export function pickDish(dishes: Dish[], meal: MealKey, opts: { seed: number; da
     const err = opts.target ? fitError(d, opts.target) : 0
     // A los tuyos se les perdona más: lo que comes de verdad pesa más que cuadrar al gramo.
     const fit = err <= 0.12 ? 1 : err <= 0.25 ? 0.35 : 0.08
-    return dishWeight(d, opts.prefs, opts.usual) * (main && opts.avoid?.has(main) ? (main === 'egg' ? 0.02 : 0.25) : 1) * (d.mine && err <= 0.4 ? Math.max(fit, 0.6) : fit)
+    // El que aun así se pasa de calorías en más de un 20 % casi no sale: en déficit estropeaba el día.
+    const over = opts.target && dayKcal(fitDish(d, opts.target)) > opts.target.kcal * 1.2 ? 0.05 : 1
+    return over * dishWeight(d, opts.prefs, opts.usual) * (main && opts.avoid?.has(main) ? (main === 'egg' ? 0.02 : 0.25) : 1) * (d.mine && err <= 0.4 ? Math.max(fit, 0.6) : fit)
   })
   let r = random(opts.seed ^ hash(`${opts.day}|${meal}|${opts.skip?.length ?? 0}`))() * weights.reduce((a, b) => a + b, 0)
   for (let i = 0; i < pool.length; i++) {

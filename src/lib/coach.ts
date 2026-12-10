@@ -110,7 +110,11 @@ export function coachTips({ routines: all, sessions, settings, catalog, measurem
   const inProgram = new Set(routines.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
 
   // Atascos en ejercicios de tu programa (el último mes).
-  const stuck = stalls(sessions, now - 30 * DAY).filter((s) => inProgram.has(s.exerciseId))
+  // Si en el próximo entreno la progresión va a bajar el peso, primero se prueba eso: ni cambio ni descarga.
+  const lowersNext = (id: string) => routines.some((r) => r.exercises.some((e) => e.exerciseId === id && trackingOf(e) === 'weight_reps'
+    && !settings.exerciseModes?.[id]?.assisted
+    && plan({ ...e, barKg: settings.barKg }, lastSets(id, sessions), sessions, unitFor(settings.exerciseModes, id, settings.unit))?.auto?.kind === 'down'))
+  const stuck = stalls(sessions, now - 30 * DAY).filter((s) => inProgram.has(s.exerciseId) && !lowersNext(s.exerciseId))
   const recent = [...sessions].filter((s) => s.readiness).sort((a, b) => b.start - a.start).slice(0, 3)
   const tired = recent.length === 3 && recent.reduce((n, s) => n + readinessScore(s.readiness!), 0) / 3 < 2.5
   const easing = settings.easyWeek === week || blockWeek(settings.block, now)?.deload
@@ -127,11 +131,6 @@ export function coachTips({ routines: all, sessions, settings, catalog, measurem
   for (const s of deloadFirst ? [] : stuck.slice(0, 2)) {
     const owners = routines.filter((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId))
     const muscle = owners[0]?.exercises.find((e) => e.exerciseId === s.exerciseId)?.muscle ?? catalog.get(s.exerciseId)?.muscle ?? ''
-    // Si en el próximo entreno la progresión va a bajar el peso, primero se prueba eso.
-    const lowersNext = owners.some((r) => r.exercises.some((e) => e.exerciseId === s.exerciseId && trackingOf(e) === 'weight_reps'
-      && !settings.exerciseModes?.[e.exerciseId]?.assisted
-      && plan({ ...e, barKg: settings.barKg }, lastSets(e.exerciseId, sessions), sessions, unitFor(settings.exerciseModes, e.exerciseId, settings.unit))?.auto?.kind === 'down'))
-    if (lowersNext) continue
     const exclude = new Set(owners.flatMap((r) => r.exercises.map((e) => e.exerciseId)))
     const alt = alternatives(catalog, { exerciseId: s.exerciseId, muscle }, settings.equipment, exclude, { level: settings.level, bar: !!settings.pullupBar, noImpact: needsLowImpact({ measurements: measurements ?? [], settings }) })[0]
     if (alt) tips.push({ id: `swap:${s.exerciseId}`, kind: 'swap', exerciseId: s.exerciseId, name: catalog.get(s.exerciseId)?.name ?? s.name, alt, routines: owners.map((r) => r.id) })

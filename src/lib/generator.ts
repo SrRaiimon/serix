@@ -1592,6 +1592,8 @@ const functionalB = T(['Funcional B', 'Functional B'], [['fnHinge', 0], ['fnPush
 const functionalC = T(['Funcional C', 'Functional C'], [['fnSquat', 2], ['fnPull', 1], ['fnPush', 1], ['fnEngine', 2], ['fnCore', 2]])
 const hiitA = T(['HIIT A', 'HIIT A'], [['homeLegs', 0], ['homePush', 0], ['hiit', 0], ['homePull', 0], ['hiit', 1], ['homeCore', 0]])
 const hiitB = T(['HIIT B', 'HIIT B'], [['homeLegs', 1], ['homePush', 1], ['hiit', 2], ['homePull', 1], ['hiit', 3], ['homeCore', 1]])
+// Tercer día propio, con bisagra de cadera: repitiendo el día A los femorales se quedaban en una serie y media.
+const hiitC = T(['HIIT C', 'HIIT C'], [['hinge', 0], ['homePush', 0], ['hiit', 1], ['homePull', 0], ['legCurl', 0], ['homeCore', 2]])
 const quickB = T(['Exprés B', 'Express B'], [['hinge', 1], ['shoulderPress', 0], ['verticalPull', 0], ['lunge', 0]])
 
 export const LIBRARY: LibraryProgram[] = [
@@ -1643,7 +1645,7 @@ export const LIBRARY: LibraryProgram[] = [
   {
     id: 'home-hiit', name: ['HIIT en casa · 3 días', 'Home HIIT · 3 days'], days: 3, level: 'beginner', equipment: 'bodyweight', extraEquipment: ['other'],
     description: ['Intenso y sin material: pierna, empuje, remo con una toalla en la puerta y bloques de burpees, saltos y skipping. Unos 30 minutos.', 'Intense and equipment-free: legs, push, towel door rows and blocks of burpees, jumps and high knees. About 30 minutes.'],
-    templates: [hiitA, hiitB, hiitA], scheme: HIIT, fixed: true,
+    templates: [hiitA, hiitB, hiitC], scheme: HIIT, fixed: true,
   },
 ]
 

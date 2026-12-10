@@ -16,7 +16,7 @@ export function UndoToast() {
   if (!offer) return null
   return (
     <Overlay>
-      <div className="undo-toast">
+      <div className="undo-toast" role="region" aria-label={t('Deshacer', 'Undo')}>
         <span className="grow">{offer.label}</span>
         <button onClick={() => { undo(); navigator.vibrate?.(20) }}><RotateCcw size={16} /> {t('Deshacer', 'Undo')}</button>
       </div>

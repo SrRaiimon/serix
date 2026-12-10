@@ -41,6 +41,12 @@ export interface LoadInfo {
 /** La unidad de este ejercicio: la suya (máquina marcada en libras, o al revés) o la de la app. */
 export const unitFor = (modes: Record<string, { unit?: Unit }> | undefined, exerciseId: string, fallback: Unit): Unit => modes?.[exerciseId]?.unit ?? fallback
 
+/** Un peso redondo en esa unidad: al apuntar en la otra, 40 kg no son 88,18 lb en ninguna máquina. */
+export function roundTo(kg: number, unit: Unit): number {
+  const step = unit === 'lb' ? 2.5 : 1.25
+  return toKg(Math.round(fromKg(kg, unit) / step) * step, unit)
+}
+
 export function loadOf(
   e: { exerciseId: string; muscle?: string; assisted?: boolean; sets?: { weight: number; warmup?: boolean; kind?: string }[] },
   unit: Unit, barKg: number | undefined, history: Session[] = [],

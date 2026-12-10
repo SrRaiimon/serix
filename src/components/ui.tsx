@@ -345,6 +345,21 @@ export function useDialog(ref: React.RefObject<HTMLElement | null>, onClose: () 
   }, [ref, token])
 }
 
+/** Para lo que tapa la app sin ser una hoja: lo de detrás queda inerte, el foco entra y al cerrar vuelve. */
+export function useCover(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    let top: Element | null = ref.current
+    while (top && top.parentElement !== document.body) top = top.parentElement
+    const silenced = silence(document.body.children, (el) => el === top || el === liveRegion)
+    ref.current?.focus({ preventScroll: true })
+    return () => {
+      release(silenced)
+      if (before?.isConnected) before.focus({ preventScroll: true })
+    }
+  }, [ref])
+}
+
 /** Hoja modal a pantalla casi completa, como las de iOS. */
 export function Sheet({ title, label, left, right, footer, children, onClose, onDismiss = onClose, scrollKey }: {
   title: string

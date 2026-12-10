@@ -2,7 +2,7 @@ import { activePause, endPause, pausedWeek, startPause } from '../lib/pause'
 import { CalendarCheck, Camera, Check, Flame, Scale, ChevronRight, Compass, Users, Download, Dumbbell, HeartPulse, PauseCircle, Play, Share, Smartphone, Star, Timer, Utensils, WandSparkles, X, Zap } from 'lucide-react'
 import { shows, SIMPLE_HIDDEN, MORE_AFTER } from '../lib/features'
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
-import { Card, Progress, useTick, useToast } from '../components/ui'
+import { Card, Progress, useTick, useToast, announce } from '../components/ui'
 import { dayPlan, weekDone, weekdayIndex } from '../lib/schedule'
 import { weekRecap } from '../lib/recap'
 import { photoDue, streakAtRisk, weighDue } from '../lib/reminders'
@@ -13,7 +13,7 @@ import { dueMeals } from '../lib/foodReminders'
 import { isIOS, isStandalone, promptInstall, useCanPromptInstall } from '../lib/pwa'
 import { navigate } from '../lib/router'
 import { sessionVolume, streakWeeks } from '../lib/stats'
-import { getData, activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
+import { activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
 import { nextRoutine, openWorkout, previewRoutine, routineFacts, startEmpty, startRoutine } from '../lib/workout'
 import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
 import { equipmentLabel, muscleSummary } from '../lib/labels'
@@ -99,6 +99,20 @@ export function HomeScreen() {
       {/* Lo que se celebra, arriba: debajo del entreno quedaba tras la barra, con confeti sin saber por qué. */}
       {!active && <Suspense fallback={null}><Moments /></Suspense>}
 
+      {pause && !active && (
+        <Card title={t('Racha en pausa', 'Streak paused')} icon={PauseCircle}>
+          <span className="small muted">{t(`En pausa desde el ${shortDay(pause.from)}: no pierdes la racha ni te avisamos para entrenar. Se quita sola al terminar un entreno.`, `Paused since ${shortDay(pause.from)}: your streak is safe and we will not remind you to train. It ends by itself when you finish a workout.`)}</span>
+          <button className="btn secondary" onClick={() => {
+            updateSettings({ pauses: endPause(settings.pauses) })
+            // La tarjeta desaparece con su botón: el foco, al título, y se dice lo que ha pasado.
+            const title = document.querySelector<HTMLElement>('.screen h1')
+            title?.setAttribute('tabindex', '-1')
+            title?.focus({ preventScroll: true })
+            announce(t('Pausa terminada', 'Pause ended'))
+          }}>{t('Reanudar', 'Resume')}</button>
+        </Card>
+      )}
+
       {/* Lo primero, lo que toca hoy: los avisos y novedades van debajo (también el de iPhone: antes ocupaba la primera pantalla). */}
       {active ? <ContinueCard session={active} week={posterWeek} /> : next ? <NextCard routine={next} sessions={sessions} week={posterWeek} /> : guideVisible(data, sessions.length) ? null : (
         <Card title={data.routines.length ? t('Prepara tu próxima rutina', 'Set up your next routine') : t('Crea tu primer programa', 'Create your first program')} icon={WandSparkles}>
@@ -108,12 +122,6 @@ export function HomeScreen() {
       )}
       <IosDataWarning />
 
-      {pause && !active && (
-        <Card title={t('Racha en pausa', 'Streak paused')} icon={PauseCircle}>
-          <span className="small muted">{t(`En pausa desde el ${shortDay(pause.from)}: no pierdes la racha ni te avisamos para entrenar. Se quita sola al terminar un entreno.`, `Paused since ${shortDay(pause.from)}: your streak is safe and we will not remind you to train. It ends by itself when you finish a workout.`)}</span>
-          <button className="btn secondary" onClick={() => updateSettings({ pauses: endPause(settings.pauses) })}>{t('Reanudar', 'Resume')}</button>
-        </Card>
-      )}
 
 
       {/* Un solo aviso a la vez, el más urgente: antes se apilaban novedades, resumen, racha, copia…
@@ -125,7 +133,7 @@ export function HomeScreen() {
               <span className="small muted">{risk!.daysLeft === 1
                 ? t('Esta semana aún no has entrenado: hoy es el último día para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: today is the last day to keep it. Even a short workout counts.')
                 : t('Esta semana aún no has entrenado: entrena hoy o mañana para mantenerla. Aunque sea un entreno corto, cuenta.', 'You have not trained this week yet: train today or tomorrow to keep it. Even a short workout counts.')}</span>
-              <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => updateSettings({ pauses: startPause(settings.pauses, Date.now()) })}>{t('Vacaciones, enfermedad o lesión: pausar', 'Holiday, illness or injury: pause')}</button>
+              <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => { updateSettings({ pauses: startPause(settings.pauses, Date.now()) }); announce(t('Racha en pausa', 'Streak paused')) }}>{t('Vacaciones, enfermedad o lesión: pausar', 'Holiday, illness or injury: pause')}</button>
             </Card>
           )
           case 'backup': return <BackupCard lastBackupAt={data.settings.lastBackupAt} />
@@ -158,7 +166,7 @@ export function HomeScreen() {
 
       {/* El entrenador tira del generador y de las alternativas: se carga después de pintar Inicio. */}
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
-      {!active && !trainedTodayHome && <Suspense fallback={null}><CoachCard /></Suspense>}
+      {!active && !trainedTodayHome && !pause && <Suspense fallback={null}><CoachCard /></Suspense>}
 
       {shows(settings, 'food') && <FoodTodayCard />}
 
@@ -267,14 +275,16 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
   // (antes la semana decía «¡cumplido!» y aquí seguía «Empezar» como si tocara).
   const done = weekDone(data)
   // Ya entrenado hoy: el siguiente no toca hoy (antes salía «Empezar» en grande como si tocara otra vez).
-  const optional = done || trainedToday || (!!plan && !plan.today)
+  const paused = !!activePause(data.settings.pauses)
+  const optional = paused || done || trainedToday || (!!plan && !plan.today)
   const away = breakDays(sessions)
   return (
     <section className="hero hero-poster" aria-labelledby="next-workout">
       <span className="hero-ribbon" aria-hidden="true" />
       <span className="small clamp-2 hero-meta">
         <span className="sr-only">{t('Siguiente entrenamiento', 'Next workout')}: </span>
-        {done ? t('Semana cumplida · este es opcional', 'Week done · this one is optional')
+        {paused ? t('En pausa · entrena solo si te apetece', 'Paused · train only if you feel like it')
+          : done ? t('Semana cumplida · este es opcional', 'Week done · this one is optional')
           : trainedToday ? (plan
             ? t(`Hoy ya has entrenado · el próximo, el ${plan.next.toLocaleDateString(locale(), { weekday: 'long' })}`, `You already trained today · next one on ${plan.next.toLocaleDateString(locale(), { weekday: 'long' })}`)
             : t('Hoy ya has entrenado · este es el siguiente', 'You already trained today · this is the next one'))
@@ -303,7 +313,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
         // Cada dato entero: «14» se quedaba al final de una línea y «series» sola en la siguiente.
         ].map((x) => x.replace(/ /g, '\u00a0')).join(' · ')}
       </span>
-      {!activePause(getData().settings.pauses) && ((daysOff !== undefined && daysOff >= 3) || forgotten) ? (
+      {!paused && ((daysOff !== undefined && daysOff >= 3) || forgotten) ? (
         <span className="small hero-note">
           {[
             daysOff !== undefined && daysOff >= 3 ? t(`Último entreno hace ${daysOff} días`, `Last workout ${daysOff} days ago`) : '',
@@ -313,19 +323,19 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       ) : null}
       {/* En descarga ya se baja el peso: «algo menos de peso» sobraba. */}
       {/* Ya entrenado hoy, que sigues recuperándote es evidente: el aviso se queda para el día siguiente. */}
-      {tired.length > 0 && !duration.deload && !trainedToday && (
+      {tired.length > 0 && !duration.deload && !trainedToday && !paused && (
         <span className="small row hero-warning">
           <HeartPulse size={15} style={{ flexShrink: 0 }} />
           <span>
             {t('Aún recuperándose', 'Still recovering')}{colon()}{recoveryText(tired)}.{' '}
-            <span style={{ fontWeight: 400 }}>{t('Si entrenas, algo menos de peso en esos ejercicios.', 'If you train, go a little lighter on those exercises.')}</span>
+            <span style={{ fontWeight: 400 }}>{t('Si entrenas y lo notas, baja un poco el peso en esos ejercicios.', 'If you train and can feel it, go a little lighter on those exercises.')}</span>
           </span>
         </span>
       )}
       {/* «Esta semana» dentro del cartel de hoy: antes era otra tarjeta que competía con él. */}
       <div className="poster-week"><WeekStrip {...week} /></div>
       <button className={`btn ${optional ? 'secondary' : 'primary'} start`} onClick={() => startRoutine(routine)}><Play size={19} fill="currentColor" /> {optional ? t('Empezar igualmente', 'Start anyway') : t('Empezar', 'Start')}</button>
-      {away !== undefined && !activePause(getData().settings.pauses) && (
+      {away !== undefined && !paused && (
         <button className="btn secondary" onClick={() => startGently(routine, away)}>
           {t(`Volver con calma (${away >= 28 ? '−20' : '−10'} %)`, `Ease back in (${away >= 28 ? '−20' : '−10'}%)`)}
         </button>
@@ -342,7 +352,7 @@ function startGently(routine: Routine, days: number) {
     const session = activeSession(d)
     if (!session) return
     const history = finishedSessions(d)
-    comeBack(session, days, d.settings.unit, d.settings.barKg, history)
+    comeBack(session, days, d.settings.unit, d.settings.barKg, history, d.settings.exerciseModes)
   })
 }
 

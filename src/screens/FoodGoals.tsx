@@ -169,7 +169,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div><strong>{int(result.fat)}</strong><span>{t('Grasa g', 'Fat g')}</span></div>
         </div>
       )}
-      {(healthyWeight && !manual) && <p className="list-footer" style={{ margin: 0 }} role="status"><strong>{t('Tu peso ya es saludable para tu altura: no necesitas bajarlo. Para definir, suele ir mejor «Mantener» y entrenar fuerza.', 'Your weight is already healthy for your height: you do not need to lose any. To get leaner, “Maintain” plus strength training usually works better.')}</strong></p>}
+      <div role="status">{healthyWeight && !manual && <p className="list-footer" style={{ margin: 0 }}><strong>{t('Tu peso ya es saludable para tu altura: no necesitas bajarlo. Para definir, suele ir mejor «Mantener» y entrenar fuerza.', 'Your weight is already healthy for your height: you do not need to lose any. To get leaner, “Maintain” plus strength training usually works better.')}</strong></p>}</div>
       {veryLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t(`${int(result!.kcal)} kcal es muy poco para el día a día. Si notas cansancio, mareos o cambios en la regla, cambia a «Mantener» y háblalo con tu médico.`, `${int(result!.kcal)} kcal is very little for everyday life. If you notice tiredness, dizziness or changes in your period, switch to “Maintain” and talk to a doctor.`)}</strong></p>}
       {manualLow && <p className="list-footer" style={{ margin: 0 }} role="alert"><strong>{t('Menos de 1200 kcal al día no se recomienda sin supervisión médica.', 'Under 1,200 kcal a day is not recommended without medical supervision.')}</strong></p>}
       {!manual && ready && w! / (h! / 100) ** 2 >= 30 && (

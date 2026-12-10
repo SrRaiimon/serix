@@ -3,7 +3,7 @@ import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
 import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
-import { announce, Overlay, useBackLayer, useScrollLock, useTick } from '../components/ui'
+import { announce, Overlay, useBackLayer, useScrollLock, useTick, useCover } from '../components/ui'
 import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
 import { loadOf, stepDown, stepUp, type LoadInfo, unitFor } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
@@ -398,12 +398,14 @@ export function RestBar() {
  * pantallas OLED apenas gasta batería. */
 function RestFullScreen({ remaining, progress }: { remaining: number; progress: number }) {
   useScrollLock()
+  const box = useRef<HTMLDivElement>(null)
+  useCover(box)
   const r = 46
   const c = 2 * Math.PI * r
   const last = remaining <= 5
   return (
     <Overlay>
-      <div className="rest-full" role="timer" aria-label={t(`Descanso: quedan ${Math.ceil(remaining)} segundos`, `Rest: ${Math.ceil(remaining)} seconds left`)}>
+      <div ref={box} tabIndex={-1} className="rest-full" role="dialog" aria-modal="true" aria-label={t(`Descanso: quedan ${Math.ceil(remaining)} segundos`, `Rest: ${Math.ceil(remaining)} seconds left`)}>
         <button className="rest-full-min" onClick={() => setRestBig(false)} aria-label={t('Reducir', 'Shrink')}><Minimize2 size={22} /></button>
         <div className="rest-full-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">

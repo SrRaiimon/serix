@@ -35,7 +35,7 @@ export function lighten(session: Session, unit: Unit, barKg: number | undefined,
  * Volver tras un parón: menos peso (un 10 %, o un 20 % tras cuatro semanas) y una serie menos donde había tres o
  * más. Queda marcado como descarga: no cuenta para la progresión y se puede deshacer en cada ejercicio.
  */
-export function comeBack(session: Session, days: number, unit: Unit, barKg: number | undefined, history: Session[] = []) {
+export function comeBack(session: Session, days: number, unit: Unit, barKg: number | undefined, history: Session[] = [], modes?: Record<string, { unit?: Unit }>) {
   const touched: Session['exercises'] = []
   for (const e of session.exercises) {
     const pending = e.sets.filter((x) => !x.done && !x.warmup)
@@ -54,5 +54,5 @@ export function comeBack(session: Session, days: number, unit: Unit, barKg: numb
     }
   }
   // Solo lo que se toca aquí: lo que ya iba de descarga bajaba dos veces.
-  lighten({ ...session, exercises: touched }, unit, barKg, history, days >= 28 ? 0.2 : 0.1)
+  lighten({ ...session, exercises: touched }, unit, barKg, history, days >= 28 ? 0.2 : 0.1, modes)
 }

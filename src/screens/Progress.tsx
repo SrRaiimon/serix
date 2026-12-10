@@ -1,3 +1,4 @@
+import { unitFor } from '../lib/weightLadder'
 import { RecentDiscomfortCard } from '../components/Discomfort'
 import { AlertTriangle, Utensils, Scale, Calendar, ChartColumn, ChartLine, Dumbbell, FileText, Info, PersonStanding, Plus, Search, Sparkles, Target, X, Share2, TrendingDown, Trophy } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
@@ -818,7 +819,7 @@ function sessionRuns(points: ExercisePoint[]): { p: ExercisePoint; from: number;
 
 export function ExerciseProgressScreen({ id }: { id: string }) {
   const data = useData()
-  const unit = data.settings.unit
+  const unit = unitFor(data.settings.exerciseModes, id, data.settings.unit)
   const sessions = useMemo(() => finishedSessions(data), [data])
   const points = useMemo(() => exerciseHistory(id, sessions), [id, sessions])
   // Dominadas, fondos… sin peso corporal conocido: lo apuntado es solo el lastre, con su «+».
