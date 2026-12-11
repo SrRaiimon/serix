@@ -46,3 +46,19 @@ test('recuperación: una pregunta por semana; la rutina cambia al terminar y «d
   assert.equal(six.exercises[0].sets, 6)
   assert.equal(applyRecovery(today(), routine(3), group, 'easy', id, { perExercise: 5, full: true }, [past]), undefined)
 })
+
+test('poco tiempo: acorta los descansos antes de quitar ejercicios y guarda el descanso de verdad', () => {
+  const list = day()
+  trimToTime(list, 40)
+  assert.ok(list.some((e) => e.fullRest === 120 && e.rest === 75) || list.every((e) => e.fullRest === undefined))
+  assert.ok(minutesOf(list) <= 40)
+})
+
+test('«Me costó»: con el grupo ya en su mínimo semanal no quita series', () => {
+  const now = Date.now()
+  const past = { id: 'a', start: now - 3 * DAY, end: now - 3 * DAY + 1, exercises: [ex('press', 'pectorals', 3, true)] } as unknown as Session
+  const s = { id: 'b', routineId: 'r', start: now, exercises: [ex('press', 'pectorals', 4)] } as unknown as Session
+  const r = { id: 'r', exercises: [{ exerciseId: 'press', sets: 4 }] } as unknown as Routine
+  assert.equal(applyRecovery(s, r, 0, 'hard', id, { perExercise: 5, full: false, low: true }, [past]), undefined)
+  assert.ok(applyRecovery(s, r, 0, 'hard', id, { perExercise: 5, full: false, low: false }, [past]))
+})

@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.108',
+    items: [
+      ['Comidas: «Hoy descanso» ya funciona aunque sueles entrenar ese día, y con «Lo que gastas» mañana y la semana cuentan los días que marcaste.', 'Food: “Rest today” now works even if you usually train that day, and with “What you burn” tomorrow and the week count the days you set.'],
+      ['Récords en la unidad de cada ejercicio; los códigos UPC-E se leen y una receta nunca sale con ración de 0 g.', 'Records use each exercise’s unit; UPC-E codes are read and a recipe never ends up with a 0 g portion.'],
+    ],
+  },
+  {
     version: '0.1.107',
     items: [
       ['Programas: ningún día se queda en dos ejercicios y el pecho va menos por detrás de los femorales.', 'Programs: no day is left with only two exercises and chest trails hamstrings less.'],

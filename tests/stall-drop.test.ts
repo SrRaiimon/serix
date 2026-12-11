@@ -34,3 +34,9 @@ test('entrenador: si el próximo entreno ya va a bajar el peso, no propone cambi
   assert.equal(swaps(routine()), 1)
   assert.equal(swaps(routine('double')), 0)
 })
+
+test('atasco: bajar, volver y bajar otra vez sin superar lo de antes también avisa', () => {
+  const auto = { kind: 'down' }
+  const history = [session(1, 80), session(2, 80), session(3, 72.5, auto), session(4, 75), session(5, 75), session(6, 72.5, auto), session(7, 75), session(8, 75), session(9, 75)]
+  assert.ok(stall('Leg_Press', history))
+})

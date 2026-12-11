@@ -32,6 +32,7 @@ const weekly = (p: GeneratedProgram) => {
   }
   return v
 }
+const groupOf = (m: string) => MAIN_GROUPS.findIndex(([, ms]) => ms.includes(m))
 const fails = (list: string[], max = 0) => assert.ok(list.length <= max, `${list.length} casos:\n${list.slice(0, Number(process.env.SWEEP_LIST ?? 8)).join('\n')}`)
 
 test('barrido: con 45 minutos o más, ningún grupo pasa de su máximo + 2', () => {
@@ -330,4 +331,22 @@ test('barrido: el acondicionamiento nunca se queda en una serie, y con IMC de 30
   const jumps = all.filter(({ c }) => c.level !== 'beginner' && c.days === 4 && c.minutes === 60).flatMap(({ c, tag }) => generate({ ...c, noImpact: true }, catalog).days
     .flatMap((d) => d.exercises.filter((x) => /Jump_|Box_Jump|Skater|Burpee/.test(x.exercise.id)).map((x) => `${tag}: ${x.exercise.id}`)))
   fails(jumps)
+})
+
+test('barrido: con 30 minutos ningún día se queda en dos ejercicios', () => {
+  const few = all.filter(({ c }) => c.minutes === 30).flatMap(({ p, tag }) => p.days.filter((d) => d.exercises.length < 3).map((d) => `${tag} ${d.name}`))
+  fails(few, 0)
+})
+
+test('barrido: en gimnasio, con 4-5 días el femoral casi nunca pasa al pecho por 4 series o más', () => {
+  const gap = (p: (typeof all)[number]['p']) => {
+    const v = { ham: 0, chest: 0 }
+    for (const d of p.days) for (const x of d.exercises) if (countsForVolume(x.exercise.id, x.exercise.category)) {
+      const s = groupShares(x.exercise.muscle, x.exercise.secondaryMuscles)
+      v.ham += s[groupOf('hamstrings')] * x.sets
+      v.chest += s[groupOf('pectorals')] * x.sets
+    }
+    return v.ham - v.chest
+  }
+  fails(all.filter(({ c, p }) => c.equipment === 'gym' && (c.days === 4 || c.days === 5) && gap(p) >= 4).map(({ tag }) => tag), 30)
 })

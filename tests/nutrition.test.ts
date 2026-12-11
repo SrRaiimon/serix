@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { parseBackup } from '../src/lib/backup'
-import { dayGoalOptions, goalsForDay, maintenanceKcal, restDayKcal, amountOf, barcodeVariants, dayOptional, stem, traffic, computeGoals, fold, searchAesan, type AesanProduct, dayKey, dayTotals, doubtfulValues, matches, parseNutritionLabel, portionLabel, parseOffProduct, quickEntryAmount, rankProducts, recentFoods, searchOff, shiftDay, shownGrams, suspectValue, validBarcode, type BasicFood, type FoodEntry } from '../src/lib/nutrition'
+import { recipeValues, dayGoalOptions, goalsForDay, maintenanceKcal, restDayKcal, amountOf, barcodeVariants, dayOptional, stem, traffic, computeGoals, fold, searchAesan, type AesanProduct, dayKey, dayTotals, doubtfulValues, matches, parseNutritionLabel, portionLabel, parseOffProduct, quickEntryAmount, rankProducts, recentFoods, searchOff, shiftDay, shownGrams, suspectValue, validBarcode, type BasicFood, type FoodEntry } from '../src/lib/nutrition'
 
 test('objetivo: Mifflin-St Jeor × actividad, ajustado al objetivo, con proteína por kilo', () => {
   // Hombre, 30 años, 178 cm, 80 kg: 10·80 + 6,25·178 − 5·30 + 5 = 1767,5 kcal en reposo.
@@ -327,4 +327,27 @@ test('objetivos: hoy cuenta como día de entreno si es tu costumbre (3 de las 4 
   assert.ok(usual.training?.days.has(dayKey(now)), 'tres lunes seguidos: hoy, de entreno')
   const once = dayGoalOptions({ ...base, sessions: sessions.slice(0, 1) }, now)
   assert.ok(!once.training?.days.has(dayKey(now)), 'una sola vez no es costumbre')
+})
+
+test('«hoy descanso» marcado a mano gana a la costumbre', () => {
+  const now = Date.UTC(2026, 9, 19, 9)
+  const week = 7 * 86400000
+  const sessions = [1, 2, 3].map((w) => ({ start: now - w * week, end: now - w * week + 3600000 }))
+  const base = { settings: { weeklyGoal: 3 } }
+  assert.ok(dayGoalOptions({ ...base, nutrition: {}, sessions }, now).training?.days.has(dayKey(now)))
+  assert.ok(!dayGoalOptions({ ...base, nutrition: { restDays: [dayKey(now)] }, sessions }, now).training?.days.has(dayKey(now)))
+})
+
+test('«lo que gastas»: mañana, si es día marcado en el perfil, también gasta', () => {
+  const now = Date.UTC(2026, 9, 19, 9)
+  const tomorrow = (new Date(now + 86400000).getDay() + 6) % 7
+  const o = dayGoalOptions({ nutrition: {}, sessions: [], settings: { weeklyGoal: 3, nutritionBurned: true, trainingDays: [tomorrow] } }, now)
+  assert.ok(o.burned?.has(dayKey(now + 86400000)))
+})
+
+test('código UPC-E válido (se expande a UPC-A) y ración de receta nunca de 0 g', () => {
+  assert.ok(validBarcode('04252614'))
+  assert.ok(!validBarcode('04252615'))
+  const tiny = recipeValues({ servings: 3, items: [{ name: 'sal', grams: 1, per100: { kcal: 0, p: 0, c: 0, f: 0 } }] } as never)
+  assert.ok(tiny.portionG >= 1)
 })

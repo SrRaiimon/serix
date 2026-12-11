@@ -419,9 +419,10 @@ function nutrition(v: unknown): NutritionData {
   const prefs = planPrefs(v.prefs)
   const favs = list(v.favorites, (x) => (typeof x === 'string' && /^(basic|off|mine):.{1,60}$/.test(x) ? x : undefined), 60)
   const trainingDays = list(v.trainingDays, (x) => (validDay(x) ? x : undefined), 400)
+  const restDays = list(v.restDays, (x) => (validDay(x) ? x : undefined), 400)
   return {
-    entries: list(v.entries, foodEntry, 50000), foods: list(v.foods, myFood, 2000), meals: list(v.meals, savedMeal, 200),
-    ...(prefs ? { prefs } : {}), ...(trainingDays.length ? { trainingDays } : {}), ...(water(v.water) ? { water: water(v.water) } : {}),
+    entries: uniqueIds(list(v.entries, foodEntry, 50000)), foods: uniqueIds(list(v.foods, myFood, 2000)), meals: uniqueIds(list(v.meals, savedMeal, 200)),
+    ...(prefs ? { prefs } : {}), ...(trainingDays.length ? { trainingDays } : {}), ...(restDays.length ? { restDays } : {}), ...(water(v.water) ? { water: water(v.water) } : {}),
     ...(week(v.week) ? { week: week(v.week) } : {}),
     ...(favs.length ? { favorites: favs } : {}),
     ...(supplementLog(v.supplements) ? { supplements: supplementLog(v.supplements) } : {}),

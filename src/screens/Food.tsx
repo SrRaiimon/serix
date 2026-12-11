@@ -363,6 +363,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
     // Más de un año: con 60 días, marcar uno cambiaba el resumen de los meses anteriores.
     const keep = shiftDay(dayKey(), -400)
     d.nutrition.trainingDays = [...(d.nutrition.trainingDays ?? []).filter((x) => x !== day && x >= keep), ...(on ? [day] : [])]
+    d.nutrition.restDays = [...(d.nutrition.restDays ?? []).filter((x) => x !== day && x >= keep), ...(on ? [] : [day])]
   })
   const left = goals.kcal - totals.kcal
   const pct = (v: number, total: number) => (total > 0 ? Math.min(100, (v / total) * 100) : 0)

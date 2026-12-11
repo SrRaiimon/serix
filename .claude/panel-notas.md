@@ -68,6 +68,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.103 (publicada) | 9,4 | 9,3 | 9,4 | 9,4 (Lighthouse 98/100/100/100 en 2 pasadas, LCP 2,3 s; axe 0 críticas, 1 seria) | 9,4 (9,375) |
 | 0.1.105 (local, sin publicar) | 9,2 | 9,2 | 9,1 | 9,5 (Lighthouse 98-99/100/100/100 en local con HTTP/2, LCP 2,3 s; axe 0 en 68 estados) | 9,3 (9,25) |
 | 0.1.105 (publicada) | 9,3 | 9,3 | 9,4 | 9,3 (Lighthouse 99-100/100/100/100 en 5 pasadas, LCP 0,9-2,3 s; axe 0 en 72 estados; 4 avisos «region» en temporizador y WOD) | 9,3 (9,325) |
+| 0.1.107 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse: herramientas vaciadas; axe 0 en 68 estados, LCP ~0,5 s en CDP propio) | 9,4 (9,4) |
 
 ## Rotación de zonas (serix-code)
 
@@ -77,7 +78,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 
 | Zona | Archivos | Revisada a fondo |
 |---|---|---|
-| Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.88 |
+| Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.107 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.96 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.95 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
@@ -704,3 +705,30 @@ Zona más antigua ahora: mirar la tabla de rotación.
 - (code) Ayuda sin la palabra en la imagen de compartir; «estancado» nunca avisa con ciclos cortos de bajada repetidos;
   «HIIT en casa» promete 30 min y salen 38-40; 1RM de 0,5 kg da TM 0; la biblioteca no pregunta por la barra al cambiar
   de material; `balance.ts` `neglected` sin uso.
+
+## Pendientes tras 0.1.107 publicada (global 9,4 (9,4); ux 9,4, code 9,2, coach 9,5, perf 9,5)
+
+### Medios
+- (coach) Pecho < femoral con mancuernas (18/120) y kettlebell (17/120) en 4-5 días: falta un tercer hueco de pecho en torso.
+- (coach, code) Series bajo mínimo: fuera de gimnasio bíceps 124, tríceps 61, hombros 33, pecho 26, isquios 25 combos; en
+  gimnasio glúteos 18, tríceps 16, bíceps 14. Falta una pasada final que complete mínimos; `thirdExercise` y `chestForHam`
+  corren después de `raiseLowGroups` sin volver a mirarlos.
+- (coach) Principiante en gimnasio, 3 días 60 min: isquios 7 y glúteos 6; día de piernas con solo prensa y extensiones.
+- (ux) Progreso › Récords mezcla unidades: «88,2 lb × 8 · 51 kg máx. est.» con el ejercicio en lb.
+- (code, Comidas) «Quitar entreno de hoy» no hace nada si hoy es día habitual o del perfil (`nutrition.ts:322-331`);
+  con «Lo que gastas», mañana y la semana salen siempre como descanso (`nutrition.ts:304-320`, `Food.tsx:480`).
+- (code) Faltan tests de `chestForHam`, `thirdExercise`, `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`,
+  `cardioMachines`, `fitToTime`, `limits.low`, `roundTo`, `exerciseUnit`, y de `fullRest` en repetir/guardar como rutina.
+
+### Bajos
+- (coach) Día de 8 ejercicios a 2 series para principiante; «perder grasa» 45 min con poca espalda (8,5 vs 10,5 de pecho);
+  «Me costó» baja del mínimo en rutinas propias (planned = 0).
+- (ux) Peso distinto entre pantallas (88,2 lb vs 87,5 lb por redondeo a discos); Ejercicios › lista sin unidad en «88,2×8»;
+  cada ejercicio del detalle de rutina sigue en tres líneas; con entreno en curso, «poco tiempo» queda tras el modo foco.
+- (code, Comidas) Ración de receta de 0 g (`nutrition.ts:124`); UPC-E rechazado (`nutritionScan.ts:166`); menú vegetariano
+  deja pasar carne en platos propios (`mealPlan.ts:113`); compra agrupada por nombre guardado; «Repetir lo de ayer» desde otro
+  día; ids duplicados al restaurar entradas/alimentos/comidas (`backup.ts:423`); `MonthSheet` copia todo en cada render.
+- (perf) 61 KiB de JS sin usar en la bienvenida (`index` 110 KB gzip); barra de pestañas en medio del orden de Tab en
+  Rutinas y Comidas; el diálogo del temporizador no cicla el foco. Sin Lighthouse (herramientas del scratchpad vaciadas) y sin
+  lector de pantalla real.
+- (ux, sin probar) «De sobra» + «poco tiempo», «Volver con calma», «Aún recuperándose».

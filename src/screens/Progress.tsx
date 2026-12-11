@@ -791,7 +791,7 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
               <span className="small muted">{liftText(r, exerciseUnit(r.exerciseId, unit), addsLoad(r))} × {r.reps} · {shortDay(r.date)}</span>
             </span>
             <span style={{ textAlign: 'right' }}>
-              <span className="bold" style={{ display: 'block' }}>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, unit))} {unit}</span>
+              <span className="bold" style={{ display: 'block' }}>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, exerciseUnit(r.exerciseId, unit)))} {exerciseUnit(r.exerciseId, unit)}</span>
               <span className="tiny muted">{t('máx. est.', 'est. max')}</span>
             </span>
           </button>

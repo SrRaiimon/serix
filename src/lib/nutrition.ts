@@ -121,7 +121,7 @@ export function recipeValues(r: Recipe): { per100: Per100; total: Per100; weight
       ...Object.fromEntries(OPTIONAL.filter((key) => r.items.every((i) => i.per100[key] !== undefined))
         .map((key) => [key, Math.round(r.items.reduce((n, i) => n + (i.per100[key]! * i.grams) / 100, 0) * k * 100) / 100])),
     }),
-    total, weight, portionG: Math.round(weight / Math.max(1, r.servings)),
+    total, weight, portionG: Math.max(1, Math.round(weight / Math.max(1, r.servings))),
   }
 }
 
@@ -184,6 +184,8 @@ export interface NutritionData {
   favorites?: string[]
   /** Días marcados a mano como de entreno (los días con entrenamiento ya cuentan solos). */
   trainingDays?: string[]
+  /** Días marcados a mano como de descanso: ganan a la costumbre y a los días del perfil. */
+  restDays?: string[]
   /** Suplementos tomados cada día (lib/habits.ts). */
   supplements?: Record<string, string[]>
 }
@@ -286,7 +288,7 @@ export function goalsForDay(goals: NutritionGoals, entries: FoodEntry[], day: st
 /** Opciones del objetivo diario a partir de los datos de la app (ajustes, entrenos y días marcados). */
 export function dayGoalOptions(data: {
   sessions: { start: number; end?: number; exercises?: { tracking?: Tracking }[] }[]
-  nutrition: { trainingDays?: string[] }
+  nutrition: { trainingDays?: string[]; restDays?: string[] }
   measurements?: { date: number; weight?: number }[]
   settings: { nutritionCarryOver?: boolean; nutritionTrainingSplit?: boolean; nutritionBurned?: boolean; weeklyGoal: number; trainingDays?: number[]; nutrition?: { weightKg?: number } }
 }, now = Date.now()): DayGoalOptions {
@@ -316,12 +318,21 @@ export function dayGoalOptions(data: {
     // Hoy cuenta como de entreno si es tu costumbre o si es uno de tus días marcados (Perfil → Entrenamiento): antes,
     // con días marcados, hoy era de descanso hasta terminar el entreno.
     const marked = data.settings.trainingDays?.includes((new Date(now).getDay() + 6) % 7)
-    if ((usual || marked) && !burned.has(today)) burned.set(today, perSession)
+    // «Hoy descanso» marcado a mano gana a la costumbre y al perfil.
+    const rest = new Set(data.nutrition.restDays ?? [])
+    if ((usual || marked) && !burned.has(today) && !rest.has(today)) burned.set(today, perSession)
+    // Los próximos días marcados en el perfil también gastan: mañana y la semana salían siempre de descanso.
+    for (let i = 1; i < 7 && data.settings.trainingDays?.length; i++) {
+      const day = shiftDay(today, i)
+      const [y, m, d] = day.split('-').map(Number)
+      if (!burned.has(day) && !rest.has(day) && data.settings.trainingDays.includes((new Date(y, m - 1, d).getDay() + 6) % 7)) burned.set(day, perSession)
+    }
     return { ...common, burned, burnedDaily: (perSession * data.settings.weeklyGoal) / 7 }
   }
   const days = new Set(data.nutrition.trainingDays ?? [])
   for (const s of data.sessions) days.add(dayKey(s.start))
   if (usual) days.add(today)
+  const hadSession = new Set(data.sessions.map((s) => dayKey(s.start)))
   // Los días de la semana que tienes marcados para entrenar (Perfil → Entrenamiento) cuentan ya como de
   // entreno de hoy en adelante: si no, hoy salía «día de descanso» hasta terminar el entreno.
   for (let i = 0; i < 7 && data.settings.trainingDays?.length; i++) {
@@ -329,6 +340,8 @@ export function dayGoalOptions(data: {
     const [y, m, d] = day.split('-').map(Number)
     if (data.settings.trainingDays.includes((new Date(y, m - 1, d).getDay() + 6) % 7)) days.add(day)
   }
+  // Un día marcado como descanso lo es aunque sea tu costumbre o esté en el perfil (salvo que ya hayas entrenado).
+  for (const day of data.nutrition.restDays ?? []) if (!hadSession.has(day)) days.delete(day)
   return { ...common, training: { days, perWeek: data.settings.weeklyGoal } }
 }
 
