@@ -351,3 +351,11 @@ test('código UPC-E válido (se expande a UPC-A) y ración de receta nunca de 0 
   const tiny = recipeValues({ servings: 3, items: [{ name: 'sal', grams: 1, per100: { kcal: 0, p: 0, c: 0, f: 0 } }] } as never)
   assert.ok(tiny.portionG >= 1)
 })
+
+test('«lo que gastas»: un día marcado a mano como de entreno gasta, y «hoy descanso» lo quita', () => {
+  const now = Date.UTC(2026, 9, 19, 9)
+  const tomorrow = dayKey(now + 86400000)
+  const base = { sessions: [], settings: { weeklyGoal: 3, nutritionBurned: true } }
+  assert.ok(dayGoalOptions({ ...base, nutrition: { trainingDays: [tomorrow] } }, now).burned?.has(tomorrow))
+  assert.ok(!dayGoalOptions({ ...base, nutrition: { trainingDays: [tomorrow], restDays: [tomorrow] } }, now).burned?.has(tomorrow))
+})

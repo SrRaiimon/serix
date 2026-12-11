@@ -3082,5 +3082,9 @@
 "Avisa de estancamiento aunque bajes y subas varias veces; el 5/3/1 usa la unidad de cada ejercicio y la biblioteca pregunta si tienes barra.": "Avisa de estagnação mesmo depois de várias descidas; o 5/3/1 usa a unidade de cada exercício e a biblioteca pergunta se tens barra.",
 "Menos texto repetido en Inicio, en «Volver con calma» y en el detalle de las rutinas.": "Menos texto repetido no Início, em «Voltar com calma» e no detalhe das rotinas.",
 "Comidas: «Hoy descanso» ya funciona aunque sueles entrenar ese día, y con «Lo que gastas» mañana y la semana cuentan los días que marcaste.": "Refeições: «Hoje descanso» já funciona mesmo que costumes treinar nesse dia, e com «O que gastas» amanhã e a semana contam os dias marcados.",
-"Récords en la unidad de cada ejercicio; los códigos UPC-E se leen y una receta nunca sale con ración de 0 g.": "Os recordes usam a unidade de cada exercício; os códigos UPC-E são lidos e uma receita nunca fica com porção de 0 g."
+"Récords en la unidad de cada ejercicio; los códigos UPC-E se leen y una receta nunca sale con ración de 0 g.": "Os recordes usam a unidade de cada exercício; os códigos UPC-E são lidos e uma receita nunca fica com porção de 0 g.",
+"Fechas que no se han podido leer: {0}. Sus entrenamientos no se importan.": "Datas que não foi possível ler: {0}. Os treinos delas não são importados.",
+"Comidas: con «Lo que gastas» ya puedes marcar o quitar el entreno de hoy y de mañana.": "Refeições: com «O que gastas» já podes marcar ou tirar o treino de hoje e de amanhã.",
+"Importar de Strong o Hevy: los nombres en japonés, ruso o polaco ya no se funden en un ejercicio, una duración absurda se queda en 24 h y avisa de las fechas ilegibles.": "Importar do Strong ou Hevy: os nomes em japonês, russo ou polaco já não se fundem num só exercício, uma duração absurda fica em 24 h e as datas ilegíveis são avisadas.",
+"Ejercicios: la última marca de cada ejercicio lleva su unidad (kg o lb).": "Exercícios: a última marca de cada exercício leva a sua unidade (kg ou lb)."
 }

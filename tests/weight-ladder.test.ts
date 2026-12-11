@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromKg, toKg, type Unit } from '../src/lib/format'
-import { easier, harder, rememberEquipment } from '../src/lib/weightLadder'
+import { easier, harder, rememberEquipment, roundTo } from '../src/lib/weightLadder'
 
 // Las preguntas de antes («cuánto se sube», «a cuánto se baja»), hechas a la escalera de pesos.
 const progressionStep = (muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []) => harder(weight, { exerciseId, muscle, unit, used }) - weight
@@ -116,4 +116,10 @@ test('kettlebell más pesada que la lista: de 4 en 4 kg o de 10 en 10 lb (50,5 n
   assert.equal(lowerWeight('Goblet_Squat', 52, 'kg'), 48)
   const w = toKg(106, 'lb')
   assert.ok(close(fromKg(w + progressionStep('quads', 'lb', 'Goblet_Squat', w), 'lb'), 116))
+})
+
+test('roundTo deja un número limpio en esa unidad y redondea el resto a discos', () => {
+  assert.equal(roundTo(toKg(53, 'lb'), 'lb'), toKg(53, 'lb'))
+  assert.equal(roundTo(11, 'kg'), 11)
+  assert.equal(roundTo(toKg(88.2, 'lb'), 'lb'), toKg(87.5, 'lb'))
 })

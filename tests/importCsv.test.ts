@@ -211,3 +211,17 @@ test('Strong con la distancia en km o millas en la cabecera', () => {
   assert.equal(parseWorkouts(head('km'), 'lb').workouts[0].exercises[0].sets[0].distance, 5)
   assert.equal(parseWorkouts(head('mi'), 'kg').workouts[0].exercises[0].sets[0].distance, 8.047)
 })
+
+test('importar: nombres sin letras latinas no se funden, la duración tiene tope y las fechas ilegibles se cuentan', () => {
+  assert.notEqual(customId('ベンチプレス'), customId('Жим лёжа'))
+  assert.notEqual(customId('Wyciskanie łydki'), customId('Wyciskanie ydki'))
+  assert.equal(customId('Bench Press'), 'custom:bench-press')
+  const header = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n'
+  const csv = header
+    + '2024-03-04 18:30:00,Dia,99999999h,Squat (Barbell),1,100,5,0,0,,,\n'
+    + '15 de diciembre de 2025 a las 18:00,Otro,1h,Squat (Barbell),1,100,5,0,0,,,\n'
+  const { workouts, unreadable } = parseWorkouts(csv, 'kg')
+  assert.equal(unreadable, 1)
+  assert.equal(workouts.length, 1)
+  assert.equal(workouts[0].end - workouts[0].start, 24 * 3600000)
+})

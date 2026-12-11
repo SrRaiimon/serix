@@ -3082,5 +3082,9 @@
 "Avisa de estancamiento aunque bajes y subas varias veces; el 5/3/1 usa la unidad de cada ejercicio y la biblioteca pregunta si tienes barra.": "Les stagnations sont signalées même après des baisses répétées ; le 5/3/1 utilise l’unité de chaque exercice et la bibliothèque demande si tu as une barre.",
 "Menos texto repetido en Inicio, en «Volver con calma» y en el detalle de las rutinas.": "Moins de texte répété sur l’accueil, dans « Reprendre en douceur » et dans le détail des routines.",
 "Comidas: «Hoy descanso» ya funciona aunque sueles entrenar ese día, y con «Lo que gastas» mañana y la semana cuentan los días que marcaste.": "Repas : « Repos aujourd’hui » fonctionne même si tu t’entraînes d’habitude ce jour-là, et avec « Ce que tu dépenses » demain et la semaine comptent les jours choisis.",
-"Récords en la unidad de cada ejercicio; los códigos UPC-E se leen y una receta nunca sale con ración de 0 g.": "Les records suivent l’unité de chaque exercice ; les codes UPC-E sont lus et une recette n’a jamais une portion de 0 g."
+"Récords en la unidad de cada ejercicio; los códigos UPC-E se leen y una receta nunca sale con ración de 0 g.": "Les records suivent l’unité de chaque exercice ; les codes UPC-E sont lus et une recette n’a jamais une portion de 0 g.",
+"Fechas que no se han podido leer: {0}. Sus entrenamientos no se importan.": "Dates illisibles : {0}. Leurs séances ne sont pas importées.",
+"Comidas: con «Lo que gastas» ya puedes marcar o quitar el entreno de hoy y de mañana.": "Repas : avec « Ce que tu dépenses », tu peux maintenant marquer ou retirer l’entraînement d’aujourd’hui et de demain.",
+"Importar de Strong o Hevy: los nombres en japonés, ruso o polaco ya no se funden en un ejercicio, una duración absurda se queda en 24 h y avisa de las fechas ilegibles.": "Import depuis Strong ou Hevy : les noms en japonais, russe ou polonais ne fusionnent plus en un seul exercice, une durée absurde est limitée à 24 h et les dates illisibles sont signalées.",
+"Ejercicios: la última marca de cada ejercicio lleva su unidad (kg o lb).": "Exercices : la dernière marque de chaque exercice indique son unité (kg ou lb)."
 }

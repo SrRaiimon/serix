@@ -98,6 +98,8 @@ const optRpe = (v: string | undefined) => {
   return n >= 1 && n <= 10 ? n : undefined
 }
 
+const MAX_DURATION_MS = 24 * 3600000
+
 /** «2h 38m», «45m», «1h», «30s» → milisegundos. */
 export function parseDuration(text: string): number {
   let ms = 0
@@ -151,7 +153,7 @@ const MAX_WEIGHT_KG = 2000, MAX_REPS = 1000, MAX_SECONDS = 86400, MAX_KM = 1000,
  * Convierte el CSV en entrenamientos. `unit` es la unidad del peso cuando el archivo no la indica
  * (Strong); las distancias en esa misma unidad se toman como km (kg) o millas (lb).
  */
-export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; workouts: ImportedWorkout[]; dropped: number } {
+export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; workouts: ImportedWorkout[]; dropped: number; unreadable: number } {
   const rows = parseCsv(text)
   const header = rows[0]?.map((h) => h.trim()) ?? []
   const format = detectFormat(header)
@@ -163,6 +165,8 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
   const lastExercise = new Map<string, ImportedExercise>()
   const MI = 1.609344
   let dropped = 0
+  // Fechas que no se pudieron leer (cada texto distinto, una vez): antes esos entrenos se perdían sin decirlo.
+  const badDates = new Set<string>()
 
   for (const row of rows.slice(1)) {
     const isStrong = format === 'strong'
@@ -170,12 +174,14 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     const name = (isStrong ? get(row, 'Workout Name') : get(row, 'title')).trim().slice(0, MAX_NAME) || 'Workout'
     const start = parseDate(startText)
     const exerciseName = (isStrong ? get(row, 'Exercise Name') : get(row, 'exercise_title')).trim().slice(0, MAX_NAME)
+    if (start === undefined && exerciseName && startText.trim()) badDates.add(startText.trim())
     if (start === undefined || !exerciseName) continue
     const key = `${start}|${name}`
     let workout = byKey.get(key)
     if (!workout) {
       const end = isStrong ? start + durationMs(get(row, 'Duration'), header[col('Duration')] ?? '') : (parseDate(get(row, 'end_time')) ?? start)
-      workout = { name, start, end: Math.max(end, start), notes: (isStrong ? get(row, 'Workout Notes') : get(row, 'description')).trim(), exercises: [] }
+      // Una sesión de más de un día es un dato roto («99999999h»): se queda en 24 h para no estropear el tiempo entrenado.
+      workout = { name, start, end: Math.min(Math.max(end, start), start + MAX_DURATION_MS), notes: (isStrong ? get(row, 'Workout Notes') : get(row, 'description')).trim(), exercises: [] }
       byKey.set(key, workout)
     }
 
@@ -241,7 +247,7 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     }
   }
   const workouts = [...byKey.values()].filter((w) => w.exercises.length).sort((a, b) => a.start - b.start)
-  return { format, workouts, dropped }
+  return { format, workouts, dropped, unreadable: badDates.size }
 }
 
 // MARK: Emparejar ejercicios con el catálogo
@@ -431,7 +437,16 @@ export function matchExercise(name: string, catalog: Catalog): Exercise | undefi
 // MARK: Convertir en sesiones de Serix
 
 /** Identificador para ejercicios sin equivalencia en el catálogo (conservan su nombre). */
-export const customId = (name: string) => `custom:${normalize(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+export const customId = (name: string) => {
+  const base = normalize(name)
+  const slug = base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  // Con letras que no son latinas (japonés, ruso, «ł») el nombre perdía lo que lo distinguía y varios ejercicios se fundían en uno:
+  // un código corto de cada letra los mantiene aparte.
+  if (!/[^\x00-\x7f]/.test(base)) return `custom:${slug}`
+  let h = 5381
+  for (const ch of base) h = (Math.imul(h, 33) + ch.codePointAt(0)!) >>> 0
+  return `custom:${slug ? `${slug}-` : ''}${h.toString(36)}`
+}
 
 /** Clave para no importar dos veces el mismo entrenamiento. */
 export const workoutKey = (start: number, name: string) => `${Math.round(start / 60000)}|${name.trim().toLowerCase()}`

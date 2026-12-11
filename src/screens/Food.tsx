@@ -52,7 +52,7 @@ export function FoodScreen() {
   const totals = dayTotals(entries)
   const baseGoals = data.settings.nutrition
   // También con las medidas (el gasto del entreno va con tu peso) y el día de hoy (pasada la medianoche cambia).
-  const goalOpts = useMemo(() => dayGoalOptions(data), [data.sessions, data.nutrition.trainingDays, data.settings, data.measurements, today])
+  const goalOpts = useMemo(() => dayGoalOptions(data), [data.sessions, data.nutrition.trainingDays, data.nutrition.restDays, data.settings, data.measurements, today])
   const target = baseGoals && goalsForDay(baseGoals, data.nutrition.entries, day, goalOpts)
   // El consejo y lo que aplica, sobre el objetivo ya corregido (el de un menor guardado con déficit).
   const adviceGoals = baseGoals && withoutDeficit(atCurrentWeight(baseGoals, goalOpts.weightNow))
@@ -158,7 +158,7 @@ export function FoodScreen() {
 
       {nowUnderweight && <Status as="p" className="card small" style={{ margin: 0 }}>{t('Con tu última pesada estás por debajo del peso saludable para tu altura: ya no restamos calorías. Si te preocupa tu peso o tu forma de comer, háblalo con tu médico.', 'With your latest weigh-in you are below the healthy weight for your height: we no longer subtract calories. If your weight or the way you eat worries you, talk to a doctor.')}</Status>}
       {advice && baseGoals && <WeightAdviceCard advice={advice} goals={adviceGoals!} />}
-      {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={!!goalOpts.training && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
+      {target ? <DaySummary totals={totals} entries={entries} goals={target} base={baseGoals!} day={day} canMark={(!!goalOpts.training || !!goalOpts.burned) && canPlan && !data.sessions.some((x) => dayKey(x.start) === day)} /> : (
         // Sin objetivo, el cartel enseña lo que llevas hoy en grande y ofrece calcularlo.
         <div className="card food-summary food-poster">
           <span className="small food-label">{t('Calcula tu objetivo', 'Work out your goal')}</span>

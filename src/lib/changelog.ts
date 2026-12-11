@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.109',
+    items: [
+      ['Comidas: con «Lo que gastas» ya puedes marcar o quitar el entreno de hoy y de mañana.', 'Food: with “What you burn” you can now mark or remove today’s and tomorrow’s workout.'],
+      ['Importar de Strong o Hevy: los nombres en japonés, ruso o polaco ya no se funden en un ejercicio, una duración absurda se queda en 24 h y avisa de las fechas ilegibles.', 'Importing from Strong or Hevy: Japanese, Russian or Polish names no longer merge into one exercise, an absurd duration is capped at 24 h and unreadable dates are reported.'],
+      ['Ejercicios: la última marca de cada ejercicio lleva su unidad (kg o lb).', 'Exercises: each exercise’s last mark now shows its unit (kg or lb).'],
+    ],
+  },
+  {
     version: '0.1.108',
     items: [
       ['Comidas: «Hoy descanso» ya funciona aunque sueles entrenar ese día, y con «Lo que gastas» mañana y la semana cuentan los días que marcaste.', 'Food: “Rest today” now works even if you usually train that day, and with “What you burn” tomorrow and the week count the days you set.'],

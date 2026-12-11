@@ -160,7 +160,7 @@ function ExerciseRowContent({ exercise, favorite, thumb = 56, usage, unit }: { e
       </span>
       {usage && unit && (
         <span className="ex-last">
-          <strong>{setShortText(usage.top, trackingOf(usage.exercise), exerciseUnit(exercise.id, unit), addsLoad(usage.exercise)).replace(' × ', '×').replace(/ @[\d,.]+$/, '')}</strong>
+          <strong>{setShortText(usage.top, trackingOf(usage.exercise), exerciseUnit(exercise.id, unit), addsLoad(usage.exercise)).replace(' × ', '×').replace(/ @[\d,.]+$/, '').replace(/^(\+?[\d.,]+)×/, `$1 ${exerciseUnit(exercise.id, unit)}×`)}</strong>
           <span className="tiny muted">{relative(usage.last)}</span>
         </span>
       )}

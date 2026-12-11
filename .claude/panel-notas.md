@@ -69,6 +69,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.105 (local, sin publicar) | 9,2 | 9,2 | 9,1 | 9,5 (Lighthouse 98-99/100/100/100 en local con HTTP/2, LCP 2,3 s; axe 0 en 68 estados) | 9,3 (9,25) |
 | 0.1.105 (publicada) | 9,3 | 9,3 | 9,4 | 9,3 (Lighthouse 99-100/100/100/100 en 5 pasadas, LCP 0,9-2,3 s; axe 0 en 72 estados; 4 avisos «region» en temporizador y WOD) | 9,3 (9,325) |
 | 0.1.107 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse: herramientas vaciadas; axe 0 en 68 estados, LCP ~0,5 s en CDP propio) | 9,4 (9,4) |
+| 0.1.108 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real: herramientas vaciadas; axe 0 en 68 estados, FCP/LCP 0,5-0,75 s en CDP propio) | 9,4 (9,4) |
 
 ## Rotación de zonas (serix-code)
 
@@ -85,7 +86,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.103 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.105 |
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.105 |
-| Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.92 |
+| Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.108 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.95 |
@@ -732,3 +733,29 @@ Zona más antigua ahora: mirar la tabla de rotación.
   Rutinas y Comidas; el diálogo del temporizador no cicla el foco. Sin Lighthouse (herramientas del scratchpad vaciadas) y sin
   lector de pantalla real.
 - (ux, sin probar) «De sobra» + «poco tiempo», «Volver con calma», «Aún recuperándose».
+
+## Pendientes tras 0.1.108 publicada (global 9,4 (9,4); ux 9,4, code 9,2, coach 9,5, perf 9,5)
+
+### Medios
+- (ux) Comidas con «Lo que gastas»: sin botón para marcar/quitar el entreno de hoy (`canMark` en `Food.tsx:161` exige
+  `goalOpts.training`, que en modo burned no existe): `restDays` inalcanzable ahí.
+- (code, Importar) `customId` (`importCsv.ts:434`): nombres sin letras latinas dan `custom:` y se funden en un ejercicio;
+  duración sin tope (`:177`, `:112`: «99999999h» deja `end` en el año 13428); fecha ilegible descarta el entreno sin avisar (`:173`).
+- (coach) Pecho < femoral con mancuernas (18/120) y kettlebell (17/120); «perder grasa» 45 min con 8,5 series de espalda;
+  principiante gimnasio con día de 8 ejercicios a 2 series; bíceps/tríceps/hombros bajo mínimo fuera de gimnasio (límite de tiempo).
+- (code) Faltan tests de `chestForHam`, `thirdExercise`, `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`,
+  `cardioMachines`, `fitToTime`, `roundTo`, `exerciseUnit`; `thirdExercise` recorta a 3 series y puede deshacer `raiseLowGroups`
+  (`generator.ts:1657`).
+
+### Bajos
+- (ux) Peso distinto entre pantallas (88,2 vs 87,5 lb por redondeo a discos); Ejercicios › lista sin unidad («88,2×8»);
+  detalle de rutina con 3-4 líneas por ejercicio; «Volver con calma» muestra el texto de la semana de descarga; tras «De sobra»
+  y al acortar el texto dice «Tu rutina no cambia» aunque la serie extra se guardará; «¿Poco tiempo?» tras el modo foco cuesta encontrarlo.
+- (code) `Food.tsx:55` sin `restDays` en las dependencias del `useMemo`; UPC-E acepta un 10 % de EAN-8 con control mal; compra
+  agrupada por nombre guardado, «Repetir lo de ayer» desde otro día, menú vegetariano con carne en platos propios (`mealPlan.ts:113`).
+- (code, Importar) Z de la hora ignorada y fechas sin validar (`importCsv.ts:130`), `isAssisted` por mayoría (`:445`), notas de
+  ejercicio perdidas (`:237`), RPE 1-5 tal cual (`:98`), serie «0» al exportar lado derecho solo (`exportCsv.ts:52`), `shareLink`
+  tras `await` en iOS (`share.ts:223`), `atob` con mensaje en inglés (`transfer.ts:81`).
+- (perf) 61 KiB de JS sin usar en la bienvenida sin verificar (index 108 KB gzip); barra de pestañas en medio del orden de Tab
+  (Rutinas, Comidas, Progreso, subpantallas de Perfil); un `INPUT` sin contorno en `#/profile/training` por identificar; sin
+  Lighthouse real ni lector de pantalla real.

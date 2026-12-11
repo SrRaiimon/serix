@@ -327,6 +327,8 @@ export function dayGoalOptions(data: {
       const [y, m, d] = day.split('-').map(Number)
       if (!burned.has(day) && !rest.has(day) && data.settings.trainingDays.includes((new Date(y, m - 1, d).getDay() + 6) % 7)) burned.set(day, perSession)
     }
+    // Y los días que marcaste a mano como de entreno (el botón del cartel de Comidas), también en este modo.
+    for (const day of data.nutrition.trainingDays ?? []) if (!burned.has(day) && !rest.has(day)) burned.set(day, perSession)
     return { ...common, burned, burnedDaily: (perSession * data.settings.weeklyGoal) / 7 }
   }
   const days = new Set(data.nutrition.trainingDays ?? [])
