@@ -443,7 +443,8 @@ export const customId = (name: string) => {
   // Con letras que no son latinas (japonés, ruso, «ł») el nombre perdía lo que lo distinguía y varios ejercicios se fundían en uno:
   // un código corto de cada letra los mantiene aparte.
   // Solo si se pierden letras de verdad (no por un guion largo o un apóstrofo curvo, que dejaban el id de siempre).
-  if (!/[\p{L}\p{N}]/u.test(base.replace(/[a-z0-9]/g, ''))) return `custom:${slug}`
+  // Un nombre que se queda sin nada («—», solo emojis) también lleva su código: antes todos daban `custom:` y se fundían.
+  if (slug && !/[\p{L}\p{N}]/u.test(base.replace(/[a-z0-9]/g, ''))) return `custom:${slug}`
   let h = 5381
   for (const ch of base) h = (Math.imul(h, 33) + ch.codePointAt(0)!) >>> 0
   return `custom:${slug ? `${slug}-` : ''}${h.toString(36)}`

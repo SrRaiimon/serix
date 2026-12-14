@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { flush, getData } from './store'
 import { liveSession } from './liveSession'
+import { reloadHeld } from './reloadGuard'
 
 // Instalación como app: Android/Chrome ofrece un aviso propio (beforeinstallprompt); en iPhone hay
 // que usar "Compartir → Añadir a pantalla de inicio" en Safari.
@@ -65,11 +66,11 @@ export function registerServiceWorker() {
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return
-    if (liveSession(getData())) { pendingReload = true; return }
+    if (liveSession(getData()) || reloadHeld()) { pendingReload = true; return }
     reload()
   })
   document.addEventListener('visibilitychange', () => {
-    if (pendingReload && !reloading && document.visibilityState === 'visible' && !liveSession(getData())) reload()
+    if (pendingReload && !reloading && document.visibilityState === 'visible' && !liveSession(getData()) && !reloadHeld()) reload()
   })
 
   // Una pantalla que no se había abierto y ya no existe (la versión nueva la renombró): se guarda y se

@@ -71,6 +71,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.107 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse: herramientas vaciadas; axe 0 en 68 estados, LCP ~0,5 s en CDP propio) | 9,4 (9,4) |
 | 0.1.108 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real: herramientas vaciadas; axe 0 en 68 estados, FCP/LCP 0,5-0,75 s en CDP propio) | 9,4 (9,4) |
 | 0.1.109 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real; axe 0 en 68 estados, FCP/LCP 0,5-0,8 s en CDP propio) | 9,4 (9,4) |
+| 0.1.110 (publicada) | 9,4 (solo código, sin navegador) | 9,2 | 9,5 | 9,6 (sin Lighthouse ni axe reales: herramientas vaciadas; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,425) |
 
 ## Rotación de zonas (serix-code)
 
@@ -82,7 +83,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 |---|---|---|
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.107 |
 | Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.96 |
-| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.95 |
+| Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.110 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.103 |
 | Pantallas de edición | screens/SessionEdit.tsx, screens/Profile.tsx (medidas), screens/Photos.tsx, lib/photos.ts | 0.1.105 |
@@ -785,3 +786,34 @@ Zona más antigua ahora: mirar la tabla de rotación.
 - (perf) INPUT sin contorno: es el selector nativo (`::-webkit-calendar-picker-indicator`) de la fecha «Desde» en `#/profile/training`
   (4.ª parada de Tab); diálogo del temporizador sin `role=dialog` ni trampa de foco; barra de pestañas en medio del orden de Tab
   (Rutinas, Comidas, Progreso, profile/general); index 108 KB gzip con JS sin usar en la bienvenida; sin Lighthouse ni lector reales.
+
+## Pendientes tras 0.1.110 publicada (global 9,4 (9,425); ux 9,4*, code 9,2, coach 9,5, perf 9,6)
+(*) ux se evaluó solo leyendo código: la próxima vez, recorrido real en navegador.
+
+### Medios
+- (code, Temporizadores) `pwa.ts:51-57`: la recarga por service worker nuevo solo espera si hay `liveSession`; un Tabata/EMOM/AMRAP en marcha
+  (Intervals/Wod) se pierde al recargar. `timer.ts:262-266`: `visibilitychange` llama a `finish()` aunque el descanso acabara hace minutos
+  (pitido y voz tardíos): cerrar en silencio si pasaron más de ~30 s.
+- (code) `customId` sin letras ni números (solo «—», emojis) da `custom:` vacío (`importCsv.ts:445`): ids ya importados en 0.1.109 con «–»/«’» salen duplicados.
+- (coach) `alternatives.ts` `homeOnly`: regex `_-_With_Bands$|^Band_` no reconoce «with_Bands» a mitad de id (hip thrust propone primero Hip_Extension_with_Bands);
+  curl femoral con mancuernas propone Platform_Hamstring_Slides (material que no hay).
+- (coach, generador) Pecho < femoral con mancuernas (18/120) y kettlebell (17/120); «perder grasa» 45 min con 8,5 series de espalda; principiante gimnasio
+  con día de 8 ejercicios a 2 series; bíceps/tríceps/hombros bajo mínimo fuera de gimnasio (sin remedir en la 0.1.110).
+- (code) Faltan tests de `chestForHam`, `thirdExercise`, `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`, `cardioMachines`, `fitToTime`,
+  `exerciseUnit`; `thirdExercise` puede deshacer `raiseLowGroups` (`generator.ts:~1657`).
+- (ux, sin reproducir) «Siguiente: Día 2» (Inicio) vs «TE TOCA HOY: Día 1» (Rutinas): ambos usan `nextRoutine`; vigilar rutina vacía asignada a un día (`workout.ts:277`).
+
+### Bajos
+- (coach) Atasco = 3 sesiones sin subir e1RM (`stats.ts` STALL_SESSIONS), poco para intermedio y poco fiable con >12-15 reps; RIR de bloque igual para todos los niveles
+  (principiante llega a RIR 1 en la semana 3); `recoveryGroup` no mira las horas desde el último trabajo del grupo; calentamiento en máquinas (prensa 70 kg: 1 rep al 82 %);
+  nota en Comidas de que un día extra/descanso marcado mueve la media semanal ±55 kcal.
+- (code, Temporizadores) `timer.ts:34-37,292-295` `finish()` de pestaña oculta borra `serix-rest` de otra; `timer.ts:213` `addRest(-15)` agota sin aviso; `pwa.ts:42`
+  `flush().finally(reload)` colgado deja `reloading` en true; `sw-template.js` `cache.put` sin `waitUntil` (ocr/aesan); `reminders.ts:25` `weighDue` por ms;
+  `intervals.ts:75` `positionAt` con segmentos vacíos; `voice.ts:26` pt elige pt-BR.
+- (code, Progresión) `forgetBodyweight` por valor (`bodyweight.ts:32`); `fillBodyweights`; `volumeWeeks` (`autoreg.ts:24`); `lastPain` depende del orden (`:121`); 5/3/1 con AMRAP no hecho por lesión baja el TM (por diseño).
+- (code, Importar) Z de la hora ignorada y fechas sin validar (`importCsv.ts:130`), `isAssisted` por mayoría (`:445`), notas perdidas (`:237`), RPE 1-5 (`:98`), serie «0» al exportar (`exportCsv.ts:52`),
+  `shareLink` tras await (`share.ts:223`), `atob` en inglés (`transfer.ts:81`); UPC-E con 10 % de falsos EAN-8; compra agrupada, «Repetir lo de ayer», menú vegetariano (`mealPlan.ts:113`).
+- (ux) Peso 88,2 vs 87,5 lb por redondeo a discos; detalle de rutina 3-4 líneas por ejercicio; aviso de fechas ilegibles poco visible; «Tu rutina no cambia» tras «De sobra»+acortar;
+  «¿Poco tiempo?» tras el modo foco; texto de «Volver con calma».
+- (perf) JS sin ejecutar en la bienvenida: 71 % de 524 KB (index 339 KB al 27 %, generator 35 %, nutrition 12 %, Program 8 %): cargar bajo demanda; Escape no cierra el diálogo del temporizador (ni quizá Wod);
+  sin Lighthouse, axe ni lector de pantalla reales (contraste sin verificar con herramienta completa); barra de pestañas en Comidas sin comprobar.

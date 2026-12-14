@@ -108,7 +108,8 @@ export function alternatives(
     const awkward = e.level === 'expert' || /jump|salto|saltando/i.test(`${e.nameEn} ${e.nameEs}`) || (base && overhead(e) && !overhead(base))
       || harder(/renegade|one.?leg|single.?leg/i)
     // En un gimnasio, bandas y suspensión quedan para el final: proponía «Jalón con banda» teniendo polea.
-    const homeOnly = equipment === 'gym' && /_-_With_Bands$|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id) ? 60 : 0
+    // Con «with_Bands» a mitad del id («Hip_Extension_with_Bands») también.
+    const homeOnly = equipment === 'gym' && /_-_With_Bands$|_with_Bands(_|$)|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id) ? 60 : 0
     // En el gimnasio, antes las máquinas (bici, elíptica, remo).
     const machine = cardio && equipment === 'gym' && e.category === 'cardio' && e.equipment === 'machine' ? 60 : 0
     return machine + same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)

@@ -1,5 +1,6 @@
 import { Pause, Play, Plus, Square, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { holdReload } from '../lib/reloadGuard'
 import { Card, NavBar, Overlay, Segmented, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, rest } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
@@ -111,6 +112,8 @@ const phaseName = (s: Segment, mode: IntervalMode) =>
 
 function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; segments: Segment[]; onClose: () => void }) {
   useScrollLock()
+  // Una versión nueva no recarga la app con la cuenta en marcha.
+  useEffect(() => holdReload(), [])
   const box = useRef<HTMLDivElement>(null)
   useCover(box)
   const now = useTick(200)

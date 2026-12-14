@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.111',
+    items: [
+      ['Temporizador de intervalos y WOD: una versión nueva de la app ya no recarga la pantalla con la cuenta en marcha.', 'Interval timer and WOD: a new app version no longer reloads the screen while the count is running.'],
+      ['Descanso: si ya terminó hace rato al desbloquear el móvil, se cierra sin pitido ni voz tardíos.', 'Rest: if it ended a while ago when you unlock your phone, it closes without a late beep or voice.'],
+      ['Cambiar de ejercicio: en gimnasio, las opciones con bandas dejan de salir las primeras.', 'Swapping an exercise: at the gym, band options no longer come first.'],
+    ],
+  },
+  {
     version: '0.1.110',
     items: [
       ['5/3/1: si no haces la serie de máximas repeticiones, el máximo de entrenamiento ya no sube.', '5/3/1: if you skip the max-reps set, your training max no longer goes up.'],

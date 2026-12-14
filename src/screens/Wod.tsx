@@ -1,5 +1,6 @@
 import { Flag, ListChecks, Pause, Play, Plus, RefreshCw, Square, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { holdReload } from '../lib/reloadGuard'
 import { Card, NavBar, Overlay, Sheet, Thumb, useCatalog, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, day, fromKg, parseDecimal, relative, toKg } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
@@ -130,6 +131,8 @@ function segmentsOf(wod: Wod): Segment[] {
 
 function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onDone: (r: { start: number; end: number; rounds: number; seconds?: number }) => void }) {
   useScrollLock()
+  // Una versión nueva no recarga la app con la cuenta en marcha.
+  useEffect(() => holdReload(), [])
   const box = useRef<HTMLDivElement>(null)
   useCover(box)
   const catalog = useCatalog()

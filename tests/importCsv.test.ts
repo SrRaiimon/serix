@@ -231,3 +231,8 @@ test('importar: guiones largos y apóstrofos curvos no cambian el id de siempre;
   assert.equal(customId('Farmer’s Walk'), 'custom:farmer-s-walk')
   assert.notEqual(customId('Straße'), customId('Strae'))
 })
+
+test('importar: un nombre sin letras ni números tampoco da un id vacío', () => {
+  assert.notEqual(customId('—'), 'custom:')
+  assert.notEqual(customId('🏋️'), customId('🤸'))
+})

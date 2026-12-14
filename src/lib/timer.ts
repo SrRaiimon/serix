@@ -187,6 +187,9 @@ export function testBeep() {
   playBeep()
 }
 
+/** Pasado este tiempo desde el final del descanso, avisar ya no sirve: se cierra sin sonido. */
+const LATE_MS = 30000
+
 function finish() {
   const endAt = state.endAt
   // Una sola vez por descanso: al volver a la app lo cierra visibilitychange y el setTimeout atrasado llegaba
@@ -312,7 +315,8 @@ export function dismissRestDone() {
 // Al volver a la app, si el descanso ya terminó mientras estaba en segundo plano, se cierra.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return
-  if (state.endAt && state.endAt <= Date.now()) finish()
+  // Si acabó hace rato (desbloqueas el móvil minutos después), no suena ni habla con retraso: se cierra en silencio.
+  if (state.endAt && state.endAt <= Date.now()) { if (Date.now() - state.endAt > LATE_MS) stopRest(); else finish() }
   void clearRestNotification()
 })
 
