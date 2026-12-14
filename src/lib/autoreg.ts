@@ -69,8 +69,8 @@ export function weeklyCalfSets(sessions: Session[], secondaryOf: (exerciseId: st
 // MARK: Autorregulación por RPE
 
 /** RPE previsto: el del bloque (10 − RIR) o 8 (dejar unas 2 en la recámara). */
-export function targetRpe(block: TrainingBlock | undefined, now = Date.now()): number {
-  const w = blockWeek(block, now)
+export function targetRpe(block: TrainingBlock | undefined, now = Date.now(), beginner = false): number {
+  const w = blockWeek(block, now, beginner)
   return w?.rir !== undefined ? 10 - w.rir : 8
 }
 
@@ -119,10 +119,12 @@ export const PAIN_WARN = 4
 
 /** La molestia apuntada la última vez que se hizo el ejercicio (si la hubo). */
 export function lastPain(exerciseId: string, history: Session[]): { pain: number; date: number; note?: string } | undefined {
+  // La más reciente por fecha, venga el historial en el orden que venga.
+  let latest: { s: Session; e: Session['exercises'][number] } | undefined
   for (const s of history) {
     const e = s.exercises.find((x) => x.exerciseId === exerciseId && (workingSets(x).length || x.pain))
-    if (e) return e.pain ? { pain: e.pain, date: s.start, note: e.painNote } : undefined
+    if (e && (!latest || s.start > latest.s.start)) latest = { s, e }
   }
-  return undefined
+  return latest?.e.pain ? { pain: latest.e.pain, date: latest.s.start, note: latest.e.painNote } : undefined
 }
 

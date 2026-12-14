@@ -422,7 +422,9 @@ export function stall(exerciseId: string, sessions: Session[]): Stall | undefine
   const points: { e1rm: number; weight: number; deload: boolean; down: boolean; date: number; name: string }[] = []
   for (const s of [...sessions].sort((a, b) => a.start - b.start)) {
     const exercises = s.exercises.filter((e) => e.exerciseId === exerciseId)
-    const sets = exercises.flatMap(loadSets).filter((x) => x.kind !== 'drop' && x.weight > 0 && x.reps > 0)
+    const all = exercises.flatMap(loadSets).filter((x) => x.kind !== 'drop' && x.weight > 0 && x.reps > 0)
+    // El máximo estimado de más de 15 repeticiones es poco fiable: si hay series más cortas, solo cuentan esas.
+    const sets = all.some((x) => x.reps <= 15) ? all.filter((x) => x.reps <= 15) : all
     if (!sets.length) continue
     points.push({ e1rm: Math.max(...sets.map((x) => e1rm(x.weight, x.reps))), weight: Math.max(...sets.map((x) => x.weight)), deload: exercises.some((e) => e.deload), down: exercises.some((e) => e.auto?.kind === 'down'), date: s.start, name: exercises[0].name })
   }

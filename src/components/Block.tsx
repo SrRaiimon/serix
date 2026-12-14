@@ -26,7 +26,7 @@ const title = (w: BlockWeek) => (w.deload
 /** Línea compacta para Inicio y el entrenamiento. */
 export function BlockStatus({ at }: { at?: number }) {
   const { settings } = useData()
-  const w = blockWeek(settings.block, at)
+  const w = blockWeek(settings.block, at, settings.level === 'beginner')
   if (!w) return null
   return (
     <div className={`block-status ${w.deload ? 'deload' : ''}`}>
@@ -42,7 +42,7 @@ export function BlockCard() {
   const [weeks, setWeeks] = useState(5)
   const [confirmEnd, setConfirmEnd] = useState(false)
   const [open, setOpen] = useState(false)
-  const w = blockWeek(settings.block)
+  const w = blockWeek(settings.block, Date.now(), settings.level === 'beginner')
 
   const end = () => withUndo(t('Bloque terminado', 'Block ended'), () => updateSettings({ block: undefined }))
   const endDialog = confirmEnd && (

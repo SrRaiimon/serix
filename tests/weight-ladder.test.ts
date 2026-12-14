@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromKg, toKg, type Unit } from '../src/lib/format'
-import { easier, harder, rememberEquipment, roundTo } from '../src/lib/weightLadder'
+import { easier, exerciseUnit, harder, rememberEquipment, roundTo } from '../src/lib/weightLadder'
 
 // Las preguntas de antes («cuánto se sube», «a cuánto se baja»), hechas a la escalera de pesos.
 const progressionStep = (muscle: string, unit: Unit, exerciseId = '', weight = 0, used: number[] = []) => harder(weight, { exerciseId, muscle, unit, used }) - weight
@@ -122,4 +122,9 @@ test('roundTo deja un número limpio en esa unidad y redondea el resto a discos'
   assert.equal(roundTo(toKg(53, 'lb'), 'lb'), toKg(53, 'lb'))
   assert.equal(roundTo(11, 'kg'), 11)
   assert.equal(roundTo(toKg(88.2, 'lb'), 'lb'), toKg(87.5, 'lb'))
+})
+
+test('exerciseUnit: sin ajuste propio, la unidad de la app', () => {
+  assert.equal(exerciseUnit('Barbell_Squat', 'kg'), 'kg')
+  assert.equal(exerciseUnit('Barbell_Squat', 'lb'), 'lb')
 })

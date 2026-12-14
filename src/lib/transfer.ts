@@ -78,7 +78,8 @@ export const isComplete = (s: Received) => s.total > 0 && s.parts.size === s.tot
 export async function assemble(s: Received): Promise<AppData> {
   if (!isComplete(s)) throw new Error(t('Faltan códigos por leer.', 'Some codes are still missing.'))
   const text = Array.from({ length: s.total }, (_, i) => s.parts.get(i)!).join('')
-  let bytes = fromBase64Url(text)
+  let bytes: Uint8Array
+  try { bytes = fromBase64Url(text) } catch { throw new Error(t('Los códigos no son válidos. Vuelve a leerlos.', 'The codes are not valid. Scan them again.')) }
   if (s.format === 'z') {
     if (typeof DecompressionStream === 'undefined') throw new Error(t('Este navegador no puede descomprimir los datos. Actualízalo.', 'This browser cannot decompress the data. Please update it.'))
     bytes = await transform(bytes, new DecompressionStream('deflate-raw'), MAX_BACKUP_BYTES)

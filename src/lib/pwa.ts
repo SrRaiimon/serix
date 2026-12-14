@@ -50,6 +50,11 @@ export async function promptInstall() {
   emit()
 }
 
+/** Guarda y recarga; si el guardado se cuelga (base de datos bloqueada), recarga igualmente a los 3 s en vez de quedarse sin reintento. */
+function saveThenReload() {
+  void Promise.race([flush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]).finally(() => location.reload())
+}
+
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return
 
@@ -62,7 +67,7 @@ export function registerServiceWorker() {
   const reload = () => {
     reloading = true
     // Primero se guarda (esperando a que termine) y después se recarga.
-    void flush().finally(() => location.reload())
+    void saveThenReload()
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return
@@ -85,7 +90,7 @@ export function registerServiceWorker() {
       sessionStorage.setItem('serix-preload-reload', String(Date.now()))
     } catch { /* sin sessionStorage: se recarga como antes */ }
     reloading = true
-    void flush().finally(() => location.reload())
+    void saveThenReload()
   })
 
   window.addEventListener('load', async () => {

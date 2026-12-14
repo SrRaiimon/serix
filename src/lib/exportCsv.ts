@@ -49,7 +49,8 @@ export function sessionsToCsv(sessions: Session[], unit: Unit, exerciseNotes: Re
           dateText(s.start), s.name, number(minutes), e.name,
           // Por lados, la pareja comparte número y el lado va en el tipo. La ayuda de las máquinas
           // asistidas va en negativo (el convenio habitual: −20 = 20 kg de ayuda), nunca como carga.
-          x.warmup ? '' : String(x.side === 'R' ? n : ++n),
+          // El lado derecho sin izquierda antes (la izquierda sin hacer) sale como serie 1, no como «0».
+          x.warmup ? '' : String(x.side === 'R' ? Math.max(n, 1) : ++n),
           [typeText(x.warmup, x.kind), x.side === 'L' ? t('Izquierda', 'Left') : x.side === 'R' ? t('Derecha', 'Right') : ''].filter(Boolean).join(' · '),
           weighted || x.weight ? number(fromKg(e.assisted && x.weight > 0 ? -x.weight : x.weight, unit)) : '', weighted || x.reps ? String(x.reps) : '',
           number(x.duration), number(x.distance), number(x.rpe), notesWritten ? '' : s.notes,

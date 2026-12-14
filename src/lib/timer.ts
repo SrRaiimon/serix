@@ -36,6 +36,7 @@ const SAVED = 'serix-rest'
 
 function set(next: TimerState) {
   const hadRest = !!state.endAt
+  const prevEnd = state.endAt
   state = next
   // El descanso en curso se recuerda: si el móvil cierra la app (al cambiar a la música) o se recarga,
   // la cuenta atrás sigue donde iba en vez de desaparecer.
@@ -43,7 +44,11 @@ function set(next: TimerState) {
     if (next.endAt) localStorage.setItem(SAVED, JSON.stringify({ endAt: next.endAt, total: next.total, next: nextLabel, setId: restSetId, eff: effortApplied }))
     // Solo se borra si este descanso era de esta pestaña: cerrar el aviso «Descanso terminado» aquí no debe parar el que otra pestaña
     // acaba de empezar (el borrado le llega por «storage» y lo paraba sin pitido).
-    else if (hadRest) localStorage.removeItem(SAVED)
+    else if (hadRest) {
+      // Y solo si lo guardado sigue siendo el de esta pestaña: una pestaña oculta con la cuenta vieja no borra el descanso nuevo de otra.
+      const stored = Number(JSON.parse(localStorage.getItem(SAVED) ?? 'null')?.endAt)
+      if (!Number.isFinite(stored) || stored === prevEnd) localStorage.removeItem(SAVED)
+    }
   } catch { /* sin almacenamiento: solo se pierde al recargar */ }
   listeners.forEach((l) => l())
 }
@@ -275,7 +280,8 @@ export function startRest(seconds: number, next?: string, setId?: string) {
 export function addRest(seconds: number) {
   if (!state.endAt) return
   const endAt = state.endAt + seconds * 1000
-  if (endAt <= Date.now()) return stopRest()
+  // Retroceder hasta agotarlo termina como cualquier descanso (con su aviso); alargarlo no puede agotarlo.
+  if (endAt <= Date.now()) return seconds < 0 ? finish() : stopRest()
   set({ ...state, endAt, total: Math.max(state.total + seconds * 1000, endAt - Date.now()) })
   schedule()
 }

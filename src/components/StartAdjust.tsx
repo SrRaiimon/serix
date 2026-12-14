@@ -89,7 +89,10 @@ export default function StartAdjust({ session }: { session: Session }) {
 }
 
 function shortText(s: Session): string {
-  const base = t(`Entreno de hoy acortado a unos ${minutesOf(s.exercises)} min. Tu rutina no cambia.`, `Today's workout shortened to about ${minutesOf(s.exercises)} min. Your routine stays the same.`)
+  // Con el cambio de series por la recuperación, esa serie sí se guarda en la rutina al terminar: no se dice que no cambia.
+  const base = s.recoveryPlan
+    ? t(`Entreno de hoy acortado a unos ${minutesOf(s.exercises)} min. Solo el cambio de series por tu recuperación se guarda en la rutina.`, `Today's workout shortened to about ${minutesOf(s.exercises)} min. Only the set change for your recovery is saved to the routine.`)
+    : t(`Entreno de hoy acortado a unos ${minutesOf(s.exercises)} min. Tu rutina no cambia.`, `Today's workout shortened to about ${minutesOf(s.exercises)} min. Your routine stays the same.`)
   const rests = s.exercises.some((e) => e.fullRest !== undefined) ? ` ${t('Hoy, con descansos más cortos.', 'Shorter rests today.')}` : ''
   return s.shortened?.length ? `${base}${rests} ${t(`Hoy fuera: ${s.shortened.join(', ')}.`, `Left out today: ${s.shortened.join(', ')}.`)}` : base + rests
 }

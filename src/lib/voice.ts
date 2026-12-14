@@ -23,7 +23,9 @@ export function speak(text: string, force = false) {
     // Una voz del propio móvil si la hay: algunas (las «Google …» de Chrome) se generan en un servidor y el
     // texto saldría del móvil.
     const lang = u.lang.slice(0, 2).toLowerCase()
-    const local = speechSynthesis.getVoices().find((v) => v.localService && v.lang.toLowerCase().startsWith(lang))
+    // La del mismo idioma y región si la hay (pt-PT antes que pt-BR).
+    const voices = speechSynthesis.getVoices().filter((v) => v.localService)
+    const local = voices.find((v) => v.lang.toLowerCase().replace('_', '-') === u.lang.toLowerCase().replace('_', '-')) ?? voices.find((v) => v.lang.toLowerCase().startsWith(lang))
     if (local) u.voice = local
     u.rate = 1.05
     // Un solo aviso pendiente: si llega otro antes de los 60 ms, sustituye al anterior (si no, se solapaban).

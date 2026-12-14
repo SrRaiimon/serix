@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.112',
+    items: [
+      ['Importar de Strong o Hevy: lee fechas con zona horaria o sin hora, descarta las imposibles, no importa un RPE fuera de 6-10 y guarda las notas de cada ejercicio; el aviso de fechas ilegibles se ve más.', 'Importing from Strong or Hevy: reads dates with a time zone or no time, discards impossible ones, skips an RPE outside 6-10 and keeps each exercise’s notes; the unreadable-dates warning is easier to see.'],
+      ['Descanso: retroceder 15 s hasta agotarlo avisa como cualquier descanso, y una pestaña antigua ya no borra el descanso de otra.', 'Rest: going back 15 s until it runs out alerts like any rest, and a stale tab no longer deletes another tab’s rest.'],
+      ['Comidas: lo de «Repetir lo de ayer» dice «día anterior» cuando miras otro día; «Tu rutina no cambia» ya no sale si la recuperación sí guarda una serie.', 'Food: “Repeat yesterday’s” says “previous day” when you look at another day; “Your routine stays the same” no longer shows when recovery does save a set.'],
+      ['Entrenamiento: la pregunta de recuperación espera 48 h desde la última vez; el principiante no baja de 2 repeticiones en reserva en un bloque; el calentamiento de máquinas no acaba en 1 repetición; las más de 15 repeticiones no cuentan para el estancamiento.', 'Training: the recovery question waits 48 h after the last time; beginners never go below 2 reps in reserve in a block; machine warm-ups no longer end on 1 rep; sets over 15 reps do not count towards a stall.'],
+      ['Programas: menos días de siete o más ejercicios casi todos a dos series, y una pasada final que cubre los mínimos semanales que queden cortos.', 'Programs: fewer days with seven or more exercises mostly at two sets, and a final pass that covers any weekly minimum still short.'],
+    ],
+  },
+  {
     version: '0.1.111',
     items: [
       ['Temporizador de intervalos y WOD: una versión nueva de la app ya no recarga la pantalla con la cuenta en marcha.', 'Interval timer and WOD: a new app version no longer reloads the screen while the count is running.'],

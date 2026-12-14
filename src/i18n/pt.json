@@ -3091,5 +3091,15 @@
 "Perfil › Entrenamiento: el icono del calendario de las fechas se ve cuando tiene el foco.": "Perfil › Treino: o ícone do calendário das datas vê-se quando tem o foco.",
 "Temporizador de intervalos y WOD: una versión nueva de la app ya no recarga la pantalla con la cuenta en marcha.": "Temporizador de intervalos e WOD: uma nova versão da app já não recarrega o ecrã com a contagem em curso.",
 "Descanso: si ya terminó hace rato al desbloquear el móvil, se cierra sin pitido ni voz tardíos.": "Descanso: se já terminou há bocado quando desbloqueias o telemóvel, fecha-se sem apito nem voz atrasados.",
-"Cambiar de ejercicio: en gimnasio, las opciones con bandas dejan de salir las primeras.": "Trocar de exercício: no ginásio, as opções com elásticos deixam de sair primeiro."
+"Cambiar de ejercicio: en gimnasio, las opciones con bandas dejan de salir las primeras.": "Trocar de exercício: no ginásio, as opções com elásticos deixam de sair primeiro.",
+"Los códigos no son válidos. Vuelve a leerlos.": "Os códigos não são válidos. Volta a lê-los.",
+"Copiado: {0} del día anterior": "Copiado: {0} do dia anterior",
+"Entreno de hoy acortado a unos {0} min. Solo el cambio de series por tu recuperación se guarda en la rutina.": "Treino de hoje encurtado para uns {0} min. Só a alteração de séries pela tua recuperação é guardada na rotina.",
+"Repetir lo del día anterior": "Repetir o dia anterior",
+"Repetir lo del día anterior ({0})": "Repetir o dia anterior ({0})",
+"Importar de Strong o Hevy: lee fechas con zona horaria o sin hora, descarta las imposibles, no importa un RPE fuera de 6-10 y guarda las notas de cada ejercicio; el aviso de fechas ilegibles se ve más.": "Importar do Strong ou Hevy: lê datas com fuso horário ou sem hora, descarta as impossíveis, não importa um RPE fora de 6-10 e guarda as notas de cada exercício; o aviso de datas ilegíveis vê-se melhor.",
+"Descanso: retroceder 15 s hasta agotarlo avisa como cualquier descanso, y una pestaña antigua ya no borra el descanso de otra.": "Descanso: recuar 15 s até o esgotar avisa como qualquer descanso, e um separador antigo já não apaga o descanso de outro.",
+"Comidas: lo de «Repetir lo de ayer» dice «día anterior» cuando miras otro día; «Tu rutina no cambia» ya no sale si la recuperación sí guarda una serie.": "Refeições: «Repetir o de ontem» diz «dia anterior» quando vês outro dia; «A tua rotina não muda» já não aparece se a recuperação guarda uma série.",
+"Entrenamiento: la pregunta de recuperación espera 48 h desde la última vez; el principiante no baja de 2 repeticiones en reserva en un bloque; el calentamiento de máquinas no acaba en 1 repetición; las más de 15 repeticiones no cuentan para el estancamiento.": "Treino: a pergunta de recuperação espera 48 h desde a última vez; o principiante não desce de 2 repetições de reserva num bloco; o aquecimento de máquinas já não acaba em 1 repetição; as séries de mais de 15 repetições não contam para uma estagnação.",
+"Programas: menos días de siete o más ejercicios casi todos a dos series, y una pasada final que cubre los mínimos semanales que queden cortos.": "Programas: menos dias com sete ou mais exercícios quase todos a duas séries, e uma passagem final que cobre os mínimos semanais ainda curtos."
 }

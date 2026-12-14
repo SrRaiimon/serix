@@ -32,7 +32,8 @@ export function warmupSets(workKg: number, unit: Unit, barKg?: number, floor = f
   // Cada serie al peso que existe más alto sin pasar de su porcentaje (escalera de pesos): con mancuernas, de tu juego
   // (de 1 en 1 hasta 10 kg y después de 2 o de 2,5, según el de trabajo y los que ya usaste); con barra, a discos.
   const round = (kg: number) => atMost(kg, { exerciseId, unit, used: [workKg, ...used] })
-  const ramp: [number, number][] = workKg >= HEAVY_KG ? [[0.5, 5], [0.7, 3], [0.85, 1]] : [[0.5, 8], [0.75, 4]]
+  // La serie de 1 repetición al 85 % es de barra; en máquina (prensa) o con mancuernas bastan dos series más largas.
+  const ramp: [number, number][] = workKg >= HEAVY_KG && barKg ? [[0.5, 5], [0.7, 3], [0.85, 1]] : [[0.5, 8], [0.75, 4]]
   const sets: WarmupSet[] = []
   if (barKg && !floor && workKg >= barKg * 1.6) sets.push({ weight: barKg, reps: 10 })
   for (const [share, reps] of ramp) {

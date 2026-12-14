@@ -350,3 +350,12 @@ test('barrido: en gimnasio, con 4-5 días el femoral casi nunca pasa al pecho po
   }
   fails(all.filter(({ c, p }) => c.equipment === 'gym' && (c.days === 4 || c.days === 5) && gap(p) >= 4).map(({ tag }) => tag), 30)
 })
+
+test('barrido: pocos días de siete o más ejercicios con cuatro o más a dos series (tidyCrowded)', () => {
+  const crowded = all.flatMap(({ p, tag }) => p.days.filter((d) => {
+    const work = d.exercises.filter((x) => x.exercise.category !== 'cardio' && x.exercise.category !== 'plyometrics')
+    return work.length >= 7 && work.filter((x) => x.sets === 2).length >= 4
+  }).map((d) => `${tag} ${d.name}`))
+  // Antes de la pasada eran 183 de 7.200 días; lo que queda (91) son sobre todo días de cuerpo completo, donde los mínimos semanales y los brazos y hombros no dejan quitar más.
+  fails(crowded, 100)
+})

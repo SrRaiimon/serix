@@ -95,7 +95,8 @@ const num = (v: string | undefined) => {
 }
 const optRpe = (v: string | undefined) => {
   const n = num(v)
-  return n >= 1 && n <= 10 ? n : undefined
+  // El RPE de Serix va de 6 a 10: un 3 de un archivo ajeno (escala de 1 a 5) no se importa tal cual.
+  return n >= 6 && n <= 10 ? n : undefined
 }
 
 const MAX_DURATION_MS = 24 * 3600000
@@ -129,8 +130,21 @@ const monthOf = (word: string) => (word.startsWith('juil') ? 6 : word.startsWith
 /** Fechas de Strong («2020-12-30 18:51:52») y Hevy («22 Dec 2025, 08:00»), en hora local. */
 export function parseDate(text: string): number | undefined {
   const s = text.trim()
-  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/)
-  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] ?? 0)).getTime()
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?/i)
+  if (m) {
+    const [, y, mo, d, h, mi, sec, zone] = m
+    // Mes, día y hora imposibles («2025-13-45 10:00») no ruedan a otra fecha: se descartan.
+    if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31 || +h > 23 || +mi > 59 || +(sec ?? 0) > 59) return undefined
+    const local = new Date(+y, +mo - 1, +d, +h, +mi, +(sec ?? 0))
+    if (local.getDate() !== +d) return undefined
+    if (!zone) return local.getTime()
+    // Con «Z» o un desfase («+02:00») la hora no es la del móvil: se convierte.
+    const offset = zone.toUpperCase() === 'Z' ? 0 : (zone[0] === '-' ? -1 : 1) * (+zone.slice(1, 3) * 60 + +zone.slice(-2))
+    return Date.UTC(+y, +mo - 1, +d, +h, +mi, +(sec ?? 0)) - offset * 60000
+  }
+  // Solo el día («2025-12-22»): a las 00:00 del móvil, no en UTC.
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (m) { const day = new Date(+m[1], +m[2] - 1, +m[3]); return day.getDate() === +m[3] && +m[2] <= 12 ? day.getTime() : undefined }
   // Sin tildes y con el mes en cualquier idioma: «15 déc. 2025, 18:00» o «3 fev 2025» no cuadraban con [A-Za-z] y el
   // entreno se descartaba sin avisar.
   const plain = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -235,7 +249,11 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     // Las series seguidas del mismo ejercicio van juntas.
     const group = isStrong ? undefined : get(row, 'superset_id').trim() || undefined
     const previous = lastExercise.get(key)
-    if (previous && previous.name === exerciseName) previous.sets.push(set)
+    if (previous && previous.name === exerciseName) {
+      previous.sets.push(set)
+      // La nota de un ejercicio puede venir en cualquiera de sus filas, no solo en la primera.
+      previous.notes ??= (isStrong ? get(row, 'Notes') : get(row, 'exercise_notes')).trim() || undefined
+    }
     else {
       const exercise: ImportedExercise = {
         name: exerciseName, sets: [set],
@@ -494,7 +512,9 @@ export function toSessions(workouts: ImportedWorkout[], mapping: Map<string, Exe
       }
     })
     normalizeGroups(exercises)
-    sessions.push({ id: uid(), name: w.name, start: w.start, end: w.end, notes: w.notes, exercises })
+    // Las notas de cada ejercicio se pierden si no van a algún sitio: se añaden a las del entreno.
+    const notes = [w.notes, ...w.exercises.filter((x) => x.notes).map((x) => `${x.name}: ${x.notes}`)].filter(Boolean).join('\n')
+    sessions.push({ id: uid(), name: w.name, start: w.start, end: w.end, notes, exercises })
   }
   return sessions
 }

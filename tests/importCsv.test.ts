@@ -236,3 +236,21 @@ test('importar: un nombre sin letras ni números tampoco da un id vacío', () =>
   assert.notEqual(customId('—'), 'custom:')
   assert.notEqual(customId('🏋️'), customId('🤸'))
 })
+
+test('importar: fechas con zona, solo día e imposibles; RPE fuera de 6-10 y notas de ejercicio', () => {
+  assert.equal(parseDate('2025-12-22T08:00:00Z'), Date.UTC(2025, 11, 22, 8))
+  assert.equal(parseDate('2025-12-22T10:00:00+02:00'), Date.UTC(2025, 11, 22, 8))
+  assert.equal(parseDate('2025-12-22'), new Date(2025, 11, 22).getTime())
+  assert.equal(parseDate('2025-13-45 10:00'), undefined)
+  assert.equal(parseDate('2025-02-31 10:00'), undefined)
+  const header = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n'
+  const csv = header
+    + '2024-03-04 18:30:00,Dia,1h,Squat (Barbell),1,100,5,0,0,,Bien,3\n'
+    + '2024-03-04 18:30:00,Dia,1h,Squat (Barbell),2,100,5,0,0,Rodilla rara,,8\n'
+  const { workouts } = parseWorkouts(csv, 'kg')
+  assert.equal(workouts[0].exercises[0].sets[0].rpe, undefined)
+  assert.equal(workouts[0].exercises[0].sets[1].rpe, 8)
+  const [session] = toSessions(workouts, new Map(), [])
+  assert.match(session.notes, /Bien/)
+  assert.match(session.notes, /Rodilla rara/)
+})

@@ -31,7 +31,8 @@ export interface BlockWeek {
 
 const WEEK = 7 * 86400000
 
-export function blockWeek(b: TrainingBlock | undefined, now = Date.now()): BlockWeek | undefined {
+/** @param beginner quien empieza no llega a RIR 1: aún no calibra bien el fallo, así que deja siempre 2 como mínimo. */
+export function blockWeek(b: TrainingBlock | undefined, now = Date.now(), beginner = false): BlockWeek | undefined {
   if (!b) return undefined
   // Redondeo: los cambios de hora hacen que una semana no mida exactamente 7 × 24 h.
   const elapsed = Math.round((startOfWeek(now).getTime() - startOfWeek(b.start).getTime()) / WEEK)
@@ -40,7 +41,7 @@ export function blockWeek(b: TrainingBlock | undefined, now = Date.now()): Block
   const cycle = Math.floor(elapsed / b.weeks) + 1
   const loading = b.weeks - 1
   if (week === b.weeks) return { week, weeks: b.weeks, cycle, deload: true }
-  const rir = loading <= 1 ? 2 : Math.round(3 - (2 * (week - 1)) / (loading - 1))
+  const rir = loading <= 1 ? 2 : Math.max(beginner ? 2 : 1, Math.round(3 - (2 * (week - 1)) / (loading - 1)))
   return { week, weeks: b.weeks, cycle, deload: false, rir }
 }
 

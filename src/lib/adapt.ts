@@ -105,7 +105,10 @@ export function recoveryGroup(session: Session, history: Session[], now = sessio
   const groups = [...new Set(session.exercises.filter(adjustable).map((e) => groupOf(e.muscle)))].filter((g) => g >= 0)
   // Primero el que hace más que no se pregunta: salía casi siempre el primero del día (pecho).
   const asked = (g: number) => Math.max(0, ...before.filter((s) => s.recovery?.[g] !== undefined).map((s) => s.start))
-  return groups.sort((a, b) => asked(a) - asked(b)).find((g) => before.some((s) => s.start >= now - 10 * DAY && s.exercises.some((e) => groupOf(e.muscle) === g && e.sets.some((x) => x.done && isWork(x)))))
+  // La última vez que se trabajó el grupo, con 48 h al menos de por medio: «¿cómo te recuperaste?» no tiene sentido a las pocas horas
+  // (y un «me costó» de una recuperación a medias quitaba una serie sin motivo).
+  const lastWorked = (g: number) => Math.max(0, ...before.filter((s) => s.exercises.some((e) => groupOf(e.muscle) === g && e.sets.some((x) => x.done && isWork(x)))).map((s) => s.start))
+  return groups.sort((a, b) => asked(a) - asked(b)).find((g) => { const at = lastWorked(g); return at >= now - 10 * DAY && at <= now - 2 * DAY })
 }
 
 export interface RecoveryLimits {

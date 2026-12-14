@@ -225,8 +225,9 @@ export async function shareLink(title: string, url: string, text?: string): Prom
     try {
       await navigator.share({ title, text: text ?? t(`${title} — ábrela en Serix`, `${title} — open it in Serix`), url })
       return 'shared'
-    } catch {
-      return 'cancelled'
+    } catch (e) {
+      // Solo cerrar la hoja es cancelar; si el navegador la rechaza (iOS tras un await pierde el gesto), se copia el enlace.
+      if ((e as { name?: string })?.name === 'AbortError') return 'cancelled'
     }
   }
   await navigator.clipboard.writeText(text ? `${text} ${url}` : url)

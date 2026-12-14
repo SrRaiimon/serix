@@ -129,7 +129,8 @@ export function FoodScreen() {
     update((d) => {
       d.nutrition.entries.push(...source.map((e, i) => ({ ...e, id: uid(), day, at: Date.now() + i })))
     })
-    showToast(t(`Copiado: ${source.length} de ayer`, `Copied: ${source.length} from yesterday`))
+    // «Ayer» solo si miras hoy; en otro día, lo del día anterior al que miras.
+    showToast(day === today ? t(`Copiado: ${source.length} de ayer`, `Copied: ${source.length} from yesterday`) : t(`Copiado: ${source.length} del día anterior`, `Copied: ${source.length} from the previous day`))
   }
   const saveMeal = (meal: MealKey) => {
     const items = entries.filter((e) => e.meal === meal)
@@ -246,7 +247,7 @@ export function FoodScreen() {
                 <button className="list-row" onClick={() => copyFrom(meal, shiftDay(day, -1))}>
                   <RotateCcw size={18} />
                   <span className="grow food-row-text">
-                    <span className="bold" style={{ display: 'block', fontSize: 15 }}>{t('Repetir lo de ayer', "Repeat yesterday's")}</span>
+                    <span className="bold" style={{ display: 'block', fontSize: 15 }}>{day === today ? t('Repetir lo de ayer', "Repeat yesterday's") : t('Repetir lo del día anterior', 'Repeat the previous day')}</span>
                     <span className="small muted clamp-1" style={{ display: 'block' }}>{yesterdayItems.map((x) => entryName(x, basic, dataLang())).join(', ')}</span>
                     <span className="small muted" style={{ display: 'block' }}>
                       {[yesterdayItems.length === 1 ? t('1 alimento', '1 food') : t(`${yesterdayItems.length} alimentos`, `${yesterdayItems.length} foods`),
@@ -317,7 +318,7 @@ export function FoodScreen() {
         return (
           <ActionSheet title={mealLabel(meal)} onClose={() => setMealMenu(undefined)} options={[
             { label: t('Añadir alimento', 'Add food'), onSelect: () => setAdding(meal) },
-            ...(fromYesterday ? [{ label: t(`Repetir lo de ayer (${fromYesterday})`, `Repeat yesterday's (${fromYesterday})`), onSelect: () => copyFrom(meal, yesterday) }] : []),
+            ...(fromYesterday ? [{ label: day === today ? t(`Repetir lo de ayer (${fromYesterday})`, `Repeat yesterday's (${fromYesterday})`) : t(`Repetir lo del día anterior (${fromYesterday})`, `Repeat the previous day (${fromYesterday})`), onSelect: () => copyFrom(meal, yesterday) }] : []),
             ...(here.length ? [{ label: t('Guardar como comida', 'Save as a meal'), onSelect: () => saveMeal(meal) }] : []),
             ...(here.length ? [{
               label: t('Vaciar', 'Clear'), destructive: true, onSelect: () => withUndo(t(`${mealLabel(meal)} vaciada`, `${mealLabel(meal)} cleared`), () => update((d) => {

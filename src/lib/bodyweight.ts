@@ -32,7 +32,11 @@ export function bodyweightAt(d: Pick<AppData, 'measurements' | 'settings'>, at: 
 export function forgetBodyweight(d: AppData, kg: number) {
   // Sin ninguna pesada y con ese mismo peso en el objetivo de Comidas, los entrenos lo tomaron de ahí (o vale igual): se queda.
   if (d.settings.nutrition?.weightKg === kg && !d.measurements.some((m) => m.weight !== undefined)) return
-  for (const s of d.sessions) for (const e of s.exercises) if (e.bodyweight === kg) delete e.bodyweight
+  // Solo donde ese peso ya no sale de otra pesada igual (dos medidas de 80 kg: borrar una no deja sin peso a los entrenos de la otra).
+  for (const s of d.sessions) {
+    if (bodyweightAt(d, s.start, true) === kg) continue
+    for (const e of s.exercises) if (e.bodyweight === kg) delete e.bodyweight
+  }
 }
 
 /**

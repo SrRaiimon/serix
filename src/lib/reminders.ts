@@ -19,7 +19,10 @@ export function weighDue(d: Pick<AppData, 'measurements' | 'settings'>, now = Da
   const last = lastWeighIn(d, now)
   if (last === undefined && !d.settings.nutrition) return false
   if (d.settings.weighSnooze && now < d.settings.weighSnooze) return false
-  return last === undefined || now - last >= WEIGH_EVERY * DAY
+  // Por días de calendario, no por milisegundos: quien se pesó el lunes a las 20:00 ya ve el aviso el lunes siguiente por la mañana.
+  if (last === undefined) return true
+  const day = (ms: number) => { const x = new Date(ms); return Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) }
+  return Math.round((day(now) - day(last)) / DAY) >= WEIGH_EVERY
 }
 
 /** ¿Toca foto de progreso? Solo a quien ya tiene alguna, a las 4 semanas de la última. */

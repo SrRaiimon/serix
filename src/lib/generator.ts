@@ -1271,6 +1271,27 @@ function evenOut(w: Week) {
 
 // Si el femoral sigue muy por delante del pecho y ese día ya tiene otro de femoral, sobra el segundo (el curl en
 // accesorio no baja de 2 series: solo se puede quitar entero), sin dejar el femoral bajo su mínimo.
+/**
+ * Un día de siete o más ejercicios con cuatro o más a dos series es una lista de la compra, no una sesión: se quitan los
+ * de dos series que más sobran, mientras ningún grupo baje de su mínimo semanal.
+ */
+function tidyCrowded(w: Week) {
+  const { days, ranges, N, shares, totals } = w
+  for (const day of days) {
+    for (let k = 0; k < 4; k++) {
+      const work = day.filter((p) => p.kind !== 'conditioning')
+      if (work.length < 7 || work.filter((p) => p.ex.sets === 2).length < 4) break
+      const before = totals()
+      const out = work.findLast((p) => p.ex.sets === 2 && p.kind === 'accessory' && !['pectorals', 'biceps', 'triceps', 'delts'].includes(p.ex.exercise.muscle)
+        && shares(p).slice(0, N).every((x, i) => x === 0 || before[i] - x * 2 >= ranges[i][0]))
+      if (!out) break
+      day.splice(day.indexOf(out), 1)
+      // El tiempo que deja libre vuelve en series de los que quedan (sin pasar de su tope ni de lo que cabe), para no perder volumen.
+      for (const p of day) if (p.kind !== 'conditioning' && p.ex.sets < setCap(p.kind, w.c.level)) w.tryRaise(day, p, totals())
+    }
+  }
+}
+
 function dropSpareCurl(w: Week) {
   const { days, ranges, mainGroup, totals } = w
   const chest = groupOf('pectorals')
@@ -1657,6 +1678,10 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
   chestForHam(picked, c, addPick)
   evenArms(week)
   thirdExercise(picked, c, addPick)
+  // Lo último puede haber dejado algún grupo bajo su mínimo (la tercera tanda recorta series): una pasada más.
+  raiseLowGroups(week)
+  tidyCrowded(week)
+  coreLast(picked)
   const days = templates.map((_, index) => ({ name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(templates, index)}`, exercises: picked[index].map((p) => p.ex) }))
 
   const warned = shortGroups(days, c).length >= SHORT_GROUPS_WARNING

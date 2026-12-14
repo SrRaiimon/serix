@@ -90,7 +90,8 @@ self.addEventListener('fetch', (event) => {
   if (keep !== APP_CACHE || url.pathname.endsWith('.wasm')) {
     event.respondWith(
       caches.open(keep).then((cache) => cache.match(request, keep === AESAN_CACHE ? { ignoreVary: true } : MATCH).then((hit) => hit || fetch(request).then((res) => {
-        if (res.ok) cache.put(request, res.clone())
+        // Con waitUntil: sin él el navegador podía parar el worker antes de guardar y el archivo no quedaba para el modo sin conexión.
+        if (res.ok) event.waitUntil(cache.put(request, res.clone()))
         return res
       }))),
     )
