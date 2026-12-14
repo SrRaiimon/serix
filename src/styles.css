@@ -157,6 +157,12 @@ html:has(.active-bar) { scroll-padding-bottom: calc(160px + var(--safe-bottom));
   outline-offset: 2px;
 }
 
+/* El icono del calendario de los campos de fecha es una parada de Tab más: sin esto no se veía dónde estaba el foco. */
+input::-webkit-calendar-picker-indicator:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* El título que recibe el foco al cambiar de pantalla (App.tsx): el anillo, por dentro, para no pisar la fecha de
    encima (con 2 px por fuera la tapaba 4 px). */
 :is(h1, h2)[tabindex="-1"]:focus-visible {

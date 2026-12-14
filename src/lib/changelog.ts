@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.110',
+    items: [
+      ['5/3/1: si no haces la serie de máximas repeticiones, el máximo de entrenamiento ya no sube.', '5/3/1: if you skip the max-reps set, your training max no longer goes up.'],
+      ['Perfil › Entrenamiento: el icono del calendario de las fechas se ve cuando tiene el foco.', 'Profile › Training: the calendar icon in date fields is visible when focused.'],
+    ],
+  },
+  {
     version: '0.1.109',
     items: [
       ['Comidas: con «Lo que gastas» ya puedes marcar o quitar el entreno de hoy y de mañana.', 'Food: with “What you burn” you can now mark or remove today’s and tomorrow’s workout.'],

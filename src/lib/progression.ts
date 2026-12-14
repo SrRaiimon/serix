@@ -126,6 +126,8 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
       const missed = done.slice(c * 4, c * 4 + 3).some((e, w) => {
         // La serie AMRAP; si se cambió de tipo, la más pesada que se hizo. Sin ninguna hecha, cuenta como fallo.
         const work = e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop')
+        // Si la serie AMRAP sigue ahí pero no se hizo, es un fallo: antes se tomaba la serie pesada anterior y el TM subía igual.
+        if (e.sets.some((x) => x.kind === 'amrap' && !x.done)) return true
         const amrap = work.find((x) => x.kind === 'amrap') ?? [...work].sort((a, b) => b.weight - a.weight)[0]
         return !amrap || amrap.reps < WAVE[w][2][1]
       })

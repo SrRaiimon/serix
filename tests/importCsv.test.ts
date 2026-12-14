@@ -225,3 +225,9 @@ test('importar: nombres sin letras latinas no se funden, la duración tiene tope
   assert.equal(workouts.length, 1)
   assert.equal(workouts[0].end - workouts[0].start, 24 * 3600000)
 })
+
+test('importar: guiones largos y apóstrofos curvos no cambian el id de siempre; las letras perdidas sí lo distinguen', () => {
+  assert.equal(customId('Curl – barra'), 'custom:curl-barra')
+  assert.equal(customId('Farmer’s Walk'), 'custom:farmer-s-walk')
+  assert.notEqual(customId('Straße'), customId('Strae'))
+})

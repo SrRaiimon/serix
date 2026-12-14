@@ -299,3 +299,12 @@ test('calentamiento: un peso que no es número no da series', () => {
   assert.deepEqual(warmupSets(NaN, 'kg'), [])
   assert.deepEqual(warmupSets(-5, 'kg'), [])
 })
+
+test('5/3/1: un AMRAP que no se hizo cuenta como fallo, aunque la serie pesada anterior llegara al mínimo', () => {
+  const lift = { exerciseId: 'squat', muscle: 'quads', sets: 3, repsMin: 5, repsMax: 5, progression: 'wave531' as const, trainingMax: 100, tmSince: 0 }
+  const week = (day: number, amrap: ReturnType<typeof set>) => session(day, [exercise('squat', [set(70, 5), set(80, 5), amrap])])
+  const done = (reps: number) => set(90, reps, { kind: 'amrap' })
+  const skipped = set(90, 0, { kind: 'amrap', done: false })
+  const cycle = [week(0, done(8)), week(7, done(5)), week(14, skipped), session(21, [exercise('squat', [set(40, 5)])])]
+  assert.deepEqual(plan(lift, [], cycle, 'kg')?.auto, { kind: 'wave', week: 1, tm: 90, reset: true })
+})

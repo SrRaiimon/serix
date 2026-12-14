@@ -70,6 +70,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.105 (publicada) | 9,3 | 9,3 | 9,4 | 9,3 (Lighthouse 99-100/100/100/100 en 5 pasadas, LCP 0,9-2,3 s; axe 0 en 72 estados; 4 avisos «region» en temporizador y WOD) | 9,3 (9,325) |
 | 0.1.107 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse: herramientas vaciadas; axe 0 en 68 estados, LCP ~0,5 s en CDP propio) | 9,4 (9,4) |
 | 0.1.108 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real: herramientas vaciadas; axe 0 en 68 estados, FCP/LCP 0,5-0,75 s en CDP propio) | 9,4 (9,4) |
+| 0.1.109 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real; axe 0 en 68 estados, FCP/LCP 0,5-0,8 s en CDP propio) | 9,4 (9,4) |
 
 ## Rotación de zonas (serix-code)
 
@@ -88,7 +89,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Generador y programas | lib/generator.ts, lib/generatorSlots.ts, lib/balance.ts, screens/RoutinesPrograms.tsx | 0.1.105 |
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.108 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.95 |
-| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.93 |
+| Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.109 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.95 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.95 |
 
@@ -759,3 +760,28 @@ Zona más antigua ahora: mirar la tabla de rotación.
 - (perf) 61 KiB de JS sin usar en la bienvenida sin verificar (index 108 KB gzip); barra de pestañas en medio del orden de Tab
   (Rutinas, Comidas, Progreso, subpantallas de Perfil); un `INPUT` sin contorno en `#/profile/training` por identificar; sin
   Lighthouse real ni lector de pantalla real.
+
+## Pendientes tras 0.1.109 publicada (global 9,4 (9,4); ux 9,4, code 9,2, coach 9,5, perf 9,5)
+
+### Medios
+- (code) `customId` (`importCsv.ts:440`): el hash salta con cualquier no-ASCII («–», «’», ø, ß): un id ya importado cambia y el
+  historial se parte. Arreglo: hash solo si se pierden letras reales (`\p{L}` fuera de ASCII); test con «–» y «’».
+- (code, Progresión) 5/3/1 con AMRAP sin hacer (`progression.ts:126-131`): cae en la serie pesada anterior y el TM sube.
+- (ux) Inicio dice «Siguiente: Día 2» y Rutinas marca el Día 1 «TE TOCA HOY» (puede ser de los datos sembrados; comprobar con rotación real).
+- (coach) Pecho < femoral con mancuernas (18/120) y kettlebell (17/120); «perder grasa» 45 min con 8,5 series de espalda;
+  principiante gimnasio con día de 8 ejercicios a 2 series.
+- (code) Faltan tests de `chestForHam`, `thirdExercise`, `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`,
+  `cardioMachines`, `fitToTime`, `exerciseUnit`; `thirdExercise` puede deshacer `raiseLowGroups` (`generator.ts:1657`).
+
+### Bajos
+- (ux) Peso distinto entre pantallas (88,2 vs 87,5 lb); detalle de rutina de 3-4 líneas por ejercicio; aviso de fechas ilegibles
+  poco visible; «Tu rutina no cambia» tras «De sobra»+acortar; «¿Poco tiempo?» tras el modo foco; texto de «Volver con calma».
+- (code, Progresión) `forgetBodyweight` borra por valor (`bodyweight.ts:32`); `fillBodyweights` no corrige tras una medida anterior;
+  `volumeWeeks` infravalora con poco uso reciente (`autoreg.ts:24`); `lastPain` depende del orden del historial (`:121`).
+- (coach) Rampa de calentamiento en máquinas (prensa 70 kg: 1 rep al 82 %); nota en Comidas de que un día extra/descanso marcado
+  mueve la media semanal ±55 kcal; progresión doble tarda 4 sesiones en volver a bajar.
+- (code) Resto de bajos de importCsv/exportCsv/share/transfer (Z de la hora, `isAssisted`, notas perdidas, RPE 1-5, serie «0»,
+  `shareLink` tras await, `atob` en inglés); UPC-E con 10 % de falsos EAN-8; compra agrupada, «Repetir lo de ayer», menú vegetariano.
+- (perf) INPUT sin contorno: es el selector nativo (`::-webkit-calendar-picker-indicator`) de la fecha «Desde» en `#/profile/training`
+  (4.ª parada de Tab); diálogo del temporizador sin `role=dialog` ni trampa de foco; barra de pestañas en medio del orden de Tab
+  (Rutinas, Comidas, Progreso, profile/general); index 108 KB gzip con JS sin usar en la bienvenida; sin Lighthouse ni lector reales.
