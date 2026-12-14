@@ -265,11 +265,11 @@ function TodayTarget({ planned, unit }: { planned: SessionExercise; unit: AppDat
   const same = sets.filter((s) => s.weight === top.weight).map((s) => s.reps)
   const reps = same.every((r) => r === same[0]) ? `${same[0]}` : same.join('/')
   const auto = planned.auto
-  const why = todayWhy(planned, unit)
+  // «Llega a 10 reps para subir» en cada fila repetía lo que ya dice la cabecera («si completas las repeticiones, sube el peso solo»): se queda solo lo que cambia hoy.
+  const why = auto?.kind === 'hold' && auto.mode === 'double' && (auto.reps ?? 0) <= planned.repsMax ? '' : todayWhy(planned, unit)
   return (
     <span className="ex-last">
       {/* Dominadas, fondos…: el peso es el lastre, con su «+» como en el entreno. */}
-      {/* El peso arriba y las repeticiones debajo: en una línea («57,5 kg × 10/9/8/7») le quitaba el sitio al nombre. */}
       {/* Peso y repeticiones en la misma línea (antes, tres líneas por ejercicio: seis ejercicios llenaban casi dos pantallas). */}
       <span className="ex-last-top">
         <strong>{top.weight > 0 ? `${addsLoad(planned) ? '+' : ''}${weight(top.weight, unit)}` : `${reps} ${repsWord()}`}</strong>

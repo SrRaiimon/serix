@@ -189,9 +189,10 @@ function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; se
   const escape = useRef(() => {})
   escape.current = () => { if (pos.done || paused) onClose(); else setPaused({ at: Date.now() }) }
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); escape.current() } }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    // En captura y con stopImmediatePropagation: ningún otro listener de Escape del documento (hojas, diálogos) la recibe a la vez.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); escape.current() } }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
   }, [])
 
   return (

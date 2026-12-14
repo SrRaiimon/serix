@@ -10,9 +10,9 @@ const DAY = 86400000
 export const BACKUP_EVERY_DAYS = 30
 const SNOOZE_DAYS = 14
 
-/** El texto de la copia, con su propia fecha dentro (sin aplazar el aviso). */
+/** El texto de la copia, con su propia fecha dentro (sin aplazar el aviso). Sin sangría: con años de historial el formato legible casi duplicaba el tamaño y rozaba el tope de 20 MB al importar. */
 export const backupJson = (data: AppData, at: number) =>
-  JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: at, backupSnoozeUntil: undefined } }, null, 1)
+  JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: at, backupSnoozeUntil: undefined } })
 
 /**
  * Sustituye los datos por los de una copia o un envío, con deshacer (restaurar una copia vieja pisaba todo lo posterior sin

@@ -100,7 +100,7 @@ function routineExercise(v: unknown): RoutineExercise | undefined {
   if (!isObj(v) || typeof v.exerciseId !== 'string') return undefined
   return {
     exerciseId: str(v.exerciseId, '', 200), name: str(v.name, t('Ejercicio', 'Exercise')), muscle: str(v.muscle, '', 50),
-    sets: num(v.sets, 1, 20, 3), repsMin: num(v.repsMin, 1, 100, 8), repsMax: num(v.repsMax, 1, 100, 12), rest: num(v.rest, 0, 900, 90),
+    sets: Math.round(num(v.sets, 1, 20, 3)), repsMin: num(v.repsMin, 1, 100, 8), repsMax: num(v.repsMax, 1, 100, 12), rest: num(v.rest, 0, 900, 90),
     tracking: oneOf(v.tracking, TRACKING), targetSeconds: optNum(v.targetSeconds, 1, 7200),
     groupId: typeof v.groupId === 'string' ? v.groupId.slice(0, 50) : undefined,
     progression: oneOf(v.progression, PROGRESSIONS),
@@ -152,7 +152,7 @@ function sessionExercise(v: unknown): SessionExercise | undefined {
     discomfort: cleanDiscomfort(v.discomfort),
     pain: optNum(v.pain, 1, 10),
     painNote: typeof v.painNote === 'string' && v.painNote.trim() ? v.painNote.slice(0, 100) : undefined,
-    sets: list(v.sets, setEntry, 100),
+    sets: uniqueIds(list(v.sets, setEntry, 100)),
   }
 }
 
@@ -197,7 +197,7 @@ function session(v: unknown): Session | undefined {
   return {
     id: str(v.id, uid(), 50), name: str(v.name, t('Entrenamiento', 'Workout'), 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
     // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
-    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: list(v.exercises, sessionExercise, 100),
+    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: uniqueIds(list(v.exercises, sessionExercise, 100)),
     readiness: readiness(v.readiness),
     recovery: recovery(v.recovery),
     recoveryPlan: isObj(v.recoveryPlan) && typeof v.recoveryPlan.exerciseId === 'string' && (v.recoveryPlan.delta === 1 || v.recoveryPlan.delta === -1)
@@ -249,7 +249,7 @@ function settings(v: unknown): Settings {
   return {
     appBadge: s.appBadge !== false,
     name: str(s.name, '', 60), unit: oneOf(s.unit, ['kg', 'lb'] as const) ?? d.unit,
-    defaultRest: num(s.defaultRest, 0, 900, d.defaultRest), weeklyGoal: num(s.weeklyGoal, 1, 7, d.weeklyGoal),
+    defaultRest: num(s.defaultRest, 0, 900, d.defaultRest), weeklyGoal: Math.round(num(s.weeklyGoal, 1, 7, d.weeklyGoal)),
     recapSeen: optNum(s.recapSeen, EPOCH_MIN, EPOCH_MAX),
     nutritionBurned: s.nutritionBurned === true ? true : undefined,
     nutritionVegetarian: s.nutritionVegetarian === true ? true : undefined,
@@ -273,7 +273,7 @@ function settings(v: unknown): Settings {
     activeProgram: str(s.activeProgram, '', 100), onboarded: true,
     goal: oneOf(s.goal, ['hypertrophy', 'strength', 'fatLoss', 'general'] as const) ?? d.goal,
     level: oneOf(s.level, ['beginner', 'intermediate', 'advanced'] as const) ?? d.level,
-    days: num(s.days, 2, 6, d.days), minutes: num(s.minutes, 20, 120, d.minutes),
+    days: Math.round(num(s.days, 2, 6, d.days)), minutes: Math.round(num(s.minutes, 20, 120, d.minutes)),
     equipment: oneOf(s.equipment, ['gym', 'dumbbells', 'kettlebell', 'bands', 'suspension', 'bodyweight'] as const) ?? d.equipment,
     favorites: list(s.favorites, (x) => (typeof x === 'string' ? x.slice(0, 200) : undefined), 2000),
     restSound: bool(s.restSound, d.restSound), rpe: bool(s.rpe, d.rpe),

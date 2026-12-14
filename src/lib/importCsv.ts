@@ -130,7 +130,7 @@ const monthOf = (word: string) => (word.startsWith('juil') ? 6 : word.startsWith
 /** Fechas de Strong («2020-12-30 18:51:52») y Hevy («22 Dec 2025, 08:00»), en hora local. */
 export function parseDate(text: string): number | undefined {
   const s = text.trim()
-  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?/i)
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?/i)
   if (m) {
     const [, y, mo, d, h, mi, sec, zone] = m
     // Mes, día y hora imposibles («2025-13-45 10:00») no ruedan a otra fecha: se descartan.
@@ -139,7 +139,7 @@ export function parseDate(text: string): number | undefined {
     if (local.getDate() !== +d) return undefined
     if (!zone) return local.getTime()
     // Con «Z» o un desfase («+02:00») la hora no es la del móvil: se convierte.
-    const offset = zone.toUpperCase() === 'Z' ? 0 : (zone[0] === '-' ? -1 : 1) * (+zone.slice(1, 3) * 60 + +zone.slice(-2))
+    const offset = zone.toUpperCase() === 'Z' ? 0 : (zone[0] === '-' ? -1 : 1) * (+zone.slice(1, 3) * 60 + (zone.length > 3 ? +zone.slice(-2) : 0))
     return Date.UTC(+y, +mo - 1, +d, +h, +mi, +(sec ?? 0)) - offset * 60000
   }
   // Solo el día («2025-12-22»): a las 00:00 del móvil, no en UTC.

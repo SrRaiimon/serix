@@ -171,3 +171,21 @@ test('migrateData corrige el interior dañado de entrenos y descarta amigos inco
   assert.equal(d.sessions[0].exercises[0].sets[0].reps, 0)
   assert.deepEqual(d.friends.map((f) => f.name), ['Ana'])
 })
+
+test('restaurar: ids repetidos dentro de una sesión y decimales en los ajustes se sanean', () => {
+  const copy = {
+    version: DATA_VERSION, routines: [], measurements: [], nutrition: {}, friends: [],
+    settings: { days: 3.5, minutes: 44.6, weeklyGoal: 3.4 },
+    sessions: [{ id: 's1', name: 'x', start: Date.UTC(2026, 1, 1), notes: '', exercises: [
+      { id: 'e', exerciseId: 'a', name: 'A', muscle: 'chest', sets: [{ id: 'k', weight: 10, reps: 5 }, { id: 'k', weight: 10, reps: 5 }] },
+      { id: 'e', exerciseId: 'b', name: 'B', muscle: 'chest', sets: [] },
+    ] }],
+  }
+  const data = parseBackup(JSON.stringify(copy))
+  const [a, b] = data.sessions[0].exercises
+  assert.notEqual(a.id, b.id)
+  assert.notEqual(a.sets[0].id, a.sets[1].id)
+  assert.equal(data.settings.days, 4)
+  assert.equal(data.settings.minutes, 45)
+  assert.equal(data.settings.weeklyGoal, 3)
+})

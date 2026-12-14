@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.113',
+    items: [
+      ['La app nueva espera a que termine de guardarse antes de recargar (antes recargaba a los 3 s y podía cortar el guardado); si falla, lo reintenta más tarde.', 'The new version waits for saving to finish before reloading (it used to reload after 3 s and could cut the save short); if it fails, it retries later.'],
+      ['Copia de seguridad: más ligera (sin sangrías), ids repetidos dentro de un entreno ya no se mezclan y los días, minutos y objetivo semanal siempre son números enteros.', 'Backup: lighter (no indentation), repeated ids inside a workout no longer get mixed up, and days, minutes and weekly goal are always whole numbers.'],
+      ['Rutinas: el detalle ya no repite «Llega a X reps para subir» en cada ejercicio; «Volver con calma» explica que la descarga es de todo el entreno.', 'Routines: the detail no longer repeats “Reach X reps to move up” on every exercise; “Ease back in” explains that the deload covers the whole workout.'],
+      ['Importar: una hora con desfase corto («+02») se convierte bien; Escape en el temporizador no la reciben a la vez otros diálogos.', 'Import: a time with a short offset (“+02”) is converted correctly; Escape in the timer is no longer also received by other dialogs.'],
+    ],
+  },
+  {
     version: '0.1.112',
     items: [
       ['Temporizador de intervalos y WOD: Escape pausa la cuenta en marcha (y cierra en pausa o al terminar), sin perder el entreno por una pulsación.', 'Interval timer and WOD: Escape pauses a running count (and closes when paused or finished), so one keypress never loses your workout.'],

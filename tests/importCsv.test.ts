@@ -254,3 +254,8 @@ test('importar: fechas con zona, solo día e imposibles; RPE fuera de 6-10 y not
   assert.match(session.notes, /Bien/)
   assert.match(session.notes, /Rodilla rara/)
 })
+
+test('parseDate: desfase solo con horas («+02») se convierte, no se toma como hora local', () => {
+  assert.equal(parseDate('2025-06-10T10:00:00+02'), Date.UTC(2025, 5, 10, 8, 0, 0))
+  assert.equal(parseDate('2025-06-10T10:00:00+02:00'), Date.UTC(2025, 5, 10, 8, 0, 0))
+})
