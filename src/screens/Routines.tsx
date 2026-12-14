@@ -270,8 +270,11 @@ function TodayTarget({ planned, unit }: { planned: SessionExercise; unit: AppDat
     <span className="ex-last">
       {/* Dominadas, fondos…: el peso es el lastre, con su «+» como en el entreno. */}
       {/* El peso arriba y las repeticiones debajo: en una línea («57,5 kg × 10/9/8/7») le quitaba el sitio al nombre. */}
-      <strong>{top.weight > 0 ? `${addsLoad(planned) ? '+' : ''}${weight(top.weight, unit)}` : `${reps} ${repsWord()}`}</strong>
-      {top.weight > 0 && <span className="tiny">× {reps}</span>}
+      {/* Peso y repeticiones en la misma línea (antes, tres líneas por ejercicio: seis ejercicios llenaban casi dos pantallas). */}
+      <span className="ex-last-top">
+        <strong>{top.weight > 0 ? `${addsLoad(planned) ? '+' : ''}${weight(top.weight, unit)}` : `${reps} ${repsWord()}`}</strong>
+        {top.weight > 0 && <span className="tiny">× {reps}</span>}
+      </span>
       {why && <span className={`tiny ${auto?.kind === 'up' || (auto?.kind === 'reps' && !auto.harder) ? 'up' : 'muted'}`}>{why}</span>}
     </span>
   )

@@ -201,6 +201,15 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
   const color = prep ? 'var(--gold)' : 'var(--accent)'
   const big = prep ? Math.ceil(pos.remaining) : wod.format === 'forTime' ? Math.floor(workSeconds) : Math.ceil(pos.remaining)
 
+  // Escape: en marcha solo pausa (cerrar perdería el WOD por una pulsación); en pausa, cierra.
+  const escape = useRef(() => {})
+  escape.current = () => { if (paused) onCancel(); else setPaused({ at: Date.now() }) }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); escape.current() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <Overlay>
       <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={formatTitle(wod)}>

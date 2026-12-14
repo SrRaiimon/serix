@@ -24,7 +24,13 @@ export interface GroupVolume {
 export function volumeWeeks(sessions: Session[], now = Date.now()): number {
   // Con los días reales (no redondeando hacia arriba): a los 8 días, 8/7 semanas y no 2, que dejaban a la mitad a
   // quien cumplía su plan durante todo el primer mes.
-  const first = sessions.reduce((min, s) => Math.min(min, s.start), now)
+  // Desde donde empieza el uso seguido: un parón de más de 4 semanas (o un entreno importado de hace años) no cuenta como «primero»,
+  // si no, con menos de un mes de uso reciente la media salía a la cuarta parte.
+  let first = now
+  for (const start of sessions.map((s) => s.start).filter((x) => x <= now).sort((a, b) => b - a)) {
+    if (first - start > 28 * 86400000) break
+    first = Math.min(first, start)
+  }
   return Math.min(4, Math.max(1, (now - first) / (7 * 86400000)))
 }
 

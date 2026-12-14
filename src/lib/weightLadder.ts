@@ -47,6 +47,9 @@ export function roundTo(kg: number, unit: Unit): number {
   // Lo que ya es un número limpio en esa unidad (una kettlebell de 53 lb, 11 kg) se queda como está.
   const value = fromKg(kg, unit)
   if (Math.abs(value * 4 - Math.round(value * 4)) < 0.02) return kg
+  // Y lo que ya está apuntado con un decimal en esa unidad (88,2 lb): es lo que se escribió, y las demás pantallas lo enseñan así;
+  // redondearlo a discos daba 87,5 en el detalle de la rutina y 88,2 en Récords.
+  if (Math.abs(value * 10 - Math.round(value * 10)) < 0.01) return kg
   const step = unit === 'lb' ? 2.5 : 1.25
   return toKg(Math.round(fromKg(kg, unit) / step) * step, unit)
 }

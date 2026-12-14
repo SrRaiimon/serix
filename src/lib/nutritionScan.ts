@@ -165,8 +165,8 @@ export function quickEntryAmount(total: Per100): { grams: number; per100: Per100
 /** Códigos de producto válidos (EAN-8, UPC-A, EAN-13, ITF-14), con su dígito de control. */
 export function validBarcode(code: string): boolean {
   if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false
-  // UPC-E (8 cifras que empiezan por 0 o 1): se expande a UPC-A y se comprueba allí; si no, vale como EAN-8.
-  if (code.length === 8 && /^[01]/.test(code) && !checkDigit(code)) return checkDigit(expandUpcE(code))
+  // UPC-E (8 cifras que empiezan por 0, el sistema habitual: el 1 casi no se usa y dejaba pasar un EAN-8 con el control mal una de cada diez veces): se expande a UPC-A y se comprueba allí; si no, vale como EAN-8.
+  if (code.length === 8 && code[0] === '0' && !checkDigit(code)) return checkDigit(expandUpcE(code))
   return checkDigit(code)
 }
 

@@ -445,7 +445,7 @@ type Chosen = { exercise: Exercise; slot: Slot }
  * músculo: más de ~10 de un mismo músculo en un día ya no suman). Después se ajusta al tiempo (`fitToTime`).
  * Lo usan el generador y la biblioteca, así las dos cuentan igual.
  */
-type Picked = { ex: GeneratedExercise; kind: Kind }
+export type Picked = { ex: GeneratedExercise; kind: Kind }
 
 function buildDay(...args: Parameters<typeof buildPicked>): GeneratedExercise[] {
   return buildPicked(...args).map((p) => p.ex)
@@ -508,7 +508,7 @@ interface TimeFit {
  * «Perder grasa», que es lo que promete ese objetivo. Si sobra tiempo (y `fill`), se añaden series hasta llenarlo:
  * con 90 minutos, un principiante hacía 20 series en ~62.
  */
-function fitToTime(picked: Picked[], { minutes, fill }: TimeFit): Picked[] {
+export function fitToTime(picked: Picked[], { minutes, fill }: TimeFit): Picked[] {
   // 3 minutos de margen al recortar (30 min dejaban 2 ejercicios: con 3 son ~32); al rellenar, sin pasarse.
   // Con `fill` (el generador), también el tope de series del nivel: antes solo frenaba el relleno, y un
   // principiante de fuerza a 90 min salía con 21 series en un día.
@@ -1497,7 +1497,7 @@ function balanceWeek(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
  * Si aún sobra mucho femoral y no cabe más pecho, el segundo ejercicio de femoral de un día deja su sitio a uno
  * de pecho (salvo el primero del día).
  */
-function chestForHam(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
+export function chestForHam(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
   const ham = groupOf('hamstrings'), chest = groupOf('pectorals')
   const gap = () => {
     const v = [0, 0]
@@ -1535,7 +1535,7 @@ function chestForHam(days: Picked[][], c: GeneratorConfig, add: (day: number, sl
  * Ningún día con dos ejercicios: se añade un tercero corto a dos series, quitando antes una serie a los que
  * llevan cuatro si hace falta para que quepa.
  */
-function thirdExercise(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
+export function thirdExercise(days: Picked[][], c: GeneratorConfig, add: (day: number, slot: SlotName) => Picked | undefined) {
   days.forEach((day, d) => {
     if (day.length !== 2) return
     const legs = day.some((p) => p.ex.exercise.bodyPart === 'legs')

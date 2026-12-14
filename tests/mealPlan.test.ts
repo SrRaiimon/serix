@@ -351,8 +351,8 @@ test('menú vegetariano: sin carne ni pescado y con comidas y cenas de sobra par
 })
 
 test('menú vegetariano: reconoce más carne y pescado, y no confunde lo vegetal; un plato de huevo al día', () => {
-  for (const n of ['Lubina a la plancha', 'Salami', 'Albóndigas en salsa', 'Trucha', 'Cocido madrileño', 'Paté']) assert.ok(isMeatOrFish(n), n)
-  for (const n of ['Hamburguesa vegetal', 'Salchichas de tofu', 'Carne de membrillo', 'Tomate corazón de buey', 'Huevo cocido', 'Garbanzos cocidos', 'Vegan burger']) assert.ok(!isMeatOrFish(n), n)
+  for (const n of ['Lubina a la plancha', 'Salami', 'Albóndigas en salsa', 'Trucha', 'Cocido madrileño', 'Paté', 'Muslos de pollo asados', 'Alitas', 'Hígado encebollado', 'Centollo', 'Chicken wings', 'Lobster']) assert.ok(isMeatOrFish(n), n)
+  for (const n of ['Hamburguesa vegetal', 'Salchichas de tofu', 'Carne de membrillo', 'Tomate corazón de buey', 'Huevo cocido', 'Garbanzos cocidos', 'Vegan burger', 'Pimientos del piquillo', 'Lengua de gato', 'Pasta con tomate']) assert.ok(!isMeatOrFish(n), n)
   const dishes = buildDishes(foods, [], '2026-03-01', true)
   let twice = 0
   for (let seed = 1; seed <= 200; seed++) {

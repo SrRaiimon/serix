@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { lastPain, loadSuggestion, targetRpe, weeklyCalfSets, weeklyGroupSets } from '../src/lib/autoreg'
+import { lastPain, loadSuggestion, targetRpe, volumeWeeks, weeklyCalfSets, weeklyGroupSets } from '../src/lib/autoreg'
 import { loadOf, rememberEquipment } from '../src/lib/weightLadder'
 import type { SessionExercise } from '../src/lib/store'
 import { weeklyRange } from '../src/lib/volume'
@@ -90,4 +90,13 @@ test('autorregulación: con la barra vacía de un básico no propone bajar más 
   rememberEquipment([{ id: 'Barbell_Bench_Press_-_Medium_Grip', equipment: 'barbell' }])
   const e = exercise('Barbell_Bench_Press_-_Medium_Grip', [set(20, 8, { rpe: 10 }), set(20, 8, { done: false })])
   assert.equal(suggest(e, 8), undefined)
+})
+
+test('volumeWeeks: un entreno importado de hace años no hace que la media salga a la cuarta parte', () => {
+  const now = Date.UTC(2026, 5, 15)
+  const at = (d: number) => ({ start: now - d * DAY }) as never
+  // Uso seguido de 10 días tras un parón de años: 10/7 semanas, no 4.
+  assert.ok(Math.abs(volumeWeeks([at(2000), at(10), at(7), at(3)], now) - 10 / 7) < 0.01)
+  // Un parón de 3 semanas cuenta como volumen bajo: se mantienen las 4 semanas.
+  assert.equal(volumeWeeks([at(40), at(21), at(1)], now), 4)
 })

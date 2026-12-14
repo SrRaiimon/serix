@@ -121,10 +121,15 @@ test('kettlebell más pesada que la lista: de 4 en 4 kg o de 10 en 10 lb (50,5 n
 test('roundTo deja un número limpio en esa unidad y redondea el resto a discos', () => {
   assert.equal(roundTo(toKg(53, 'lb'), 'lb'), toKg(53, 'lb'))
   assert.equal(roundTo(11, 'kg'), 11)
-  assert.equal(roundTo(toKg(88.2, 'lb'), 'lb'), toKg(87.5, 'lb'))
 })
 
 test('exerciseUnit: sin ajuste propio, la unidad de la app', () => {
   assert.equal(exerciseUnit('Barbell_Squat', 'kg'), 'kg')
   assert.equal(exerciseUnit('Barbell_Squat', 'lb'), 'lb')
+})
+
+test('roundTo respeta lo apuntado con un decimal en esa unidad (88,2 lb) y redondea lo convertido (40 kg)', () => {
+  assert.equal(roundTo(toKg(88.2, 'lb'), 'lb'), toKg(88.2, 'lb'))
+  assert.equal(roundTo(toKg(87.5, 'lb'), 'lb'), toKg(87.5, 'lb'))
+  assert.equal(roundTo(40, 'lb'), toKg(87.5, 'lb'))
 })

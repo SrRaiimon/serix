@@ -452,6 +452,10 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
               // Verbos de acción: «Hoy no entreno» junto a «Día de entreno: +250» parecía decir lo contrario de lo que había arriba.
               ? (goals.training ? t('Quitar entreno de hoy', 'Remove today’s workout') : t('Marcar entreno de hoy', 'Mark today as a workout'))
               : (goals.training ? t('Quitar entreno de mañana', 'Remove tomorrow’s workout') : t('Marcar entreno de mañana', 'Mark tomorrow as a workout'))}</button>}
+    {/* Un día marcado a mano mueve la media de la semana respecto a tu objetivo: se dice, para que no parezca un error. */}
+    {canMark && (data.nutrition.trainingDays?.includes(day) || data.nutrition.restDays?.includes(day)) && (
+      <span className="tiny muted">{t('Marcado a mano: la media de la semana se mueve un poco sobre tu objetivo.', 'Set by hand: your weekly average shifts a little from your goal.')}</span>
+    )}
     {/* Fibra, azúcares y sal fuera del cartel y en una sola línea (antes, una tarjeta casi vacía con una nota larga). */}
       {totals.kcal > 0 && (() => {
         const sugar = dayOptional(entries, 'sugar'), salt = dayOptional(entries, 'salt')

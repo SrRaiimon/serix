@@ -185,6 +185,15 @@ function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; se
     } else setPaused({ at: Date.now() })
   }
 
+  // Escape: con la cuenta en marcha solo la pausa (cerrarla perdería un Tabata de 20 minutos por una pulsación); en pausa o al terminar, cierra.
+  const escape = useRef(() => {})
+  escape.current = () => { if (pos.done || paused) onClose(); else setPaused({ at: Date.now() }) }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); escape.current() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <Overlay>
       <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={t('Temporizador', 'Timer')}>
