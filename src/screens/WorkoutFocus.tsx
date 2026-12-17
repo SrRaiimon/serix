@@ -293,7 +293,7 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
           <div key={set.id} className="focus-fields focus-enter">
             {[
               {
-                label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : addsLoad(exercise) ? t(`${unit} de lastre`, `${unit} added`) : unit,
+                label: exercise.assisted ? t(`${unit} de ayuda`, `${unit} assist`) : exercise.perHand ? `${unit} ${t('c/u', 'each')}` : addsLoad(exercise) ? t(`${unit} extra`, `${unit} extra`) : unit,
                 value: set.weight ? weight(set.weight, unit).replace(` ${unit}`, '') : '0',
                 // Como en la lista: el botón dice cuánto sube o baja (con mancuernas, +2 kg; con kettlebell, +4 kg).
                 // En el peso mínimo (0 o la barra) no baja más: el botón queda desactivado y no anuncia «Bajar 0 kg».
@@ -330,7 +330,10 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
             {!isSetFilled(set, 'weight_reps') && <span id="focus-done-why" className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted
               // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
               // En un entreno libre el ejercicio no trae rango de repeticiones: se da el consejo sin cifras.
-              ? (exercise.repsMax > 0
+              ? (addsLoad(exercise)
+                // Con el peso del cuerpo no hay que «elegir un peso»: el extra es opcional.
+                ? t('Sin peso extra, deja el 0; sube las repeticiones con + y apúntalas para activar «Hecha».', 'With no extra weight, leave it at 0; raise the reps with + and log them to turn on “Done”.')
+                : exercise.repsMax > 0
                 ? t(`Elige un peso con el que hagas ${repsRange} repeticiones y aún te queden 2 más; sube con + y apunta las repeticiones para activar «Hecha».`, `Pick a weight you can lift ${repsRange} times with 2 more left in you; raise it with + and log the reps to turn on “Done”.`)
                 : t('Elige un peso con el que aún te queden 2 repeticiones al acabar; sube con + y apunta las repeticiones para activar «Hecha».', 'Pick a weight that leaves you 2 reps in reserve; raise it with + and log the reps to turn on “Done”.'))
               : t('Sube las repeticiones con + para poder marcarla', 'Raise the reps with + to be able to tick it')}</span>}

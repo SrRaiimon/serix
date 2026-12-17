@@ -408,7 +408,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
               const rest = slot.letter && sessionExercises ? groupRest(sessionExercises, sessionExercises.findIndex((e) => e.id === exercise.id)) : exercise.rest
               startRest(set.warmup ? Math.min(rest, 60) : rest, nextUp, set.id)
               // Al fallo es RPE 10: el descanso se alarga ya.
-              if (set.kind === 'failure' && !set.warmup && !simple) on.effort(set.id, 10, exercise.rest)
+              if (set.kind === 'failure' && !set.warmup && !simple) on.effort(set.id, 10, rest)
               if (slot.letter) on.roundEnd()
             }} />
         )

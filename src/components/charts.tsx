@@ -115,7 +115,7 @@ export function LineChart({ points, trend, height = 180, color = 'var(--ink)', z
   const last = points.reduce((a, b) => (b.x > a.x ? b : a), points[0])
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${height}`} width="100%" role="img"
-      aria-label={first ? `${shortDay(first.x)}: ${num(first.y)} → ${shortDay(last.x)}: ${num(last.y)}` : undefined}>
+      aria-label={first ? `${(x1 - x0 > 300 * 864e5 ? dateYear : shortDay)(first.x)}: ${num(first.y)} → ${(x1 - x0 > 300 * 864e5 ? dateYear : shortDay)(last.x)}: ${num(last.y)}` : undefined}>
       {[0, 0.5, 1].map((t) => {
         const v = min + (max - min) * t
         return (

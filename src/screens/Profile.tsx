@@ -1,5 +1,5 @@
 import { activePause, endPause, startPause, type Pause } from '../lib/pause'
-import { ArrowRightLeft, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
 import { shows, type Feature } from '../lib/features'
 import { PlacesSettings } from '../components/Places'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -49,6 +49,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   // Instalar, cuando el navegador lo permite y aún no está instalada (en Inicio solo se avisa al empezar).
   const canInstall = useCanPromptInstall() && !isStandalone()
   const [news, setNews] = useState(false)
+  const [glossary, setGlossary] = useState(false)
   const [feedback, setFeedback] = useState<FeedbackKind>()
   const fileInput = useRef<HTMLInputElement>(null)
   const csvInput = useRef<HTMLInputElement>(null)
@@ -336,6 +337,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   ) : section === 'help' ? (
     <>
       <div className="list">
+        <Row icon={BookOpen} label={t('Glosario', 'Glossary')} detail={t('Serie, RPE, 1RM, AMRAP…', 'Set, RPE, 1RM, AMRAP…')} onClick={() => setGlossary(true)} />
         <Row icon={Bug} label={t('Contar un fallo', 'Report a bug')} onClick={() => setFeedback('bug')} />
         <Row icon={Lightbulb} label={t('Proponer una idea', 'Suggest an idea')} onClick={() => setFeedback('idea')} />
         <Row icon={Sparkles} label={<>{t('Novedades', "What's new")}{newsDue(settings.seenVersion) && <> <span className="tag accent">{t('NUEVO', 'NEW')}</span></>}</>} onClick={() => { setNews(true); updateSettings({ seenVersion: __APP_VERSION__ }) }} />
@@ -419,6 +421,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       {/* Fuera de las pantallas: también se abren desde «Ayuda y novedades». */}
       {feedback && <FeedbackSheet kind={feedback} onClose={() => setFeedback(undefined)} />}
       {news && <NewsSheet onClose={() => setNews(false)} />}
+      {glossary && <GlossarySheet onClose={() => setGlossary(false)} />}
       {toast}
     </div>
     </>
@@ -1007,5 +1010,36 @@ function PauseRow() {
         </div>
       )}
     </div>
+  )
+}
+
+
+/** Las palabras del gimnasio que quien empieza no tiene por qué saber. */
+function GlossarySheet({ onClose }: { onClose: () => void }) {
+  const terms: [string, string][] = [
+    [t('Serie', 'Set'), t('Un grupo de repeticiones seguidas, sin parar. Entre una serie y otra descansas.', 'A group of reps in a row without stopping. You rest between sets.')],
+    [t('Repetición', 'Rep'), t('Cada vez que haces el movimiento completo una vez (bajar y subir).', 'Each time you do the whole movement once (down and up).')],
+    [t('RPE (esfuerzo)', 'RPE (effort)'), t('Del 1 al 10, lo cerca que acabas del límite. RPE 8 = te quedaban 2 repeticiones; RPE 10 = no podías más.', 'From 1 to 10, how close to your limit you finish. RPE 8 = 2 reps left; RPE 10 = you could not do more.')],
+    [t('1RM / máximo estimado', '1RM / estimated max'), t('El peso que podrías levantar una sola vez. Se calcula con tus series, no hace falta probarlo.', 'The weight you could lift once. It is worked out from your sets; you do not need to test it.')],
+    [t('AMRAP', 'AMRAP'), t('«Tantas como puedas»: el máximo de rondas o repeticiones en un tiempo.', '“As many as you can”: the most rounds or reps in a set time.')],
+    [t('EMOM', 'EMOM'), t('Cada minuto en punto haces una tarea, y descansas lo que sobre del minuto.', 'You do a task at the start of every minute and rest for what is left of it.')],
+    [t('Lastre / peso extra', 'Added weight'), t('El peso que añades a tu propio cuerpo (con un cinturón o una mochila) en dominadas, fondos, flexiones…', 'The weight you add on top of your own body (with a belt or a backpack) in pull-ups, dips, push-ups…')],
+    [t('Peso movido', 'Weight moved'), t('Todo lo que levantas en total: series × repeticiones × peso.', 'Everything you lift in total: sets × reps × weight.')],
+    [t('Superserie', 'Superset'), t('Dos ejercicios seguidos sin descansar entre ellos; descansas al acabar la ronda.', 'Two exercises back to back with no rest between them; you rest after the round.')],
+    [t('Descarga', 'Deload'), t('Una semana más suave (menos peso o series) para recuperarte y seguir progresando.', 'An easier week (less weight or fewer sets) to recover and keep progressing.')],
+    [t('Hidratos', 'Carbs'), t('Hidratos de carbono: pan, arroz, pasta, fruta, patata… Son tu principal fuente de energía.', 'Carbohydrates: bread, rice, pasta, fruit, potato… Your main source of energy.')],
+    [t('Calentamiento', 'Warm-up'), t('Series ligeras antes de las de verdad, para preparar el músculo y la técnica.', 'Light sets before the real ones, to prepare the muscle and the technique.')],
+  ]
+  return (
+    <Sheet title={t('Glosario', 'Glossary')} onClose={onClose} right={<button className="nav-btn bold" onClick={onClose}>{t('Cerrar', 'Close')}</button>}>
+      <div className="list">
+        {terms.map(([term, text]) => (
+          <div key={term} className="list-row" style={{ display: 'block' }}>
+            <strong className="bold">{term}</strong>
+            <span className="small muted" style={{ display: 'block' }}>{text}</span>
+          </div>
+        ))}
+      </div>
+    </Sheet>
   )
 }

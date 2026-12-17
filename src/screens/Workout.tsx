@@ -7,7 +7,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { BatteryLow, ChevronDown, Link2, Maximize2, Plus, Trash2 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActionSheet, Progress, useBackLayer, useCatalog, useScrollLock, useTick, useToast } from '../components/ui'
-import { groupKind, groupSlots } from '../lib/groups'
+import { groupKind, groupRest, groupSlots } from '../lib/groups'
 import { clock, fromKg, int, rest, toKg } from '../lib/format'
 import { t, colon } from '../lib/i18n'
 import { bodyweightRecord, e1rm, lastSets, loadSets, records, repRecordBeaten, repRecords, setLoad, setUnits, stall, workingSets } from '../lib/stats'
@@ -279,7 +279,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
             return (
               <div key={session.exercises[run[0]].id} className="group-box">
                 <div className="group-head">
-                  <Link2 size={15} /> <span>{groupKind(first.size)} {first.letter} · <strong>{round}</strong> · {t(`descanso ${rest(lastEx.rest)} tras cada ronda`, `${rest(lastEx.rest)} rest after each round`)}</span>
+                  <Link2 size={15} /> <span>{groupKind(first.size)} {first.letter} · <strong>{round}</strong> · {t(`descanso ${rest(groupRest(session.exercises, session.exercises.indexOf(lastEx)))} tras cada ronda`, `${rest(groupRest(session.exercises, session.exercises.indexOf(lastEx)))} rest after each round`)}</span>
                 </div>
                 {run.map(block)}
               </div>

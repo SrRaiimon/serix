@@ -137,7 +137,7 @@ function setEntry(v: unknown): SetEntry | undefined {
   if (!isObj(v)) return undefined
   return {
     id: str(v.id, uid(), 50), weight: num(v.weight, 0, 2000, 0), reps: num(v.reps, 0, 1000, 0),
-    done: bool(v.done), warmup: bool(v.warmup), doneAt: optNum(v.doneAt, EPOCH_MIN, EPOCH_MAX),
+    done: bool(v.done), warmup: bool(v.warmup), doneAt: optNum(v.doneAt, EPOCH_MIN, EPOCH_MAX) === undefined ? undefined : Math.min(optNum(v.doneAt, EPOCH_MIN, EPOCH_MAX)!, futureLimit()),
     duration: optNum(v.duration, 0, 86400), distance: optNum(v.distance, 0, 1000), rpe: optNum(v.rpe, 1, 10),
     kind: oneOf(v.kind, SET_KINDS),
     side: v.side === 'L' || v.side === 'R' ? v.side : undefined,
@@ -203,8 +203,8 @@ function recovery(v: unknown): Session['recovery'] {
   return Object.keys(out).length ? out as Session['recovery'] : undefined
 }
 
-/** Hasta dónde se admite una fecha: mañana (por el huso). Redondeado al día, para que dos lecturas seguidas den lo mismo. */
-const futureLimit = () => Math.floor(Date.now() / DAY) * DAY + 2 * DAY
+/** Hasta dónde se admite una fecha: el final de hoy. Redondeado al día, para que dos lecturas seguidas den lo mismo. */
+const futureLimit = () => Math.floor(Date.now() / DAY) * DAY + DAY - 1
 
 function session(v: unknown): Session | undefined {
   if (!isObj(v) || typeof v.start !== 'number') return undefined
@@ -213,7 +213,7 @@ function session(v: unknown): Session | undefined {
   return {
     id: str(v.id, uid(), 50), name: str(v.name, t('Entrenamiento', 'Workout'), 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
     // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
-    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: uniqueSetIds(uniqueIds(list(v.exercises, sessionExercise, 100))),
+    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, futureLimit(), Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: uniqueSetIds(uniqueIds(list(v.exercises, sessionExercise, 100))),
     readiness: readiness(v.readiness),
     recovery: recovery(v.recovery),
     recoveryPlan: isObj(v.recoveryPlan) && typeof v.recoveryPlan.exerciseId === 'string' && (v.recoveryPlan.delta === 1 || v.recoveryPlan.delta === -1)

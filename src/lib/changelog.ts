@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.119',
+    items: [
+      ['Las fechas futuras de una copia (entrenos, series y medidas) se quedan en hoy, y no inventan récords ni horas de más.', 'Future dates in a backup (workouts, sets and measurements) are set to today, so they no longer invent records or extra hours.'],
+      ['Superseries: la cabecera dice el mismo descanso que el reloj (el mayor de la ronda), también tras una serie al fallo.', 'Supersets: the header shows the same rest as the timer (the longest in the round), also after a set to failure.'],
+      ['Al añadir un ejercicio de aislamiento desde el editor de rutina, entra con 12-15 repeticiones y 1 minuto de descanso.', 'Adding an isolation exercise from the routine editor now starts it at 12-15 reps with 1 minute rest.'],
+      ['Ejercicios con tu peso corporal: «kg extra» en lugar de «lastre», y ya no te pide «elegir un peso»; en Alternativas, la flexión normal ofrece primero la inclinada.', 'Bodyweight exercises: “kg extra” instead of “added”, and it no longer asks you to “pick a weight”; in Alternatives, a normal push-up offers the incline one first.'],
+      ['Importar 20 entrenos o más desactiva el modo sencillo (RPE, tipos de serie, Comidas, Amigos); en modo sencillo, los récords muestran tu mejor serie tal cual.', 'Importing 20 workouts or more switches off simple mode (RPE, set types, Food, Friends); in simple mode, records show your best set as it is.'],
+      ['Ayuda › Glosario con serie, RPE, 1RM, AMRAP, hidratos, lastre y más; el historial también busca en las notas; el aviso al apuntar el menú dice «Apuntado: Desayuno».', 'Help › Glossary with set, RPE, 1RM, AMRAP, carbs, added weight and more; history search also looks in notes; the toast after logging the menu reads “Desayuno logged”.'],
+      ['«Proponme el menú» evita platos con demasiada grasa, y el gráfico de un ejercicio dice el año también a los lectores de pantalla.', '“Plan my menu” avoids dishes with too much fat, and an exercise chart gives the year to screen readers too.'],
+    ],
+  },
+  {
     version: '0.1.118',
     items: [
       ['Al añadir un peso a mano hoy, cuenta como la pesada más reciente (antes la gráfica podía mostrar el cambio al revés).', 'When you add a weight by hand today, it counts as your latest weigh-in (the chart could show the change backwards before).'],

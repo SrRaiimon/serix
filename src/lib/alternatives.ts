@@ -112,7 +112,9 @@ export function alternatives(
     const homeOnly = equipment === 'gym' && /_-_With_Bands$|_with_Bands(_|$)|^Band_(?!Assisted)|_Band$|^Suspend/i.test(e.id) ? 60 : 0
     // En el gimnasio, antes las máquinas (bici, elíptica, remo).
     const machine = cardio && equipment === 'gym' && e.category === 'cardio' && e.equipment === 'machine' ? 60 : 0
-    return machine + same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
+    // Una flexión normal se cambia antes por la inclinada (manos en alto), que es la versión fácil, que por un press con mancuernas.
+    const easier = base && /^(Pushups|Push-Up_Wide)$/.test(base.id) && /^Incline_Push-Up(_Medium)?$/.test(e.id) ? 200 : 0
+    return easier + machine + same + shared * 10 + loaded - homeOnly + (CURATED.has(e.id) ? 15 : 0) + (base && e.category === base.category ? 3 : 0) - (awkward ? 40 : 0)
   }
   // Con otro movimiento reconocido vale cualquier músculo de la misma familia (jalón → remo, curl femoral → peso muerto).
   const fits = (e: Exercise) => {

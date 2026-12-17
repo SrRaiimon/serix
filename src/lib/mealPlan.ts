@@ -286,7 +286,11 @@ export function pickDish(dishes: Dish[], meal: MealKey, opts: { seed: number; da
     const fit = err <= 0.12 ? 1 : err <= 0.25 ? 0.35 : 0.08
     // El que aun así se pasa de calorías en más de un 20 % casi no sale: en déficit estropeaba el día.
     const over = opts.target && dayKcal(fitDish(d, opts.target)) > opts.target.kcal * 1.2 ? 0.05 : 1
-    return over * dishWeight(d, opts.prefs, opts.usual) * (main && opts.avoid?.has(main) ? (main === 'egg' ? 0.02 : 0.25) : 1) * (d.mine && err <= 0.4 ? Math.max(fit, 0.6) : fit)
+    // Un plato en el que la grasa pasa del 38 % de sus calorías (mozzarella o aceite a espuertas) sale menos: al ganar músculo,
+    // la grasa se pasaba de largo y los hidratos se quedaban cortos.
+    const fitted = opts.target && !d.mine ? dayTotals(fitDish(d, opts.target)) : undefined
+    const greasy = fitted && (fitted.f * 9) / Math.max(1, fitted.kcal) > 0.38 ? 0.3 : 1
+    return greasy * over * dishWeight(d, opts.prefs, opts.usual) * (main && opts.avoid?.has(main) ? (main === 'egg' ? 0.02 : 0.25) : 1) * (d.mine && err <= 0.4 ? Math.max(fit, 0.6) : fit)
   })
   let r = random(opts.seed ^ hash(`${opts.day}|${meal}|${opts.skip?.length ?? 0}`))() * weights.reduce((a, b) => a + b, 0)
   for (let i = 0; i < pool.length; i++) {

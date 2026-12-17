@@ -785,6 +785,8 @@ function History({ sessions: all, unit }: { sessions: Session[]; unit: Unit }) {
 
 function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   const list = records(sessions)
+  // En modo sencillo, la mejor serie tal cual: «8 kg · máx. est.» tras una serie de 6 × 10 parecía que se había levantado 8.
+  const simple = useData().settings.simpleMode === true
   if (!list.length) return <Empty icon={Trophy} title={t('Sin récords', 'No records')} message={t('Los récords aparecen al registrar series con peso.', 'Records appear when you log sets with weight.')} />
   return (
     <>
@@ -796,14 +798,14 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
               <span className="bold clamp-2" style={{ fontSize: 15 }}>{r.name}</span>
               <span className="small muted">{liftText(r, exerciseUnit(r.exerciseId, unit), addsLoad(r))} × {r.reps} · {shortDay(r.date)}</span>
             </span>
-            <span style={{ textAlign: 'right' }}>
+            {!simple && <span style={{ textAlign: 'right' }}>
               <span className="bold" style={{ display: 'block' }}>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, exerciseUnit(r.exerciseId, unit)))} {exerciseUnit(r.exerciseId, unit)}</span>
               <span className="tiny muted">{t('máx. est.', 'est. max')}</span>
-            </span>
+            </span>}
           </button>
         ))}
       </div>
-      <p className="list-footer">{t('Mejor serie de cada ejercicio según su máximo estimado (fórmula de Epley). Toca uno para ver su evolución.', 'Best set of each exercise by its estimated max (Epley formula). Tap one to see its progress.')}</p>
+      <p className="list-footer">{simple ? t('Tu mejor serie de cada ejercicio. Toca uno para ver su evolución.', 'Your best set of each exercise. Tap one to see how it has progressed.') : t('Mejor serie de cada ejercicio según su máximo estimado (fórmula de Epley, hasta 12 repeticiones). Toca uno para ver su evolución.', 'Best set of each exercise by its estimated max (Epley formula, up to 12 reps). Tap one to see its progress.')}</p>
     </>
   )
 }

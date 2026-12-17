@@ -137,7 +137,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             <div className={`edit-set-grid edit-set-head`}>
               <span>{t('SERIE', 'SET')}</span>
               {/* Como en el entreno en curso: ayuda, lastre o peso de cada mancuerna. */}
-              {tracking === 'weight_reps' && <><span>{e.assisted ? t('AYUDA', 'ASSIST') : addsLoad(e) ? t('LASTRE', `+${own.toUpperCase()}`) : e.perHand ? `${own.toUpperCase()} ${t('C/U', 'EACH')}` : own.toUpperCase()}</span><span>REPS</span></>}
+              {tracking === 'weight_reps' && <><span>{e.assisted ? t('AYUDA', 'ASSIST') : addsLoad(e) ? t('EXTRA', `+${own.toUpperCase()}`) : e.perHand ? `${own.toUpperCase()} ${t('C/U', 'EACH')}` : own.toUpperCase()}</span><span>REPS</span></>}
               {tracking === 'time' && <><span>{t('SEG', 'SEC')}</span><span /></>}
               {tracking === 'distance_time' && <><span>KM</span><span>MIN</span></>}
               <span />

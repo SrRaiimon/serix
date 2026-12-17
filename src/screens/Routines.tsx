@@ -1,3 +1,4 @@
+import { newExerciseScheme } from '../lib/isolation'
 import { exerciseUnit } from '../lib/weightLadder'
 import { BlockCard } from '../components/Block'
 import { trainingMaxFrom } from '../lib/progression'
@@ -435,11 +436,12 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
   })
   const planned = (e: Exercise, base?: { sets: number; repsMin: number; repsMax: number; rest: number }) => {
     const tracking = defaultTracking(e)
+    const scheme = newExerciseScheme(e.id, data.settings.defaultRest)
     return {
       exerciseId: e.id, name: e.name, muscle: e.muscle,
-      sets: base?.sets ?? 3, repsMin: base?.repsMin ?? 8, repsMax: base?.repsMax ?? 12,
+      sets: base?.sets ?? scheme.sets, repsMin: base?.repsMin ?? scheme.repsMin, repsMax: base?.repsMax ?? scheme.repsMax,
       // Los básicos con barra (sentadilla, peso muerto, press…) piden descansos largos: al menos 3 min.
-      rest: base?.rest ?? (BARBELL_EQUIPMENT.has(e.equipment) && e.category === 'strength' && !['arms', 'core'].includes(e.bodyPart) ? Math.max(180, data.settings.defaultRest) : data.settings.defaultRest),
+      rest: base?.rest ?? (BARBELL_EQUIPMENT.has(e.equipment) && e.category === 'strength' && !['arms', 'core'].includes(e.bodyPart) ? Math.max(180, data.settings.defaultRest) : scheme.rest),
       tracking, ...(tracking === 'time' ? { targetSeconds: defaultTargetSeconds } : {}),
     }
   }

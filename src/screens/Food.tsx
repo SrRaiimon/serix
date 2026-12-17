@@ -544,7 +544,7 @@ function Proposal({ dish, meal, day, target, items, proteinOnly, others, dishes,
       d.nutrition.entries.push(...items.map((i, n) => ({ id: uid(), day, meal, name: i.name, grams: i.grams, per100: i.per100, ...(i.ref ? { ref: i.ref } : {}), at: Date.now() + n })))
       d.nutrition.prefs = rateDish(d.nutrition.prefs, dish.id, true)
     })
-    onDone(t(`${mealLabel(meal)} apuntada`, `${mealLabel(meal)} logged`))
+    onDone(t(`Apuntado: ${mealLabel(meal)}`, `${mealLabel(meal)} logged`))
   }
   const other = () => {
     const plan = planFor(data.nutrition, day)
