@@ -339,14 +339,22 @@ export function previewRoutine(routine: Routine, d: AppData): SessionExercise[] 
  */
 export function withWarmup(list: SessionExercise[], d: AppData, history = finishedSessions(d)): SessionExercise[] {
   const bar = (e: SessionExercise, unit: Unit) => (BARBELL_EQUIPMENT.has(equipmentOf(e.exerciseId) ?? '') ? d.settings.barKg ?? toKg(BARS[unit][0], unit) : undefined)
+  let first: string | undefined
   for (const e of list) {
     const unit = unitFor(d.settings.exerciseModes, e.exerciseId, d.settings.unit)
     const full = plannedWarmup(e, unit, bar(e, unit), lastSets(e.exerciseId, history).map((x) => x.weight))
     if (!full.length) continue
+    // Un segundo básico pesado de otro músculo (peso muerto de 180 kg tras la banca) no llega caliente: una sola serie de transición.
+    if (first !== undefined) {
+      if (e.muscle === first || e.deload) continue
+      const step = full.length > 2 ? full.slice(-2, -1) : full.slice(-1)
+      e.sets = [...step.map((w) => ({ id: uid(), weight: w.weight, reps: w.reps, done: false, warmup: true })), ...e.sets]
+      break
+    }
     // En descarga, las dos más pesadas: con 2 series efectivas al 90 %, una rampa de 4 pesaba más que el trabajo.
     const ramp = e.deload ? full.slice(-2) : full
     e.sets = [...ramp.map((w) => ({ id: uid(), weight: w.weight, reps: w.reps, done: false, warmup: true })), ...e.sets]
-    break
+    first = e.muscle
   }
   return list
 }
@@ -484,11 +492,15 @@ export function finishSession(id: string) {
       // Y los que solo tienen series de la pareja: si no, esas series quedaban sueltas, sin ejercicio al que unirse.
       .filter((e) => e.sets.length > 0 || e.discomfort || partnerSets(session, e.id).length > 0)
     normalizeGroups(session.exercises)
-    if (!session.exercises.some((e) => e.sets.length > 0)) {
+    // Solo calentamientos hechos no es un entreno: se descarta como uno vacío.
+    if (!session.exercises.some((e) => e.sets.some((s) => !s.warmup))) {
       d.sessions = d.sessions.filter((s) => s.id !== id)
       return
     }
-    session.end = Date.now()
+    // Un entreno que se quedó abierto desde ayer no dura 16 h: si pasaron más de 6 h, termina 10 min después de la última serie hecha.
+    const now = Date.now()
+    const lastDone = Math.max(session.start, ...session.exercises.flatMap((e) => e.sets.map((s) => s.doneAt ?? 0)))
+    session.end = now - session.start > 6 * 3600000 && lastDone > session.start ? Math.min(now, lastDone + 10 * 60000) : now
     saved = true
     finishRecovery(session, d.routines.find((r) => r.id === session.routineId))
     // Volver a entrenar termina la pausa: olvidada, protegería la racha para siempre.

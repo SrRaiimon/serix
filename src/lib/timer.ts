@@ -323,6 +323,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return
   // Si acabó hace rato (desbloqueas el móvil minutos después), no suena ni habla con retraso: se cierra en silencio.
   if (state.endAt && state.endAt <= Date.now()) { if (Date.now() - state.endAt > LATE_MS) stopRest(); else finish() }
+  // Un descanso que llegó de otra pestaña mientras esta estaba oculta no se programó: sin esto se quedaba en «0:00» sin aviso.
+  else if (state.endAt) schedule()
   void clearRestNotification()
 })
 

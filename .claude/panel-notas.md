@@ -73,6 +73,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.109 (publicada) | 9,4 | 9,2 | 9,5 | 9,5 (sin Lighthouse real; axe 0 en 68 estados, FCP/LCP 0,5-0,8 s en CDP propio) | 9,4 (9,4) |
 | 0.1.110 (publicada) | 9,4 (solo código, sin navegador) | 9,2 | 9,5 | 9,6 (sin Lighthouse ni axe reales: herramientas vaciadas; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,425) |
 | 0.1.112 (publicada) | 9,3 (recorrido real en navegador) | 9,2 | 9,5 | 9,6 (axe real 4.14.1 de la caché de npm: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,4) |
+| 0.1.113 (publicada) | 9,3 (recorrido real) | 9,2 | 9,5 | 9,7 (axe real 4.14.1: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5 s en CDP propio) | 9,4 (9,425) |
 
 ## Rotación de zonas (serix-code)
 
@@ -92,7 +93,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Importar y exportar | lib/importCsv.ts, lib/exportCsv.ts, lib/share.ts, lib/foodShare.ts, lib/transfer.ts, lib/zip.ts | 0.1.108 |
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.112 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.109 |
-| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.95 |
+| Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.113 |
 | Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.95 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
@@ -841,3 +842,30 @@ Zona más antigua ahora: mirar la tabla de rotación.
   sin ver: «Repetir lo del día anterior» y «Tu rutina no cambia» con recuperación.
 - (perf) JS sin ejecutar en la bienvenida: 71 % de 525 KB (index 340 KB al 27 %, generator 35 %); Tab en Comidas/Rutinas pasa por la barra de pestañas antes que el contenido (mover el `<nav>` al final del DOM);
   comprobar `inert`/`aria-hidden` en la pantalla de fondo en modo foco (dos H1 en el DOM); `INPUT[type=date]` sin contorno propio en `#/profile/training` (probable artefacto del selector nativo); sin Lighthouse ni lector de pantalla reales.
+
+## Pendientes tras 0.1.113 publicada (global 9,4 (9,425); ux 9,3, code 9,2, coach 9,5, perf 9,7)
+
+### Medios
+- (code) `pwa.ts:58-66` `saveThenReload`: `save()` (`store.ts:680-707`) captura los errores de escritura y nunca rechaza, así que `flush()` siempre resuelve y se recarga igualmente con IndexedDB lleno/bloqueado
+  (el reintento solo cubre el timeout de 15 s); lo editado durante un guardado lento (`scheduleSave` +250 ms) no se vuelve a guardar. Arreglo: que `flush`/`save` informen de `dirty` y no recargar si queda algo sin escribir.
+- (code) `WorkoutExercise.tsx:257-263`: «…en todo el entreno» sale también con una descarga manual de un solo ejercicio (condición `exercise.deload && !deloadWeek(...)`): es falso ahí; `Workout.tsx:257` dice lo contrario.
+- (code, Entreno) `workout.ts:491` + `stats.ts:69`: terminar un entreno abierto desde ayer guarda `end = Date.now()` (16 h); se inflan duración, tiempo total y minutos de la semana; `backup.ts` sí acota a 24 h. Acotar a la última `doneAt` + margen o preguntar.
+- (code) `uniqueIds` por ejercicio, no por sesión: ids de serie repetidos entre ejercicios se conservan (`backup.ts:155`); si cambia un id de ejercicio se pierde el vínculo `partner.exercises[].key`.
+- (code, Temporizadores) `timer.ts:~330` `syncRestFromStorage` + `visibilitychange`: pestaña oculta que recibe un descanso de otra no hace `schedule()` y se queda en «0:00» sin aviso al volver (solo por lectura).
+- (coach, generador) Pecho < femoral con mancuernas (18/120) y kettlebell (16/120) por la regla empuje ≤ tirón (`chestForHam`); bíceps/tríceps/hombros bajo mínimo fuera de gimnasio (138/77/41 en 4.320 programas ≥45 min y ≥3 días);
+  mancuernas 4d 45 min: pecho 8, bíceps 7, hombros 10 (peor perfil).
+- (ux) «Tus mejores marcas» (Progreso › Resumen) pone aislados ligeros por delante de los básicos (ordena por e1RM absoluto).
+
+### Bajos
+- (ux) Peso en lb: 87,5 en el detalle de rutina frente a 88,2 en Récords/Ejercicios cuando el peso se guardó en kg (diseño: objetivo a discos): etiquetar «objetivo» o enseñar el último peso real;
+  en el modo foco con «Volver con calma» no se explica el −10 % (solo en la lista); enlace «¿Poco tiempo o cansancio?» del foco pequeño y gris; Comidas: tres micro-enlaces sueltos («Marcar entreno», «Marcado a mano…», «Fibra, azúcares y sal»): agrupar en «Opciones»;
+  Inicio apila el aviso de copia entre «Empezar» y los accesos rápidos; sin ver «Tu rutina no cambia» con recuperación.
+- (code, Entreno) Foco: serie nueva sin reps exige subir con «+» una a una (`WorkoutFocus.tsx:317`, `WorkoutSet.tsx:129`); deshacer una serie rápida no para el descanso (`WorkoutSet.tsx:146-152`); «Hecha» en series por tiempo con doble toque en 80 ms la marca y desmarca (`WorkoutFocus.tsx:280,311`);
+  `spokenSet` cuenta drop sets y lados como series (`WorkoutExercise.tsx:497-503`); `Object.assign(e.sets.find(...)!)` puede lanzar (`WorkoutExercise.tsx:364`, `WorkoutFocus.tsx:142`); sustituir un ejercicio de superserie con series hechas duplica `groupId` (`workout.ts:469-471`);
+  «Bajar un 10 %» se puede aplicar dos veces (`lightened` local, `Workout.tsx:263-267`); «Terminar y guardar» puede guardar solo calentamientos (`WorkoutFocus.tsx:172`); rutina «Nueva rutina» vacía si se cierra con el editor abierto (`Routines.tsx:101-106`).
+- (code) Restos de copia: `list()` corta en silencio, fechas inválidas → ahora, sesión sin `end` reaparece en curso, `restoreData` pisa language/theme/seenVersion, `roundTo` deja ~20 % sin redondear a discos; Escape de `vite:preloadError` sin reintento tras el minuto;
+  sin test directo de `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`, `cardioMachines`, `tidyCrowded`; compra agrupada e `isAssisted` por mayoría sin revisar.
+- (coach) Solo el primer ejercicio pesado del día lleva rampa (`withWarmup`: el segundo básico de otro patrón, p. ej. peso muerto 180 tras banca, no se calienta); en «ganar» los platos de comida/cena inflan hidratos (590 g de patata asada, 500 g de lentejas) y los desayunos se repiten;
+  sin ajuste por edad en programa/descanso; días de 8 ejercicios con ≥4 a 2 series 73/7.200; principiante gimnasio 3d 60 min: día B con 6 a 2 series, isquios 7, glúteos 6.
+- (perf) `INPUT[type=date]` en `#/profile/training` sin contorno propio al enfocar (falta `:focus-visible`); Tab en Rutinas/Comidas/Progreso/Perfil pasa por la barra de pestañas antes que el contenido (4 paradas de más: `<nav>` tras `<main>` o «Saltar al contenido»);
+  JS sin ejecutar en la bienvenida 71 % de 525 KB (generator 57 KB y Onboarding no son carga bajo demanda real: ~80 KB de ganancia marginal); sin Lighthouse ni lector de pantalla reales.

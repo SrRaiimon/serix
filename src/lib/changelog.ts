@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.114',
+    items: [
+      ['La app nueva no recarga si el guardado ha fallado o quedan cambios sin guardar: lo reintenta más tarde y no pierdes nada.', 'The new version no longer reloads if saving failed or changes are unsaved: it retries later and you lose nothing.'],
+      ['Un entreno que dejaste abierto desde ayer ya no cuenta 16 horas: termina poco después de tu última serie.', 'A workout you left open since yesterday no longer counts 16 hours: it ends shortly after your last set.'],
+      ['Entreno: un solo calentamiento antes del segundo básico pesado de otro músculo; solo calentamientos no se guarda como entreno; el aviso de descarga también sale en el modo foco, y dice «de este ejercicio» si solo es uno.', 'Workout: one warm-up set before a second heavy lift for another muscle; warm-ups alone are not saved as a workout; the deload note also shows in focus mode and says “for this exercise” if only one is deloaded.'],
+      ['Descanso: una pestaña que estaba oculta cuando llegó el descanso de otra ya avisa al terminar; en la copia, los ids de las series son únicos en todo el entreno.', 'Rest: a tab that was hidden when another tab’s rest arrived now alerts when it ends; in backups, set ids are unique across the whole workout.'],
+      ['Progreso: «Tus mejores marcas» pone los básicos antes que los aislados; Comidas junta «Marcar entreno» y su nota; el selector de fecha de Entrenamiento se ve al enfocarlo con el teclado.', 'Progress: “Your best lifts” puts compound lifts before isolation ones; Food groups “Mark workout” with its note; the date picker in Training shows focus when reached by keyboard.'],
+    ],
+  },
+  {
     version: '0.1.113',
     items: [
       ['La app nueva espera a que termine de guardarse antes de recargar (antes recargaba a los 3 s y podía cortar el guardado); si falla, lo reintenta más tarde.', 'The new version waits for saving to finish before reloading (it used to reload after 3 s and could cut the save short); if it fails, it retries later.'],

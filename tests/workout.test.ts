@@ -73,6 +73,18 @@ test('calentamiento automático: solo en el primer ejercicio pesado, igual en el
   assert.equal(assisted[0].sets.filter((s) => s.warmup).length, 0)
 })
 
+test('calentamiento: un segundo básico pesado de otro músculo lleva una serie de transición; del mismo músculo, no', () => {
+  const base = migrateData({ version: 1, sessions: [], routines: [], settings: {} })
+  assert.ok(base && base !== 'newer')
+  const d = { ...base, sessions: [session(0, [exercise('Barbell_Bench_Press_-_Medium_Grip', [set(80, 8)]), exercise('Barbell_Full_Squat', [set(100, 5)])])] }
+  const ex = (exerciseId: string, muscle: string) => ({ exerciseId, name: exerciseId, muscle, sets: 2, repsMin: 5, repsMax: 8, rest: 120 })
+  const other = previewRoutine({ id: 'r', name: 'R', notes: '', order: 0, createdAt: 0, exercises: [ex('Barbell_Bench_Press_-_Medium_Grip', 'chest'), ex('Barbell_Full_Squat', 'quadriceps')] }, d)
+  assert.ok(other[0].sets.filter((s) => s.warmup).length >= 2)
+  assert.equal(other[1].sets.filter((s) => s.warmup).length, 1)
+  const same = previewRoutine({ id: 'r', name: 'R', notes: '', order: 0, createdAt: 0, exercises: [ex('Barbell_Bench_Press_-_Medium_Grip', 'chest'), ex('Barbell_Full_Squat', 'chest')] }, d)
+  assert.equal(same[1].sets.filter((s) => s.warmup).length, 0)
+})
+
 test('semana de descarga: Inicio, Rutinas y el detalle cuentan las mismas series que el entreno', () => {
   const base = migrateData({ version: 1, sessions: [], routines: [], settings: {} })
   assert.ok(base && base !== 'newer')

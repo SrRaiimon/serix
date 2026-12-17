@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { flush, getData } from './store'
+import { flush, getData, hasUnsaved } from './store'
 import { liveSession } from './liveSession'
 import { reloadHeld } from './reloadGuard'
 
@@ -58,7 +58,15 @@ export async function promptInstall() {
 function saveThenReload(retry: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<false>((r) => { timer = setTimeout(() => r(false), 15000) })
-  void Promise.race([flush().then(() => true, () => false), late]).then((saved) => {
+  // `flush` no rechaza cuando falla la escritura (queda `dirty`): se comprueba después. Y lo editado mientras se guardaba se guarda otra vez (hasta 3).
+  const saveAll = async () => {
+    for (let i = 0; i < 3; i++) {
+      await flush().catch(() => undefined)
+      if (!hasUnsaved()) return true
+    }
+    return false
+  }
+  void Promise.race([saveAll(), late]).then((saved) => {
     clearTimeout(timer)
     if (saved) location.reload()
     else retry()

@@ -259,7 +259,10 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         data.sessions.find((s) => s.exercises.some((x) => x.id === exercise.id))?.exercises.find((x) => x.deload && x.auto?.kind !== 'wave')?.id === exercise.id &&
         <span className="small row" style={{ color: 'var(--text-2)', gap: 6, alignItems: 'flex-start' }}>
           <BatteryLow size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
-          {t('Descarga: menos series y un 10 % menos de peso en todo el entreno. La próxima vez vuelves a tu peso.', 'Deload: fewer sets and 10% less weight in the whole workout. Next time you go back to your weight.')}
+          {data.sessions.find((s) => s.exercises.some((x) => x.id === exercise.id))?.exercises.filter((x) => x.deload && x.auto?.kind !== 'wave').length === 1
+            // Un solo ejercicio en descarga (la manual, por estancamiento): no es «todo el entreno».
+            ? t('Descarga de este ejercicio: menos series y un 10 % menos de peso. La próxima vez vuelves a tu peso.', 'Deload for this exercise: fewer sets and 10% less weight. Next time you go back to your weight.')
+            : t('Descarga: menos series y un 10 % menos de peso en todo el entreno. La próxima vez vuelves a tu peso.', 'Deload: fewer sets and 10% less weight in the whole workout. Next time you go back to your weight.')}
         </span>
       ) : stallShown && stalled && (
         <StallBox best={stalled.best} unit={unit} onDeload={() => edit((e) => applyDeload(e, unit))} onVariants={() => setReplacing(true)} />

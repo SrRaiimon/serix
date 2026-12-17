@@ -469,15 +469,20 @@ function Spark({ values }: { values: number[] }) {
   )
 }
 
+const compound = (catalog: ReturnType<typeof useCatalog>, id: string) => (catalog.get(id)?.secondaryMuscles.length ?? 0) > 0
+
 function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
+  const catalog = useCatalog()
   const { top, before } = useMemo(() => {
     const monthAgo = Date.now() - 30 * 86400000
     return {
       // Primero las marcas con barra o máquina: «con tu peso» (dominadas, fondos) mezclaba el peso corporal con kilos levantados.
-      top: records(sessions).sort((a, b) => (a.added === undefined ? 0 : 1) - (b.added === undefined ? 0 : 1) || b.e1rm - a.e1rm).slice(0, 3),
+      // Y los básicos (con músculos secundarios) antes que los aislados: unas aperturas con 79 kg en polea no son «tu mejor marca» frente a la sentadilla.
+      top: records(sessions).sort((a, b) => (a.added === undefined ? 0 : 1) - (b.added === undefined ? 0 : 1)
+        || (compound(catalog, a.exerciseId) ? 0 : 1) - (compound(catalog, b.exerciseId) ? 0 : 1) || b.e1rm - a.e1rm).slice(0, 3),
       before: new Map(records(sessions.filter((s) => s.start < monthAgo)).map((r) => [r.exerciseId, r.e1rm])),
     }
-  }, [sessions])
+  }, [sessions, catalog])
   if (!top.length) return null
   const gain = (r: (typeof top)[number]) => r.e1rm - (before.get(r.exerciseId) ?? r.e1rm)
   // La línea de la mejora solo se reserva (en blanco, para alinear) si alguna columna la tiene: si no, quedaba un hueco.

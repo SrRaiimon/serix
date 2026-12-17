@@ -783,6 +783,9 @@ export function flush(): Promise<void> {
   return save(state)
 }
 
+/** ¿Quedan cambios sin escribir? (un guardado fallido también los deja así: `save` no rechaza). */
+export const hasUnsaved = () => dirty
+
 /** Guarda solo si hay cambios sin escribir (al pasar a segundo plano: sin cambios no se escribe una copia vieja). */
 export function flushPending(): Promise<void> {
   return dirty ? flush() : Promise.resolve()

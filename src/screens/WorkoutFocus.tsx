@@ -1,5 +1,5 @@
 import { AutoNote } from './WorkoutExercise'
-import { HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
+import { BatteryLow, HeartPulse, Flame, Check, Minimize2, Timer } from 'lucide-react'
 import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
@@ -244,8 +244,15 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
         {lastSet && <span className="focus-last">{t('Última serie', 'Last set')}</span>}
         {/* Una bajada de peso propuesta por la app se explica también aquí (el foco se abre solo y no se veía el porqué). */}
         {exercise.auto?.kind === 'down' && !exercise.deload && !resting && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
+        {/* Una descarga («Volver con calma» o manual) se explica también aquí: el foco tapa la lista, donde estaba la nota, y se veía el peso sin saber por qué bajaba. */}
+        {exercise.deload && exercise.auto?.kind !== 'wave' && !resting && all.done === 0 && (
+          <span className="small row" style={{ color: 'var(--text-2)', gap: 6, alignItems: 'flex-start' }}>
+            <BatteryLow size={16} style={{ flexShrink: 0 }} aria-hidden="true" />
+            {t('Descarga: menos series y un 10 % menos de peso. La próxima vez vuelves a tu peso.', 'Deload: fewer sets and 10% less weight. Next time you go back to your weight.')}
+          </span>
+        )}
         {/* Antes de la primera serie: los ajustes de hoy están en la lista, que el foco tapa. */}
-        {all.done === 0 && !resting && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={onClose}>{t('¿Poco tiempo o cansancio? Ajusta el entreno', 'Short on time or tired? Adjust the workout')}</button>}
+        {all.done === 0 && !resting && <button className="btn plain small" style={{ alignSelf: 'flex-start' }} onClick={onClose}>{t('¿Poco tiempo o cansancio? Ajusta el entreno', 'Short on time or tired? Adjust the workout')}</button>}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}

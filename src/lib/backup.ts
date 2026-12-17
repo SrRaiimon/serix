@@ -83,6 +83,18 @@ function autoProgress(v: unknown): AutoProgress | undefined {
   return undefined
 }
 const DAY = 86400000
+/** Los ids de serie, únicos en toda la sesión (no solo dentro de cada ejercicio): el descanso, el RPE y `#set-id` se guían por ellos. */
+function uniqueSetIds(exercises: SessionExercise[]): SessionExercise[] {
+  const seen = new Set<string>()
+  for (const e of exercises) {
+    e.sets = e.sets.map((s) => {
+      const set = seen.has(s.id) ? { ...s, id: uid() } : s
+      seen.add(set.id)
+      return set
+    })
+  }
+  return exercises
+}
 /** Con ids repetidos (copia manipulada o mezclada a mano) la segunda no se pierde: se queda con otro id. */
 function uniqueIds<T extends { id: string }>(items: T[]): T[] {
   const seen = new Set<string>()
@@ -197,7 +209,7 @@ function session(v: unknown): Session | undefined {
   return {
     id: str(v.id, uid(), 50), name: str(v.name, t('Entrenamiento', 'Workout'), 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
     // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
-    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: uniqueIds(list(v.exercises, sessionExercise, 100)),
+    start, end: typeof v.end === 'number' && Number.isFinite(v.end) ? Math.min(EPOCH_MAX, start + DAY, Math.max(start, v.end)) : undefined, notes: str(v.notes, '', MAX_SESSION_NOTES), exercises: uniqueSetIds(uniqueIds(list(v.exercises, sessionExercise, 100))),
     readiness: readiness(v.readiness),
     recovery: recovery(v.recovery),
     recoveryPlan: isObj(v.recoveryPlan) && typeof v.recoveryPlan.exerciseId === 'string' && (v.recoveryPlan.delta === 1 || v.recoveryPlan.delta === -1)

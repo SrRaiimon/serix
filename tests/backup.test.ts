@@ -189,3 +189,16 @@ test('restaurar: ids repetidos dentro de una sesión y decimales en los ajustes 
   assert.equal(data.settings.minutes, 45)
   assert.equal(data.settings.weeklyGoal, 3)
 })
+
+test('restaurar: los ids de serie son únicos en toda la sesión, no solo dentro de cada ejercicio', () => {
+  const copy = {
+    version: DATA_VERSION, routines: [], measurements: [], nutrition: {}, friends: [], settings: {},
+    sessions: [{ id: 's1', name: 'x', start: Date.UTC(2026, 1, 1), notes: '', exercises: [
+      { id: 'e1', exerciseId: 'a', name: 'A', muscle: 'chest', sets: [{ id: 'k', weight: 10, reps: 5 }] },
+      { id: 'e2', exerciseId: 'b', name: 'B', muscle: 'chest', sets: [{ id: 'k', weight: 10, reps: 5 }] },
+    ] }],
+  }
+  const [a, b] = parseBackup(JSON.stringify(copy)).sessions[0].exercises
+  assert.equal(a.sets[0].id, 'k')
+  assert.notEqual(b.sets[0].id, 'k')
+})
