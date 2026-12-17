@@ -253,7 +253,7 @@ test('mancuernas: el calentamiento va a pesos que existen y no cambia la serie d
   assert.ok(ramp.every((w) => w < 10 || w % 2 === 0), ramp.join(', '))
   // Y aunque el historial tenga un calentamiento de 15 (de antes), la subida de 20 sigue la serie de 2 en 2.
   const sessions = [16, 18, 20].map((w, i) => session(i * 4, [exercise('Incline_Dumbbell_Press', [{ ...set(15, 4), warmup: true }, set(w, 12), set(w, 12), set(w, 12)], { muscle: 'pectorals' })]))
-  const p = plan({ exerciseId: 'Incline_Dumbbell_Press', muscle: 'pectorals', sets: 3, repsMin: 8, repsMax: 12, progression: 'double' }, sessions[2].exercises[0].sets.filter((s) => !s.warmup), sessions, 'kg')
+  const p = plan({ exerciseId: 'Incline_Dumbbell_Press', muscle: 'pectorals', sets: 3, repsMin: 8, repsMax: 12, progression: 'double' }, sessions[2].exercises[0].sets.filter((s) => !s.warmup), sessions, 'kg', sessions[2].start + 3 * 86400000)
   assert.equal(p?.sets[0].weight, 22)
 })
 
@@ -307,4 +307,14 @@ test('5/3/1: un AMRAP que no se hizo cuenta como fallo, aunque la serie pesada a
   const skipped = set(90, 0, { kind: 'amrap', done: false })
   const cycle = [week(0, done(8)), week(7, done(5)), week(14, skipped), session(21, [exercise('squat', [set(40, 5)])])]
   assert.deepEqual(plan(lift, [], cycle, 'kg')?.auto, { kind: 'wave', week: 1, tm: 90, reset: true })
+})
+
+test('tras 3 semanas sin el ejercicio no se sube aunque se llegara al tope: mismo peso', () => {
+  const ex = { exerciseId: 'press', muscle: 'chest', sets: 3, repsMin: 8, repsMax: 12, rest: 90, progression: 'double' as const }
+  const sets = [set(80, 12), set(80, 12), set(80, 12)]
+  const old = session(-30, [exercise('press', sets)])
+  const now = old.start + 22 * 86400000
+  assert.equal(plan(ex as never, sets, [old], 'kg', now)?.auto?.kind, 'hold')
+  // Con la última vez hace una semana sí sube.
+  assert.equal(plan(ex as never, sets, [old], 'kg', old.start + 7 * 86400000)?.auto?.kind, 'up')
 })

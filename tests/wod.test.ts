@@ -68,3 +68,10 @@ test('WOD: peso orientativo según material y nivel', () => {
   assert.equal(loadHint('dumbbell', 'advanced'), '2 × 15-22,5 kg')
   assert.equal(loadHint('bodyweight', 'beginner'), undefined)
 })
+
+test('AMRAP de principiante: nunca más de 12 minutos', () => {
+  for (let i = 0; i < 120; i++) {
+    const w = wodOf(`2026-03-${String(1 + (i % 28)).padStart(2, '0')}`, 'gym', 'beginner', i)
+    if (w.format === 'amrap') assert.ok(w.minutes <= 12, `AMRAP de ${w.minutes} min`)
+  }
+})

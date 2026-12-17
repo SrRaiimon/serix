@@ -74,6 +74,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.110 (publicada) | 9,4 (solo código, sin navegador) | 9,2 | 9,5 | 9,6 (sin Lighthouse ni axe reales: herramientas vaciadas; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,425) |
 | 0.1.112 (publicada) | 9,3 (recorrido real en navegador) | 9,2 | 9,5 | 9,6 (axe real 4.14.1 de la caché de npm: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,4) |
 | 0.1.113 (publicada) | 9,3 (recorrido real) | 9,2 | 9,5 | 9,7 (axe real 4.14.1: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5 s en CDP propio) | 9,4 (9,425) |
+| 0.1.114 (publicada) | 9,3 (recorrido real) | 9,2 | 9,4 | 9,7 (provisional: sin axe real ni Lighthouse; medido por CDP propio) | 9,4 (9,4) |
 
 ## Rotación de zonas (serix-code)
 
@@ -94,7 +95,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Copia de seguridad | lib/backup.ts, lib/protect.ts | 0.1.112 |
 | Progresión y autorregulación | lib/progression.ts, lib/autoreg.ts, lib/warmup.ts, lib/plates.ts, lib/bodyweight.ts | 0.1.109 |
 | Entreno | lib/workout.ts, screens/Workout*.tsx, screens/Routines.tsx (editor) | 0.1.113 |
-| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.95 |
+| Fechas y semanas | lib/format.ts, lib/recap.ts, lib/block.ts, lib/wod.ts, router | 0.1.114 |
 
 ## Revisiones fuera del panel (Claude, 0.1.37-0.1.41)
 
@@ -869,3 +870,23 @@ Zona más antigua ahora: mirar la tabla de rotación.
   sin ajuste por edad en programa/descanso; días de 8 ejercicios con ≥4 a 2 series 73/7.200; principiante gimnasio 3d 60 min: día B con 6 a 2 series, isquios 7, glúteos 6.
 - (perf) `INPUT[type=date]` en `#/profile/training` sin contorno propio al enfocar (falta `:focus-visible`); Tab en Rutinas/Comidas/Progreso/Perfil pasa por la barra de pestañas antes que el contenido (4 paradas de más: `<nav>` tras `<main>` o «Saltar al contenido»);
   JS sin ejecutar en la bienvenida 71 % de 525 KB (generator 57 KB y Onboarding no son carga bajo demanda real: ~80 KB de ganancia marginal); sin Lighthouse ni lector de pantalla reales.
+
+
+## Pendientes tras 0.1.114 publicada (global 9,4 (9,4); ux 9,3, code 9,2, coach 9,4, perf 9,7 provisional)
+
+Hecho en la 0.1.115 (sin publicar): recarga con `newer`/`readError` (`hasUnsaved` = `dirty && writable()`); no descartar entreno de solo calentamientos con molestia o series de la pareja; sin subir peso tras 3 semanas sin el ejercicio (`plan`); AMRAP de principiante 8-12 min; Inicio sin entrenador con el aviso de copia; «Día 1» en su línea en el cartel (sin verlo en el navegador).
+
+### Medios
+- (coach) Programas «Casa» de la biblioteca: empuje:tirón 1,83 (mancuernas) y 1,85 (peso corporal), 5×5 peso corporal 2,33; bíceps solo el día B (`homeA/homeB`).
+- (coach) «Funcional · 3 días»: ejercicios de nivel 2 con nivel intermedio; el cardio `distance_time` cuenta 10 min por serie (Funcional A 87 min frente a 54). Bajar `exerciseSeconds` a 300 s hace que el generador no termine (`generator-steps.test.ts` se cuelga): cambiarlo con cuidado o llevar duración fija solo en la biblioteca.
+- (coach) «Lo que gastas» (`burn.ts`) infravalora WOD/HIIT (AMRAP 15 min = 50 kcal; HIIT 40 min = 133 kcal): MET 6-8.
+- (coach) «Fran» igual para intermedio y avanzado; WOD de gimnasio rara vez usa barra.
+- (coach) Dolor: aviso igual con 4 que con 9 (`PAIN_WARN`); alternativas por patrón de movimiento, no por zona; aviso al profesional solo a las 3 veces en 14 días.
+- (coach, antiguo) Pecho < femoral con mancuernas/kettlebell; bíceps/tríceps/hombros bajo mínimo; mancuernas 4 d 45 min; hidratos inflados en «ganar»; sin ajuste por edad.
+
+### Bajos
+- (code) `router.ts:13` `filter(Boolean)` desplaza el parámetro con `//`; `back()` con `history.length > 1` puede salir de la app; `dayKey`/`startOfDay` con fecha inválida dan NaN; `startOfDay` en zonas sin medianoche.
+- (code) `withWarmup`: press cerrado tras banca recibe serie de transición (cuenta como otro músculo).
+- (code, antiguo) `list()` corta en silencio por el final; fechas inválidas → ahora; `restoreData` pisa language/theme/seenVersion; sin tests directos de `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`, `cardioMachines`, `tidyCrowded`; bajos de Entreno (doble toque «Hecha» por tiempo, `spokenSet`, deshacer serie rápida, `Object.assign(find!)`, «Bajar un 10 %» dos veces, «Nueva rutina» vacía).
+- (ux) Foco con descarga apila demasiados avisos; botón «¿Poco tiempo o cansancio?» a 2 líneas; tras pausa larga el entrenador propone descarga semanal y cambios a la vez; anillo 2310 kcal frente a «tus 2500»; «Instalar en el móvil» en negrita y sin chevron.
+- (perf) «Hecha» del foco `disabled` hasta tener peso y reps (Tab la salta); «Meta de fuerza», «Meta de peso» y «Un vaso más» sin medir su `::after`; JS sin ejecutar en la bienvenida 58 % de 526 KB (generator lazy ahorraría ~19 KB comprimidos); sin Lighthouse ni lector de pantalla reales; hacen falta axe/puppeteer en el scratchpad para nota firme.

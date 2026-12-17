@@ -166,7 +166,8 @@ export function HomeScreen() {
 
       {/* El entrenador tira del generador y de las alternativas: se carga después de pintar Inicio. */}
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
-      {!active && !trainedTodayHome && !pause && <Suspense fallback={null}><CoachCard /></Suspense>}
+      {/* Con el aviso de copia a la vista tampoco: dos tarjetas grandes seguidas empujaban Comidas y los accesos. */}
+      {!active && !trainedTodayHome && !pause && notice !== 'backup' && <Suspense fallback={null}><CoachCard /></Suspense>}
 
       {shows(settings, 'food') && <FoodTodayCard />}
 
@@ -295,7 +296,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       {/* Cartel: el nombre enorme a la izquierda y, a la derecha, el cuerpo con lo que se trabaja hoy. */}
       <div className="poster-body">
         <div className="poster-text">
-          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined} style={fitWords(routine.name)}>{routine.name}</h2>
+          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined} style={{ ...fitWords(routine.name), whiteSpace: 'pre-line' }}>{/* «Día 1 · Cuerpo completo A»: el punto partía el nombre y dejaba «DÍA 1 ·» suelto; ahora «Día 1» queda solo en su línea. */}{routine.name.replace(' · ', '\n')}</h2>
           <span className="muted">{muscleSummary(routine)}</span>
         </div>
         {/* Sitio reservado (alto fijo) mientras carga el dibujo: la tarjeta no salta. */}

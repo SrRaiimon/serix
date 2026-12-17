@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.115',
+    items: [
+      ['La app nueva sí recarga cuando otra pestaña ya tiene la versión nueva o los datos son de solo lectura; antes se quedaba esperando un guardado que nunca llegaba.', 'The new version now reloads when another tab already has the new version or the data is read-only; before, it waited for a save that never came.'],
+      ['Un entreno con solo calentamientos se descarta, salvo que tenga una molestia anotada o series de tu pareja.', 'A workout with only warm-ups is discarded, unless it has a noted discomfort or your partner’s sets.'],
+      ['Tras 3 semanas o más sin hacer un ejercicio, no te propone subir el peso aunque la última vez llegaras al tope: vuelves con el mismo.', 'After 3 weeks or more without an exercise, it no longer suggests a heavier weight even if you hit the top last time: you come back with the same one.'],
+      ['WOD: el AMRAP de un principiante dura entre 8 y 12 minutos.', 'WOD: a beginner’s AMRAP lasts 8 to 12 minutes.'],
+      ['Inicio: con el aviso de copia a la vista, el consejo del entrenador espera; y «Día 1» ya no deja un punto suelto en el cartel.', 'Home: while the backup reminder is showing, the coach’s advice waits; and “Day 1” no longer leaves a stray dot on the poster.'],
+    ],
+  },
+  {
     version: '0.1.114',
     items: [
       ['La app nueva no recarga si el guardado ha fallado o quedan cambios sin guardar: lo reintenta más tarde y no pierdes nada.', 'The new version no longer reloads if saving failed or changes are unsaved: it retries later and you lose nothing.'],

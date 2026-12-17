@@ -493,7 +493,8 @@ export function finishSession(id: string) {
       .filter((e) => e.sets.length > 0 || e.discomfort || partnerSets(session, e.id).length > 0)
     normalizeGroups(session.exercises)
     // Solo calentamientos hechos no es un entreno: se descarta como uno vacío.
-    if (!session.exercises.some((e) => e.sets.some((s) => !s.warmup))) {
+    // Salvo que guarde algo más: una molestia anotada o series de la pareja.
+    if (!session.exercises.some((e) => e.sets.some((s) => !s.warmup) || e.discomfort || partnerSets(session, e.id).length > 0)) {
       d.sessions = d.sessions.filter((s) => s.id !== id)
       return
     }

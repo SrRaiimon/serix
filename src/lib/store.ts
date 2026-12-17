@@ -784,7 +784,8 @@ export function flush(): Promise<void> {
 }
 
 /** ¿Quedan cambios sin escribir? (un guardado fallido también los deja así: `save` no rechaza). */
-export const hasUnsaved = () => dirty
+// Con los datos de solo lectura (versión nueva o fallo al leer) nada se escribe nunca: no cuenta como pendiente, o la recarga no llegaría jamás.
+export const hasUnsaved = () => dirty && writable()
 
 /** Guarda solo si hay cambios sin escribir (al pasar a segundo plano: sin cambios no se escribe una copia vieja). */
 export function flushPending(): Promise<void> {

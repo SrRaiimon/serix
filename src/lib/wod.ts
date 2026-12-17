@@ -192,7 +192,7 @@ export function wodOf(day: string, equipment: EquipmentProfile, level: TrainingL
     moves.push(move(e, factor))
   }
   const key = `${day}#${variant}`
-  if (format === 'amrap') return { key, format, minutes: pick([10, 12, 15, 18, 20]), moves }
+  if (format === 'amrap') return { key, format, minutes: pick(level === 'beginner' ? [8, 10, 12] : [10, 12, 15, 18, 20]), moves }
   if (format === 'emom') return { key, format, minutes: moves.length * pick([3, 4]), moves }
   const rounds = pick([3, 4, 5])
   return { key, format, rounds, minutes: Math.min(25, Math.max(12, rounds * 4)), moves }
