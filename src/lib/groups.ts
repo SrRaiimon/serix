@@ -60,6 +60,13 @@ export function groupSlots(list: Groupable[]): GroupSlot[] {
   return slots
 }
 
+/** Descanso de la ronda de una superserie: el mayor de sus ejercicios (el de la banca pesada, no el del remo que va después). */
+export function groupRest(list: (Groupable & { rest: number })[], index: number): number {
+  const g = list[index]?.groupId
+  if (!g) return list[index]?.rest ?? 0
+  return Math.max(...list.filter((e) => e.groupId === g).map((e) => e.rest))
+}
+
 /** Une el ejercicio i con el siguiente (si el siguiente ya estaba en un grupo, se fusionan). */
 export function linkWithNext(list: Groupable[], i: number): void {
   if (i < 0 || i >= list.length - 1) return
@@ -96,5 +103,6 @@ export function restAfter(exercises: (Groupable & { rest: number; sets: { id: st
   const slot = groupSlots(exercises)[index]
   if (slot.letter && !slot.last) return
   if (!exercises.some((e) => e.sets.some((s) => !s.done && s.id !== setId))) return
-  return set.warmup ? Math.min(exercise.rest, 60) : exercise.rest
+  const rest = groupRest(exercises, index)
+  return set.warmup ? Math.min(rest, 60) : rest
 }

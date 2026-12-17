@@ -5,7 +5,7 @@ import { navigate } from '../lib/router'
 import { ArrowUpRight, BatteryLow, Check, ChevronDown, ChevronUp, Ellipsis, Info, Plus, StickyNote, TrendingDown, TrendingUp } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { ActionSheet, Thumb, Status } from '../components/ui'
-import { linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
+import { groupRest, linkWithNext, normalizeGroups, unlink, type GroupSlot } from '../lib/groups'
 import { clock, fromKg, int, num, rest, restOptions, uid, weight, type Unit } from '../lib/format'
 import { discomfortSide, discomfortZone, lastDiscomfort, lightenDiscomfort, repeatedDiscomfort, resolveDiscomfort } from '../lib/discomfort'
 import { t, colon } from '../lib/i18n'
@@ -85,7 +85,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   /** Ejercicio ya hecho y no el último: se enseña en una línea (se despliega al tocarlo). */
   folded?: boolean
 }) {
-  const { barbell, needsWeight } = kit
+  const { barbell, needsWeight, pairs } = kit
   // En la máquina asistida el peso es la ayuda: ni «+», ni «deja el peso en 0», ni lastre.
   const bodyweight = kit.bodyweight && !exercise.assisted
   const [menu, setMenu] = useState<false | 'main' | 'order' | 'settings'>(false)
@@ -124,6 +124,8 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   // que iba al ○ caía en otro sitio.
   const weightHint = trackingOf(exercise) === 'weight_reps' && !previous.length && !exercise.assisted
     && exercise.sets.some((x) => x.id === currentSet) && !exercise.sets.some((x) => x.done)
+    // Con pesos ya puestos (5/3/1, un programa con porcentajes) no hay nada que preguntar.
+    && !exercise.sets.some((x) => !x.warmup && x.weight > 0)
   // «Uno con el que llegues a 12 repeticiones…»; sin objetivo de repeticiones (entreno libre), sin número.
   const repsTarget = exercise.repsMax > 0 ? exercise.repsMax : undefined
   const edit = (fn: (e: SessionExercise, s: Session) => void) => editSession(sessionId, (s) => {
@@ -203,7 +205,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
   const prevDrops = previous.filter((p) => p.kind === 'drop')
   let drops = 0
   const setContext: SetContext = {
-    fresh: !previous.length, bodyweight, barbell, needsWeight: needsWeight && !exercise.assisted, tracking, unit, lastMax,
+    fresh: !previous.length, bodyweight, barbell, needsWeight: needsWeight && !exercise.assisted, tracking, unit, lastMax, handheld: pairs,
     repsPlaceholder: hasTarget ? target : '0', defaultReps: exercise.auto?.kind === 'wave' ? 0 : exercise.repsMin,
     timePlaceholder: clock(targetSeconds), targetSeconds, tempo: exercise.tempo,
     load: ladder,
@@ -402,7 +404,9 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
               // Tras la última serie del entreno no hay nada que descansar.
               const pending = data.sessions.find((s) => s.id === sessionId)?.exercises.some((e) => e.sets.some((s) => !s.done && s.id !== set.id))
               if (!pending) return stopRest()
-              startRest(set.warmup ? Math.min(exercise.rest, 60) : exercise.rest, nextUp, set.id)
+              const sessionExercises = data.sessions.find((s) => s.id === sessionId)?.exercises
+              const rest = slot.letter && sessionExercises ? groupRest(sessionExercises, sessionExercises.findIndex((e) => e.id === exercise.id)) : exercise.rest
+              startRest(set.warmup ? Math.min(rest, 60) : rest, nextUp, set.id)
               // Al fallo es RPE 10: el descanso se alarga ya.
               if (set.kind === 'failure' && !set.warmup && !simple) on.effort(set.id, 10, exercise.rest)
               if (slot.letter) on.roundEnd()

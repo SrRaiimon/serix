@@ -550,7 +550,11 @@ function QuickEntrySheet({ initialName, initial, meal, onBack, onClose, onSave, 
   return (
     <Sheet title={t('Apuntar a mano', 'Log by hand')} onClose={onClose}
       left={onBack ? <button className="nav-btn" onClick={onBack}>{t('Atrás', 'Back')}</button> : <button className="nav-btn" onClick={onClose}>{t('Cerrar', 'Close')}</button>}
-      footer={<button className="btn primary block" disabled={!ok} onClick={() => onSave(name.trim().slice(0, 120) || t(`${mealLabel(meal)} (a mano)`, `${mealLabel(meal)} (manual)`), { kcal: parsed.kcal!, p: parsed.p!, c: parsed.c!, f: parsed.f! })}>{onDelete ? t('Guardar', 'Save') : t('Añadir', 'Add')}</button>}>
+      footer={<>
+        {/* Con un valor imposible, el botón se quedaba apagado sin decir por qué. */}
+        {!ok && Object.values(values).some((x) => x.trim()) && <p className="tiny muted" role="alert" style={{ margin: '0 0 6px', textAlign: 'center' }}>{proteinOnly ? t('La proteína va de 0 a 500 g.', 'Protein goes from 0 to 500 g.') : t('Calorías de 0 a 5000 kcal; proteína, hidratos y grasa de 0 a 500 g.', 'Calories from 0 to 5000 kcal; protein, carbs and fat from 0 to 500 g.')}</p>}
+        <button className="btn primary block" disabled={!ok} onClick={() => onSave(name.trim().slice(0, 120) || t(`${mealLabel(meal)} (a mano)`, `${mealLabel(meal)} (manual)`), { kcal: parsed.kcal!, p: parsed.p!, c: parsed.c!, f: parsed.f! })}>{onDelete ? t('Guardar', 'Save') : t('Añadir', 'Add')}</button>
+      </>}>
       <p className="small muted" style={{ margin: 0 }}>{proteinOnly
         ? t('Para un plato que no está en la lista (por ejemplo, comiendo fuera): escribe la proteína que lleva, aproximada.', 'For a dish that is not in the list (for example, eating out): type roughly how much protein it has.')
         : t('Para un plato que no está en la lista (por ejemplo, comiendo fuera): escribe el total. Solo las calorías son obligatorias.', 'For a dish that is not in the list (for example, eating out): type the total. Only calories are required.')}</p>

@@ -1,3 +1,4 @@
+import { isIsolation } from '../lib/isolation'
 import { unitFor, exerciseUnit } from '../lib/weightLadder'
 import { ChartLine, Info, PencilLine, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -301,7 +302,7 @@ function AddToRoutine({ exercise, onClose, onAdded }: { exercise: Exercise; onCl
           const tracking = defaultTracking(exercise)
           d.routines.find((x) => x.id === r.id)?.exercises.push({
             exerciseId: exercise.id, name: exercise.name, muscle: exercise.muscle,
-            sets: 3, repsMin: 8, repsMax: 12, rest: d.settings.defaultRest, tracking,
+            sets: 3, ...(isIsolation(exercise.id) ? { repsMin: 12, repsMax: 15, rest: Math.min(d.settings.defaultRest, 60) } : { repsMin: 8, repsMax: 12, rest: d.settings.defaultRest }), tracking,
             ...(tracking === 'time' ? { targetSeconds: defaultTargetSeconds } : {}),
           })
         })

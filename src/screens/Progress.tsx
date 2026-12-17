@@ -7,7 +7,7 @@ import { MuscleHeatMap } from '../components/MuscleMap'
 import { ActionSheet, Card, Sheet, StatBand, Empty, LargeTitle, NavBar, Segmented, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
 import { periodCardSVG, periodLabel, summarize, yearFacts, yearFactsSVG, yearMarks, yearMarksSVG, type Period } from '../lib/periodCard'
 import { shareImage, svgToPng } from '../lib/shareCard'
-import { addDays, dayKey, duration, fromKg, int, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
+import { addDays, dayKey, duration, fromKg, int, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
 import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
@@ -234,6 +234,7 @@ function MonthCard({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
         {item(t('Series hechas', 'Sets done'), 'sets', (v) => String(v))}
         {item(t('Tiempo', 'Time'), 'time', (v) => duration(v))}
       </div>
+      <span className="tiny muted">{t('Peso movido: lo que levantas en total (series × repeticiones × peso).', 'Weight moved: everything you lift in total (sets × reps × weight).')}</span>
       <span className="small muted">
         {current.records > 0 ? (current.records === 1 ? t('1 récord batido este mes. ', '1 record broken this month. ') : t(`${current.records} récords batidos este mes. `, `${current.records} records broken this month. `)) : ''}
         {previous.sessions > 0
@@ -838,9 +839,25 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   // En la máquina asistida lo que se apunta es la ayuda: ni «lastre» ni «lo más que has levantado».
   const assisted = sessions.some((s) => s.exercises.some((e) => e.exerciseId === id && e.assisted))
   const value = (p: (typeof points)[number]) => fromKg(metric === 'e1rm' ? p.e1rm : metric === 'weight' ? (weighted ? p.addedAtMax ?? 0 : p.maxWeight) : p.volume, unit)
-  const first = points[0]
-  const last = points[points.length - 1]
-  const change = points.length >= 2 ? value(last) - value(first) : 0
+  // Rango de la gráfica: con años de historial, todas las sesiones juntas eran una mancha.
+  const [range, setRange] = useState<'3m' | '6m' | '1y' | 'all'>('all')
+  const shown = useMemo(() => {
+    const months = range === '3m' ? 3 : range === '6m' ? 6 : range === '1y' ? 12 : 0
+    const since = months ? new Date(new Date().setMonth(new Date().getMonth() - months)).getTime() : 0
+    const inRange = points.filter((p) => p.date >= since)
+    // Más de 60 puntos: el mejor de cada semana (la gráfica sigue contando el mejor momento, sin ruido).
+    if (inRange.length <= 60) return inRange
+    const weeks = new Map<number, (typeof points)[number]>()
+    for (const p of inRange) {
+      const w = Math.floor(p.date / (7 * 864e5))
+      const best = weeks.get(w)
+      if (!best || p.e1rm > best.e1rm) weeks.set(w, p)
+    }
+    return [...weeks.values()].sort((a, b) => a.date - b.date)
+  }, [points, range])
+  const first = shown[0] ?? points[0]
+  const last = shown[shown.length - 1] ?? points[points.length - 1]
+  const change = shown.length >= 2 ? value(last) - value(first) : 0
 
   return (
     <>
@@ -852,27 +869,33 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
           { value: 'volume', label: t('Volumen', 'Volume') },
         ]} />
         <Card>
-          {points.length >= 2 ? (
+          {points.length >= 2 && (
+            <Segmented value={range} onChange={setRange} options={[
+              { value: '3m', label: t('3 meses', '3 mo') }, { value: '6m', label: t('6 meses', '6 mo') },
+              { value: '1y', label: t('1 año', '1 yr') }, { value: 'all', label: t('Todo', 'All') },
+            ]} />
+          )}
+          {shown.length >= 2 ? (
             <>
-              <LineChart points={points.map((p) => ({ x: p.date, y: value(p) }))} />
+              <LineChart points={shown.map((p) => ({ x: p.date, y: value(p) }))} />
               <span className="row" style={{ gap: 8, alignItems: 'baseline' }}>
                 {/* En asistidas el valor es la ayuda en negativo: subir es necesitar menos ayuda («−10 kg de ayuda»), no «+10 kg». */}
                 <strong className="delta-big" style={{ color: change >= 0 ? 'var(--text)' : 'var(--red-text)' }}>{assisted && metric === 'weight'
                   ? t(`${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} de ayuda`, `${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} of help`)
                   : `${change >= 0 ? '+' : '−'}${num(Math.abs(Math.round(change * 2) / 2))} ${unit}`}</strong>
-                <span className="small muted">{t('desde el', 'since')} {shortDay(first.date)}</span>
+                <span className="small muted">{t('desde el', 'since')} {last.date - first.date > 300 * 864e5 ? dateYear(first.date) : shortDay(first.date)}</span>
               </span>
               {metric === 'e1rm' && <span className="small muted">{t('Máximo estimado (1RM): el peso que podrías levantar una sola vez, calculado a partir de tus series.', 'Estimated max (1RM): the weight you could lift once, worked out from your sets.')}{weighted ? ` ${t('Incluye tu peso corporal.', 'Includes your bodyweight.')}` : ''}</span>}
               {metric === 'weight' && assisted && <span className="small muted">{t('La ayuda de la máquina en tu mejor serie de cada sesión: cuanto menos, mejor.', 'The machine assistance in your best set of each session: the less, the better.')}</span>}
               {metric === 'weight' && weighted && !assisted && <span className="small muted">{t('El peso que añades con cinturón o chaleco en tu mejor serie de cada sesión.', 'The weight you add with a belt or vest in your best set of each session.')}</span>}
             </>
           ) : (
-            <span className="muted">{t('Necesitas al menos dos sesiones de este ejercicio para ver la gráfica.', 'You need at least two sessions of this exercise to see the chart.')}</span>
+            <span className="muted">{points.length >= 2 ? t('Sin sesiones de este ejercicio en este rango: elige otro.', 'No sessions of this exercise in this range: pick another.') : t('Necesitas al menos dos sesiones de este ejercicio para ver la gráfica.', 'You need at least two sessions of this exercise to see the chart.')}</span>
           )}
         </Card>
         {/* Con ayuda de máquina, «lo más que has levantado» no tiene sentido. */}
         {!assisted && <RepRecordsCard exerciseId={id} sessions={sessions} unit={unit} />}
-        <div className="list-header session-head"><span>{t('Sesiones', 'Sessions')}</span><span>{assisted ? t('Ayuda', 'Assist') : points.some((p) => p.addedAtMax !== undefined) ? t('Lastre', 'Added') : t('Serie', 'Set')}</span><span>{t('Máx. est.', 'Est. max')}</span><span>{t('Cambio', 'Change')}</span></div>
+        <div className="list-header session-head"><span>{t('Sesiones', 'Sessions')}</span><span title={points.some((p) => p.addedAtMax !== undefined) ? t('Lastre: el peso extra que añades a tu cuerpo', 'Added: the extra weight on top of your body') : undefined}>{assisted ? t('Ayuda', 'Assist') : points.some((p) => p.addedAtMax !== undefined) ? t('Lastre', 'Added') : t('Serie', 'Set')}</span><span>{t('Máx. est.', 'Est. max')}</span><span>{t('Cambio', 'Change')}</span></div>
         <div className="list">
           {sessionRuns(points).map((run, i, runs) => {
             // Cambio del máximo estimado respecto al grupo anterior (el siguiente en la lista, que va de nuevo a viejo).

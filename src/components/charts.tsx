@@ -1,4 +1,4 @@
-import { num, shortDay } from '../lib/format'
+import { dateYear, num, shortDay } from '../lib/format'
 
 // Gráficas SVG sencillas: barras verticales, línea y barras horizontales.
 
@@ -136,8 +136,9 @@ export function LineChart({ points, trend, height = 180, color = 'var(--ink)', z
           {points.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r={i === points.length - 1 ? 5 : points.length > 16 ? 0 : 3} fill={i === points.length - 1 ? 'var(--accent)' : color} />)}
         </>
       )}
-      <text x={pad.l} y={height - 5}>{shortDay(x0)}</text>
-      <text x={W - pad.r} y={height - 5} textAnchor="end">{shortDay(x1)}</text>
+      {/* Con más de un año entre los extremos, las fechas llevan el año: «7 ene … 17 dic» no decía de qué años. */}
+      <text x={pad.l} y={height - 5}>{(x1 - x0 > 300 * 864e5 ? dateYear : shortDay)(x0)}</text>
+      <text x={W - pad.r} y={height - 5} textAnchor="end">{(x1 - x0 > 300 * 864e5 ? dateYear : shortDay)(x1)}</text>
     </svg>
   )
 }

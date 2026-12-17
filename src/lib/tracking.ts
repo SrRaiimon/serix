@@ -138,11 +138,11 @@ export function rpeMeaning(rpe: number): string {
  * ¿Peso o repeticiones con pinta de error al teclear? Más del doble (y 20 kg más) que lo máximo de la
  * última vez, más de 300 kg sin historial, o más de 100 repeticiones. Devuelve la pregunta, si hay que hacerla.
  */
-export function suspicious(set: SetEntry, lastMax: number, unit: Unit): string | undefined {
+export function suspicious(set: SetEntry, lastMax: number, unit: Unit, handheld = false): string | undefined {
   const w = set.weight
   // Las dos dudas a la vez: antes, con el peso raro ya no se preguntaba por 99999999 repeticiones.
   const doubts = [
-    w > 0 && (lastMax > 0 ? w > lastMax * 2 && w - lastMax >= 20 : w > 300)
+    w > 0 && (lastMax > 0 ? w > lastMax * 2 && w - lastMax >= 20 : w > (handheld ? 100 : 300))
       ? (lastMax > 0
         ? tr(`¿${weight(w, unit)}? La última vez lo máximo fue ${weight(lastMax, unit)}.`, `${weight(w, unit)}? Last time your top weight was ${weight(lastMax, unit)}.`)
         : tr(`¿${weight(w, unit)}? Es muchísimo peso.`, `${weight(w, unit)}? That is a lot of weight.`))

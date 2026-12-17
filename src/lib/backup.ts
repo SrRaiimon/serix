@@ -203,9 +203,13 @@ function recovery(v: unknown): Session['recovery'] {
   return Object.keys(out).length ? out as Session['recovery'] : undefined
 }
 
+/** Hasta dónde se admite una fecha: mañana (por el huso). Redondeado al día, para que dos lecturas seguidas den lo mismo. */
+const futureLimit = () => Math.floor(Date.now() / DAY) * DAY + 2 * DAY
+
 function session(v: unknown): Session | undefined {
   if (!isObj(v) || typeof v.start !== 'number') return undefined
-  const start = num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now())
+  // Sin fechas futuras (con un día de margen por el huso o el reloj): un reloj mal puesto en otro móvil ponía un entreno a meses vista como el último y alteraba récords y volumen.
+  const start = Math.min(num(v.start, EPOCH_MIN, EPOCH_MAX, Date.now()), futureLimit())
   return {
     id: str(v.id, uid(), 50), name: str(v.name, t('Entrenamiento', 'Workout'), 100), routineId: typeof v.routineId === 'string' ? v.routineId.slice(0, 50) : undefined,
     // Un entreno no dura más de un día: un fin muy posterior disparaba la duración y los minutos de la semana.
@@ -234,7 +238,7 @@ function wodRecord(v: unknown): Session['wod'] {
 function measurement(v: unknown): Measurement | undefined {
   if (!isObj(v)) return undefined
   return {
-    id: str(v.id, uid(), 50), date: num(v.date, EPOCH_MIN, EPOCH_MAX, Date.now()),
+    id: str(v.id, uid(), 50), date: Math.min(num(v.date, EPOCH_MIN, EPOCH_MAX, Date.now()), futureLimit()),
     weight: optNum(v.weight, 1, 500), bodyFat: optNum(v.bodyFat, 1, 80), waist: optNum(v.waist, 1, 300),
     chest: optNum(v.chest, 1, 300), arm: optNum(v.arm, 1, 150), thigh: optNum(v.thigh, 1, 200),
     neck: optNum(v.neck, 1, 100), hip: optNum(v.hip, 1, 300),

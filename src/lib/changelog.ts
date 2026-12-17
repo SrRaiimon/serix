@@ -9,6 +9,20 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.118',
+    items: [
+      ['Al añadir un peso a mano hoy, cuenta como la pesada más reciente (antes la gráfica podía mostrar el cambio al revés).', 'When you add a weight by hand today, it counts as your latest weigh-in (the chart could show the change backwards before).'],
+      ['Si un valor está fuera de rango (objetivo diario, comida a mano), el botón dice qué rango vale en vez de quedarse apagado sin más.', 'If a value is out of range (daily goal, manual food), the button says which range is valid instead of just staying greyed out.'],
+      ['Avisa de un peso enorme en mancuernas (más de 100 kg en un ejercicio nuevo) y no pregunta «¿Qué peso?» cuando el ejercicio ya trae pesos (5/3/1).', 'It warns about a huge dumbbell weight (over 100 kg on a new exercise) and no longer asks “Which weight?” when the exercise already has weights (5/3/1).'],
+      ['Principiantes: el peso muerto rígido ya no abre el día en frío, y con 5 o 6 días se avisa de que queda poco descanso.', 'Beginners: the stiff-leg deadlift no longer opens the day cold, and with 5 or 6 days you get a note that little rest is left.'],
+      ['Objetivo diario: se empieza en «Poco activo» (antes «Activo» daba unas 300 kcal de más a quien empieza). «Proponme el menú» ya no pone casi un kilo de garbanzos ni 30 g de aceite.', 'Daily goal: it starts at “Lightly active” (“Active” gave beginners about 300 kcal too many). “Plan my menu” no longer suggests nearly a kilo of chickpeas or 30 g of oil.'],
+      ['Progreso de un ejercicio: elige 3 meses, 6 meses, 1 año o todo; con mucho historial se agrupa por semanas y las fechas llevan el año.', 'Exercise progress: pick 3 months, 6 months, 1 year or all; with a long history it groups by week and the dates show the year.'],
+      ['Superseries: el descanso de la ronda es el mayor de sus ejercicios. 5/3/1: el 1RM se rellena también con la sentadilla profunda, el press de hombros y el peso muerto sumo.', 'Supersets: the round\'s rest is the longest of its exercises. 5/3/1: the 1RM also fills in from the deep squat, the shoulder press and the sumo deadlift.'],
+      ['Un ejercicio de aislamiento añadido a una rutina entra con 12-15 repeticiones y 1 minuto de descanso; «Peso movido» y «Lastre» se explican en pantalla.', 'An isolation exercise added to a routine starts at 12-15 reps with 1 minute rest; “Weight moved” and “Added” are explained on screen.'],
+      ['Al importar una copia, los entrenos y medidas con fecha futura (reloj mal puesto en otro móvil) se quedan en hoy.', 'When importing a backup, workouts and measurements with a future date (wrong clock on another phone) are set to today.'],
+    ],
+  },
+  {
     version: '0.1.117',
     items: [
       ['Tras 6 semanas o más sin un ejercicio, vuelve con un 10 % menos de peso y lo explica; con 3 semanas, mismo peso.', 'After 6 weeks or more without an exercise, it comes back 10% lighter and says why; after 3 weeks, the same weight.'],

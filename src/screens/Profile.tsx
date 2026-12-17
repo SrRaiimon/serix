@@ -696,7 +696,8 @@ function MeasurementEditor({ unit, entry, onClose }: { unit: Unit; entry?: Measu
   const save = () => {
     update((d) => {
       const sameDay = entry && dayKey(entry.date) === date
-      const m: Measurement = { id: entry?.id ?? uid(), date: sameDay ? entry.date : Math.min(new Date(`${date}T12:00:00`).getTime(), Date.now()) }
+      // Hoy: con la hora real, para que sea la pesada más reciente (a las 12:00 quedaba por debajo de la automática del cuestionario).
+      const m: Measurement = { id: entry?.id ?? uid(), date: sameDay ? entry.date : date === dayKey(Date.now()) ? Date.now() : Math.min(new Date(`${date}T12:00:00`).getTime(), Date.now()) }
       for (const f of measureFields) {
         const v = parsed[f.key]
         if (entry && values[f.key] === initial[f.key] && entry[f.key] !== undefined) m[f.key] = entry[f.key]

@@ -195,6 +195,11 @@ export function LibrarySheet({ onClose, on531 }: { onClose: () => void; on531?: 
   )
 }
 
+/** Otros nombres del mismo básico (el generador de fuerza usa la sentadilla profunda, por ejemplo). */
+const SAME_LIFT: Record<string, string[]> = {
+  Barbell_Squat: ['Barbell_Full_Squat'], Standing_Military_Press: ['Barbell_Shoulder_Press'], Barbell_Deadlift: ['Sumo_Deadlift'],
+}
+
 /** Crea el programa 5/3/1 (4 días) a partir del 1RM de los cuatro básicos. */
 export function Program531Sheet({ onClose }: { onClose: () => void }) {
   const catalog = useCatalog()
@@ -202,7 +207,8 @@ export function Program531Sheet({ onClose }: { onClose: () => void }) {
   const unit = data.settings.unit
   const best = useMemo(() => new Map(records(finishedSessions(data)).map((r) => [r.exerciseId, r.e1rm])), [data])
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(LIFTS_531.map((l) => {
-    const e = best.get(l.id)
+    // Variantes del mismo básico: con 300 sentadillas profundas, «Sentadilla con barra» no salía vacía por llamarse distinto.
+    const e = Math.max(0, best.get(l.id) ?? 0, ...(SAME_LIFT[l.id] ?? []).map((id) => best.get(id) ?? 0))
     return [l.id, e ? editable(Math.round(fromKg(e, exerciseUnit(l.id, unit)))) : '']
   })))
   const own = (id: string) => exerciseUnit(id, unit)

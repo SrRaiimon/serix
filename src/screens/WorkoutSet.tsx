@@ -44,6 +44,8 @@ export interface SetContext {
   tempo?: string
   /** Mayor peso apuntado en este ejercicio la última vez (kg), para avisar de un peso imposible. */
   lastMax: number
+  /** Con mancuernas o pesas rusas: el peso es el de cada una, y 100 kg ya es de otro mundo. */
+  handheld?: boolean
   /** Lo que la escalera de pesos necesita para los botones − y + (material, ayuda, tu juego de mancuernas, tu barra). */
   load: LoadInfo
 }
@@ -73,7 +75,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
   /** Copia el peso de esta serie a las siguientes que no tienen. */
   carryWeight: () => void
 }) {
-  const { fresh, bodyweight, barbell, needsWeight, tracking, unit, repsPlaceholder, defaultReps, timePlaceholder, targetSeconds, tempo, lastMax } = context
+  const { fresh, bodyweight, barbell, needsWeight, tracking, unit, repsPlaceholder, defaultReps, timePlaceholder, targetSeconds, tempo, lastMax, handheld } = context
   const { open: askRpe, ask: onAskRpe, done: onRpeDone, picked: onRpePicked } = rpe
   const simple = useData().settings.simpleMode === true
   const [check, setCheck] = useState<string>()
@@ -134,7 +136,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
         return
       }
       if (fill.reps) setRepsText(String(fill.reps))
-      const warning = tracking === 'weight_reps' ? suspicious({ ...set, ...fill }, lastMax, unit) : suspiciousTimed({ ...set, ...fill })
+      const warning = tracking === 'weight_reps' ? suspicious({ ...set, ...fill }, lastMax, unit, handheld) : suspiciousTimed({ ...set, ...fill })
       if (warning) {
         onChange(fill)
         return setCheck(warning)
@@ -152,7 +154,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
       return onCompleted()
     }
     // Un cero de más (800 en vez de 80) estropearía marcas y estadísticas: se pregunta antes.
-    const warning = tracking === 'weight_reps' ? suspicious(set, lastMax, unit) : suspiciousTimed(set)
+    const warning = tracking === 'weight_reps' ? suspicious(set, lastMax, unit, handheld) : suspiciousTimed(set)
     if (warning) return setCheck(warning)
     complete()
   }

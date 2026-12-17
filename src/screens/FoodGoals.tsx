@@ -24,7 +24,8 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
     return last ? editable(Math.round(fromKg(last, 'kg') * 10) / 10) : ''
   })
   const [weightText, setWeightText] = useState(initialWeight)
-  const [activity, setActivity] = useState(saved?.activity ?? 1.55)
+  // «Poco activo» de partida: con «Activo» a quien empieza le salían unas 300 kcal de más (y el ajuste de las semanas ya sube si hace falta).
+  const [activity, setActivity] = useState(saved?.activity ?? 1.375)
   const [chosenAim, setAim] = useState<Aim>(saved?.aim ?? defaultAim)
   const [manual, setManual] = useState(!!saved && saved.sex === undefined)
   const [proteinOnly, setProteinOnly] = useState(saved?.proteinOnly === true)
@@ -99,6 +100,8 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
       footer={<>
         {/* Con todo relleno menos esto, el botón se quedaba apagado sin decir por qué. */}
         {!manual && sex === undefined && a !== null && h !== null && w !== null && <p className="tiny muted" style={{ margin: '0 0 6px', textAlign: 'center' }}>{t('Falta elegir Hombre o Mujer.', 'Choose Male or Female.')}</p>}
+        {!result && !manual && sex !== undefined && (age.trim() || height.trim() || weightText.trim()) && <p className="tiny muted" role="alert" style={{ margin: '0 0 6px', textAlign: 'center' }}>{t('Edad de 14 a 100 años, altura de 120 a 230 cm y peso de 30 a 300 kg.', 'Age from 14 to 100, height from 120 to 230 cm and weight from 30 to 300 kg.')}</p>}
+        {!result && manual && (own.kcal.trim() || own.protein.trim() || own.carbs.trim() || own.fat.trim()) && <p className="tiny muted" role="alert" style={{ margin: '0 0 6px', textAlign: 'center' }}>{t('Calorías de 800 a 8000 kcal y los tres macros de 0 a 1000 g.', 'Calories from 800 to 8000 kcal and the three macros from 0 to 1000 g.')}</p>}
         <button className="btn primary block" disabled={!result} onClick={save}>{t('Guardar objetivo', 'Save goal')}</button>
       </>}>
       <p className="food-health small" style={{ margin: 0 }}>

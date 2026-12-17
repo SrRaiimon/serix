@@ -244,6 +244,9 @@ function suits(e: Exercise, r: PickRules): boolean {
   if ((r.noImpact || (r.generated && r.level === 'beginner')) && isHighImpact(e.id)) return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift/i.test(e.id)) return false
+  // El peso muerto rígido o rumano pide una técnica de bisagra que se aprende antes con el puente de glúteo o la elevación de cadera:
+  // para quien nunca ha entrenado no es el primer ejercicio del día en frío.
+  if (r.generated && r.level === 'beginner' && /^(Romanian_Deadlift|Stiff-Legged_(Barbell|Dumbbell)_Deadlift|Stiff_Leg_Barbell_Good_Morning)$/.test(e.id)) return false
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
   // (Sin material es la única forma de trabajar el femoral con peso corporal: ahí el nórdico en el suelo se queda para intermedios.)
   if (r.level !== 'advanced' && /Glute[-_]Ham_Raise/i.test(e.id) && (r.equipment !== 'bodyweight' || /^Floor_/.test(e.id))) return false
@@ -1686,6 +1689,13 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
 
   const warned = shortGroups(days, c).length >= SHORT_GROUPS_WARNING
   const short = warned ? undefined : shortNote(days, c)
+  // A quien empieza se le ponen menos series: con 90 minutos elegidos salían días de 60 sin decir por qué.
+  const beginnerShort = c.level === 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 20)
+    ? t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) : undefined
+  // Empezando, el cuerpo se adapta en los días de descanso: con 5 o 6 días seguidos casi no los hay.
+  const fewRest = c.level === 'beginner' && c.days >= 5
+    ? t('Empezando, 5 o 6 días a la semana dejan poco descanso: con 3 o 4 avanzas igual y lo notas menos en músculos y articulaciones.', 'As a beginner, 5 or 6 days a week leave little rest: with 3 or 4 you progress just as well and your muscles and joints feel it less.') : undefined
+  const notes = [beginnerShort ?? short, fewRest].filter(Boolean).join(' ')
 
   return {
     name: `${splitName} · ${goalInfo(c.goal).short}`,
@@ -1695,11 +1705,7 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
     ...(warned
       ? { warning: t('Con este tiempo, varios grupos quedan por debajo de las series recomendadas. Con más minutos o un día más, el programa mejora.', 'With this much time, several muscle groups stay below the recommended sets. More minutes or one more day would improve the program.') }
       : {}),
-    ...(short ? { note: short } : {}),
-    // A quien empieza se le ponen menos series: con 90 minutos elegidos salían días de 60 sin decir por qué.
-    ...(c.level === 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 20)
-      ? { note: t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) }
-      : {}),
+    ...(notes ? { note: notes } : {}),
   }
 }
 
