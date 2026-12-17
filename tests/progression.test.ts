@@ -318,3 +318,13 @@ test('tras 3 semanas sin el ejercicio no se sube aunque se llegara al tope: mism
   // Con la última vez hace una semana sí sube.
   assert.equal(plan(ex as never, sets, [old], 'kg', old.start + 7 * 86400000)?.auto?.kind, 'up')
 })
+
+test('parón: en lineal vuelve a las repeticiones fijas y lo marca como parón; con 20 días sí sube', () => {
+  const ex = { exerciseId: 'squat', muscle: 'quads', sets: 3, repsMin: 5, repsMax: 8, rest: 120, progression: 'linear' as const }
+  const sets = [set(100, 8), set(100, 8), set(100, 8)]
+  const old = session(0, [exercise('squat', sets, { muscle: 'quads' })])
+  const p = plan(ex as never, sets, [old], 'kg', old.start + 30 * 86400000)
+  assert.deepEqual(p?.sets.map((s) => s.reps), [8, 8, 8])
+  assert.deepEqual(p?.auto, { kind: 'hold', mode: 'linear', reason: 'break' })
+  assert.equal(plan(ex as never, sets, [old], 'kg', old.start + 21 * 86400000 - 1)?.auto?.kind, 'up')
+})

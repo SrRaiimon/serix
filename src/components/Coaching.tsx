@@ -61,7 +61,11 @@ export function PainWarning({ last, onLighter, onAlternatives, assisted }: {
       <Status as="span" className="small row" style={{ gap: 6, alignItems: 'flex-start' }}>
         <HeartPulse size={16} style={{ flexShrink: 0 }} />
         <span>
-          {t(`La última vez (${day(last.date).toLowerCase()}) te molestó: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Prueba con menos peso o una alternativa, y si el dolor sigue, consúltalo con un profesional.`,
+          {last.pain >= 7
+            // Dolor fuerte: no es «prueba con menos peso», es no forzarlo y que lo mire un profesional.
+            ? t(`La última vez (${day(last.date).toLowerCase()}) te dolió mucho: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Hoy no lo fuerces: baja bastante el peso o cámbialo por otro, y consúltalo con un profesional si el dolor sigue o es fuerte.`,
+              `Last time (${day(last.date)}) it hurt a lot: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Do not push it today: go much lighter or swap it, and see a professional if the pain persists or is severe.`)
+            : t(`La última vez (${day(last.date).toLowerCase()}) te molestó: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Prueba con menos peso o una alternativa, y si el dolor sigue, consúltalo con un profesional.`,
             `Last time (${day(last.date)}) it hurt: ${last.pain}/10${last.note ? `, ${last.note}` : ''}. Try less weight or an alternative, and if the pain persists, see a professional.`)}
         </span>
       </Status>

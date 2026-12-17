@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.116',
+    items: [
+      ['Tras un parón de tres semanas o más, el ejercicio vuelve con el mismo peso y lo explica («Vuelves tras un parón»); en lineal, con las repeticiones fijas de siempre.', 'After a break of three weeks or more, an exercise comes back at the same weight and says why (“Back after a break”); in linear progression, with the usual fixed reps.'],
+      ['Inicio: en el cartel, «Día 1» va pequeño y en naranja encima del nombre (también en el entreno en curso), y el nombre tiene más sitio.', 'Home: on the poster, “Day 1” is small and orange above the name (also on a workout in progress), and the name has more room.'],
+      ['Comidas: junto a «−190 kcal de tus 2500» ahora se ve la meta de hoy (→ hoy 2310 kcal), la misma cifra del anillo.', 'Food: next to “−190 kcal from your 2500” you now see today’s goal (→ today 2310 kcal), the same number as the ring.'],
+      ['«Lo que gastas»: un WOD cuenta como entreno intenso (8 MET) y gasta bastante más que las pesas; un AMRAP de 15 minutos con 80 kg pasa de ~50 a ~130 kcal.', '“What you burn”: a WOD counts as an intense workout (8 MET) and burns well above weights; a 15-minute AMRAP at 80 kg goes from ~50 to ~130 kcal.'],
+      ['Dolor de 7 o más en un ejercicio: el aviso dice que hoy no lo fuerces, que bajes mucho el peso o lo cambies, y que lo mire un profesional si sigue.', 'Pain of 7 or more on an exercise: the warning says not to push it today, to go much lighter or swap it, and to see a professional if it persists.'],
+      ['Programas «Casa» (mancuernas y peso corporal): más remo y bíceps en el día A y menos empuje, para que el tirón no quede muy por debajo.', '“Home” programs (dumbbells and bodyweight): more rowing and biceps on day A and less pushing, so pulling is not far behind.'],
+      ['Amigos: un resumen con fecha de 1970 ya no se acepta, y compartir por QR también apaga el aviso del domingo.', 'Friends: a summary dated 1970 is no longer accepted, and sharing by QR also silences the Sunday reminder.'],
+    ],
+  },
+  {
     version: '0.1.115',
     items: [
       ['La app nueva sí recarga cuando otra pestaña ya tiene la versión nueva o los datos son de solo lectura; antes se quedaba esperando un guardado que nunca llegaba.', 'The new version now reloads when another tab already has the new version or the data is read-only; before, it waited for a save that never came.'],

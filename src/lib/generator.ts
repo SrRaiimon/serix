@@ -1746,7 +1746,7 @@ const HOME: Record<Kind, SchemeRow> = { compound: [3, 10, 15, 75], accessory: [3
 
 const strengthA = T(['Fuerza A', 'Strength A'], [['squat', 0], ['chestPress', 0], ['horizontalPull', 0]])
 const strengthB = T(['Fuerza B', 'Strength B'], [['squat', 0], ['shoulderPress', 0], ['hinge', 0]])
-const homeA = T(['Casa A', 'Home A'], [['squat', 2], ['chestPress', 1], ['horizontalPull', 2], ['shoulderPress', 1], ['lunge', 0], ['core', 0]])
+const homeA = T(['Casa A', 'Home A'], [['squat', 2], ['chestPress', 1], ['horizontalPull', 2], ['horizontalPull', 1], ['lunge', 0], ['biceps', 0], ['core', 0]])
 const homeB = T(['Casa B', 'Home B'], [['hinge', 2], ['inclinePress', 1], ['horizontalPull', 3], ['lateralRaise', 0], ['biceps', 1], ['triceps', 2], ['core', 1]])
 const quickA = T(['Exprés A', 'Express A'], [['squat', 0], ['chestPress', 0], ['horizontalPull', 0], ['core', 0]])
 const functionalA = T(['Funcional A', 'Functional A'], [['fnSquat', 0], ['fnPull', 0], ['fnEngine', 0], ['fnCore', 0], ['fnHinge', 1]])

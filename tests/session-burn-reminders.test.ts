@@ -93,3 +93,9 @@ test('lo apuntado de un alimento básico sale en el idioma de ahora; lo escrito 
   assert.equal(entryName({ name: 'Huevo de mi abuela', ref: { kind: 'basic', id: 'egg' } }, basics, 'en'), 'Huevo de mi abuela')
   assert.equal(entryName({ name: 'Huevo', ref: { kind: 'mine', id: 'egg' } }, basics, 'en'), 'Huevo')
 })
+
+test('WOD: un AMRAP de 15 minutos con 80 kg gasta más que las pesas (8 MET)', () => {
+  const s = { start: 0, end: 15 * 60000, exercises: [{ tracking: 'weight_reps' as const }] }
+  assert.ok(sessionKcal({ ...s, wod: {} }, 80) >= 100)
+  assert.ok(sessionKcal(s, 80) < 60)
+})

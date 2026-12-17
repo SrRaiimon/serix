@@ -416,7 +416,9 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
                   ? t(`Hoy, día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Today, rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)
                   // Rutinas puede decir «te toca hoy»: aquí se explica que cuenta como descanso hasta entrenar o marcarlo.
                   : t(`Sin entreno aún hoy: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}. Si vas a entrenar, márcalo.`, `No workout yet today: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}. If you are training, mark it.`))
-                : t(`Día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)}</span>
+                : t(`Día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)}
+              {/* La cifra del anillo es la de hoy: sin esto se veían tres metas distintas (2310, 2500 y 2750). */}
+              {Math.abs(goals.shift ?? 0) >= 30 ? t(` → hoy ${int(goals.kcal)} kcal`, ` → today ${int(goals.kcal)} kcal`) : ''}</span>
           </span>
         )}
         {!!goals.carried && <span className="small muted">{day > dayKey()

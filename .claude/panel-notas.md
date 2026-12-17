@@ -75,6 +75,7 @@ pasan a cada evaluador la vez siguiente.
 | 0.1.112 (publicada) | 9,3 (recorrido real en navegador) | 9,2 | 9,5 | 9,6 (axe real 4.14.1 de la caché de npm: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5-0,6 s en CDP propio) | 9,4 (9,4) |
 | 0.1.113 (publicada) | 9,3 (recorrido real) | 9,2 | 9,5 | 9,7 (axe real 4.14.1: 0 violaciones en 72 pantallas; sin Lighthouse real; FCP/LCP 0,5 s en CDP propio) | 9,4 (9,425) |
 | 0.1.114 (publicada) | 9,3 (recorrido real) | 9,2 | 9,4 | 9,7 (provisional: sin axe real ni Lighthouse; medido por CDP propio) | 9,4 (9,4) |
+| 0.1.115 (publicada) | 9,4 (recorrido real) | 9,2 | 9,4 | 9,6 (axe real 4.14.1: 0 violaciones en 14 pantallas; sin Lighthouse real ni lector de pantalla) | 9,4 (9,4) |
 
 ## Rotación de zonas (serix-code)
 
@@ -85,7 +86,7 @@ volvía a leer. Al acabar el panel se apunta aquí la versión.
 | Zona | Archivos | Revisada a fondo |
 |---|---|---|
 | Comidas | lib/nutrition.ts, lib/mealPlan.ts, screens/Food*.tsx | 0.1.107 |
-| Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.96 |
+| Amigos y retos | lib/friends.ts, lib/league.ts, screens/Friends.tsx | 0.1.115 |
 | Temporizadores, avisos y PWA | lib/timer.ts, lib/lockScreen.ts, lib/intervals.ts, lib/voice.ts, lib/reminders.ts, lib/pwa.ts, sw-template.js | 0.1.110 |
 | Estadísticas, metas y logros | lib/stats.ts, lib/goals.ts, lib/achievements.ts, lib/coach.ts, lib/insights.ts, lib/periodCard.ts, lib/shareCard.ts | 0.1.99 |
 | Guardado y varias pestañas | lib/store.ts (migraciones, mergeData, deshacer), lib/customExercises.ts | 0.1.103 |
@@ -890,3 +891,23 @@ Hecho en la 0.1.115 (sin publicar): recarga con `newer`/`readError` (`hasUnsaved
 - (code, antiguo) `list()` corta en silencio por el final; fechas inválidas → ahora; `restoreData` pisa language/theme/seenVersion; sin tests directos de `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`, `cardioMachines`, `tidyCrowded`; bajos de Entreno (doble toque «Hecha» por tiempo, `spokenSet`, deshacer serie rápida, `Object.assign(find!)`, «Bajar un 10 %» dos veces, «Nueva rutina» vacía).
 - (ux) Foco con descarga apila demasiados avisos; botón «¿Poco tiempo o cansancio?» a 2 líneas; tras pausa larga el entrenador propone descarga semanal y cambios a la vez; anillo 2310 kcal frente a «tus 2500»; «Instalar en el móvil» en negrita y sin chevron.
 - (perf) «Hecha» del foco `disabled` hasta tener peso y reps (Tab la salta); «Meta de fuerza», «Meta de peso» y «Un vaso más» sin medir su `::after`; JS sin ejecutar en la bienvenida 58 % de 526 KB (generator lazy ahorraría ~19 KB comprimidos); sin Lighthouse ni lector de pantalla reales; hacen falta axe/puppeteer en el scratchpad para nota firme.
+
+
+## Pendientes tras 0.1.115 publicada (global 9,4 (9,4); ux 9,4, code 9,2, coach 9,4, perf 9,6)
+
+### Medios
+- (code) `progression.ts:197` parón ≥21 días en lineal usa `repsMin`: debe ser `linear ? repsMax : repsMin`; sin test (21 días exactos, lineal, asistida). El texto de `AutoNote`/`todayWhy` («Llega a 12 reps para subir») no explica el parón; `planAssisted` y `bodyweightPlan` no tienen la regla; el parón no escala (con ≥6-8 semanas bajar 10-15 %).
+- (code) `workout.ts:497`: una sesión solo con molestia y 0 series de trabajo cuenta como entreno (racha, «Hoy ya has entrenado»): decidir si es intencionado; sin test.
+- (code) `store.ts:788`/`pwa.ts:65`: con `newer`, lo editado antes de recargar se pierde sin aviso; sin tests de `hasUnsaved`/`saveThenReload`.
+- (perf/ux) Cartel de Inicio: `.hero-poster h2` con `line-clamp: 3` y «Día 1» en línea propia deja 2 líneas al nombre (a 320 px se corta con «…»); palabra muy larga se parte a mitad; «Día 1» con el mismo peso que el nombre (mejor pequeño y naranja encima); `fitWords` mide el nombre sin partir; el entreno en curso (`Home.tsx:457`) no aplica el mismo reemplazo.
+- (ux) Comidas: tres cifras de meta (2310 en el anillo, 2500 en «tus 2500», 2750 en día de entreno) sin una línea que lo explique.
+- (ux) Foco: botón «¿Poco tiempo o cansancio?» a 2 líneas, recuadro «Se abre solo…» tras la primera vez, dos contadores a la vez en el calentamiento.
+- (ux) Inicio tras pausa larga: hero con «Volver con calma», «¿Cuánto pesas hoy?», «Tu entrenador» y «Comidas de hoy» apilados; entrenador propone cambio de ejercicio a la vez que la descarga.
+- (ux) Bienvenida, «Otra propuesta» con «Gimnasio completo» mezcla kettlebells y suspensión.
+- (coach, antiguos) Casa: empuje:tirón 1,83-1,85; Funcional 3 días (nivel 2 con intermedio, 87 frente a 54 min; `exerciseSeconds` a 300 s cuelga el generador); `burn.ts` MET 6-8 para WOD/HIIT; «Fran» sin escalar; dolor igual con 4 que con 9; pecho<femoral mancuernas; brazos bajo mínimo; hidratos en «ganar» (4-5,9 g/kg); agua fija.
+
+### Bajos
+- (code, Amigos y retos 0.1.115, sin pérdida de datos) `cleanSnapshot` acepta `at = 1` («hace 56 años»; usar `date()`); compartir por QR no anota `friendShareAt` (`Friends.tsx:72`, `friends.ts:618`); `replace(/ \(\d+\)$/, '')` recorta a un amigo llamado «Ana (2)»; coronas por nombre (`league.ts:57`); `challengeProgress` con `logDays`/`proteinDays` y husos muy distintos.
+- (code, antiguos) `router.ts:13`, `back()`, `dayKey` con fecha inválida; `list()` corta en silencio; `restoreData` pisa language/theme/seenVersion; sin tests directos de `raiseLowGroups`, `evenChestHams`, `dropSpareCurl`, `evenArms`, `cardioMachines`, `tidyCrowded`; bajos de Entreno.
+- (perf) «Hecha» del foco `disabled` (`WorkoutFocus.tsx:317,324`); «Ocultar la guía» 26 px de caja; JS sin ejecutar en bienvenida 58 % (`generator` 19 KB se baja en Inicio); sin Lighthouse ni lector de pantalla (necesita lighthouse + puppeteer-core: preguntar al usuario antes de instalar).
+- (ux) «Instalar en el móvil» en negrita y sin chevron (Perfil → Ajustes y ayuda).

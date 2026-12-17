@@ -249,6 +249,16 @@ function FoodTodayCard() {
 }
 
 /** Letras de la palabra más larga: el CSS achica el título del cartel para que ninguna se parta («Hipertrof/ia»). */
+/** «Día 1 · Cuerpo completo A»: «Día 1» va pequeño encima y el nombre debajo (antes el punto partía el cartel y dejaba «DÍA 1 ·» suelto). */
+const posterName = (name: string) => {
+  const k = name.indexOf(' · ')
+  return k > 0 ? { kicker: name.slice(0, k), rest: name.slice(k + 3) } : { kicker: '', rest: name }
+}
+function PosterName({ name }: { name: string }) {
+  const { kicker, rest } = posterName(name)
+  return kicker ? <><span className="poster-kicker">{kicker}</span>{' '}{rest}</> : <>{rest}</>
+}
+
 const fitWords = (text: string) => ({ '--w': Math.max(6, ...text.split(/\s+/).map((w) => w.length)) }) as CSSProperties
 
 /** Saludo según la hora: de 6 a 12 «Buenos días», hasta las 20 «Buenas tardes» y el resto «Buenas noches». */
@@ -296,7 +306,7 @@ function NextCard({ routine, sessions, week }: { routine: Routine; sessions: Ses
       {/* Cartel: el nombre enorme a la izquierda y, a la derecha, el cuerpo con lo que se trabaja hoy. */}
       <div className="poster-body">
         <div className="poster-text">
-          <h2 id="next-workout" className={routine.name.length > 11 ? 'long' : undefined} style={{ ...fitWords(routine.name), whiteSpace: 'pre-line' }}>{/* «Día 1 · Cuerpo completo A»: el punto partía el nombre y dejaba «DÍA 1 ·» suelto; ahora «Día 1» queda solo en su línea. */}{routine.name.replace(' · ', '\n')}</h2>
+          <h2 id="next-workout" className={posterName(routine.name).rest.length > 11 ? 'long' : undefined} style={fitWords(posterName(routine.name).rest)}><PosterName name={routine.name} /></h2>
           <span className="muted">{muscleSummary(routine)}</span>
         </div>
         {/* Sitio reservado (alto fijo) mientras carga el dibujo: la tarjeta no salta. */}
@@ -454,7 +464,7 @@ function ContinueCard({ session, week }: { session: Session; week: WeekProps }) 
     <section className="hero hero-poster" aria-labelledby="in-progress">
       <span className="hero-ribbon" aria-hidden="true" />
       <span className="small hero-meta">{t('Entrenamiento en curso', 'Workout in progress')}</span>
-      <div className="poster-text"><h2 id="in-progress" className={session.name.length > 11 ? 'long' : undefined} style={fitWords(session.name)}>{session.name}</h2></div>
+      <div className="poster-text"><h2 id="in-progress" className={posterName(session.name).rest.length > 11 ? 'long' : undefined} style={fitWords(posterName(session.name).rest)}><PosterName name={session.name} /></h2></div>
       <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{t('Llevas', 'Elapsed')} {clock((now - session.start) / 1000)}</span>
       <div className="poster-week"><WeekStrip {...week} /></div>
       <button className="btn primary start" onClick={openWorkout}>{t('Continuar', 'Resume')}</button>

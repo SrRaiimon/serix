@@ -478,11 +478,12 @@ export function cleanSnapshot(v: unknown): FriendSnapshot | undefined {
   const lifts = isObj(o.lifts) ? o.lifts : {}
   const id = typeof o.id === 'string' && /^[\w-]{6,16}$/.test(o.id) ? o.id : undefined
   // Sin fecha válida el resumen salía como de 1970.
-  if (!int(o.at, Date.now() + DAY)) return undefined
+  const at = date(o.at)
+  if (!at) return undefined
   const snapshot: FriendSnapshot = {
     name: text(o.name, 40) || '?',
     ...(id ? { id } : {}),
-    at: int(o.at, Date.now() + DAY),
+    at,
     week: stats(o.week), month: stats(o.month),
     streak: int(o.streak, 1000), total: int(o.total, 100000),
     lifts: { bench: kg(lifts.bench), squat: kg(lifts.squat), deadlift: kg(lifts.deadlift) },

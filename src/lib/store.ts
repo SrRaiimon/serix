@@ -132,7 +132,7 @@ export type AutoProgress =
   | { kind: 'up'; from: number; to: number; mode: 'double' | 'linear'; assist?: true }
   /** reason 'rpe': se completó, pero al límite (RPE 9,5-10), así que aún no se sube. */
   /** `reps`: las que hacen falta para subir si no son el máximo del rango (escalón grande: el máximo + 2). */
-  | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe'; reps?: number }
+  | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe' | 'break'; reps?: number }
   /** Tres sesiones seguidas sin completar el objetivo (lineal): se baja un 10 % para volver a subir. */
   | { kind: 'down'; from: number; to: number; mode: 'linear' | 'double' }
   /** `reset`: este ciclo empieza con el TM un 10 % más bajo (algún AMRAP no llegó al mínimo). */

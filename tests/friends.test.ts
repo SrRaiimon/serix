@@ -255,3 +255,9 @@ test('amigos con identificador: mismo nombre distinto id no se pisan; mismo id c
   // Un identificador manipulado se descarta.
   assert.equal(snap('X', '<script>').id, undefined)
 })
+
+test('resumen de un amigo: una fecha de 1970 (at = 1) no vale, como la que falta', () => {
+  const s = mySnapshot(data, sessions, now)
+  assert.equal(cleanSnapshot({ ...s, at: 1 }), undefined)
+  assert.equal(cleanSnapshot({ ...s, at: now })?.name, s.name)
+})

@@ -92,7 +92,7 @@ function ShareMine({ mine }: { mine: FriendSnapshot }) {
       )}
       <div className="row" style={{ gap: 8 }}>
         <button className="btn primary grow" disabled={!name} onClick={() => void share()}><Share2 size={18} /> {t('Compartir', 'Share')}</button>
-        <button className="btn secondary" disabled={!name} onClick={() => { keepName(name); void encodeSnapshot({ ...mine, name, id: ensureFriendId() }).then((c) => setQr(friendLink(c))) }}><QrIcon size={18} /> QR</button>
+        <button className="btn secondary" disabled={!name} onClick={() => { keepName(name); void encodeSnapshot({ ...mine, name, id: ensureFriendId() }).then((c) => { setQr(friendLink(c)); updateSettings({ friendShareAt: Date.now() }) }) }}><QrIcon size={18} /> QR</button>
       </div>
       {qr && <QrSheet title={t('Tu resumen para amigos', 'Your summary for friends')} url={qr}
         hint={t('Que tu amigo lo escanee con la cámara: se abrirá Serix con tu resumen para compararos.', 'Have your friend scan it with the camera: Serix will open with your summary to compare.')} onClose={() => setQr(undefined)} onShare={() => void share()} />}
