@@ -10,7 +10,9 @@ const safeDecode = (s: string) => { try { return decodeURIComponent(s) } catch {
 
 function current(): string[] {
   const path = location.hash.replace(/^#\/?/, '')
-  return path.split('/').filter(Boolean).map(safeDecode)
+  // Solo se quitan los vacíos del final: con «//» en medio, el parámetro se desplazaba y se tomaba por pantalla.
+  const clean = path.replace(/\/+$/, '')
+  return clean ? clean.split('/').map(safeDecode) : []
 }
 
 let segments = current()

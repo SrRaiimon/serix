@@ -3034,7 +3034,6 @@
 "Reanudar": "Retomar",
 "Vacaciones, enfermedad o lesión: pausar": "Férias, doença ou lesão: pausar",
 "Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pausa por férias, doença ou lesão (Perfil → Treino): a sequência fica protegida, sem avisos, e termina quando voltas.",
-"¿Poco tiempo o cansancio? Ajusta el entreno": "Pouco tempo ou cansaço? Ajusta o treino",
 "{0}: ¿cómo te recuperaste de la última vez?": "{0}: como recuperaste da última vez?",
 "Apuntar en kilos (solo este ejercicio)": "Registar em quilos (só este exercício)",
 "Apuntar en libras (solo este ejercicio)": "Registar em libras (só este exercício)",
@@ -3133,5 +3132,14 @@
 "Vuelves tras un parón: mismo peso": "Voltas depois de uma pausa: mesmo peso",
 "Llevas tres semanas o más sin este ejercicio: hoy el mismo peso, aunque la última vez llegaras al máximo.": "Estás há três semanas ou mais sem este exercício: hoje o mesmo peso, mesmo que da última vez tenhas chegado ao máximo.",
 " → hoy {0} kcal": " → hoje {0} kcal",
-"La última vez ({0}) te dolió mucho: {1}/10{2}. Hoy no lo fuerces: baja bastante el peso o cámbialo por otro, y consúltalo con un profesional si el dolor sigue o es fuerte.": "Da última vez ({0}) doeu muito: {1}/10{2}. Hoje não forces: baixa bastante o peso ou troca-o por outro, e consulta um profissional se a dor continuar ou for forte."
+"La última vez ({0}) te dolió mucho: {1}/10{2}. Hoy no lo fuerces: baja bastante el peso o cámbialo por otro, y consúltalo con un profesional si el dolor sigue o es fuerte.": "Da última vez ({0}) doeu muito: {1}/10{2}. Hoje não forces: baixa bastante o peso ou troca-o por outro, e consulta um profissional se a dor continuar ou for forte.",
+"¿Poco tiempo? Ajusta el entreno": "Pouco tempo? Ajusta o treino",
+"Tras 6 semanas o más sin un ejercicio, vuelve con un 10 % menos de peso y lo explica; con 3 semanas, mismo peso.": "Depois de 6 semanas ou mais sem um exercício, volta com menos 10 % de peso e explica porquê; com 3 semanas, o mesmo peso.",
+"Modo foco: «Hecha» se puede alcanzar con Tab aunque aún falte el peso o las repeticiones (y dice por qué no se puede marcar); el botón de ajustar el entreno cabe en una línea; en el calentamiento solo hay un contador.": "Modo foco: «Feita» alcança-se com Tab mesmo que ainda faltem o peso ou as repetições (e diz porque não se pode marcar); o botão de ajustar o treino cabe numa linha; no aquecimento há só um contador.",
+"Inicio: tras una pausa larga, «Volver con calma» es la única propuesta (el entrenador espera).": "Início: depois de uma pausa longa, «Voltar com calma» é a única proposta (o treinador espera).",
+"Perfil: «Instalar en el móvil» ya no va en negrita, con el color de acento.": "Perfil: «Instalar no telemóvel» já não vai a negrito, com a cor de destaque.",
+"«Funcional · 3 días»: el remo o la bici son un solo bloque de 10 minutos y los días duran parecido (unos 55 min en vez de 87).": "«Funcional · 3 dias»: o remo ou a bicicleta são um único bloco de 10 minutos e os dias duram parecido (uns 55 min em vez de 87).",
+"WOD de referencia con escalera: el intermedio hace 15-12-9 y el avanzado 21-15-9.": "WOD de referência em escada: o intermédio faz 15-12-9 e o avançado 21-15-9.",
+"Al restaurar una copia o recibir datos de otro móvil, se queda tu idioma, tu tema y las novedades que ya viste; y una dirección con «//» ya no se confunde de pantalla.": "Ao restaurar uma cópia ou receber dados de outro telemóvel, ficam o teu idioma, o teu tema e as novidades que já viste; e um endereço com «//» já não se engana de ecrã.",
+"Llevas seis semanas o más sin este ejercicio: hoy {0} (un 10 % menos que los {1} de la última vez) para volver con margen.": "Estás há seis semanas ou mais sem este exercício: hoje {0} (menos 10 % do que os {1} da última vez) para voltares com margem."
 }

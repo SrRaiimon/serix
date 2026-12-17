@@ -75,3 +75,13 @@ test('AMRAP de principiante: nunca más de 12 minutos', () => {
     if (w.format === 'amrap') assert.ok(w.minutes <= 12, `AMRAP de ${w.minutes} min`)
   }
 })
+
+test('prueba de referencia con escalera: el intermedio hace 15-12-9 y el avanzado 21-15-9', () => {
+  const ladders = (level: 'intermediate' | 'advanced') => {
+    const out = new Set<string>()
+    for (let d = 1; d <= 28; d++) { const w = wodOf(`2026-03-${String(d).padStart(2, '0')}`, 'gym', level); if (w.ladder) out.add(w.ladder.join('-')) }
+    return [...out]
+  }
+  assert.deepEqual(ladders('intermediate').filter((l) => l !== '15-12-9'), [])
+  assert.deepEqual(ladders('advanced').filter((l) => l !== '21-15-9'), [])
+})

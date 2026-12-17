@@ -1836,7 +1836,9 @@ export function buildLibraryProgram(p: LibraryProgram, equipment: EquipmentProfi
       (found, name) => {
         const [schemeSets, repsMin, repsMax, rest] = p.scheme[found.slot.kind]
         const own = found.slot === slots[name] && found.exercise.equipment === 'barbell'
-        return fitScheme(found.exercise, found.slot.kind, { sets: (own ? p.setsFor?.[name] : undefined) ?? schemeSets, repsMin, repsMax, rest }, p.level, p.equipment ?? equipment)
+        // Remo o bici en «Funcional»: un bloque de 10 minutos, no 4 series (cada serie de distancia cuenta 10 min y el día salía de 87 min frente a 54).
+        const engine = p.scheme === FUNCTIONAL && defaultTracking(found.exercise) === 'distance_time'
+        return fitScheme(found.exercise, found.slot.kind, { sets: engine ? 1 : (own ? p.setsFor?.[name] : undefined) ?? schemeSets, repsMin, repsMax, rest }, p.level, p.equipment ?? equipment)
       },
       (found) => (p.progression && found.slot.kind === 'compound' ? { progression: p.progression } : {}))
     return { name: `${t(`Día ${index + 1}`, `Day ${index + 1}`)} · ${dayName(p.templates, index)}`, exercises }

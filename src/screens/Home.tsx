@@ -166,8 +166,9 @@ export function HomeScreen() {
 
       {/* El entrenador tira del generador y de las alternativas: se carga después de pintar Inicio. */}
       {/* El día que ya has entrenado, el consejo espera: con «Hoy ya has entrenado» y la copia eran tres bloques. */}
+      {/* Tras una pausa larga, «Volver con calma» ya es la propuesta: el entrenador esperaba con otra (descarga y cambios) a la vez. */}
       {/* Con el aviso de copia a la vista tampoco: dos tarjetas grandes seguidas empujaban Comidas y los accesos. */}
-      {!active && !trainedTodayHome && !pause && notice !== 'backup' && <Suspense fallback={null}><CoachCard /></Suspense>}
+      {!active && !trainedTodayHome && !pause && notice !== 'backup' && breakDays(sessions) === undefined && <Suspense fallback={null}><CoachCard /></Suspense>}
 
       {shows(settings, 'food') && <FoodTodayCard />}
 

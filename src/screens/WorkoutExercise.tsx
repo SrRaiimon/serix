@@ -609,7 +609,9 @@ export function AutoNote({ auto, unit, repsMax }: { auto: AutoProgress; unit: Un
     ? t(`Progresión automática: sube a ${weight(auto.to, unit)} (la última vez completaste todas las repeticiones con ${weight(auto.from, unit)}).`,
       `Automatic progression: up to ${weight(auto.to, unit)} (last time you completed every rep with ${weight(auto.from, unit)}).`)
     : auto.kind === 'down'
-      ? auto.mode === 'double'
+      ? auto.reason === 'break'
+        ? t(`Llevas seis semanas o más sin este ejercicio: hoy ${weight(auto.to, unit)} (un 10 % menos que los ${weight(auto.from, unit)} de la última vez) para volver con margen.`, `You have not done this exercise for six weeks or more: today ${weight(auto.to, unit)} (10% less than the ${weight(auto.from, unit)} of last time) to come back with margin.`)
+      : auto.mode === 'double'
         ? t(`Tres sesiones sin mejorar con ${weight(auto.from, unit)}: hoy ${weight(auto.to, unit)} para coger impulso y volver a subir.`, `Three sessions without improving at ${weight(auto.from, unit)}: today ${weight(auto.to, unit)} to build momentum and climb again.`)
         : t(`Tres veces sin completar con ${weight(auto.from, unit)}: hoy ${weight(auto.to, unit)} para coger impulso y volver a subir.`, `Three times without completing ${weight(auto.from, unit)}: today ${weight(auto.to, unit)} to build momentum and climb again.`)
     : auto.kind === 'reps'

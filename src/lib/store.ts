@@ -134,7 +134,7 @@ export type AutoProgress =
   /** `reps`: las que hacen falta para subir si no son el máximo del rango (escalón grande: el máximo + 2). */
   | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe' | 'break'; reps?: number }
   /** Tres sesiones seguidas sin completar el objetivo (lineal): se baja un 10 % para volver a subir. */
-  | { kind: 'down'; from: number; to: number; mode: 'linear' | 'double' }
+  | { kind: 'down'; from: number; to: number; mode: 'linear' | 'double'; reason?: 'break' }
   /** `reset`: este ciclo empieza con el TM un 10 % más bajo (algún AMRAP no llegó al mínimo). */
   | { kind: 'wave'; week: number; tm: number; reset?: true }
   | { kind: 'percent'; pct: number; max: number }

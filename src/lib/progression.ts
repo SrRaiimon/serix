@@ -194,6 +194,11 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
   }
   // Tras 3 semanas o más sin hacer este ejercicio no se sube aunque la última vez se llegara al tope: se vuelve con el mismo peso.
   const lastDone = Math.max(0, ...history.filter((s) => s.exercises.some((e) => e.exerciseId === ex.exerciseId && workingSets(e).length)).map((s) => s.start))
+  // Con 6 semanas o más, no basta con mantener: un 10 % menos para volver (la fuerza ya no es la de la última vez).
+  if (lastDone && now - lastDone >= 42 * 86400000) {
+    const lower = easier(weight, load(ex, unit, usedWeights(ex.exerciseId, history)))
+    if (lower > 0 && lower < weight) return { sets: Array.from({ length: count }, () => blank(lower, ex.progression === 'linear' ? ex.repsMax : ex.repsMin)), auto: { kind: 'down', from: weight, to: lower, mode: ex.progression, reason: 'break' } }
+  }
   if ((completed || easy) && lastDone && now - lastDone >= 21 * 86400000) {
     return { sets: Array.from({ length: count }, () => blank(weight, ex.progression === 'linear' ? ex.repsMax : ex.repsMin)), auto: { kind: 'hold', mode: ex.progression, reason: 'break' } }
   }

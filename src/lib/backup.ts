@@ -66,7 +66,7 @@ function autoProgress(v: unknown): AutoProgress | undefined {
   }
   if (v.kind === 'down' && mode) {
     const from = optNum(v.from, 0, 2000), to = optNum(v.to, 0, 2000)
-    return from !== undefined && to !== undefined ? { kind: 'down', from, to, mode } : undefined
+    return from !== undefined && to !== undefined ? { kind: 'down', from, to, mode, ...(v.reason === 'break' ? { reason: 'break' as const } : {}) } : undefined
   }
   if (v.kind === 'reps') {
     const from = optNum(v.from, 0, 1000), to = optNum(v.to, 0, 1000)

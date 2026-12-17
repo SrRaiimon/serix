@@ -14,13 +14,19 @@ const SNOOZE_DAYS = 14
 export const backupJson = (data: AppData, at: number) =>
   JSON.stringify({ ...data, settings: { ...data.settings, lastBackupAt: at, backupSnoozeUntil: undefined } })
 
+/** Idioma, tema y novedades vistas son del móvil, no de los datos: una copia (o un envío de otro móvil) no los cambia ni vuelve a enseñar las novedades. */
+export const keepDevicePrefs = (incoming: AppData, current: AppData): AppData => ({
+  ...incoming,
+  settings: { ...incoming.settings, language: current.settings.language, theme: current.settings.theme, seenVersion: current.settings.seenVersion },
+})
+
 /**
  * Sustituye los datos por los de una copia o un envío, con deshacer (restaurar una copia vieja pisaba todo lo posterior sin
  * vuelta atrás). `adapt` pasa las copias hechas con el catálogo anterior al actual.
  */
 export function restoreData(data: AppData, label: string, adapt?: () => void) {
   withUndo(label, () => {
-    void replaceData(data)
+    void replaceData(keepDevicePrefs(data, getData()))
     adapt?.()
   })
 }

@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.117',
+    items: [
+      ['Tras 6 semanas o más sin un ejercicio, vuelve con un 10 % menos de peso y lo explica; con 3 semanas, mismo peso.', 'After 6 weeks or more without an exercise, it comes back 10% lighter and says why; after 3 weeks, the same weight.'],
+      ['Modo foco: «Hecha» se puede alcanzar con Tab aunque aún falte el peso o las repeticiones (y dice por qué no se puede marcar); el botón de ajustar el entreno cabe en una línea; en el calentamiento solo hay un contador.', 'Focus mode: “Done” can be reached with Tab even when weight or reps are still missing (and says why it cannot be ticked); the adjust-workout button fits on one line; during warm-up there is only one counter.'],
+      ['Inicio: tras una pausa larga, «Volver con calma» es la única propuesta (el entrenador espera).', 'Home: after a long break, “Ease back in” is the only suggestion (the coach waits).'],
+      ['Perfil: «Instalar en el móvil» ya no va en negrita, con el color de acento.', 'Profile: “Install on your phone” is no longer bold, in the accent colour.'],
+      ['«Funcional · 3 días»: el remo o la bici son un solo bloque de 10 minutos y los días duran parecido (unos 55 min en vez de 87).', '“Functional · 3 days”: the rower or bike is a single 10-minute block and the days take about the same (around 55 min instead of 87).'],
+      ['WOD de referencia con escalera: el intermedio hace 15-12-9 y el avanzado 21-15-9.', 'Benchmark WOD with a ladder: intermediate does 15-12-9 and advanced 21-15-9.'],
+      ['Al restaurar una copia o recibir datos de otro móvil, se queda tu idioma, tu tema y las novedades que ya viste; y una dirección con «//» ya no se confunde de pantalla.', 'Restoring a backup or receiving data from another phone keeps your language, theme and the news you already saw; and an address with “//” no longer lands on the wrong screen.'],
+    ],
+  },
+  {
     version: '0.1.116',
     items: [
       ['Tras un parón de tres semanas o más, el ejercicio vuelve con el mismo peso y lo explica («Vuelves tras un parón»); en lineal, con las repeticiones fijas de siempre.', 'After a break of three weeks or more, an exercise comes back at the same weight and says why (“Back after a break”); in linear progression, with the usual fixed reps.'],

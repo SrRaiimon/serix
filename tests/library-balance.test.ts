@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { muscleBalance } from '../src/lib/balance'
 import { Catalog, type RawExercise } from '../src/lib/catalog'
-import { buildLibraryProgram, equipmentInfo, LIBRARY } from '../src/lib/generator'
+import { buildLibraryProgram, dayMinutes, equipmentInfo, LIBRARY } from '../src/lib/generator'
 import { buildSegments, DEFAULTS, totalSeconds } from '../src/lib/intervals'
 import { focusFor } from '../src/lib/warmupRoutine'
 import { exercise, set } from './helpers'
@@ -109,4 +109,9 @@ test('biblioteca: los programas de principiante en gimnasio no llevan sentadilla
   const bad = LIBRARY.filter((p) => p.level === 'beginner' && !p.fixed).flatMap((p) => buildLibraryProgram(p, 'gym', catalog).days.flatMap((d) => d.exercises
     .filter((x) => /^(Barbell_Full_Squat|Front_Barbell_Squat|Bent_Over_Barbell_Row|Barbell_Shoulder_Press)$/.test(x.exercise.id)).map((x) => `${p.id} ${d.name}: ${x.exercise.id}`)))
   assert.deepEqual(bad, [])
+})
+
+test('funcional en gimnasio: el remo o la bici cuentan como un bloque, y los días duran parecido (≤ 65 min)', () => {
+  const p = buildLibraryProgram(LIBRARY.find((x) => x.id === 'functional3')!, 'gym', catalog)
+  for (const day of p.days) assert.ok(dayMinutes(day.exercises) <= 65, `${day.name}: ${dayMinutes(day.exercises)} min`)
 })

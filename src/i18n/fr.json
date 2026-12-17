@@ -3034,7 +3034,6 @@
 "Reanudar": "Reprendre",
 "Vacaciones, enfermedad o lesión: pausar": "Vacances, maladie ou blessure : mettre en pause",
 "Pausa por vacaciones, enfermedad o lesión (Perfil → Entrenamiento): no pierdes la racha ni salen avisos de entrenar, y se quita sola cuando vuelves.": "Pause vacances, maladie ou blessure (Profil → Entraînement) : ta série est protégée, sans rappels, et elle s’arrête quand tu reprends.",
-"¿Poco tiempo o cansancio? Ajusta el entreno": "Peu de temps ou fatigue ? Ajuste la séance",
 "{0}: ¿cómo te recuperaste de la última vez?": "{0} : comment as-tu récupéré de la dernière fois ?",
 "Apuntar en kilos (solo este ejercicio)": "Noter en kilos (cet exercice seulement)",
 "Apuntar en libras (solo este ejercicio)": "Noter en livres (cet exercice seulement)",
@@ -3133,5 +3132,14 @@
 "Vuelves tras un parón: mismo peso": "Reprise après une pause : même charge",
 "Llevas tres semanas o más sin este ejercicio: hoy el mismo peso, aunque la última vez llegaras al máximo.": "Cela fait trois semaines ou plus sans cet exercice : aujourd’hui la même charge, même si tu avais atteint le maximum la dernière fois.",
 " → hoy {0} kcal": " → aujourd’hui {0} kcal",
-"La última vez ({0}) te dolió mucho: {1}/10{2}. Hoy no lo fuerces: baja bastante el peso o cámbialo por otro, y consúltalo con un profesional si el dolor sigue o es fuerte.": "La dernière fois ({0}) tu as eu très mal : {1}/10{2}. Ne force pas aujourd’hui : baisse beaucoup la charge ou remplace l’exercice, et consulte un professionnel si la douleur persiste ou est forte."
+"La última vez ({0}) te dolió mucho: {1}/10{2}. Hoy no lo fuerces: baja bastante el peso o cámbialo por otro, y consúltalo con un profesional si el dolor sigue o es fuerte.": "La dernière fois ({0}) tu as eu très mal : {1}/10{2}. Ne force pas aujourd’hui : baisse beaucoup la charge ou remplace l’exercice, et consulte un professionnel si la douleur persiste ou est forte.",
+"¿Poco tiempo? Ajusta el entreno": "Peu de temps ? Ajuste la séance",
+"Tras 6 semanas o más sin un ejercicio, vuelve con un 10 % menos de peso y lo explica; con 3 semanas, mismo peso.": "Après 6 semaines ou plus sans un exercice, il reprend 10 % plus léger et l’explique ; après 3 semaines, la même charge.",
+"Modo foco: «Hecha» se puede alcanzar con Tab aunque aún falte el peso o las repeticiones (y dice por qué no se puede marcar); el botón de ajustar el entreno cabe en una línea; en el calentamiento solo hay un contador.": "Mode focus : « Fait » est accessible avec Tab même s’il manque encore la charge ou les répétitions (et dit pourquoi on ne peut pas la cocher) ; le bouton d’ajustement tient sur une ligne ; pendant l’échauffement il n’y a qu’un compteur.",
+"Inicio: tras una pausa larga, «Volver con calma» es la única propuesta (el entrenador espera).": "Accueil : après une longue pause, « Reprendre en douceur » est la seule proposition (le coach attend).",
+"Perfil: «Instalar en el móvil» ya no va en negrita, con el color de acento.": "Profil : « Installer sur le téléphone » n’est plus en gras, avec la couleur d’accent.",
+"«Funcional · 3 días»: el remo o la bici son un solo bloque de 10 minutos y los días duran parecido (unos 55 min en vez de 87).": "« Fonctionnel · 3 jours » : le rameur ou le vélo forme un seul bloc de 10 minutes et les jours durent à peu près pareil (environ 55 min au lieu de 87).",
+"WOD de referencia con escalera: el intermedio hace 15-12-9 y el avanzado 21-15-9.": "WOD de référence en échelle : l’intermédiaire fait 15-12-9 et l’avancé 21-15-9.",
+"Al restaurar una copia o recibir datos de otro móvil, se queda tu idioma, tu tema y las novedades que ya viste; y una dirección con «//» ya no se confunde de pantalla.": "En restaurant une copie ou en recevant les données d’un autre téléphone, ta langue, ton thème et les nouveautés déjà vues restent ; et une adresse avec « // » ne se trompe plus d’écran.",
+"Llevas seis semanas o más sin este ejercicio: hoy {0} (un 10 % menos que los {1} de la última vez) para volver con margen.": "Cela fait six semaines ou plus sans cet exercice : aujourd’hui {0} (10 % de moins que les {1} de la dernière fois) pour reprendre avec de la marge."
 }

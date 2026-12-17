@@ -125,7 +125,7 @@ const BENCHMARKS: { format: WodFormat; minutes: number; rounds?: number; ladder?
 const entry = (id: string) => POOL.find((e) => e[0] === id)
 
 /** Escalera de la prueba 1 según el nivel: 21-15-9 es mucho para empezar. */
-const LADDER: Record<TrainingLevel, number[]> = { beginner: [12, 9, 6], intermediate: [21, 15, 9], advanced: [21, 15, 9] }
+const LADDER: Record<TrainingLevel, number[]> = { beginner: [12, 9, 6], intermediate: [15, 12, 9], advanced: [21, 15, 9] }
 
 function benchmark(n: number, equipment: EquipmentProfile, level: TrainingLevel, noImpact: boolean): Wod {
   const b = BENCHMARKS[n - 1]

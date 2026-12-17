@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { LIFTS_531, plan, planAssisted, trainingMaxFrom } from '../src/lib/progression'
+import { LIFTS_531, plan as planAt, planAssisted, trainingMaxFrom } from '../src/lib/progression'
 import { easier, harder, rememberEquipment } from '../src/lib/weightLadder'
 import { fromKg, toKg } from '../src/lib/format'
 import { exercise, session, set } from './helpers'
+
+/** Como `plan`, pero con «ahora» un día después de la última sesión (doble y lineal): con la fecha real, las sesiones de prueba ya serían un parón largo. */
+const plan: typeof planAt = (ex, last, history, unit, now) =>
+  planAt(ex, last, history, unit, now ?? (ex.progression === 'double' || ex.progression === 'linear' ? Math.max(0, ...history.map((s) => s.start)) + 86400000 || undefined : undefined))
 import { warmupSets } from '../src/lib/warmup'
 
 import type { Unit } from '../src/lib/format'
@@ -327,4 +331,15 @@ test('parón: en lineal vuelve a las repeticiones fijas y lo marca como parón; 
   assert.deepEqual(p?.sets.map((s) => s.reps), [8, 8, 8])
   assert.deepEqual(p?.auto, { kind: 'hold', mode: 'linear', reason: 'break' })
   assert.equal(plan(ex as never, sets, [old], 'kg', old.start + 21 * 86400000 - 1)?.auto?.kind, 'up')
+})
+
+test('parón de 6 semanas o más: un 10 % menos, no solo mantener', () => {
+  const ex = { exerciseId: 'press', muscle: 'chest', sets: 3, repsMin: 8, repsMax: 12, rest: 90, progression: 'double' as const }
+  const sets = [set(80, 12), set(80, 12), set(80, 12)]
+  const old = session(0, [exercise('press', sets)])
+  const p = plan(ex as never, sets, [old], 'kg', old.start + 45 * 86400000)
+  assert.equal(p?.auto?.kind, 'down')
+  assert.ok(p?.auto?.kind === 'down' && p.auto.reason === 'break' && p.auto.to < 80)
+  // A las 5 semanas, solo mantiene.
+  assert.equal(plan(ex as never, sets, [old], 'kg', old.start + 35 * 86400000)?.auto?.kind, 'hold')
 })

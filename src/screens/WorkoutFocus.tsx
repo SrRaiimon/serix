@@ -252,13 +252,14 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
           </span>
         )}
         {/* Antes de la primera serie: los ajustes de hoy están en la lista, que el foco tapa. */}
-        {all.done === 0 && !resting && <button className="btn plain small" style={{ alignSelf: 'flex-start' }} onClick={onClose}>{t('¿Poco tiempo o cansancio? Ajusta el entreno', 'Short on time or tired? Adjust the workout')}</button>}
+        {all.done === 0 && !resting && <button className="btn plain small" style={{ alignSelf: 'flex-start' }} onClick={onClose}>{t('¿Poco tiempo? Ajusta el entreno', 'Short on time? Adjust the workout')}</button>}
         {/* Contexto: la serie de la última vez, la cuenta global y lo que viene. */}
         <span className="small muted focus-context">
           {/* En dominadas sin lastre, «0 kg × 5» no dice nada. */}
           {prevTime && <span>{t(`Última vez: ${prevTime}`, `Last time: ${prevTime}`)}</span>}
           {prevSet && <span>{!prevSet.weight && addsLoad(exercise) ? t(`Última vez: ${repsText(prevSet.reps)}`, `Last time: ${repsText(prevSet.reps)}`) : t(`Última vez: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`, `Last time: ${weight(prevSet.weight, unit)} × ${prevSet.reps}`)}</span>}
-          <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>
+          {/* En el calentamiento ya se dice «Calentamiento 1 de 4»: dos contadores a la vez confundían. */}
+          {!set.warmup && <span>{t(`Series de hoy: ${all.done} de ${all.total}`, `Today's sets: ${all.done} of ${all.total}`)}</span>}
         </span>
         {resting ? (
           <div className="focus-rest focus-enter">
@@ -321,11 +322,12 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
         )}
         {!resting && !timed && (
           <>
-            <button className="btn primary focus-done" disabled={!isSetFilled(set, 'weight_reps')}
-              onClick={() => document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
+            {/* aria-disabled y no disabled: así Tab la encuentra y el lector dice por qué no se puede marcar (el texto de debajo). */}
+            <button className="btn primary focus-done" aria-disabled={!isSetFilled(set, 'weight_reps') || undefined} aria-describedby={isSetFilled(set, 'weight_reps') ? undefined : 'focus-done-why'}
+              onClick={() => isSetFilled(set, 'weight_reps') && document.querySelector<HTMLButtonElement>(`#set-${CSS.escape(set.id)} .set-check`)?.click()}>
               <Check size={28} /> {t('Hecha', 'Done')}
             </button>
-            {!isSetFilled(set, 'weight_reps') && <span className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted
+            {!isSetFilled(set, 'weight_reps') && <span id="focus-done-why" className="small muted" style={{ textAlign: 'center' }}>{set.weight === 0 && set.reps === 0 && !exercise.assisted
               // Sin historial no hay peso propuesto: se dice cómo elegirlo en vez de dejar 0 y 0.
               // En un entreno libre el ejercicio no trae rango de repeticiones: se da el consejo sin cifras.
               ? (exercise.repsMax > 0
