@@ -1,6 +1,6 @@
 import { pausedWeek, type Pause } from './pause'
 import { addDays, startOfDay, startOfWeek } from './format'
-import { locale } from './i18n'
+import { locale, t } from './i18n'
 import type { Session, SessionExercise, SetEntry } from './store'
 
 // Todas las funciones reciben sesiones terminadas.
@@ -311,14 +311,22 @@ export function exerciseHistory(exerciseId: string, sessions: Session[]): Exerci
 /**
  * Series de trabajo de la última vez que se hizo el ejercicio (`sessions` de más reciente a más antigua).
  * Las sesiones de descarga se saltan: después de una se vuelve a los pesos de antes.
+ * Con `repsMax`, antes la última vez con ese mismo objetivo: en un programa con banca a 3-5 un día y a 6-10 otro, el día pesado
+ * proponía bajar peso a partir del ligero. Solo si no es mucho más vieja (60 días) que la última de cualquier tipo.
  */
-export function lastSets(exerciseId: string, sessions: Session[]): SetEntry[] {
+export function lastSets(exerciseId: string, sessions: Session[], repsMax?: number): SetEntry[] {
   // Con el peso tal cual (también la ayuda de las máquinas asistidas), para rellenar las series.
+  let newest: { start: number; sets: SetEntry[] } | undefined
   for (const s of sessions) {
-    const sets = s.exercises.filter((e) => e.exerciseId === exerciseId && !e.deload).flatMap((e) => e.sets.filter((x) => x.done && !x.warmup))
-    if (sets.length) return sets
+    const found = s.exercises.filter((e) => e.exerciseId === exerciseId && !e.deload)
+    const sets = found.flatMap((e) => e.sets.filter((x) => x.done && !x.warmup))
+    if (!sets.length) continue
+    newest ??= { start: s.start, sets }
+    if (!repsMax) break
+    if (newest.start - s.start > 60 * 864e5) break
+    if (found.some((e) => e.repsMax === repsMax)) return sets
   }
-  return []
+  return newest?.sets ?? []
 }
 
 /**
@@ -611,4 +619,17 @@ export function compareWithLast(session: Session, history: Session[]): Compariso
     volume: sessionVolume(session) - sessionVolume(previous),
     exercises,
   }
+}
+
+/** Cifra del resumen en lugar de «0 kg movidos»: en un entreno de cardio o por tiempo, los km o el rato trabajado. */
+export function cardioStat(session: Session): { value: string; label: string } | undefined {
+  if (sessionVolume(session) > 0) return undefined
+  const sets = session.exercises.flatMap(workingSets)
+  const km = sets.reduce((n, x) => n + (x.distance ?? 0), 0)
+  if (km > 0) return { value: `${Math.round(km * 100) / 100} km`.replace('.', t(',', '.')), label: t('Distancia', 'Distance') }
+  const seconds = sets.reduce((n, x) => n + (x.duration ?? 0), 0)
+  // Con el peso del cuerpo no hay kilos que contar: cuántos ejercicios se han hecho.
+  if (seconds <= 0) return sets.length ? { value: String(session.exercises.filter((e) => workingSets(e).length).length), label: t('Ejercicios', 'Exercises') } : undefined
+  const m = Math.floor(seconds / 60), rest = seconds % 60
+  return { value: `${m}:${String(rest).padStart(2, '0')}`, label: t('Tiempo en series', 'Time in sets') }
 }

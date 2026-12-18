@@ -126,7 +126,7 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
   // Con su propia unidad, los saltos de peso salen en discos de esa unidad.
   unit = mode.unit ?? unit
   // Por lados: la última vez se apuntó cada serie dos veces; para copiarla basta un lado.
-  const lastAll = lastSets(ex.exerciseId, history)
+  const lastAll = lastSets(ex.exerciseId, history, ex.repsMax)
   const last = mode.unilateral ? lastAll.filter((s) => s.side !== 'R') : lastAll
   const count = Math.max(ex.sets, 1)
   // Con progresión automática las series se calculan; si no, se copian de la última vez. En las
@@ -465,7 +465,10 @@ export function replaceSessionExercise(sessionId: string, sessionExerciseId: str
     const tracking = defaultTracking(exercise)
     const fresh = sessionExercise({
       exerciseId: exercise.id, name: exercise.name, muscle: exercise.muscle, rest: old.rest,
-      repsMin: old.repsMin, repsMax: old.repsMax, sets: Math.max(pending, 1), tracking,
+      // Las 3-5 repeticiones son de barra: con mancuernas de casa, bandas o el cuerpo no se llega a un peso que las pida.
+      ...(old.repsMax > 0 && old.repsMax <= 6 && ['dumbbell', 'kettlebell', 'band', 'bodyweight', 'suspension'].includes(exercise.equipment)
+        ? { repsMin: 8, repsMax: 12 } : { repsMin: old.repsMin, repsMax: old.repsMax }),
+      sets: Math.max(pending, 1), tracking,
       targetSeconds: tracking === 'time' ? old.targetSeconds : undefined,
       groupId: old.groupId,
     }, finishedSessions(d))

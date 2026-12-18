@@ -247,6 +247,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   // El peso muerto rígido o rumano pide una técnica de bisagra que se aprende antes con el puente de glúteo o la elevación de cadera:
   // para quien nunca ha entrenado no es el primer ejercicio del día en frío.
   if (r.generated && r.level === 'beginner' && /^(Romanian_Deadlift|Stiff-Legged_(Barbell|Dumbbell)_Deadlift|Stiff_Leg_Barbell_Good_Morning)$/.test(e.id)) return false
+  // El gateo del oso carga muñecas y rodillas de quien empieza.
+  if (r.generated && r.equipment === 'bodyweight' && r.level === 'beginner' && e.id === 'Bear_Crawl') return false
   // El curl nórdico (en el suelo) a 3-6 repeticiones es de nivel avanzado: en intermedio sale mal hecho o no se hace.
   // (Sin material es la única forma de trabajar el femoral con peso corporal: ahí el nórdico en el suelo se queda para intermedios.)
   if (r.level !== 'advanced' && /Glute[-_]Ham_Raise/i.test(e.id) && (r.equipment !== 'bodyweight' || /^Floor_/.test(e.id))) return false

@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.120',
+    items: [
+      ['Un día pesado y otro ligero del mismo ejercicio ya no se mezclan: la progresión mira la última vez con las mismas repeticiones.', 'A heavy day and a light day of the same exercise no longer mix: progression looks at your last time with the same reps.'],
+      ['Al cambiar un ejercicio de 3-6 repeticiones por uno con mancuernas, bandas o tu peso, pasa a 8-12.', 'Swapping a 3-6 rep exercise for a dumbbell, band or bodyweight one now moves it to 8-12.'],
+      ['El WOD en marcha sigue si la app se recarga; «Parar» (WOD y temporizadores) pide confirmación, y el tiempo se puede escribir como 1234.', 'A running WOD survives a reload; “Stop” (WOD and timers) asks to confirm, and you can type the time as 1234.'],
+      ['Cardio y ejercicios por tiempo: su progreso muestra distancia y tiempo, y el resumen ya no dice «0 kg movidos».', 'Cardio and timed exercises: their progress shows distance and time, and the summary no longer says “0 kg moved”.'],
+      ['Principiantes sin material: sin gateo del oso. El glosario explica WOD, Tabata, tempo, déficit y más. Las fechas futuras de una copia se ajustan a tu hora local.', 'Beginners with no equipment: no bear crawl. The glossary explains WOD, Tabata, tempo, deficit and more. Future dates in a backup follow your local time.'],
+    ],
+  },
+  {
     version: '0.1.119',
     items: [
       ['Las fechas futuras de una copia (entrenos, series y medidas) se quedan en hoy, y no inventan récords ni horas de más.', 'Future dates in a backup (workouts, sets and measurements) are set to today, so they no longer invent records or extra hours.'],

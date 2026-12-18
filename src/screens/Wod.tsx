@@ -20,6 +20,25 @@ import { ExerciseSheet } from './Exercises'
 /** Variante elegida con «Otro WOD» (mientras la app esté abierta). */
 let savedVariant = { day: '', variant: 0 }
 
+// El WOD en marcha, en el móvil: si el sistema descarta la app o se recarga, se sigue por donde iba.
+const RUN_KEY = 'serix-wod-run'
+interface SavedRun { day: string; variant: number; key: string; startAt: number; pausedTotal: number; pausedAt?: number; rounds: number }
+function savedRun(day: string): SavedRun | undefined {
+  try {
+    const x = JSON.parse(localStorage.getItem(RUN_KEY) ?? 'null') as SavedRun | null
+    // Más de tres horas es un WOD olvidado, no uno en marcha.
+    return x && x.day === day && typeof x.startAt === 'number' && Date.now() - x.startAt < 3 * 3600_000 ? x : undefined
+  } catch {
+    return undefined
+  }
+}
+const storeRun = (x: SavedRun | undefined) => {
+  try {
+    if (x) localStorage.setItem(RUN_KEY, JSON.stringify(x))
+    else localStorage.removeItem(RUN_KEY)
+  } catch { /* sin almacenamiento: se pierde al recargar, como antes */ }
+}
+
 const benchName = (n: number) => [
   t('Prueba 1 · escalera', 'Test 1 · ladder'), t('Prueba 2 · 20 minutos', 'Test 2 · 20 minutes'),
   t('Prueba 3 · cinco rondas', 'Test 3 · five rounds'), t('Prueba 4 · cada minuto', 'Test 4 · every minute'),
@@ -30,7 +49,8 @@ export function WodScreen() {
   const catalog = useCatalog()
   // El día se fija al abrir la pantalla: si pasa la medianoche con un WOD en curso, el resultado va con su día.
   const [today] = useState(wodDay)
-  const [variant, setVariantState] = useState(savedVariant.day === today ? savedVariant.variant : 0)
+  const [resume] = useState(() => savedRun(today))
+  const [variant, setVariantState] = useState(resume?.variant ?? (savedVariant.day === today ? savedVariant.variant : 0))
   const setVariant = (v: number) => { savedVariant = { day: today, variant: v }; setVariantState(v) }
   const noImpact = needsLowImpact(data)
   const wod = useMemo(() => wodOf(today, data.settings.equipment, data.settings.level, variant, catalog, noImpact), [today, data.settings.equipment, data.settings.level, variant, catalog, noImpact])
@@ -38,7 +58,7 @@ export function WodScreen() {
   const tries = previousTries(sessions, wod.key)
   const best = tries.reduce<typeof tries[number] | undefined>((b, s) => (!b || better(s.wod!, b.wod!) ? s : b), undefined)
   const history = sessions.filter((s) => s.wod).slice(0, 5)
-  const [run, setRun] = useState(false)
+  const [run, setRun] = useState(() => !!resume && resume.key === wod.key)
   const [result, setResult] = useState<{ start: number; end: number; rounds: number; seconds?: number }>()
   const [info, setInfo] = useState<string>()
 
@@ -107,7 +127,8 @@ export function WodScreen() {
           </Card>
         )}
       </div>
-      {run && <WodRun wod={wod} onCancel={() => setRun(false)} onDone={(r) => { setRun(false); setResult(r) }} />}
+      {run && <WodRun wod={wod} resume={resume?.key === wod.key ? resume : undefined} save={(x) => storeRun({ ...x, day: today, variant, key: wod.key })}
+        onCancel={() => { storeRun(undefined); setRun(false) }} onDone={(r) => { storeRun(undefined); setRun(false); setResult(r) }} />}
       {result && <ResultSheet wod={wod} draft={result} onClose={() => setResult(undefined)} />}
       {info && <ExerciseSheet exerciseId={info} onClose={() => setInfo(undefined)} />}
     </>
@@ -129,7 +150,7 @@ function segmentsOf(wod: Wod): Segment[] {
   return [prep, { kind: 'work', seconds: wod.minutes * 60, round: 1 }]
 }
 
-function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onDone: (r: { start: number; end: number; rounds: number; seconds?: number }) => void }) {
+function WodRun({ wod, resume, save, onCancel, onDone }: { wod: Wod; resume?: SavedRun; save: (x: Omit<SavedRun, 'day' | 'variant' | 'key'>) => void; onCancel: () => void; onDone: (r: { start: number; end: number; rounds: number; seconds?: number }) => void }) {
   useScrollLock()
   // Una versión nueva no recarga la app con la cuenta en marcha.
   useEffect(() => holdReload(), [])
@@ -138,10 +159,13 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
   const catalog = useCatalog()
   const now = useTick(200)
   const segments = useMemo(() => segmentsOf(wod), [wod])
-  const [startAt] = useState(() => Date.now())
-  const [paused, setPaused] = useState<{ at: number }>()
-  const [pausedTotal, setPausedTotal] = useState(0)
-  const [rounds, setRounds] = useState(0)
+  const [startAt] = useState(() => resume?.startAt ?? Date.now())
+  const [paused, setPaused] = useState<{ at: number } | undefined>(resume?.pausedAt ? { at: resume.pausedAt } : undefined)
+  const [pausedTotal, setPausedTotal] = useState(resume?.pausedTotal ?? 0)
+  const [rounds, setRounds] = useState(resume?.rounds ?? 0)
+  useEffect(() => { if (!ended.current) save({ startAt, pausedTotal, pausedAt: paused?.at, rounds }) }, [startAt, pausedTotal, paused, rounds])
+  // Parar borra el tiempo y las rondas: con el WOD ya en marcha, se pregunta.
+  const stop = () => { if (pos.segment.kind === 'prep' || confirm(t('¿Parar el WOD? Se perderán el tiempo y las rondas.', 'Stop the WOD? The time and rounds will be lost.'))) onCancel() }
   const elapsed = (paused?.at ?? now) - startAt - pausedTotal
   const pos = positionAt(segments, elapsed)
   const workSeconds = Math.max(0, elapsed / 1000 - PREP)
@@ -159,7 +183,8 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
     ended.current = true
     playTone('end')
     navigator.vibrate?.([300, 120, 300])
-    const end = Date.now()
+    // Recuperado tras cerrar la app: acabó cuando se agotó el tiempo, no ahora.
+    const end = Math.min(Date.now(), startAt + pausedTotal + segments.reduce((n, x) => n + x.seconds, 0) * 1000)
     const start = startAt + PREP * 1000
     if (wod.format === 'forTime') onDone({ start, end, rounds, ...(early ? { seconds: Math.round(workSeconds) } : {}) })
     else if (wod.format === 'emom') onDone({ start, end, rounds: early ? Math.max(0, pos.segment.round - 1) : wod.minutes })
@@ -203,7 +228,7 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
 
   // Escape: en marcha solo pausa (cerrar perdería el WOD por una pulsación); en pausa, cierra.
   const escape = useRef(() => {})
-  escape.current = () => { if (paused) onCancel(); else setPaused({ at: Date.now() }) }
+  escape.current = () => { if (paused) stop(); else setPaused({ at: Date.now() }) }
   useEffect(() => {
     // En captura y con stopImmediatePropagation: ningún otro listener de Escape del documento (hojas, diálogos) la recibe a la vez.
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); escape.current() } }
@@ -232,7 +257,7 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
             : wod.moves.map((m) => `${amountText(m, wod)} ${catalog.get(m.exerciseId)?.name ?? ''}`).join(' · ')}
         </p>
         <div className="rest-full-actions">
-          <button className="btn plain" onClick={onCancel}><Square size={18} /> {t('Parar', 'Stop')}</button>
+          <button className="btn plain" onClick={stop}><Square size={18} /> {t('Parar', 'Stop')}</button>
           {wod.format === 'emom'
             ? <button className="btn plain" onClick={() => finish(true)}><Flag size={18} /> {t('Terminar', 'Finish')}</button>
             : <button className="btn plain" onClick={() => { setRounds((n) => n + 1); navigator.vibrate?.(30) }}><Plus size={18} /> {t('Ronda', 'Round')}</button>}
@@ -245,8 +270,10 @@ function WodRun({ wod, onCancel, onDone }: { wod: Wod; onCancel: () => void; onD
   )
 }
 
-/** «12:34» o «754» → segundos. */
+/** «12:34» o «1234» → segundos (el teclado numérico del iPhone no tiene «:»); con una o dos cifras, minutos. */
 function parseClock(text: string): number | undefined {
+  const digits = text.trim().match(/^\d{3,4}$/)
+  if (digits) return Number(text) % 100 < 60 ? Math.floor(Number(text) / 100) * 60 + (Number(text) % 100) : undefined
   const m = text.trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/)
   if (!m) return undefined
   return m[2] === undefined ? Number(m[1]) * 60 : Number(m[1]) * 60 + Number(m[2])
@@ -273,7 +300,9 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
   const save = () => {
     if (!record) return
     const kg = loaded ? Math.max(0, toKg(parseDecimal(load) ?? 0, unit)) : 0
-    const session = wodSession(wod, { ...record, ...(wod.benchmark ? { benchmark: wod.benchmark } : {}) }, catalog, draft.start, draft.end, kg)
+    // Por tiempo, lo que dura es lo anotado (18:30), no el límite.
+    const start = record.seconds ? draft.end - record.seconds * 1000 : draft.start
+    const session = wodSession(wod, { ...record, ...(wod.benchmark ? { benchmark: wod.benchmark } : {}) }, catalog, start, draft.end, kg)
     update((d) => { d.sessions.push(session) })
     onClose()
     navigate('progress', 'session', session.id)
@@ -313,6 +342,8 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
           </label>
         )}
       </div>
+      {wod.format === 'forTime' && finished && seconds !== undefined && seconds > wod.minutes * 60 && <span className="small bold" role="status" style={{ color: 'var(--amber-text)' }}>{t(`Pasa del límite de ${wod.minutes} min: si no lo terminaste, desmarca «Lo terminé dentro del tiempo».`, `That is over the ${wod.minutes} min cap: if you did not finish, untick “I finished within the cap”.`)}</span>}
+      {wod.format === 'forTime' && finished && time.trim() !== '' && !record && <span className="small muted" role="status">{t('Escribe el tiempo como 12:34 (o 1234).', 'Type the time as 12:34 (or 1234).')}</span>}
       {record && <span className="small muted">{t('Resultado', 'Result')}{colon()}<strong>{scoreText(record)}</strong>{loaded && load ? ` · ${fromKg(toKg(parseDecimal(load) ?? 0, unit), unit)} ${unit}` : ''}. {t('Queda en tu historial como un entrenamiento más (cuenta para la racha y los retos).', 'It is saved to your history as a workout (it counts towards your streak and challenges).')}</span>}
     </Sheet>
   )

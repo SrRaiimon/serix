@@ -7,7 +7,7 @@ import { MuscleHeatMap } from '../components/MuscleMap'
 import { ActionSheet, Card, Sheet, StatBand, Empty, LargeTitle, NavBar, Segmented, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
 import { periodCardSVG, periodLabel, summarize, yearFacts, yearFactsSVG, yearMarks, yearMarksSVG, type Period } from '../lib/periodCard'
 import { shareImage, svgToPng } from '../lib/shareCard'
-import { addDays, dayKey, duration, fromKg, int, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
+import { addDays, clock, dayKey, duration, fromKg, int, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
 import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
@@ -810,7 +810,7 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   )
 }
 
-type Metric = 'e1rm' | 'weight' | 'volume'
+type Metric = 'e1rm' | 'weight' | 'volume' | 'distance' | 'duration'
 
 /** Sesiones de más nueva a más vieja, juntando las seguidas que repiten peso, repeticiones y máximo estimado. */
 function sessionRuns(points: ExercisePoint[]): { p: ExercisePoint; from: number; to: number; count: number }[] {
@@ -833,14 +833,18 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   // Dominadas, fondos… sin peso corporal conocido: lo apuntado es solo el lastre, con su «+».
   const lastre = addsLoad({ exerciseId: id })
   const name = sessions.flatMap((s) => s.exercises).find((e) => e.exerciseId === id)?.name ?? t('Ejercicio', 'Exercise')
-  const [metric, setMetric] = useState<Metric>('e1rm')
+  // Cardio y ejercicios por tiempo (plancha, remo, cinta): sin pesos, «máx. estimado 0 kg» no decía nada.
+  const noLoad = points.length > 0 && points.every((p) => p.maxWeight === 0 && (p.maxDistance > 0 || p.maxDuration > 0))
+  const hasKm = points.some((p) => p.maxDistance > 0)
+  const [chosen, setMetric] = useState<Metric>('e1rm')
+  const metric: Metric = !noLoad ? chosen : chosen === 'duration' || !hasKm ? 'duration' : 'distance'
   const [detail, setDetail] = useState(false)
   // Dominadas, fondos…: el peso máximo es el lastre (con el peso corporal sumado, la gráfica sube o baja
   // con la báscula y no con lo que se mete en el cinturón).
   const weighted = points.some((p) => p.addedAtMax !== undefined)
   // En la máquina asistida lo que se apunta es la ayuda: ni «lastre» ni «lo más que has levantado».
   const assisted = sessions.some((s) => s.exercises.some((e) => e.exerciseId === id && e.assisted))
-  const value = (p: (typeof points)[number]) => fromKg(metric === 'e1rm' ? p.e1rm : metric === 'weight' ? (weighted ? p.addedAtMax ?? 0 : p.maxWeight) : p.volume, unit)
+  const value = (p: (typeof points)[number]) => metric === 'distance' ? p.maxDistance : metric === 'duration' ? Math.round(p.maxDuration / 6) / 10 : fromKg(metric === 'e1rm' ? p.e1rm : metric === 'weight' ? (weighted ? p.addedAtMax ?? 0 : p.maxWeight) : p.volume, unit)
   // Rango de la gráfica: con años de historial, todas las sesiones juntas eran una mancha.
   const [range, setRange] = useState<'3m' | '6m' | '1y' | 'all'>('all')
   const shown = useMemo(() => {
@@ -865,7 +869,10 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
     <>
       <NavBar showBack title={name} right={<button className="icon-btn" onClick={() => setDetail(true)} aria-label={t('Técnica', 'Technique')}><Info size={19} /></button>} />
       <div className="screen with-nav">
-        <Segmented value={metric} onChange={setMetric} options={[
+        <Segmented value={metric} onChange={setMetric} options={noLoad ? [
+          ...(hasKm ? [{ value: 'distance' as const, label: t('Distancia', 'Distance') }] : []),
+          { value: 'duration' as const, label: t('Tiempo', 'Time') },
+        ] : [
           { value: 'e1rm', label: t('Máx. estimado', 'Est. max') },
           { value: 'weight', label: assisted ? t('Ayuda', 'Assist') : weighted ? t('Lastre máx.', 'Max added') : t('Peso máx.', 'Max weight') },
           { value: 'volume', label: t('Volumen', 'Volume') },
@@ -884,7 +891,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
                 {/* En asistidas el valor es la ayuda en negativo: subir es necesitar menos ayuda («−10 kg de ayuda»), no «+10 kg». */}
                 <strong className="delta-big" style={{ color: change >= 0 ? 'var(--text)' : 'var(--red-text)' }}>{assisted && metric === 'weight'
                   ? t(`${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} de ayuda`, `${change > 0 ? '−' : change < 0 ? '+' : ''}${num(Math.abs(Math.round(change * 2) / 2))} ${unit} of help`)
-                  : `${change >= 0 ? '+' : '−'}${num(Math.abs(Math.round(change * 2) / 2))} ${unit}`}</strong>
+                  : `${change >= 0 ? '+' : '−'}${num(Math.abs(Math.round(change * 2) / 2))} ${metric === 'distance' ? 'km' : metric === 'duration' ? 'min' : unit}`}</strong>
                 <span className="small muted">{t('desde el', 'since')} {last.date - first.date > 300 * 864e5 ? dateYear(first.date) : shortDay(first.date)}</span>
               </span>
               {metric === 'e1rm' && <span className="small muted">{t('Máximo estimado (1RM): el peso que podrías levantar una sola vez, calculado a partir de tus series.', 'Estimated max (1RM): the weight you could lift once, worked out from your sets.')}{weighted ? ` ${t('Incluye tu peso corporal.', 'Includes your bodyweight.')}` : ''}</span>}
@@ -897,6 +904,19 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
         </Card>
         {/* Con ayuda de máquina, «lo más que has levantado» no tiene sentido. */}
         {!assisted && <RepRecordsCard exerciseId={id} sessions={sessions} unit={unit} />}
+        {noLoad ? (
+          <>
+            <div className="list-header">{t('Sesiones', 'Sessions')}</div>
+            <div className="list">
+              {[...points].reverse().map((p) => (
+                <div key={p.date} className="list-row">
+                  <span className="grow">{shortDay(p.date)}</span>
+                  <span className="bold">{[p.maxDistance > 0 ? `${num(p.maxDistance)} km` : '', p.maxDuration > 0 ? clock(p.maxDuration) : ''].filter(Boolean).join(' · ')}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : <>
         <div className="list-header session-head"><span>{t('Sesiones', 'Sessions')}</span><span title={points.some((p) => p.addedAtMax !== undefined) ? t('Lastre: el peso extra que añades a tu cuerpo', 'Added: the extra weight on top of your body') : undefined}>{assisted ? t('Ayuda', 'Assist') : points.some((p) => p.addedAtMax !== undefined) ? t('Lastre', 'Added') : t('Serie', 'Set')}</span><span>{t('Máx. est.', 'Est. max')}</span><span>{t('Cambio', 'Change')}</span></div>
         <div className="list">
           {sessionRuns(points).map((run, i, runs) => {
@@ -920,6 +940,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
             )
           })}
         </div>
+        </>}
       </div>
       {detail && <ExerciseSheet exerciseId={id} onClose={() => setDetail(false)} />}
     </>

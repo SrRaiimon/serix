@@ -11,7 +11,7 @@ test('copia con fechas futuras: inicio, fin, series y medidas se quedan en hoy',
   const s = session(0, [exercise('bench', [set(80, 5, { doneAt: future })])], { start: future, end: future + 3600000 })
   const raw = migrateData({ sessions: [s], measurements: [{ id: 'm1', date: future, weight: 70 }] })
   const data = parseBackup(JSON.stringify(raw))
-  const limit = Math.floor(Date.now() / 864e5) * 864e5 + 864e5
+  const limit = new Date().setHours(23, 59, 59, 999) + 1
   assert.ok(data.sessions[0].start < limit)
   assert.ok((data.sessions[0].end ?? 0) < limit)
   assert.ok((data.sessions[0].exercises[0].sets[0].doneAt ?? 0) < limit)

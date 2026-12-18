@@ -174,7 +174,7 @@ export function WorkoutScreen({ session }: { session: Session }) {
         unit={unit}
         kit={kitOf(e.exerciseId, catalog.get(e.exerciseId)?.equipment)}
         barKg={barKg}
-        previous={lastSets(e.exerciseId, history)}
+        previous={lastSets(e.exerciseId, history, e.repsMax)}
         upcoming={session.exercises.slice(i + 1).find((x) => x.sets.some((s) => !s.done))}
         currentSet={currentSet}
         // Los ejercicios ya terminados se pliegan en una línea, salvo el último que acabaste hasta que empiezas el siguiente (así se ven su esfuerzo y su descanso).

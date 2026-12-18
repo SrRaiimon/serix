@@ -222,7 +222,7 @@ function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; se
             <button className="btn primary" style={{ gridColumn: '1 / -1' }} onClick={onClose}>{t('Cerrar', 'Close')}</button>
           ) : (
             <>
-              <button className="btn plain" onClick={onClose}><Square size={18} /> {t('Parar', 'Stop')}</button>
+              <button className="btn plain" onClick={() => { if (pos.segment.kind === 'prep' || confirm(t('¿Parar el temporizador? Se perderá por dónde ibas.', 'Stop the timer? Your place will be lost.'))) onClose() }}><Square size={18} /> {t('Parar', 'Stop')}</button>
               {config.mode === 'amrap'
                 ? <button className="btn plain" onClick={() => { setAmrapRounds((n) => n + 1); navigator.vibrate?.(30) }}><Plus size={18} /> {t('Ronda', 'Round')}</button>
                 : <span />}

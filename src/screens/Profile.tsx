@@ -1028,6 +1028,12 @@ function GlossarySheet({ onClose }: { onClose: () => void }) {
     [t('Superserie', 'Superset'), t('Dos ejercicios seguidos sin descansar entre ellos; descansas al acabar la ronda.', 'Two exercises back to back with no rest between them; you rest after the round.')],
     [t('Descarga', 'Deload'), t('Una semana más suave (menos peso o series) para recuperarte y seguir progresando.', 'An easier week (less weight or fewer sets) to recover and keep progressing.')],
     [t('Hidratos', 'Carbs'), t('Hidratos de carbono: pan, arroz, pasta, fruta, patata… Son tu principal fuente de energía.', 'Carbohydrates: bread, rice, pasta, fruit, potato… Your main source of energy.')],
+    [t('WOD', 'WOD'), t('El entreno del día: una tanda corta e intensa, distinta cada día.', 'The workout of the day: a short, intense session that changes daily.')],
+    [t('Por tiempo', 'For time'), t('Hacer el trabajo marcado lo antes posible: cuenta lo que tardas.', 'Do the set work as fast as you can: your time is the score.')],
+    [t('Tabata', 'Tabata'), t('Intervalos de 20 segundos a tope y 10 de descanso, ocho veces seguidas.', 'Intervals of 20 seconds all out and 10 of rest, eight times in a row.')],
+    [t('Tempo', 'Tempo'), t('El ritmo de cada repetición, en segundos: 3-1-1 es bajar en 3, parar 1 y subir en 1.', 'The pace of each rep, in seconds: 3-1-1 means 3 down, 1 pause and 1 up.')],
+    [t('Isométrico', 'Isometric'), t('Aguantar una postura sin moverte, como la plancha.', 'Holding a position without moving, like a plank.')],
+    [t('Déficit', 'Deficit'), t('Comer menos calorías de las que gastas: así se pierde grasa.', 'Eating fewer calories than you burn: that is how you lose fat.')],
     [t('Calentamiento', 'Warm-up'), t('Series ligeras antes de las de verdad, para preparar el músculo y la técnica.', 'Light sets before the real ones, to prepare the muscle and the technique.')],
   ]
   return (

@@ -13,7 +13,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, cardioStat, workingSets, type PersonalRecord } from '../lib/stats'
 import { getData, finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -119,7 +119,7 @@ export function SessionStats({ session, unit, celebrate }: { session: Session; u
   return (
     <StatBand celebrate={celebrate} items={[
       { value: duration(sessionDuration(session)), label: t('Duración', 'Duration') },
-      { value: tons(sessionVolume(session), unit), label: t('Peso movido', 'Weight moved') },
+      cardioStat(session) ?? { value: tons(sessionVolume(session), unit), label: t('Peso movido', 'Weight moved') },
       { value: sessionSets(session), label: t('Series hechas', 'Sets done') },
       { value: sessionReps(session), label: t('Repeticiones', 'Reps') },
     ]} />

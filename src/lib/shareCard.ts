@@ -1,7 +1,7 @@
 import { exerciseUnit } from './weightLadder'
 import { DECOR, HEAD, REGIONS, SILHOUETTE } from '../components/muscleShapes'
 import { day, duration, fromKg, int, tons, weight, type Unit } from './format'
-import { sessionDuration, sessionReps, sessionSets, sessionVolume, setUnits, workingSets, type PersonalRecord } from './stats'
+import { cardioStat, sessionDuration, sessionReps, sessionSets, sessionVolume, setUnits, workingSets, type PersonalRecord } from './stats'
 import type { Session } from './store'
 import { setShortText, trackingOf } from './tracking'
 import { locale, plural, t } from './i18n'
@@ -67,9 +67,10 @@ export function shareCardSVG({ session, unit, records, secondaryOf, story = fals
   }
   const paint = (name: string): Paint => (primary.has(name) ? 'p' : secondary.has(name) ? 's' : 'm')
 
+  const cardio = cardioStat(session)
   const stats: [string, string][] = [
     [duration(sessionDuration(session)), t('Duración', 'Duration')],
-    [tons(sessionVolume(session), unit), t('Peso movido', 'Weight moved')],
+    cardio ? [cardio.value, cardio.label] : [tons(sessionVolume(session), unit), t('Peso movido', 'Weight moved')],
     [String(sessionSets(session)), t('Series', 'Sets')],
     records.length ? [String(records.length), records.length === 1 ? t('Récord', 'Record') : t('Récords', 'Records')] : [String(sessionReps(session)), t('Repeticiones', 'Reps')],
   ]

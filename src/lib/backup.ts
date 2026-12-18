@@ -203,8 +203,8 @@ function recovery(v: unknown): Session['recovery'] {
   return Object.keys(out).length ? out as Session['recovery'] : undefined
 }
 
-/** Hasta dónde se admite una fecha: el final de hoy. Redondeado al día, para que dos lecturas seguidas den lo mismo. */
-const futureLimit = () => Math.floor(Date.now() / DAY) * DAY + DAY - 1
+/** Hasta dónde se admite una fecha: el final de hoy en el huso del móvil (con el día UTC, en España caía ya en mañana). */
+const futureLimit = () => new Date().setHours(23, 59, 59, 999)
 
 function session(v: unknown): Session | undefined {
   if (!isObj(v) || typeof v.start !== 'number') return undefined

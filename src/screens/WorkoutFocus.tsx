@@ -192,7 +192,7 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
   const timed = trackingOf(exercise) !== 'weight_reps'
   const slot = groupSlots(session.exercises)[exIndex]
   // Lo que ayuda a decidir la carga: lo de la última vez, qué viene después y cuánto llevas.
-  const prev = lastSets(exercise.exerciseId, finishedSessions(getData())).filter((x) => x.kind !== 'drop')
+  const prev = lastSets(exercise.exerciseId, finishedSessions(getData()), exercise.repsMax).filter((x) => x.kind !== 'drop')
   const prevAny = prev[Math.max(0, number ? number - 1 : 0)] ?? prev.at(-1)
   const prevSet = !timed ? prevAny : undefined
   // En un ejercicio por tiempo, lo de la última vez son los segundos (la lista ya los enseña).
