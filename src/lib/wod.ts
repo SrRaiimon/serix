@@ -90,6 +90,10 @@ const KITS: Record<EquipmentProfile, Kit[]> = {
   bodyweight: ['none'],
 }
 
+/** Con sobrepeso o poco impacto: ni carreras con giros, ni escaladores, ni el balanceo hollow (cuello y lumbares), ni el peso muerto a una pierna, ni fondos en banco (hombro). */
+const TOUGH_ON_JOINTS = new Set(['Shuttle_Run', 'Mountain_Climbers', 'Hollow_Rock', 'Single_Leg_Deadlift', 'Bench_Dips', 'Skater_Jumps'])
+const gentle = (id: string, noImpact: boolean) => !(noImpact && (isHighImpact(id) || TOUGH_ON_JOINTS.has(id)))
+
 const LEVEL: Record<TrainingLevel, number> = { beginner: 0, intermediate: 1, advanced: 2 }
 const SCALE: Record<TrainingLevel, number> = { beginner: 0.7, intermediate: 1, advanced: 1.25 }
 
@@ -131,7 +135,7 @@ function benchmark(n: number, equipment: EquipmentProfile, level: TrainingLevel,
   const b = BENCHMARKS[n - 1]
   const kit = new Set(KITS[equipment])
   // El primer ejercicio que permita tu material y tu nivel (si ninguno, el último, el más sencillo).
-  const fits = (x: string) => { const e = entry(x); return kit.has(e?.[1] ?? 'none') && (e?.[4] ?? 0) <= LEVEL[level] && !(noImpact && isHighImpact(x)) }
+  const fits = (x: string) => { const e = entry(x); return kit.has(e?.[1] ?? 'none') && (e?.[4] ?? 0) <= LEVEL[level] && gentle(x, noImpact) }
   const moves = b.moves.map(([ids, amount]) => {
     // A quien empieza, sprawl en vez de burpee: sin salto.
     const last = ids.at(-1)!
@@ -175,7 +179,7 @@ export function wodOf(day: string, equipment: EquipmentProfile, level: TrainingL
   const rnd = random(`${day}|${equipment}|${level}|${variant}`)
   const pick = <T>(list: T[]) => list[Math.floor(rnd() * list.length)]
   const kit = new Set(KITS[equipment])
-  const pool = POOL.filter((e) => kit.has(e[1]) && e[4] <= LEVEL[level] && (!catalog || catalog.get(e[0])) && !(noImpact && isHighImpact(e[0])))
+  const pool = POOL.filter((e) => kit.has(e[1]) && e[4] <= LEVEL[level] && (!catalog || catalog.get(e[0])) && gentle(e[0], noImpact))
   const ofRole = (role: Role, used: Set<string>) => pool.filter((e) => e[2] === role && !used.has(e[0]))
   const roll = rnd()
   const format: WodFormat = roll < 0.4 ? 'amrap' : roll < 0.75 ? 'forTime' : 'emom'

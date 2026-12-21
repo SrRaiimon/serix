@@ -10,7 +10,7 @@ import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
 import { navigate } from '../lib/router'
 import { isStandalone, promptInstall, useCanPromptInstall } from '../lib/pwa'
-import { e1rm, sessionDuration, sessionVolume } from '../lib/stats'
+import { e1rm, sessionDuration, sessionSets, sessionVolume } from '../lib/stats'
 import { MAX_BACKUP_BYTES, parseBackup } from '../lib/backup'
 import { downloadCsv } from '../lib/exportCsv'
 import { migrateCatalog } from '../lib/migrate'
@@ -364,7 +364,9 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         {sessions.length > 0 && <div className="hero-facts">
           <span className="hero-fact"><strong>{sessions.length}</strong>{sessions.length === 1 ? t('entrenamiento', 'workout') : t('entrenamientos', 'workouts')}</span>
           <span className="hero-fact"><strong>{(() => { const ms = sessions.reduce((t, s) => t + sessionDuration(s), 0); return ms >= 10 * 3600000 ? `${Math.round(ms / 3600000)} h` : duration(ms) })()}</strong>{t('en total', 'in total')}</span>
-          <span className="hero-fact"><strong>{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)}</strong>{t('movidos', 'moved')}</span>
+          {sessions.some((s) => sessionVolume(s) > 0)
+            ? <span className="hero-fact"><strong>{tons(sessions.reduce((t, s) => t + sessionVolume(s), 0), settings.unit)}</strong>{t('movidos', 'moved')}</span>
+            : <span className="hero-fact"><strong>{plural(sessions.reduce((t, s) => t + sessionSets(s), 0), ['serie', 'series'], ['set', 'sets'])}</strong>{t('hechas', 'done')}</span>}
         </div>}
       </section>
 
@@ -1028,6 +1030,10 @@ function GlossarySheet({ onClose }: { onClose: () => void }) {
     [t('Superserie', 'Superset'), t('Dos ejercicios seguidos sin descansar entre ellos; descansas al acabar la ronda.', 'Two exercises back to back with no rest between them; you rest after the round.')],
     [t('Descarga', 'Deload'), t('Una semana más suave (menos peso o series) para recuperarte y seguir progresando.', 'An easier week (less weight or fewer sets) to recover and keep progressing.')],
     [t('Hidratos', 'Carbs'), t('Hidratos de carbono: pan, arroz, pasta, fruta, patata… Son tu principal fuente de energía.', 'Carbohydrates: bread, rice, pasta, fruit, potato… Your main source of energy.')],
+    [t('RIR', 'RIR'), t('Repeticiones que te quedaban en reserva al acabar la serie: RIR 2 es lo mismo que RPE 8.', 'Reps in reserve when you finish a set: RIR 2 is the same as RPE 8.')],
+    [t('1RM estimado (e1RM)', 'Estimated 1RM (e1RM)'), t('Lo máximo que podrías levantar una vez, calculado con el peso y las repeticiones de tus series.', 'The most you could lift once, worked out from the weight and reps of your sets.')],
+    [t('Drop set', 'Drop set'), t('Al acabar la serie quitas peso y sigues sin descansar para sacar más repeticiones.', 'When the set ends you lower the weight and keep going without rest for more reps.')],
+    [t('C (calentamiento)', 'W (warm-up)'), t('Las series marcadas con la letra de calentamiento son más ligeras y no cuentan en tu volumen ni en tus récords.', 'Sets marked with the warm-up letter are lighter and do not count towards your volume or records.')],
     [t('WOD', 'WOD'), t('El entreno del día: una tanda corta e intensa, distinta cada día.', 'The workout of the day: a short, intense session that changes daily.')],
     [t('Por tiempo', 'For time'), t('Hacer el trabajo marcado lo antes posible: cuenta lo que tardas.', 'Do the set work as fast as you can: your time is the score.')],
     [t('Tabata', 'Tabata'), t('Intervalos de 20 segundos a tope y 10 de descanso, ocho veces seguidas.', 'Intervals of 20 seconds all out and 10 of rest, eight times in a row.')],

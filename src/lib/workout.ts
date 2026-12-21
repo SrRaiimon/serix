@@ -463,8 +463,10 @@ export function replaceSessionExercise(sessionId: string, sessionExerciseId: str
     // Sin el calentamiento ni los drop sets, y por lados la pareja cuenta una (antes el nuevo salía con el doble).
     const pending = setUnits(old.sets.filter((s) => !s.done)).length
     const tracking = defaultTracking(exercise)
+    // Pasa de pesado (3-5) a 8-12: el descanso de 3 minutos ya no hace falta.
+    const lighter = old.repsMax > 0 && old.repsMax <= 6 && ['dumbbell', 'kettlebell', 'band', 'bodyweight', 'suspension'].includes(exercise.equipment)
     const fresh = sessionExercise({
-      exerciseId: exercise.id, name: exercise.name, muscle: exercise.muscle, rest: old.rest,
+      exerciseId: exercise.id, name: exercise.name, muscle: exercise.muscle, rest: lighter ? Math.min(old.rest, 120) : old.rest,
       // Las 3-5 repeticiones son de barra: con mancuernas de casa, bandas o el cuerpo no se llega a un peso que las pida.
       ...(old.repsMax > 0 && old.repsMax <= 6 && ['dumbbell', 'kettlebell', 'band', 'bodyweight', 'suspension'].includes(exercise.equipment)
         ? { repsMin: 8, repsMax: 12 } : { repsMin: old.repsMin, repsMax: old.repsMax }),

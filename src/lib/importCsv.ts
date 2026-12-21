@@ -223,7 +223,10 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
       const wHead = header[col('Weight')] ?? ''
       weight = toKg(num(get(row, 'Weight')), /\(kg\)/i.test(wHead) ? 'kg' : /\(lbs?\)/i.test(wHead) ? 'lb' : unit)
       const dHead = header[col('Distance')] ?? ''
-      distance = num(get(row, 'Distance')) * (/meter|\(m\)/i.test(dHead) ? 0.001 : /\(km\)/i.test(dHead) ? 1 : /\(mi/i.test(dHead) ? MI : unit === 'lb' ? MI : 1)
+      const raw = num(get(row, 'Distance'))
+      // Strong exporta la distancia en metros. Sin unidad en la cabecera, un valor de más de 1.000 no puede ser km (ni millas): son metros.
+      const meters = /meter|\(m\)/i.test(dHead) || (!/\(km\)|\(mi/i.test(dHead) && raw > MAX_KM)
+      distance = raw * (meters ? 0.001 : /\(km\)/i.test(dHead) ? 1 : /\(mi/i.test(dHead) ? MI : unit === 'lb' ? MI : 1)
     } else {
       weight = col('weight_kg') >= 0 ? num(get(row, 'weight_kg')) : toKg(num(get(row, 'weight_lbs')), 'lb')
       distance = col('distance_km') >= 0 ? num(get(row, 'distance_km')) : num(get(row, 'distance_miles')) * MI
@@ -273,6 +276,9 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
 /** Nombres habituales en Strong y Hevy → ejercicio del catálogo (comprobados en los tests). */
 export const ALIASES: Record<string, string> = {
   'bench press (barbell)': 'Barbell_Bench_Press_-_Medium_Grip',
+  // Sin esto, «Barbell Row» se emparejaba con el remo al mentón (otro ejercicio).
+  'barbell row': 'Bent_Over_Barbell_Row',
+  'row (barbell)': 'Bent_Over_Barbell_Row',
   'bench press (dumbbell)': 'Dumbbell_Bench_Press',
   'bench press (smith machine)': 'Smith_Machine_Bench_Press',
   'incline bench press (barbell)': 'Barbell_Incline_Bench_Press_-_Medium_Grip',

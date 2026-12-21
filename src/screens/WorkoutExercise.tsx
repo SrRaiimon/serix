@@ -326,7 +326,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       )}
       {weightHint && !(firstEver && !bodyweight) && (
         <span className="small muted">
-          {bodyweight ? t('Sin lastre, deja el peso en 0.', 'With no added weight, leave the weight at 0.')
+          {bodyweight ? t('Sin peso extra, deja los kg en 0.', 'With no added weight, leave the weight at 0.')
             : repsTarget
               ? t(`¿Qué peso? Uno con el que hagas ${repsTarget} repeticiones bien hechas y aún te queden 2 más. La próxima vez te lo proponemos.`, `Which weight? One you can lift ${repsTarget} times with good form and 2 more left in you. Next time we suggest it.`)
               : t('¿Qué peso? Uno que muevas bien y con el que aún te queden 2 repeticiones más. La próxima vez te lo proponemos.', 'Which weight? One you move well, with 2 more reps left in you. Next time we suggest it.')}
@@ -340,7 +340,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         {tracking === 'weight_reps' && <>
           {exercise.assisted
             ? <span title={t('Ayuda de la máquina', 'Machine assistance')}>{t('AYUDA', 'ASSIST')}</span>
-            : <span title={bodyweight ? t('Lastre añadido (0 = sin peso)', 'Added weight (0 = none)') : exercise.perHand ? t('Peso de cada mancuerna', 'Weight of each dumbbell') : undefined}>{bodyweight ? t('LASTRE', `+${unit.toUpperCase()}`) : exercise.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span>}
+            : <span title={bodyweight ? t('Peso extra añadido (0 = ninguno)', 'Added weight (0 = none)') : exercise.perHand ? t('Peso de cada mancuerna', 'Weight of each dumbbell') : undefined}>{bodyweight ? t('KG EXTRA', `+${unit.toUpperCase()}`) : exercise.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span>}
           <span>REPS</span>
         </>}
         {tracking === 'time' && <span>{t('TIEMPO', 'TIME')}</span>}
@@ -400,6 +400,8 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
               if (inGroupWithNext) { stopRest(); return on.groupNext() }
               // Lo que toca después: la siguiente serie pendiente de este ejercicio o del siguiente.
               const later = exercise.sets.slice(i + 1).find((s) => !s.done)
+              // Acabar una carrera o un remo no pide el descanso de las series de peso: al siguiente ejercicio se pasa cuando se quiera.
+              if (!later && exercise.tracking === 'distance_time') return stopRest()
               const nextUp = later ? spokenSet(exercise, later, unit) : upcoming ? spokenSet(upcoming, upcoming.sets.find((s) => !s.done)!, unit) : undefined
               // Tras la última serie del entreno no hay nada que descansar.
               const pending = data.sessions.find((s) => s.id === sessionId)?.exercises.some((e) => e.sets.some((s) => !s.done && s.id !== set.id))

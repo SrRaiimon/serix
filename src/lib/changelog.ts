@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.121',
+    items: [
+      ['Con un top set y series ligeras detrás (110×3 y luego 90×12), la serie propuesta ya no repite el peso máximo con las 12 repeticiones.', 'After a top set and lighter back-off sets (110×3 then 90×12), the suggested sets no longer repeat the top weight with 12 reps.'],
+      ['El cardio ya no sale con «0 kg»: en el historial, el informe y Perfil verás los km o el tiempo, y un cardio apuntado después dura lo que sus tiempos.', 'Cardio no longer shows “0 kg”: history, the report and Profile show km or time, and cardio logged afterwards lasts as long as its times.'],
+      ['Al acabar una carrera o un remo ya no arranca el descanso de 1:30.', 'Finishing a run or a row no longer starts the 1:30 rest.'],
+      ['Al sustituir un ejercicio pesado por uno de 8-12 repeticiones, el descanso baja a 2 minutos como mucho.', 'Swapping a heavy exercise for an 8-12 rep one now caps the rest at 2 minutes.'],
+      ['La meta de peso explica por qué no se puede guardar; «Lastre» pasa a «Kg extra» y el WOD avisa de pesos exagerados.', 'The weight goal says why it cannot be saved; “Added weight” becomes “Extra kg” and the WOD warns about silly weights.'],
+      ['Con sobrepeso, el WOD evita escaladores, hollow rock, peso muerto a una pierna y fondos en banco. Importar de Strong lee la distancia en metros y empareja bien «Barbell Row».', 'With extra weight, the WOD avoids mountain climbers, hollow rock, single-leg deadlifts and bench dips. Strong imports read distance in metres and match “Barbell Row” correctly.'],
+      ['El glosario explica también RIR, 1RM estimado, drop set y la «C» del calentamiento.', 'The glossary also explains RIR, estimated 1RM, drop sets and the warm-up “C”.'],
+    ],
+  },
+  {
     version: '0.1.120',
     items: [
       ['Un día pesado y otro ligero del mismo ejercicio ya no se mezclan: la progresión mira la última vez con las mismas repeticiones.', 'A heavy day and a light day of the same exercise no longer mix: progression looks at your last time with the same reps.'],

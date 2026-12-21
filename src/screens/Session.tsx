@@ -13,7 +13,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, cardioStat, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, cardioStat, loadLabel, workingSets, type PersonalRecord } from '../lib/stats'
 import { getData, finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -35,7 +35,7 @@ function setNotes(id: string, notes: string) {
 export function shareText(s: Session, unit: Unit): string {
   const lines = [
     `${s.name} — ${day(s.start)}`,
-    `${duration(sessionDuration(s))} · ${tons(sessionVolume(s), unit)} · ${plural(sessionSets(s), ['serie', 'series'], ['set', 'sets'])}`,
+    `${duration(sessionDuration(s))} · ${loadLabel(s, tons(sessionVolume(s), unit))} · ${plural(sessionSets(s), ['serie', 'series'], ['set', 'sets'])}`,
     '',
   ]
   const slots = groupSlots(s.exercises)
@@ -121,7 +121,8 @@ export function SessionStats({ session, unit, celebrate }: { session: Session; u
       { value: duration(sessionDuration(session)), label: t('Duración', 'Duration') },
       cardioStat(session) ?? { value: tons(sessionVolume(session), unit), label: t('Peso movido', 'Weight moved') },
       { value: sessionSets(session), label: t('Series hechas', 'Sets done') },
-      { value: sessionReps(session), label: t('Repeticiones', 'Reps') },
+      sessionReps(session) > 0 ? { value: sessionReps(session), label: t('Repeticiones', 'Reps') }
+        : { value: session.exercises.filter((e) => workingSets(e).length).length, label: t('Ejercicios', 'Exercises') },
     ]} />
   )
 }

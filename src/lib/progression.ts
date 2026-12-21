@@ -102,6 +102,23 @@ const blank = (weight: number, reps: number, extra: Partial<SetEntry> = {}): Set
  * `last` son las series de trabajo de la última vez (sin descargas) y `history` las sesiones terminadas.
  */
 export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: Unit, now = Date.now()): Plan | undefined {
+  // Top set y back-off (100×5, 105×4, 110×3 y luego 90×12): la progresión se calcula con las series pesadas y las
+  // ligeras del final se repiten como estaban. Antes todas salían al peso máximo y con las 12 repeticiones del back-off.
+  if (ex.progression === 'double' || ex.progression === 'linear') {
+    const work = last.filter((s) => s.kind !== 'drop')
+    const max = Math.max(0, ...work.map((s) => s.weight))
+    let firstBack = work.length
+    while (firstBack > 1 && work[firstBack - 1].weight > 0 && work[firstBack - 1].weight < max * 0.85) firstBack--
+    if (max > 0 && firstBack < work.length) {
+      const back = work.slice(firstBack)
+      const p = planCore({ ...ex, sets: Math.max(ex.sets - back.length, 1) }, last.filter((s) => s.kind === 'drop' || !back.includes(s)), history, unit, now)
+      return p && { ...p, sets: [...p.sets, ...back.map((s) => blank(s.weight, s.reps))] }
+    }
+  }
+  return planCore(ex, last, history, unit, now)
+}
+
+function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Unit, now: number): Plan | undefined {
   if (ex.progression === 'wave531') {
     if (!ex.trainingMax) return undefined
     const since = ex.tmSince ?? 0

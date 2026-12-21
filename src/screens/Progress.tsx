@@ -654,6 +654,9 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
         </label>
       </div>
       {tooLow && <span className="small bold" role="alert">{t('Con tu altura, ese peso está por debajo de lo saludable. Háblalo con tu médico antes de buscarlo.', 'For your height, that weight is below the healthy range. Talk to a doctor before aiming for it.')}</span>}
+      {kgText.trim() !== '' && !pastDate && !valid && !!from && (kg < 30 || kg > 300
+        ? <span className="small muted" role="alert">{t(`Pon un peso entre ${num(fromKg(30, unit))} y ${num(fromKg(300, unit))} ${unit}.`, `Enter a weight between ${num(fromKg(30, unit))} and ${num(fromKg(300, unit))} ${unit}.`)}</span>
+        : <span className="small muted" role="alert">{t('La meta tiene que ser distinta de tu peso de partida (al menos 0,5 kg de diferencia).', 'The goal must differ from your starting weight (at least 0.5 kg).')}</span>)}
       {pastDate && <span className="small muted" role="alert">{t('La fecha de la meta tiene que ser de hoy en adelante.', 'The goal date must be today or later.')}</span>}
       <span className="small muted">{from
         ? t(`Partes de ${num(fromKg(from, unit))} ${unit}. Se mide con la tendencia de tus pesadas (Perfil → Medidas), no con la última, que varía mucho de un día a otro.`, `You start from ${num(fromKg(from, unit))} ${unit}. It uses the trend of your weigh-ins (Profile → Measurements), not the last one, which varies a lot day to day.`)

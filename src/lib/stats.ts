@@ -66,7 +66,18 @@ export const sessionSets = (s: Session) => s.exercises.reduce((t, e) => t + setC
 export const sessionReps = (s: Session) =>
   s.exercises.reduce((t, e) => t + workingSets(e).reduce((v, x) => v + x.reps, 0), 0)
 
-export const sessionDuration = (s: Session) => (s.end ?? Date.now()) - s.start
+/**
+ * Lo que duró: del inicio al fin, y como mínimo la suma de los tiempos de las series. Un cardio apuntado después
+ * (10,5 km en 51:30 con el entreno abierto un minuto) duraba «<1 min».
+ */
+export const sessionDuration = (s: Session) => {
+  const span = (s.end ?? Date.now()) - s.start
+  const timed = s.exercises.reduce((n, e) => n + workingSets(e).reduce((v, x) => v + (x.duration ?? 0), 0), 0) * 1000
+  return s.end === undefined ? span : Math.max(span, timed)
+}
+
+/** Lo movido, en texto corto para una fila: toneladas, o los km / el tiempo en un entreno sin peso (en vez de «0 kg»). */
+export const loadLabel = (s: Session, tonsText: string) => (sessionVolume(s) > 0 ? tonsText : cardioStat(s)?.value ?? tonsText)
 
 export interface PersonalRecord {
   exerciseId: string

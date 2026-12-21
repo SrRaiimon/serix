@@ -5,7 +5,7 @@ import { addsLoad, liftText } from '../lib/bodyweight'
 import { day, duration, editable, fromKg, int, shortDay, tons, weight } from '../lib/format'
 import { locale, plural, t } from '../lib/i18n'
 import { dayGoalOptions, dayStatus, dayTotals, goalsForDay } from '../lib/nutrition'
-import { periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
+import { loadLabel, periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
 import { finishedSessions, useData } from '../lib/store'
 
 // Informe de un mes en una página, para enseñarlo a un entrenador o nutricionista: se imprime o se
@@ -88,7 +88,7 @@ export function ReportScreen() {
               <table>
                 <thead><tr><th>{t('Día', 'Day')}</th><th>{t('Entreno', 'Workout')}</th><th>{t('Duración', 'Duration')}</th><th>{t('Peso movido', 'Weight moved')}</th></tr></thead>
                 <tbody>{r.sessions.map((s) => (
-                  <tr key={s.id}><td>{shortDay(s.start)}</td><td>{s.name}</td><td>{duration(sessionDuration(s))}</td><td>{tons(sessionVolume(s), unit)}</td></tr>
+                  <tr key={s.id}><td>{shortDay(s.start)}</td><td>{s.name}</td><td>{duration(sessionDuration(s))}</td><td>{loadLabel(s, tons(sessionVolume(s), unit))}</td></tr>
                 ))}</tbody>
               </table>
             )}
