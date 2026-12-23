@@ -182,6 +182,9 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
   // Fechas que no se pudieron leer (cada texto distinto, una vez): antes esos entrenos se perdían sin decirlo.
   const badDates = new Set<string>()
 
+  // Strong exporta la distancia en metros sin decirlo en la cabecera. Con algún valor de 100 o más (400 m, 5000 m) el archivo va en metros:
+  // 100 km en una sola serie no existe, y 3,2 (km o millas) sí. Con solo valores pequeños se sigue leyendo como km (o millas con libras).
+  const metersFile = format === 'strong' && !/\((km|mi)/i.test(header[col('Distance')] ?? '') && rows.slice(1).some((r) => num(get(r, 'Distance')) >= 100)
   for (const row of rows.slice(1)) {
     const isStrong = format === 'strong'
     const startText = isStrong ? get(row, 'Date') : get(row, 'start_time')
@@ -224,8 +227,7 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
       weight = toKg(num(get(row, 'Weight')), /\(kg\)/i.test(wHead) ? 'kg' : /\(lbs?\)/i.test(wHead) ? 'lb' : unit)
       const dHead = header[col('Distance')] ?? ''
       const raw = num(get(row, 'Distance'))
-      // Strong exporta la distancia en metros. Sin unidad en la cabecera, un valor de más de 1.000 no puede ser km (ni millas): son metros.
-      const meters = /meter|\(m\)/i.test(dHead) || (!/\(km\)|\(mi/i.test(dHead) && raw > MAX_KM)
+      const meters = /meter|\(m\)/i.test(dHead) || metersFile
       distance = raw * (meters ? 0.001 : /\(km\)/i.test(dHead) ? 1 : /\(mi/i.test(dHead) ? MI : unit === 'lb' ? MI : 1)
     } else {
       weight = col('weight_kg') >= 0 ? num(get(row, 'weight_kg')) : toKg(num(get(row, 'weight_lbs')), 'lb')
@@ -386,6 +388,11 @@ export const ALIASES: Record<string, string> = {
   'kettlebell swing': 'One-Arm_Kettlebell_Swings',
   'farmers walk': 'Farmers_Walk',
   'running (treadmill)': 'Running_Treadmill',
+  'running (outdoor)': 'Trail_Running_Walking',
+  'running': 'Running_Treadmill',
+  'walking (outdoor)': 'Trail_Running_Walking',
+  'hiking': 'Trail_Running_Walking',
+  'cycling (outdoor)': 'Bicycling',
   'treadmill': 'Running_Treadmill',
   'walking': 'Walking_Treadmill',
   'rowing (machine)': 'Rowing_Stationary',

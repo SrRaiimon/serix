@@ -111,11 +111,28 @@ export function plan(ex: PlanInput, last: SetEntry[], history: Session[], unit: 
     while (firstBack > 1 && work[firstBack - 1].weight > 0 && work[firstBack - 1].weight < max * 0.85) firstBack--
     if (max > 0 && firstBack < work.length) {
       const back = work.slice(firstBack)
-      const p = planCore({ ...ex, sets: Math.max(ex.sets - back.length, 1) }, last.filter((s) => s.kind === 'drop' || !back.includes(s)), history, unit, now)
+      const top = last.filter((s) => s.kind === 'drop' || !back.includes(s))
+      const p = keepRamp(planCore({ ...ex, sets: Math.max(ex.sets - back.length, 1) }, top, history, unit, now), top.filter((s) => s.kind !== 'drop'))
       return p && { ...p, sets: [...p.sets, ...back.map((s) => blank(s.weight, s.reps))] }
     }
+    return keepRamp(planCore(ex, last, history, unit, now), work)
   }
   return planCore(ex, last, history, unit, now)
+}
+
+/**
+ * Una rampa (100×5, 105×4, 110×3) sigue siendo rampa: el cambio de peso (+2,5 kg, o el mismo) se aplica a cada serie, en vez de
+ * poner todas al peso del top set (la primera subía un 10 % de golpe).
+ */
+function keepRamp(p: Plan | undefined, top: SetEntry[]): Plan | undefined {
+  if (!p?.auto || (p.auto.kind !== 'up' && p.auto.kind !== 'hold' && p.auto.kind !== 'down')) return p
+  const weights = top.filter((s) => s.weight > 0).map((s) => s.weight)
+  const max = Math.max(0, ...weights)
+  if (weights.length !== p.sets.length || weights.every((w) => w === max)) return p
+  const flat = p.sets[0].weight
+  if (!p.sets.every((s) => s.weight === flat)) return p
+  const shift = flat - max
+  return { ...p, sets: p.sets.map((s, i) => ({ ...s, weight: Math.max(0, weights[i] + shift) })) }
 }
 
 function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Unit, now: number): Plan | undefined {

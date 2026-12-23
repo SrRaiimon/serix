@@ -239,7 +239,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
             {/* Tocar aquí abre la ficha: se dice, porque por el nombre solo no se adivinaba. */}
             <span className="small muted" style={{ display: 'block' }}>{muscleLabel(exercise.muscle)} · <span className="technique-link">{t('Ver técnica', 'View technique')}</span></span>
             <span className="small exercise-meta">
-              {[objective, exercise.tempo ? `tempo\u00a0${exercise.tempo}` : '', inGroupWithNext ? t(`Sin descanso, sigue con ${nextName}`, `No rest, go on to ${nextName}`) : `${t('descanso', 'rest')}\u00a0${rest(exercise.rest).replace(' ', '\u00a0')}`].filter(Boolean).join(' · ')}
+              {[objective, exercise.tempo ? `tempo\u00a0${exercise.tempo}` : '', inGroupWithNext ? t(`Sin descanso, sigue con ${nextName}`, `No rest, go on to ${nextName}`) : exercise.tracking === 'distance_time' ? '' : `${t('descanso', 'rest')}\u00a0${rest(exercise.rest).replace(' ', '\u00a0')}`].filter(Boolean).join(' · ')}
             </span>
           </span>
         </button>

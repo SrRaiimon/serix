@@ -390,7 +390,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
       <div className="screen with-nav">
         <div>
           <div className="bold">{day(session.start)}</div>
-          {session.end && <div className="small muted">{time(session.start)} – {time(session.end)}</div>}
+          {session.end && <div className="small muted">{time(session.start)} – {time(session.start + sessionDuration(session))}</div>}
         </div>
         <SessionStats session={session} unit={unit} />
         <BurnLine session={session} />

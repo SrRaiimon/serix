@@ -11,9 +11,11 @@ const MET_CARDIO = 7
 const MET_WOD = 8
 
 /** Kcal estimadas de un entrenamiento terminado (0 si no se sabe el peso o no tiene duración). */
-export function sessionKcal(s: { start: number; end?: number; wod?: unknown; exercises: { tracking?: Tracking }[] }, kg: number | undefined): number {
+export function sessionKcal(s: { start: number; end?: number; wod?: unknown; exercises: { tracking?: Tracking; sets?: { duration?: number; done?: boolean; warmup?: boolean }[] }[] }, kg: number | undefined): number {
   if (!kg || s.end === undefined || !s.exercises.length) return 0
-  const hours = Math.min(4, Math.max(0, (s.end - s.start) / 3600000))
+  // Como mínimo, la suma de los tiempos de las series: una caminata de 30 min apuntada en un entreno de 2 daba 10 kcal.
+  const timed = s.exercises.reduce((n, e) => n + (e.sets ?? []).filter((x) => x.done !== false && !x.warmup).reduce((v, x) => v + (x.duration ?? 0), 0), 0)
+  const hours = Math.min(4, Math.max(0, Math.max(s.end - s.start, timed * 1000) / 3600000))
   const cardio = s.exercises.filter((e) => e.tracking === 'distance_time').length / s.exercises.length
   // Se cuenta lo que el entreno gasta de más sobre estar sentado (MET − 1): el reposo ya va en la base
   // del día, y si no se contaría dos veces.

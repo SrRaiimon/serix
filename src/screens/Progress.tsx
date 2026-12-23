@@ -10,7 +10,7 @@ import { shareImage, svgToPng } from '../lib/shareCard'
 import { addDays, clock, dayKey, duration, fromKg, int, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
-import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
+import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionReps, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
 import { getData, finishedSessions, updateSettings, useData, withUndo, type Session } from '../lib/store'
 import type { Unit } from '../lib/format'
 import { ExerciseSheet } from './Exercises'
@@ -408,7 +408,9 @@ function Summary({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             { value: sessions.length, label: t('Entrenos totales', 'Total workouts') },
             { value: hours(totalTime), label: t('Tiempo total', 'Total time') },
             { value: streakWeeks(sessions, Date.now(), getData().settings.pauses), label: t('Semanas seguidas', 'Weeks in a row') },
-            { value: tons(sessions.reduce((v, s) => v + sessionVolume(s), 0), unit), label: t('Peso movido en total', 'Total weight moved') },
+            sessions.some((s) => sessionVolume(s) > 0)
+              ? { value: tons(sessions.reduce((v, s) => v + sessionVolume(s), 0), unit), label: t('Peso movido en total', 'Total weight moved') }
+              : { value: int(sessions.reduce((v, s) => v + sessionReps(s), 0)), label: t('Repeticiones en total', 'Total reps') },
           ]} />
           <Card title={t('Peso movido cada semana', 'Weight moved each week')} icon={ChartColumn}>
             <BarChart data={weeks.map((w) => ({ label: shortDay(w.start), value: fromKg(w.volume, unit) }))} average currentLabel={t('esta sem.', 'this wk')}
@@ -631,9 +633,9 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
   const from = same ? goal.from : latest ?? goal?.from
   // Una fecha ya pasada (escrita a mano, el calendario no deja) no sirve de meta.
   const pastDate = !!by && by < dayKey()
-  const valid = !!from && kg >= 30 && kg <= 300 && Math.abs(kg - from) >= 0.5 && !pastDate
-  // Solo si la altura se sabe (la del objetivo de Comidas). Se avisa, no se impide.
+  // Solo si la altura se sabe (la del objetivo de Comidas). Una meta con IMC por debajo de 18,5 no se guarda.
   const tooLow = kg >= 30 && !!from && kg < from && underweight({ weightKg: kg, heightCm: settings.nutrition?.heightCm })
+  const valid = !!from && kg >= 30 && kg <= 300 && Math.abs(kg - from) >= 0.5 && !pastDate && !tooLow
   const save = () => {
     if (!valid || !from) return
     updateSettings({ weightGoal: { kg, from, createdAt: same ? goal.createdAt : Date.now(), ...(by ? { by: new Date(`${by}T12:00:00`).getTime() } : {}) } })
@@ -654,7 +656,7 @@ function WeightGoalSheet({ unit, onClose }: { unit: Unit; onClose: () => void })
         </label>
       </div>
       {tooLow && <span className="small bold" role="alert">{t('Con tu altura, ese peso está por debajo de lo saludable. Háblalo con tu médico antes de buscarlo.', 'For your height, that weight is below the healthy range. Talk to a doctor before aiming for it.')}</span>}
-      {kgText.trim() !== '' && !pastDate && !valid && !!from && (kg < 30 || kg > 300
+      {kgText.trim() !== '' && !pastDate && !valid && !tooLow && !!from && (kg < 30 || kg > 300
         ? <span className="small muted" role="alert">{t(`Pon un peso entre ${num(fromKg(30, unit))} y ${num(fromKg(300, unit))} ${unit}.`, `Enter a weight between ${num(fromKg(30, unit))} and ${num(fromKg(300, unit))} ${unit}.`)}</span>
         : <span className="small muted" role="alert">{t('La meta tiene que ser distinta de tu peso de partida (al menos 0,5 kg de diferencia).', 'The goal must differ from your starting weight (at least 0.5 kg).')}</span>)}
       {pastDate && <span className="small muted" role="alert">{t('La fecha de la meta tiene que ser de hoy en adelante.', 'The goal date must be today or later.')}</span>}

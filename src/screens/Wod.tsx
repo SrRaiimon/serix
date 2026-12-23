@@ -300,8 +300,10 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
   const loadKg = loaded ? Math.max(0, toKg(parseDecimal(load) ?? 0, unit)) : 0
   // Ni el peso muerto de los fuertes llega a 500 kg por lado en un WOD: casi seguro es un dedo de más.
   const heavy = loadKg > 500
+  // Por tiempo: ni más que el límite (se desmarca «dentro del tiempo») ni menos de 10 s por ronda o serie de la escalera.
+  const timeBad = wod.format === 'forTime' && finished && seconds !== undefined && (seconds > wod.minutes * 60 || seconds < total * 10)
   const save = () => {
-    if (!record || heavy) return
+    if (!record || heavy || timeBad) return
     const kg = loadKg
     // Por tiempo, lo que dura es lo anotado (18:30), no el límite.
     const start = record.seconds ? draft.end - record.seconds * 1000 : draft.start
@@ -312,7 +314,7 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
   }
   return (
     <Sheet title={t('Tu resultado', 'Your result')} onClose={onClose} left={<button className="nav-btn" onClick={onClose}>{t('Cancelar', 'Cancel')}</button>}
-      footer={<button className="btn primary block" disabled={!record || heavy} onClick={save}>{t('Guardar en el historial', 'Save to history')}</button>}>
+      footer={<button className="btn primary block" disabled={!record || heavy || timeBad} onClick={save}>{t('Guardar en el historial', 'Save to history')}</button>}>
       <div className="list">
         {wod.format === 'forTime' && (
           <label className="list-row">
@@ -346,6 +348,7 @@ function ResultSheet({ wod, draft, onClose }: { wod: Wod; draft: { start: number
         )}
       </div>
       {wod.format === 'forTime' && finished && seconds !== undefined && seconds > wod.minutes * 60 && <span className="small bold" role="status" style={{ color: 'var(--amber-text)' }}>{t(`Pasa del límite de ${wod.minutes} min: si no lo terminaste, desmarca «Lo terminé dentro del tiempo».`, `That is over the ${wod.minutes} min cap: if you did not finish, untick “I finished within the cap”.`)}</span>}
+      {wod.format === 'forTime' && finished && seconds !== undefined && seconds < total * 10 && <span className="small muted" role="status">{t('Ese tiempo es demasiado corto para todas las rondas: revisa los minutos y segundos.', 'That time is too short for all the rounds: check the minutes and seconds.')}</span>}
       {wod.format === 'forTime' && finished && time.trim() !== '' && !record && <span className="small muted" role="status">{t('Escribe el tiempo como 12:34 (o 1234).', 'Type the time as 12:34 (or 1234).')}</span>}
       {heavy && <span className="small bold" role="alert" style={{ color: 'var(--amber-text)' }}>{t('Ese peso es demasiado alto para un WOD: revisa que no sobre un cero.', 'That weight is too high for a WOD: check for an extra zero.')}</span>}
       {record && <span className="small muted">{t('Resultado', 'Result')}{colon()}<strong>{scoreText(record)}</strong>{loaded && load ? ` · ${fromKg(toKg(parseDecimal(load) ?? 0, unit), unit)} ${unit}` : ''}. {t('Queda en tu historial como un entrenamiento más (cuenta para la racha y los retos).', 'It is saved to your history as a workout (it counts towards your streak and challenges).')}</span>}

@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.122',
+    items: [
+      ['Una rampa de pesos (100, 105, 110) sigue siendo rampa al subir: ya no se pone todo al peso de la serie más pesada.', 'A weight ramp (100, 105, 110) stays a ramp when you progress: it is no longer flattened to the heaviest set.'],
+      ['Las kcal de un cardio cuentan su propio tiempo, y al apuntar un entreno pasado la duración sale de los tiempos de tus series.', 'A cardio\'s kcal use its own time, and when you log a past workout the duration comes from your sets\' times.'],
+      ['Importar de Strong: la distancia va en metros (400 m ya no son 400 km) y «Running (Outdoor)» y «Cycling (Outdoor)» se emparejan.', 'Strong imports: distance is in metres (400 m is no longer 400 km) and “Running (Outdoor)” and “Cycling (Outdoor)” now match.'],
+      ['Quien empieza no ve escaladores, gateo del oso, paso del cangrejo ni puente a una pierna, ni en el programa ni en el WOD.', 'Beginners no longer see mountain climbers, bear crawls, crab walks or single-leg bridges, in the program or the WOD.'],
+      ['Sin pesas, Progreso cuenta las repeticiones totales en vez de «0 t»; Inicio no pone «0 kg la sem. pasada» y el cardio lleva icono de ruta y sin descanso.', 'With no weights, Progress counts total reps instead of “0 t”; Home skips “0 kg last week” and cardio gets a route icon and no rest.'],
+      ['Una meta de peso por debajo de un IMC saludable ya no se guarda, y el tiempo de un WOD por tiempo no puede pasar del límite ni ser imposible.', 'A weight goal below a healthy BMI is no longer saved, and a for-time WOD result cannot exceed the cap or be impossibly short.'],
+      ['En el modo foco, el primer + sube a las repeticiones de la serie anterior; el glosario explica top set, back-off y ritmo.', 'In focus mode the first + jumps to your previous reps; the glossary explains top set, back-off and pace.'],
+    ],
+  },
+  {
     version: '0.1.121',
     items: [
       ['Con un top set y series ligeras detrás (110×3 y luego 90×12), la serie propuesta ya no repite el peso máximo con las 12 repeticiones.', 'After a top set and lighter back-off sets (110×3 then 90×12), the suggested sets no longer repeat the top weight with 12 reps.'],

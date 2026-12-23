@@ -81,8 +81,9 @@ export function HomeScreen() {
           ? t(`${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} esta semana`, `${tons(thisWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this week`)
           : (thisWeek.length === 1 || notice === 'recap') && thisMonth.length
             ? t(`${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} este mes`, `${tons(thisMonth.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} this month`)
-            : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
-      ] : undefined
+            : !lastWeek.some((x) => sessionVolume(x) > 0) ? '' // «0 kg la sem. pasada» sin entrenos no dice nada
+              : t(`${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} la sem. pasada`, `${tons(lastWeek.reduce((n, x) => n + sessionVolume(x), 0), unit, true)} last week`),
+      ].filter(Boolean) : undefined
   const weekProps: WeekProps = { sessions: thisWeek, goal: weeklyGoal, weekStart, planned: data.settings.trainingDays }
   // Con cartel, de las cifras queda solo la racha, junto al calendario (el mes y lo movido ya están en Progreso).
   const posterWeek: WeekProps = { ...weekProps, streak: streak > 0 ? weekFacts?.[0] : undefined }

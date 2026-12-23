@@ -243,7 +243,9 @@ function suits(e: Exercise, r: PickRules): boolean {
   // llega con sobrepeso o sin base se castiga las rodillas. La comba (saltos mínimos) se queda.
   if ((r.noImpact || (r.generated && r.level === 'beginner')) && isHighImpact(e.id)) return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
-  if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift/i.test(e.id)) return false
+  if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift|Single_Leg_Glute_Bridge|Crab_Walk/i.test(e.id)) return false
+  // Con sobrepeso, tampoco escaladores ni gateo (muñecas, hombros y rodillas bajo mucha carga).
+  if (r.noImpact && /^(Mountain_Climbers|Bear_Crawl)$/.test(e.id)) return false
   // El peso muerto rígido o rumano pide una técnica de bisagra que se aprende antes con el puente de glúteo o la elevación de cadera:
   // para quien nunca ha entrenado no es el primer ejercicio del día en frío.
   if (r.generated && r.level === 'beginner' && /^(Romanian_Deadlift|Stiff-Legged_(Barbell|Dumbbell)_Deadlift|Stiff_Leg_Barbell_Good_Morning)$/.test(e.id)) return false

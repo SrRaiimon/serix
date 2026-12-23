@@ -34,6 +34,8 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   const [date, setDate] = useState(dateText(session.start))
   const [clock, setClock] = useState(timeText(session.start))
   const [minutes, setMinutes] = useState(String(Math.max(1, Math.round(((session.end ?? session.start) - session.start) / 60000))))
+  // Hasta que escribas la duración, la de los tiempos de tus series (10 km en 52 min no duran «1 h» por defecto).
+  const [minutesTouched, setMinutesTouched] = useState(!isNew)
   const [picking, setPicking] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   // Campos con un valor que no se puede guardar (pasa del tope, pegado raro): cada uno avisa al montarse y al cambiar.
@@ -50,6 +52,8 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
   // Sin tocar el día ni la hora, la de antes con sus segundos.
   const start = date === dateText(session.start) && clock === timeText(session.start) ? session.start : new Date(`${date}T${clock || '00:00'}:00`).getTime()
   const mins = parseDecimal(minutes)
+  const timedMinutes = Math.ceil(draft.exercises.reduce((n, e) => n + e.sets.reduce((v, x) => v + (x.duration ?? 0), 0), 0) / 60)
+  useEffect(() => { if (!minutesTouched && timedMinutes > 0 && minutes !== String(timedMinutes)) setMinutes(String(timedMinutes)) }, [timedMinutes, minutesTouched, minutes])
   // Solo cuentan las series con datos; un ejercicio sin series se quita (salvo si guarda una molestia).
   const cleaned = editedExercises(draft.exercises, draft)
   const problem = !Number.isFinite(start) ? t('Revisa la fecha y la hora.', 'Check the date and time.')
@@ -120,7 +124,7 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
         </label>
         <label className="list-row">
           <span className="grow">{t('Duración', 'Duration')}</span>
-          <input className="sess-field" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ''))} aria-label={t('Duración en minutos', 'Duration in minutes')} />
+          <input className="sess-field" inputMode="numeric" value={minutes} onChange={(e) => { setMinutesTouched(true); setMinutes(e.target.value.replace(/\D/g, '')) }} aria-label={t('Duración en minutos', 'Duration in minutes')} />
           <span className="muted">min</span>
         </label>
       </div>

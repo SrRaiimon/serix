@@ -302,7 +302,8 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
                 plusLabel: t(`Subir ${editable(jump(stepUp(set.weight, load)))} ${unit}`, `Add ${editable(jump(stepUp(set.weight, load)))} ${unit}`),
                 minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }),
               },
-              { label: repsWord(), value: String(set.reps || 0), minusLabel: t('Una repetición menos', 'One rep less'), plusLabel: t('Una repetición más', 'One more rep'), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), plus: () => edit({ reps: set.reps + 1 }) },
+              { label: repsWord(), value: String(set.reps || 0), minusLabel: t('Una repetición menos', 'One rep less'), plusLabel: t('Una repetición más', 'One more rep'), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), // El primer toque en un 0 salta a las repeticiones de la serie anterior o al mínimo del rango: 12 toques para llegar a 12 sobraban.
+                plus: () => edit({ reps: set.reps === 0 && (prevSet?.reps || exercise.repsMin) ? (prevSet?.reps || exercise.repsMin) : set.reps + 1 }) },
             ].map((f) => (
               <div key={f.label} className="focus-field">
                 <button className="focus-step" onClick={f.minus} disabled={'minusOff' in f && f.minusOff} aria-label={f.minusLabel}>−</button>
