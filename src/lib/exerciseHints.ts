@@ -12,6 +12,7 @@ export function todayWhy(planned: SessionExercise, unit: Unit): string {
       : auto?.kind === 'down' ? `↓ ${weight(auto.from - auto.to, unit)}`
       : auto?.kind === 'reps' ? (auto.harder ? t('Prueba una variante', 'Try a harder variation') : `↑ ${auto.to} reps`)
       : auto?.kind === 'wave' && auto.reset ? t('5/3/1 · TM −10 %', '5/3/1 · TM −10%')
+      : auto?.kind === 'wave' && auto.up ? `5/3/1 · TM +${weight(auto.up, unit)}`
       : auto?.kind === 'wave' ? t(`5/3/1 · sem. ${auto.week}`, `5/3/1 · wk ${auto.week}`)
         : auto?.kind === 'hold' && auto.reason === 'break' ? t('Vuelves tras un parón: mismo peso', 'Back after a break: same weight')
         : auto?.kind === 'hold' && auto.mode === 'double' && (auto.reps ?? 0) > planned.repsMax ? t(`Salto grande: llega a ${auto.reps} reps`, `Big jump: reach ${auto.reps} reps`)

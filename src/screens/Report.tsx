@@ -5,7 +5,7 @@ import { addsLoad, liftText } from '../lib/bodyweight'
 import { day, duration, editable, fromKg, int, shortDay, tons, weight } from '../lib/format'
 import { locale, plural, t } from '../lib/i18n'
 import { dayGoalOptions, dayStatus, dayTotals, goalsForDay } from '../lib/nutrition'
-import { byLiftRank, loadLabel, periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
+import { byLiftRank, MAIN_LIFTS, loadLabel, periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
 import { finishedSessions, useData } from '../lib/store'
 
 // Informe de un mes en una página, para enseñarlo a un entrenador o nutricionista: se imprime o se
@@ -27,6 +27,9 @@ export function ReportScreen() {
     const stats = periodStats(all, from, to)
     const before = new Map(records(all.filter((s) => s.start < from)).map((x) => [x.exerciseId, x.e1rm]))
     const beaten = records(all.filter((s) => s.start < to)).filter((x) => x.date >= from && x.e1rm > (before.get(x.exerciseId) ?? 0) + 0.01).sort(byLiftRank).slice(0, 12)
+    // Además de los récords batidos, la mejor serie del mes de cada básico (un experto no bate récord cada mes).
+    const have = new Set(beaten.map((x) => x.exerciseId))
+    const monthTop = records(sessions).filter((x) => MAIN_LIFTS.test(x.exerciseId) && !have.has(x.exerciseId)).sort(byLiftRank)
     const weights = data.measurements.filter((m) => m.weight !== undefined && m.date >= from && m.date < to).sort((a, b) => a.date - b.date)
     const lastMeasure = [...data.measurements].filter((m) => m.date < to).sort((a, b) => b.date - a.date)[0]
     const goals = data.settings.nutrition
@@ -39,7 +42,7 @@ export function ReportScreen() {
     const totals = [...days.values()].map((list) => ({ day: list[0].day, v: dayTotals(list) }))
     const avg = (k: 'kcal' | 'p') => (totals.length ? totals.reduce((n, x) => n + x.v[k], 0) / totals.length : 0)
     const met = goals ? totals.filter((x) => dayStatus(x.v, goalsForDay(goals, data.nutrition.entries, x.day, opts)) === 'met').length : 0
-    return { sessions, stats, beaten, weights, lastMeasure, food: { days: totals.length, kcal: avg('kcal'), p: avg('p'), met }, streak: streakWeeks(all.filter((s) => s.start < to), Math.min(to - 1, Date.now()), data.settings.pauses) }
+    return { sessions, stats, beaten, monthTop, weights, lastMeasure, food: { days: totals.length, kcal: avg('kcal'), p: avg('p'), met }, streak: streakWeeks(all.filter((s) => s.start < to), Math.min(to - 1, Date.now()), data.settings.pauses) }
   }, [data, from, to])
 
   // «1 día» / «2 días» (antes «1 días apuntados»).
@@ -75,10 +78,10 @@ export function ReportScreen() {
               <div><strong>{r.stats.records}</strong><span>{r.stats.records === 1 ? t('récord batido', 'record broken') : t('récords batidos', 'records broken')}</span></div>
               <div><strong>{r.streak}</strong><span>{r.streak === 1 ? t('semana seguida', 'week in a row') : t('semanas seguidas', 'weeks in a row')}</span></div>
             </div>
-            {r.beaten.length > 0 && (
+            {(r.beaten.length > 0 || r.monthTop.length > 0) && (
               <table>
                 <thead><tr><th>{t('Mejores marcas del mes', 'Best lifts this month')}</th><th>{t('Serie', 'Set')}</th><th>{t('Máx. est.', 'Est. max')}</th></tr></thead>
-                <tbody>{r.beaten.map((x) => (
+                <tbody>{[...r.beaten, ...r.monthTop].map((x) => (
                   <tr key={x.exerciseId}><td>{x.name}</td><td className="report-set">{liftText(x, unit, addsLoad(x))} × {x.reps}</td><td>{x.added === undefined && addsLoad(x) ? '+' : ''}{int(fromKg(x.e1rm, unit))} {unit}</td></tr>
                 ))}</tbody>
               </table>

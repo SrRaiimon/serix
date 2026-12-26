@@ -407,7 +407,9 @@ function fitScheme(e: Exercise, kind: Kind, s: { sets: number; repsMin: number; 
   const unloadedLegs = (e.equipment === 'bodyweight' || e.id === 'Backpack_Squat') && ['quads', 'glutes', 'hamstrings'].includes(e.muscle)
   // Burpees para quien empieza: pocos y bien hechos, no series de 20-30 (el «HIIT en casa» sumaba más de 80 por sesión).
   if (/burpee/i.test(e.id) && level === 'beginner') return { ...out, sets: Math.min(out.sets, 3), repsMin: 6, repsMax: 10, rest: Math.max(out.rest, 45) }
-  if (kind === 'conditioning' || kind === 'core') return out
+  // El core no lleva más series que un aislamiento de músculo grande (un «bicho muerto» a 4 series superaba al curl y al tríceps).
+  if (kind === 'core') return { ...out, sets: Math.min(out.sets, 3) }
+  if (kind === 'conditioning') return out
   // El nórdico es durísimo: pocas repeticiones (bajando despacio) y descanso largo, nunca 12-20.
   if (/glute.?ham/i.test(e.id)) Object.assign(out, { repsMin: 3, repsMax: 6, rest: Math.max(out.rest, 120) })
   // La pistol es a una pierna y muy exigente: 6-10 por pierna, no 12-20 como una sentadilla al aire.
@@ -1704,10 +1706,13 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
   // A quien empieza se le ponen menos series: con 90 minutos elegidos salían días de 60 sin decir por qué.
   const beginnerShort = c.level === 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 20)
     ? t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: empezando, con estas series basta, y más no harían avanzar antes.`, `The days are shorter than the ${c.minutes} minutes you picked: as a beginner these sets are enough, and more would not make you progress faster.`) : undefined
+  // Con más nivel y 75-90 minutos también salen días cortos: por el volumen semanal por músculo, no por falta de tiempo.
+  const longShort = c.level !== 'beginner' && c.minutes >= 75 && days.every((d) => dayMinutes(d.exercises) <= c.minutes - 12)
+    ? t(`Los días salen más cortos que los ${c.minutes} minutos elegidos: el programa reparte las series por músculo según el volumen semanal recomendado, y más series por sesión no mejorarían el resultado. Si quieres entrenar más, añade un día.`, `The days are shorter than the ${c.minutes} minutes you picked: the program spreads sets per muscle according to the recommended weekly volume, and more sets per session would not improve the result. If you want to train more, add a day.`) : undefined
   // Empezando, el cuerpo se adapta en los días de descanso: con 5 o 6 días seguidos casi no los hay.
   const fewRest = c.level === 'beginner' && c.days >= 5
     ? t('Empezando, 5 o 6 días a la semana dejan poco descanso: con 3 o 4 avanzas igual y lo notas menos en músculos y articulaciones.', 'As a beginner, 5 or 6 days a week leave little rest: with 3 or 4 you progress just as well and your muscles and joints feel it less.') : undefined
-  const notes = [beginnerShort ?? short, fewRest].filter(Boolean).join(' ')
+  const notes = [beginnerShort ?? longShort ?? short, fewRest].filter(Boolean).join(' ')
 
   return {
     name: `${splitName} · ${goalInfo(c.goal).short}`,

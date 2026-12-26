@@ -58,7 +58,7 @@ test('5/3/1: semanas del ciclo, AMRAP, descarga y subida del TM', () => {
   assert.equal(deload?.deload, true)
   // Segundo ciclo: TM + 5 kg (pierna).
   const next = plan(lift, [], doneTimes(4), 'kg')
-  assert.deepEqual(next?.auto, { kind: 'wave', week: 1, tm: 105 })
+  assert.deepEqual(next?.auto, { kind: 'wave', week: 1, tm: 105, up: 5 })
   assert.deepEqual(shape(next), ['67.5x5', '80x5', '90x5:amrap']) // 68,25 · 78,75 · 89,25 redondeados a 2,5
   // Lo hecho antes de fijar el TM no cuenta.
   assert.equal(plan({ ...lift, tmSince: Date.UTC(2030, 0, 1) }, [], doneTimes(3), 'kg')?.auto?.kind, 'wave')
@@ -182,7 +182,7 @@ test('5/3/1: si un AMRAP no llega al mínimo, el TM baja un 10 % en el ciclo sig
   const week = (day: number, amrapReps: number) => session(day, [exercise('squat', [set(70, 5), set(80, 5), set(90, amrapReps, { kind: 'amrap' })])])
   const cycle = (third: number) => [week(0, 8), week(7, 5), week(14, third), session(21, [exercise('squat', [set(40, 5)])])]
   assert.deepEqual(plan(lift, [], cycle(0), 'kg')?.auto, { kind: 'wave', week: 1, tm: 90, reset: true })
-  assert.deepEqual(plan(lift, [], cycle(3), 'kg')?.auto, { kind: 'wave', week: 1, tm: 105 })
+  assert.deepEqual(plan(lift, [], cycle(3), 'kg')?.auto, { kind: 'wave', week: 1, tm: 105, up: 5 })
 })
 
 test('pierna con mancuerna o a una pierna sube como el tren superior', () => {

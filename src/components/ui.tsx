@@ -464,6 +464,13 @@ export function ActionSheet({ title, message, options, cancelLabel, onClose }: {
   )
 }
 
+/** Pregunta con la hoja de la app (en vez del `confirm()` del navegador): `ask(pregunta, botón, acción)`. */
+export function useAsk(): [ReactNode, (question: string, yes: string, onYes: () => void, message?: string) => void] {
+  const [q, setQ] = useState<{ question: string; yes: string; onYes: () => void; message?: string }>()
+  const node = q ? <ActionSheet title={q.question} message={q.message} options={[{ label: q.yes, destructive: true, onSelect: q.onYes }]} onClose={() => setQ(undefined)} /> : null
+  return [node, (question, yes, onYes, message) => setQ({ question, yes, onYes, message })]
+}
+
 /** Aviso breve. Los de récord llevan trofeo, duran más y entran con un pequeño salto: es un momento que se celebra. */
 export function useToast(): [ReactNode, (text: string, kind?: 'record' | 'long') => void] {
   const [toast, setToast] = useState<{ text: string; kind?: 'record' | 'long' }>()

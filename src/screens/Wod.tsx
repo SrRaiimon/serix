@@ -1,7 +1,7 @@
 import { Flag, ListChecks, Pause, Play, Plus, RefreshCw, Square, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { holdReload } from '../lib/reloadGuard'
-import { Card, NavBar, Overlay, Sheet, Thumb, useCatalog, useCover, useScrollLock, useTick } from '../components/ui'
+import { Card, NavBar, Overlay, Sheet, Thumb, useAsk, useCatalog, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, day, fromKg, parseDecimal, relative, toKg } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
 import { positionAt, type Segment } from '../lib/intervals'
@@ -158,6 +158,7 @@ function WodRun({ wod, resume, save, onCancel, onDone }: { wod: Wod; resume?: Sa
   useCover(box)
   const catalog = useCatalog()
   const now = useTick(200)
+  const [askNode, ask] = useAsk()
   const segments = useMemo(() => segmentsOf(wod), [wod])
   const [startAt] = useState(() => resume?.startAt ?? Date.now())
   const [paused, setPaused] = useState<{ at: number } | undefined>(resume?.pausedAt ? { at: resume.pausedAt } : undefined)
@@ -165,7 +166,7 @@ function WodRun({ wod, resume, save, onCancel, onDone }: { wod: Wod; resume?: Sa
   const [rounds, setRounds] = useState(resume?.rounds ?? 0)
   useEffect(() => { if (!ended.current) save({ startAt, pausedTotal, pausedAt: paused?.at, rounds }) }, [startAt, pausedTotal, paused, rounds])
   // Parar borra el tiempo y las rondas: con el WOD ya en marcha, se pregunta.
-  const stop = () => { if (pos.segment.kind === 'prep' || confirm(t('¿Parar el WOD? Se perderán el tiempo y las rondas.', 'Stop the WOD? The time and rounds will be lost.'))) onCancel() }
+  const stop = () => { if (pos.segment.kind === 'prep') onCancel(); else ask(t('¿Parar el WOD?', 'Stop the WOD?'), t('Parar', 'Stop'), onCancel, t('Se perderán el tiempo y las rondas.', 'The time and rounds will be lost.')) }
   const elapsed = (paused?.at ?? now) - startAt - pausedTotal
   const pos = positionAt(segments, elapsed)
   const workSeconds = Math.max(0, elapsed / 1000 - PREP)
@@ -238,6 +239,7 @@ function WodRun({ wod, resume, save, onCancel, onDone }: { wod: Wod; resume?: Sa
 
   return (
     <Overlay>
+      {askNode}
       <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={formatTitle(wod)}>
         <span className="interval-phase" style={{ color }}>{prep ? t('PREPÁRATE', 'GET READY') : wod.format === 'emom' ? t(`MINUTO ${pos.segment.round} DE ${wod.minutes}`, `MINUTE ${pos.segment.round} OF ${wod.minutes}`) : formatTitle(wod).toUpperCase()}</span>
         <div className="rest-full-ring">

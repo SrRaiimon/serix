@@ -1,5 +1,5 @@
 import type { Pause } from './pause'
-import { translateGeneratedName } from './generatedNames'
+import { translateGeneratedName, type NameLang } from './generatedNames'
 import type { MeasureGoals } from './measures'
 import type { Feature } from './features'
 import type { Cheer } from './friends'
@@ -141,7 +141,7 @@ export type AutoProgress =
   /** Tres sesiones seguidas sin completar el objetivo (lineal): se baja un 10 % para volver a subir. */
   | { kind: 'down'; from: number; to: number; mode: 'linear' | 'double'; reason?: 'break' }
   /** `reset`: este ciclo empieza con el TM un 10 % más bajo (algún AMRAP no llegó al mínimo). */
-  | { kind: 'wave'; week: number; tm: number; reset?: true }
+  | { kind: 'wave'; week: number; tm: number; reset?: true; up?: number }
   | { kind: 'percent'; pct: number; max: number }
   /** Sin peso (flexiones, dominadas sin lastre…): ya llegas al máximo del rango; una repetición más por serie y,
    *  pasado el tope (máximo + 5), mejor una variante más difícil o añadir lastre. */
@@ -892,15 +892,16 @@ export function setExerciseNote(exerciseId: string, text: string) {
 
 export function updateSettings(patch: Partial<Settings>) {
   update((d) => {
-    const before = (d.settings.language ?? systemLang()) === 'en'
+    const before = d.settings.language ?? systemLang()
     Object.assign(d.settings, patch)
-    // Las rutinas que creó el generador cambian de nombre con el idioma (inglés ↔ el resto).
-    const after = (d.settings.language ?? systemLang()) === 'en'
+    // Las rutinas que creó el generador (y los nombres del historial) cambian de nombre con el idioma.
+    const after = d.settings.language ?? systemLang()
     if ('language' in patch && before !== after) {
-      const tr = (n: string) => translateGeneratedName(n, after) ?? n
+      const tr = (n: string) => translateGeneratedName(n, after as NameLang) ?? n
       for (const r of d.routines) { r.name = tr(r.name); if (r.programName) r.programName = tr(r.programName) }
-      // También el historial, que guarda el nombre que tenía la rutina al entrenar.
       for (const s of d.sessions) s.name = tr(s.name)
+      // El programa activo se guarda por nombre: tiene que cambiar a la vez que el de sus rutinas.
+      if (d.settings.activeProgram) d.settings.activeProgram = tr(d.settings.activeProgram)
     }
   })
   // Un ajuste (idioma, tema…) se escribe ya, sin esperar al guardado diferido: si se recarga enseguida, volvía al de antes.

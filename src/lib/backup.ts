@@ -78,7 +78,7 @@ function autoProgress(v: unknown): AutoProgress | undefined {
   }
   if (v.kind === 'wave') {
     const week = optNum(v.week, 1, 4), tm = optNum(v.tm, 0, 2000)
-    return week !== undefined && tm !== undefined ? { kind: 'wave', week: Math.round(week), tm, ...(v.reset === true ? { reset: true as const } : {}) } : undefined
+    return week !== undefined && tm !== undefined ? { kind: 'wave', week: Math.round(week), tm, ...(v.reset === true ? { reset: true as const } : {}), ...(optNum(v.up, 0, 500) ? { up: optNum(v.up, 0, 500)! } : {}) } : undefined
   }
   return undefined
 }

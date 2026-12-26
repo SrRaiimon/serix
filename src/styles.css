@@ -4165,3 +4165,9 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .card.moment { gap: 4px; padding-block: 12px; }
 .card.moment .moment-icon { width: 44px; height: 44px; }
 .card.moment .moment-icon svg { width: 22px; height: 22px; }
+
+/* Editar una sesión: el número de serie es un botón (calentamiento) y el esfuerzo va en su propia línea. */
+.edit-set-num { min-height: 44px; min-width: 32px; background: none; font: inherit; text-align: left; }
+.edit-set-num[aria-pressed='true'] { color: var(--amber-text); font-weight: 700; }
+.edit-set-rpe { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; }
+.edit-set-rpe .select { min-height: 44px; flex: 1; }

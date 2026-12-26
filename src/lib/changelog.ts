@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.132',
+    items: [
+      ['Parar un temporizador o un WOD, importar una copia y borrar las fechas del ciclo usan la hoja de la app en vez del cuadro del navegador.', 'Stopping a timer or WOD, importing a backup and deleting cycle dates use the app\'s sheet instead of the browser box.'],
+      ['Al editar un entreno antiguo puedes cambiar el esfuerzo (RPE) de cada serie y marcarla o desmarcarla como calentamiento.', 'When editing an old workout you can change each set\'s effort (RPE) and mark or unmark it as warm-up.'],
+      ['El 5/3/1 lleva un accesorio más por día y avisa de cuánto sube el TM al empezar un ciclo nuevo.', '5/3/1 has one more accessory per day and tells you how much the TM goes up when a new cycle starts.'],
+      ['El Informe añade la mejor serie del mes de cada básico aunque no sea récord, y «Peso movido» dice «1 ejercicio» en lugar de «1».', 'The report adds the month\'s best set of each main lift even if it is not a record, and Weight moved says 1 exercise instead of 1.'],
+      ['Los nombres de rutinas y programas generados también se traducen a francés y portugués, y el programa activo cambia con ellos.', 'Generated routine and program names are also translated to French and Portuguese, and the active program changes with them.'],
+      ['El core no pasa de 3 series, y los días cortos con 75-90 minutos explican por qué (el volumen semanal por músculo).', 'Core work stays at 3 sets or fewer, and short days with 75-90 minutes explain why (weekly volume per muscle).'],
+    ],
+  },
+  {
     version: '0.1.131',
     items: [
       ['Al borrar todos los datos vuelves a Inicio, y la bienvenida deja restaurar una copia de seguridad (.json).', 'After deleting all data you go back to Home, and the welcome screen lets you restore a backup (.json).'],

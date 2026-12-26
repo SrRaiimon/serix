@@ -1,7 +1,7 @@
 import { Pause, Play, Plus, Square, Timer } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { holdReload } from '../lib/reloadGuard'
-import { Card, NavBar, Overlay, Segmented, useCover, useScrollLock, useTick } from '../components/ui'
+import { Card, NavBar, Overlay, Segmented, useAsk, useCover, useScrollLock, useTick } from '../components/ui'
 import { clock, rest } from '../lib/format'
 import { plural, t, colon } from '../lib/i18n'
 import { buildSegments, DEFAULTS, guided, positionAt, totalSeconds, type IntervalConfig, type IntervalMode, type Segment } from '../lib/intervals'
@@ -137,6 +137,7 @@ function IntervalRun({ config, segments, resume, onClose }: { config: IntervalCo
   const box = useRef<HTMLDivElement>(null)
   useCover(box)
   const now = useTick(200)
+  const [askNode, ask] = useAsk()
   const [startAt] = useState(() => resume?.startAt ?? Date.now())
   const [paused, setPaused] = useState<{ at: number } | undefined>(resume?.pausedAt ? { at: resume.pausedAt } : undefined)
   const [pausedTotal, setPausedTotal] = useState(resume?.pausedTotal ?? 0)
@@ -218,6 +219,7 @@ function IntervalRun({ config, segments, resume, onClose }: { config: IntervalCo
 
   return (
     <Overlay>
+      {askNode}
       <div ref={box} tabIndex={-1} className="rest-full interval-run" role="dialog" aria-modal="true" aria-label={t('Temporizador', 'Timer')}>
         <span className="interval-phase" style={{ color }}>{pos.done ? t('¡TERMINADO!', 'DONE!') : phaseName(pos.segment, config.mode)}</span>
         <div className="rest-full-ring">
@@ -243,7 +245,7 @@ function IntervalRun({ config, segments, resume, onClose }: { config: IntervalCo
             <button className="btn primary" style={{ gridColumn: '1 / -1' }} onClick={onClose}>{t('Cerrar', 'Close')}</button>
           ) : (
             <>
-              <button className="btn plain" onClick={() => { if (pos.segment.kind === 'prep' || confirm(t('¿Parar el temporizador? Se perderá por dónde ibas.', 'Stop the timer? Your place will be lost.'))) onClose() }}><Square size={18} /> {t('Parar', 'Stop')}</button>
+              <button className="btn plain" onClick={() => { if (pos.segment.kind === 'prep') onClose(); else ask(t('¿Parar el temporizador?', 'Stop the timer?'), t('Parar', 'Stop'), onClose, t('Se perderá por dónde ibas.', 'Your place will be lost.')) }}><Square size={18} /> {t('Parar', 'Stop')}</button>
               {config.mode === 'amrap'
                 ? <button className="btn plain" onClick={() => { setAmrapRounds((n) => n + 1); navigator.vibrate?.(30) }}><Plus size={18} /> {t('Ronda', 'Round')}</button>
                 : <span />}

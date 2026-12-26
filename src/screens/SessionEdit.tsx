@@ -8,7 +8,7 @@ import { editable, fromKg, parseDecimal, toKg, uid } from '../lib/format'
 import { t } from '../lib/i18n'
 import { navigate } from '../lib/router'
 import { update, useData, withUndo, type Session, type SetEntry } from '../lib/store'
-import { defaultTracking, SET_LIMITS, trackingOf } from '../lib/tracking'
+import { defaultTracking, rpeValues, SET_LIMITS, trackingOf } from '../lib/tracking'
 import { addedSets, editedExercises, loggedExercise } from '../lib/workout'
 import { ExercisePicker } from './Exercises'
 
@@ -148,7 +148,8 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
             </div>
             {e.sets.map((x, si) => (
               <div key={x.id} className="edit-set-grid">
-                <span className="muted">{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length || 1}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</span>
+                {/* Tocar el número marca o desmarca la serie como calentamiento («C» = calentamiento, «W» = warm-up). */}
+                <button className="edit-set-num muted" onClick={() => editSet(ei, si, { warmup: x.warmup ? undefined : true })} aria-pressed={!!x.warmup} aria-label={x.warmup ? t('Serie de calentamiento: quitar la marca', 'Warm-up set: remove the mark') : t('Marcar como calentamiento', 'Mark as warm-up')}>{x.warmup ? t('C', 'W') : e.sets.slice(0, si + 1).filter((y) => !y.warmup && y.side !== 'R').length || 1}{x.side === 'L' ? t('·I', '·L') : x.side === 'R' ? t('·D', '·R') : ''}</button>
                 {tracking === 'weight_reps' && <>
                   <NumField onBad={markBad} label={t('Peso', 'Weight')} max={fromKg(SET_LIMITS.kg, own)} value={x.weight ? fromKg(x.weight, own) : 0} onChange={(v) => editSet(ei, si, { weight: toKg(v, own) })} />
                   <NumField onBad={markBad} label={t('Repeticiones', 'Reps')} integer max={SET_LIMITS.reps} value={x.reps} onChange={(v) => editSet(ei, si, { reps: Math.round(v) })} />
@@ -162,6 +163,15 @@ export function SessionEditSheet({ session, isNew = false, onClose }: { session:
                   <NumField onBad={markBad} label={t('Minutos', 'Minutes')} max={600} value={(x.duration ?? 0) / 60} onChange={(v) => editSet(ei, si, { duration: Math.round(v * 60) })} />
                 </>}
                 <button className="icon-btn" onClick={() => edit((s) => { s.exercises[ei].sets.splice(si, 1) })} aria-label={t('Quitar serie', 'Remove set')}><X size={16} /></button>
+                {tracking === 'weight_reps' && !x.warmup && x.done && (
+                  <label className="edit-set-rpe small muted">
+                    {t('Esfuerzo', 'Effort')}
+                    <select className="select" value={x.rpe ?? ''} onChange={(ev) => editSet(ei, si, { rpe: ev.target.value ? Number(ev.target.value) : undefined })} aria-label={t('Esfuerzo (RPE) de esta serie', 'Effort (RPE) of this set')}>
+                      <option value="">—</option>
+                      {rpeValues.map((v) => <option key={v} value={v}>RPE {String(v).replace('.', t(',', '.'))}</option>)}
+                    </select>
+                  </label>
+                )}
               </div>
             ))}
             <button className="nav-btn" style={{ alignSelf: 'flex-start' }} onClick={() => edit((s) => {

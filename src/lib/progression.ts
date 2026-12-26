@@ -163,6 +163,7 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
     // Cada ciclo terminado: si en algún AMRAP (semanas 1-3) no se llegó al mínimo, TM −10 %; si no, sube.
     let tm = ex.trainingMax
     let reset = false
+    let before = tm
     for (let c = 0; c < Math.floor(index / 4); c++) {
       const missed = done.slice(c * 4, c * 4 + 3).some((e, w) => {
         // La serie AMRAP; si se cambió de tipo, la más pesada que se hizo. Sin ninguna hecha, cuenta como fallo.
@@ -173,10 +174,11 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
         return !amrap || amrap.reps < WAVE[w][2][1]
       })
       reset = missed
+      before = tm
       tm = missed ? round(tm * 0.9, unit) : harder(tm, { exerciseId: '', muscle: ex.muscle, unit, equipment: 'barbell' })
     }
     const sets = WAVE[week].map(([pct, reps], i) => blank(round(tm * pct, unit, load(ex, unit)), reps, week < 3 && i === 2 ? { kind: 'amrap' } : {}))
-    return { sets, auto: { kind: 'wave', week: week + 1, tm, ...(reset && week === 0 ? { reset: true as const } : {}) }, deload: week === 3 }
+    return { sets, auto: { kind: 'wave', week: week + 1, tm, ...(reset && week === 0 ? { reset: true as const } : {}), ...(!reset && week === 0 && tm > before ? { up: tm - before } : {}) }, deload: week === 3 }
   }
   if (ex.progression === 'percent') {
     // Peso = porcentaje del mejor 1RM estimado de los últimos 90 días contados desde hoy (si has bajado,
@@ -311,10 +313,10 @@ function bodyweightPlan(ex: PlanInput, last: SetEntry[]): Plan | undefined {
 
 /** Los cuatro básicos del 5/3/1 con sus accesorios (doble progresión). */
 export const LIFTS_531 = [
-  { id: 'Standing_Military_Press', day: ['Press militar', 'Overhead press'], accessories: [['Chin-Up', 3, 6, 10], ['Dips_-_Triceps_Version', 3, 8, 12]] },
-  { id: 'Barbell_Deadlift', day: ['Peso muerto', 'Deadlift'], accessories: [['Lying_Leg_Curls', 3, 10, 12], ['Hanging_Leg_Raise', 3, 10, 15]] },
-  { id: 'Barbell_Bench_Press_-_Medium_Grip', day: ['Press de banca', 'Bench press'], accessories: [['One-Arm_Dumbbell_Row', 3, 8, 12], ['Face_Pull', 3, 12, 15]] },
-  { id: 'Barbell_Squat', day: ['Sentadilla', 'Squat'], accessories: [['Dumbbell_Lunges', 3, 8, 12], ['Cable_Crunch', 3, 10, 15]] },
+  { id: 'Standing_Military_Press', day: ['Press militar', 'Overhead press'], accessories: [['Chin-Up', 3, 6, 10], ['Dips_-_Triceps_Version', 3, 8, 12], ['Side_Lateral_Raise', 3, 12, 15]] },
+  { id: 'Barbell_Deadlift', day: ['Peso muerto', 'Deadlift'], accessories: [['Lying_Leg_Curls', 3, 10, 12], ['Hanging_Leg_Raise', 3, 10, 15], ['Seated_Cable_Rows', 3, 8, 12]] },
+  { id: 'Barbell_Bench_Press_-_Medium_Grip', day: ['Press de banca', 'Bench press'], accessories: [['One-Arm_Dumbbell_Row', 3, 8, 12], ['Face_Pull', 3, 12, 15], ['Triceps_Pushdown', 3, 10, 15]] },
+  { id: 'Barbell_Squat', day: ['Sentadilla', 'Squat'], accessories: [['Dumbbell_Lunges', 3, 8, 12], ['Cable_Crunch', 3, 10, 15], ['Leg_Extensions', 3, 10, 15]] },
 ] as const
 
 /** TM inicial recomendado: 90 % del 1RM, redondeado al salto de la unidad. */

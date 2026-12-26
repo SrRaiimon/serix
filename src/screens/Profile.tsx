@@ -6,7 +6,7 @@ import { PlacesSettings } from '../components/Places'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LineChart } from '../components/charts'
 import { newsDue } from '../lib/newsDue'
-import { ActionSheet, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast, announce, Status } from '../components/ui'
+import { ActionSheet, useAsk, Card, Chip, Empty, LargeTitle, NavBar, Row, Segmented, Sheet, useCatalog, useToast, announce, Status } from '../components/ui'
 import { atMost } from '../lib/weightLadder'
 import { day, dayKey, duration, editable, tons, relative, fromKg, monthYear, num, parseDecimal, rest, restOptions, shortDay, startOfDay, toKg, uid, weight, type Unit } from '../lib/format'
 import { navigate } from '../lib/router'
@@ -47,6 +47,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
   const sessions = useMemo(() => finishedSessions(data), [data])
   const [confirmReset, setConfirmReset] = useState(false)
   const [toast, showToast] = useToast()
+  const [askNode, ask] = useAsk()
   // Instalar, cuando el navegador lo permite y aún no está instalada (en Inicio solo se avisa al empezar).
   const canInstall = useCanPromptInstall() && !isStandalone()
   const [news, setNews] = useState(false)
@@ -66,16 +67,21 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
     showToast(ok ? t('Datos protegidos', 'Data protected') : t('El navegador no lo ha permitido; instala la app o exporta copias', 'The browser did not allow it; install the app or export backups'))
   }
 
+  const loadBackup = async (parsed: ReturnType<typeof parseBackup>) => {
+    // Con deshacer: restaurar una copia vieja sustituía todo lo posterior sin vuelta atrás.
+    // Las copias hechas con el catálogo anterior se adaptan al actual.
+    restoreData(parsed, t('Copia restaurada', 'Backup restored'), () => migrateCatalog(catalog))
+    await flush()
+    showToast(storageProblem() ? t('Copia cargada, pero no se ha podido guardar', 'Backup loaded, but it could not be saved') : t('Copia restaurada', 'Backup restored'))
+  }
+
   const importData = async (file: File) => {
     if (file.size > MAX_BACKUP_BYTES) return showToast(t('El archivo es demasiado grande', 'The file is too large'))
     try {
       const parsed = parseBackup(await file.text())
-      if (!confirm(t(`Se sustituirán tus datos actuales por la copia (${plural(parsed.sessions.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])}). ¿Continuar?`, `Your current data will be replaced by the backup (${plural(parsed.sessions.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])}). Continue?`))) return
-      // Con deshacer: restaurar una copia vieja sustituía todo lo posterior sin vuelta atrás.
-      // Las copias hechas con el catálogo anterior se adaptan al actual.
-      restoreData(parsed, t('Copia restaurada', 'Backup restored'), () => migrateCatalog(catalog))
-      await flush()
-      showToast(storageProblem() ? t('Copia cargada, pero no se ha podido guardar', 'Backup loaded, but it could not be saved') : t('Copia restaurada', 'Backup restored'))
+      const n = plural(parsed.sessions.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])
+      // La hoja de la app en vez del `confirm()` del navegador; la copia se carga al elegir «Sustituir».
+      return ask(t('¿Sustituir tus datos por la copia?', 'Replace your data with the backup?'), t('Sustituir', 'Replace'), () => void loadBackup(parsed), t(`Tus datos actuales se cambiarán por la copia (${n}). Se puede deshacer.`, `Your current data will be replaced by the backup (${n}). You can undo it.`))
     } catch (e) {
       // Los avisos propios (demasiado grande, versión más nueva…) dicen qué pasa; el resto, el genérico.
       showToast(e instanceof Error && !(e instanceof SyntaxError) && e.message ? e.message : t('El archivo no es una copia válida', 'The file is not a valid backup'))
@@ -426,6 +432,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       {news && <NewsSheet onClose={() => setNews(false)} />}
       {glossary && <GlossarySheet onClose={() => setGlossary(false)} />}
       {toast}
+      {askNode}
     </div>
     </>
   )
@@ -437,9 +444,11 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
 function CycleSettings() {
   const { cycleTracking, cycleStarts = [] } = useData().settings
   const [date, setDate] = useState(dayKey())
+  const [askNode, ask] = useAsk()
   const add = () => updateSettings({ cycleStarts: cleanCycle([...cycleStarts, new Date(`${date}T00:00:00`).getTime()]) })
   return (
     <>
+      {askNode}
       <div className="list">
         <label className="list-row">
           <span className="grow">
@@ -447,7 +456,7 @@ function CycleSettings() {
             <span className="small muted" style={{ display: 'block' }}>{t('Opcional. Progreso lo compara con cómo rindes.', 'Optional. Progress compares it with how you perform.')}</span>
           </span>
           <input type="checkbox" className="toggle" checked={cycleTracking === true} onChange={(e) => {
-            if (!e.target.checked && cycleStarts.length && !confirm(t('Se borrarán las fechas apuntadas. ¿Continuar?', 'The logged dates will be deleted. Continue?'))) return
+            if (!e.target.checked && cycleStarts.length) return ask(t('¿Borrar las fechas apuntadas?', 'Delete the logged dates?'), t('Borrar', 'Delete'), () => updateSettings({ cycleTracking: undefined, cycleStarts: undefined }))
             updateSettings(e.target.checked ? { cycleTracking: true } : { cycleTracking: undefined, cycleStarts: undefined })
           }} />
         </label>

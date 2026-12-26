@@ -77,7 +77,13 @@ export const sessionDuration = (s: Session) => {
 }
 
 /** Lo movido, en texto corto para una fila: toneladas, o los km / el tiempo en un entreno sin peso (en vez de «0 kg»). */
-export const loadLabel = (s: Session, tonsText: string) => (sessionVolume(s) > 0 ? tonsText : cardioStat(s)?.value ?? tonsText)
+export const loadLabel = (s: Session, tonsText: string) => {
+  if (sessionVolume(s) > 0) return tonsText
+  const c = cardioStat(s)
+  if (!c) return tonsText
+  // Solo un número («1») no decía qué era: se añade la unidad cuando son ejercicios.
+  return c.label === t('Ejercicios', 'Exercises') ? `${c.value} ${c.value === '1' ? t('ejercicio', 'exercise') : t('ejercicios', 'exercises')}` : c.value
+}
 
 export interface PersonalRecord {
   exerciseId: string
