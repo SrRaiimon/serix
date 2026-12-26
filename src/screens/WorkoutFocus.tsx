@@ -4,7 +4,7 @@ import { addsLoad } from '../lib/bodyweight'
 import { PartnerBlock } from '../components/Partner'
 import { useEffect, useRef, useState } from 'react'
 import { announce, Overlay, useBackLayer, useScrollLock, useTick, useCover } from '../components/ui'
-import { clock, editable, fromKg, weight, type Unit } from '../lib/format'
+import { clock, weight, type Unit } from '../lib/format'
 import { loadOf, stepDown, stepUp, type LoadInfo, unitFor } from '../lib/weightLadder'
 import { t } from '../lib/i18n'
 import { finishedSessions, getData, updateSettings, type Session, type SetEntry } from '../lib/store'
@@ -162,7 +162,6 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
   }, [onClose])
   const unit = unitFor(getData().settings.exerciseModes, exercise?.exerciseId ?? '', appUnit)
   // Los botones − y + van por la escalera de pesos, como en la lista de series.
-  const jump = (to: number) => Math.round(Math.abs(fromKg(to, unit) - fromKg(set?.weight ?? 0, unit)) * 100) / 100
   const load: LoadInfo = loadOf(exercise ?? { exerciseId: '' }, unit, getData().settings.barKg, finishedSessions(getData()))
   if (!exercise || !set) {
     return (
@@ -300,8 +299,8 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
                 // Como en la lista: el botón dice cuánto sube o baja (con mancuernas, +2 kg; con kettlebell, +4 kg).
                 // En el peso mínimo (0 o la barra) no baja más: el botón queda desactivado y no anuncia «Bajar 0 kg».
                 minusOff: stepDown(set.weight, load) >= set.weight,
-                minusLabel: stepDown(set.weight, load) >= set.weight ? t('No baja más', 'Cannot go lower') : t(`Bajar ${editable(jump(stepDown(set.weight, load)))} ${unit}`, `Remove ${editable(jump(stepDown(set.weight, load)))} ${unit}`),
-                plusLabel: t(`Subir ${editable(jump(stepUp(set.weight, load)))} ${unit}`, `Add ${editable(jump(stepUp(set.weight, load)))} ${unit}`),
+                minusLabel: stepDown(set.weight, load) >= set.weight ? t('No baja más', 'Cannot go lower') : t(`Bajar a ${weight(stepDown(set.weight, load), unit)}`, `Lower to ${weight(stepDown(set.weight, load), unit)}`),
+                plusLabel: t(`Subir a ${weight(stepUp(set.weight, load), unit)}`, `Raise to ${weight(stepUp(set.weight, load), unit)}`),
                 minus: () => edit({ weight: stepDown(set.weight, load) }), plus: () => edit({ weight: stepUp(set.weight, load) }),
               },
               { label: repsWord(), value: String(set.reps || 0), minusLabel: t('Una repetición menos', 'One rep less'), plusLabel: t('Una repetición más', 'One more rep'), minus: () => edit({ reps: Math.max(0, set.reps - 1) }), // El primer toque en un 0 salta a las repeticiones de la serie anterior o al mínimo del rango: 12 toques para llegar a 12 sobraban.

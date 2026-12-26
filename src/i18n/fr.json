@@ -3303,7 +3303,6 @@
 "Al borrar todos los datos, la app vuelve al cuestionario de inicio para registrarte de nuevo.": "En supprimant toutes les données, l'appli revient au questionnaire de bienvenue pour t'inscrire de nouveau.",
 " → ese día {0} kcal": " → ce jour-là {0} kcal",
 "Restaurar una copia de seguridad (.json)": "Restaurer une sauvegarde (.json)",
-"Si tienes varias cosas en casa: se mezclan en el programa. Incluye algún ejercicio con banco.": "Si tu as plusieurs choses chez toi : elles se mélangent dans le programme. Inclut quelques exercices avec banc.",
 "Al borrar todos los datos vuelves a Inicio, y la bienvenida deja restaurar una copia de seguridad (.json).": "En supprimant toutes les données tu reviens à l'accueil, et l'écran de bienvenue permet de restaurer une sauvegarde (.json).",
 "Los días del 5/3/1 y los nombres del historial también se traducen al cambiar de idioma.": "Les jours du 5/3/1 et les noms de l'historique se traduisent aussi quand tu changes de langue.",
 "El aviso de «salto grande» ya no pide repeticiones extra en pesos ligeros con escalón del 20 %.": "L'avertissement de « gros saut » ne demande plus de répétitions en plus sur les poids légers avec un palier de 20 %.",
@@ -3327,5 +3326,10 @@
 "El 5/3/1 lleva un accesorio más por día y avisa de cuánto sube el TM al empezar un ciclo nuevo.": "Le 5/3/1 a un accessoire de plus par jour et indique de combien monte le TM au début d'un nouveau cycle.",
 "El Informe añade la mejor serie del mes de cada básico aunque no sea récord, y «Peso movido» dice «1 ejercicio» en lugar de «1».": "Le bilan ajoute la meilleure série du mois de chaque base même sans record, et « Poids déplacé » dit « 1 exercice » au lieu de « 1 ».",
 "Los nombres de rutinas y programas generados también se traducen a francés y portugués, y el programa activo cambia con ellos.": "Les noms de routines et programmes générés sont aussi traduits en français et en portugais, et le programme actif change avec eux.",
-"El core no pasa de 3 series, y los días cortos con 75-90 minutos explican por qué (el volumen semanal por músculo).": "Le core ne dépasse pas 3 séries, et les jours courts avec 75-90 minutes expliquent pourquoi (volume hebdomadaire par muscle)."
+"El core no pasa de 3 series, y los días cortos con 75-90 minutos explican por qué (el volumen semanal por músculo).": "Le core ne dépasse pas 3 séries, et les jours courts avec 75-90 minutes expliquent pourquoi (volume hebdomadaire par muscle).",
+"Bajar a {0}": "Baisser à {0}",
+"Subir a {0}": "Monter à {0}",
+"Si tienes varias cosas en casa: se mezclan en el programa. Sin ejercicios que pidan banco.": "Si tu as plusieurs choses chez toi : elles se mélangent dans le programme. Sans exercices qui demandent un banc.",
+"«Casa: mancuernas, bandas y pesas rusas» ya no incluye ejercicios que piden banco.": "« Maison : haltères, bandes et kettlebells » n'inclut plus d'exercices qui demandent un banc.",
+"Los botones − y + del modo foco dicen a qué peso van («Subir a 10 lb»), no solo cuánto suben.": "Les boutons − et + du mode focus indiquent le poids visé (« Monter à 10 lb »), pas seulement de combien ils ajoutent."
 }

@@ -11,6 +11,8 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.1.132',
     items: [
+      ['«Casa: mancuernas, bandas y pesas rusas» ya no incluye ejercicios que piden banco.', 'Home: dumbbells, bands and kettlebells no longer includes exercises that need a bench.'],
+      ['Los botones − y + del modo foco dicen a qué peso van («Subir a 10 lb»), no solo cuánto suben.', 'The − and + buttons in focus mode say which weight they go to (Raise to 10 lb), not just how much they add.'],
       ['Parar un temporizador o un WOD, importar una copia y borrar las fechas del ciclo usan la hoja de la app en vez del cuadro del navegador.', 'Stopping a timer or WOD, importing a backup and deleting cycle dates use the app\'s sheet instead of the browser box.'],
       ['Al editar un entreno antiguo puedes cambiar el esfuerzo (RPE) de cada serie y marcarla o desmarcarla como calentamiento.', 'When editing an old workout you can change each set\'s effort (RPE) and mark or unmark it as warm-up.'],
       ['El 5/3/1 lleva un accesorio más por día y avisa de cuánto sube el TM al empezar un ciclo nuevo.', '5/3/1 has one more accessory per day and tells you how much the TM goes up when a new cycle starts.'],
