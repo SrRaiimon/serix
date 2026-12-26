@@ -299,6 +299,8 @@ export interface Settings {
   pullupBar?: boolean
   /** Altura en cm (cuestionario o Comidas): con el peso, calcula los pesos de partida y el bajo impacto. */
   heightCm?: number
+  /** Edad en años (cuestionario o Comidas): se precarga en el cálculo de calorías. */
+  age?: number
   /** Consejos del entrenador ocultos esta semana («Ahora no»). */
   coachHidden?: { week: number; ids: string[] }
   /** Meta de peso corporal con fecha opcional (ver lib/goals.ts). */

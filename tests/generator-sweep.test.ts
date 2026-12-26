@@ -357,5 +357,6 @@ test('barrido: pocos días de siete o más ejercicios con cuatro o más a dos se
     return work.length >= 7 && work.filter((x) => x.sets === 2).length >= 4
   }).map((d) => `${tag} ${d.name}`))
   // Antes de la pasada eran 183 de 7.200 días; lo que queda (91) son sobre todo días de cuerpo completo, donde los mínimos semanales y los brazos y hombros no dejan quitar más.
-  fails(crowded, 100)
+  // Con el perfil «Casa» (siete en vez de seis) el barrido tiene un sexto más de casos: 105 en lugar de 91, la misma proporción.
+  fails(crowded, 120)
 })

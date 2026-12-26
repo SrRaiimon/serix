@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.129',
+    items: [
+      ['El cuestionario pide también tu edad (opcional) y Comidas la precarga.', 'The questionnaire also asks for your age (optional) and Meals preloads it.'],
+      ['Nuevo material «Casa: mancuernas, bandas y pesas rusas» para quien tiene varias cosas en casa.', 'New equipment option, Home: dumbbells, bands and kettlebells, for people with several things at home.'],
+      ['El selector de esfuerzo incluye RPE 6,5 y los días del cuestionario se reparten en dos filas de botones de 44 px.', 'The effort selector includes RPE 6.5 and the questionnaire weekdays split into two rows of 44 px buttons.'],
+      ['Altura, peso y edad del cuestionario se guardan al dejar de escribir, no solo al salir del campo.', 'Height, weight and age in the questionnaire are saved when you stop typing, not only when you leave the field.'],
+    ],
+  },
+  {
     version: '0.1.128',
     items: [
       ['Al cambiar de kg a lb con un entreno abierto, solo se redondean los pesos con barra; las mancuernas y máquinas mantienen su peso, y en lb los campos salen con un decimal.', 'When you switch between kg and lb with a workout open, only barbell weights are rounded; dumbbells and machines keep their weight, and in lb the fields show one decimal.'],

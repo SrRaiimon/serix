@@ -17,7 +17,7 @@ const GoalsSheet = lazy(() => import('./FoodGoals').then((m) => ({ default: m.Go
 const HealthNotice = lazy(() => import('./Legal').then((m) => ({ default: m.HealthNotice })))
 
 const goalIcons: Record<string, LucideIcon> = { hypertrophy: BicepsFlexed, strength: Anvil, fatLoss: Flame, general: Heart }
-const equipmentIcons: Record<string, LucideIcon> = { gym: Building2, dumbbells: Dumbbell, kettlebell: Weight, bands: RotateCcw, suspension: Anchor, bodyweight: PersonStanding }
+const equipmentIcons: Record<string, LucideIcon> = { gym: Building2, dumbbells: Dumbbell, home: Dumbbell, kettlebell: Weight, bands: RotateCcw, suspension: Anchor, bodyweight: PersonStanding }
 // Iconos distintos a los del material (en la misma pantalla no deben repetirse dos opciones con el mismo dibujo).
 
 const LAST = 5
@@ -520,12 +520,15 @@ function BodyBlock({ unit }: { unit: Unit }) {
   const data = useData()
   const savedKg = bodyweightAt(data, Date.now())
   const [height, setHeight] = useState(data.settings.heightCm ? String(data.settings.heightCm) : '')
+  const [age, setAge] = useState(data.settings.age ? String(data.settings.age) : '')
   const [weightText, setWeightText] = useState(savedKg ? String(Math.round(fromKg(savedKg, unit) * 10) / 10).replace('.', ',') : '')
   const h = parseDecimal(height)
   const w = parseDecimal(weightText)
   const kg = w ? toKg(w, unit) : undefined
   const heightOk = h !== null && h !== undefined && h >= 120 && h <= 230
   const weightOk = kg !== undefined && kg >= 30 && kg <= 250
+  const ageOk = /^\d{2,3}$/.test(age) && Number(age) >= 14 && Number(age) <= 100
+  const saveAge = () => { if (ageOk) updateSettings({ age: Number(age) }); else if (age.trim() === '') updateSettings({ age: undefined }) }
   const saveHeight = () => { if (heightOk) updateSettings({ heightCm: Math.round(h!) }); else if (height.trim() === '') updateSettings({ heightCm: undefined }) }
   const saveWeight = () => {
     if (!weightOk) return
@@ -537,10 +540,21 @@ function BodyBlock({ unit }: { unit: Unit }) {
       else d.measurements.push({ id: uid(), date: Date.now(), weight: kg })
     })
   }
+  // Se guarda al dejar de escribir (no solo al salir del campo): si se recarga con el cursor dentro, no se pierde.
+  useEffect(() => {
+    const id = window.setTimeout(() => { saveAge(); saveHeight(); saveWeight() }, 600)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [age, height, weightText])
   return (
     <section className="onb-block">
       <h2 className="onb-label">{t('Tu cuerpo (opcional)', 'Your body (optional)')}</h2>
       <div className="list">
+        <label className="list-row">
+          <span className="grow">{t('Edad', 'Age')}</span>
+          <input inputMode="numeric" placeholder="35" style={{ textAlign: 'right', width: 80, fontSize: 17 }} value={age} onChange={(e) => setAge(e.target.value.replace(/[^\d]/g, '').slice(0, 3))} onBlur={saveAge} aria-label={t('Tu edad en años', 'Your age in years')} />
+          <span className="muted">{t('años', 'yrs')}</span>
+        </label>
         <label className="list-row">
           <span className="grow">{t('Altura', 'Height')}</span>
           <input inputMode="numeric" placeholder="170" style={{ textAlign: 'right', width: 80, fontSize: 17 }} value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d]/g, '').slice(0, 3))} onBlur={saveHeight} aria-label={t('Altura en centímetros', 'Height in centimetres')} />
@@ -553,6 +567,7 @@ function BodyBlock({ unit }: { unit: Unit }) {
         </label>
       </div>
       <p className="small onb-note">{t('Con tu altura y tu peso, Serix propone con qué peso empezar cada ejercicio según tu objetivo, y evita saltos y ejercicios duros para las articulaciones si lo necesitas. Después va subiendo el peso a medida que progresas.', 'With your height and weight, Serix suggests a starting weight for each exercise based on your goal, and avoids jumps and joint-hard exercises if you need that. Then it raises the weight as you progress.')}</p>
+      {(age.trim() !== '' && !ageOk) && <span className="small muted" role="status">{t('La edad va de 14 a 100 años.', 'Age goes from 14 to 100.')}</span>}
       {(height.trim() !== '' && !heightOk) && <span className="small muted" role="status">{t('La altura va de 120 a 230 cm.', 'Height goes from 120 to 230 cm.')}</span>}
       {(weightText.trim() !== '' && !weightOk) && <span className="small muted" role="status">{t(`El peso va de ${Math.round(fromKg(30, unit))} a ${Math.round(fromKg(250, unit))} ${unit}.`, `Weight goes from ${Math.round(fromKg(30, unit))} to ${Math.round(fromKg(250, unit))} ${unit}.`)}</span>}
     </section>

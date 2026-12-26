@@ -2057,12 +2057,12 @@ html.scroll-locked body {
 
 .rpe-chips {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 4px;
 }
-/* En un móvil, ocho en fila salían de 37 px de ancho: dos filas de cuatro, cada una de 44 px o más. */
+/* En un móvil, nueve en fila salían de ~33 px de ancho: cinco y cuatro en dos filas, cada una de 44 px o más. */
 @media (max-width: 480px) {
-  .rpe-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .rpe-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 }
 
 .rpe-chip {
@@ -3299,7 +3299,7 @@ html:not([data-kb]) :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .onb-week button { position: relative; }
 .onb-week button::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 /* A 320 px no caben siete de 44 en una fila: van en dos (cuatro y tres). */
-@media (max-width: 360px) { .onb-week { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 400px) { .onb-week { grid-template-columns: repeat(4, 1fr); } }
 .onb-screen-title:focus { outline: none; }
 
 /* Molestias: botones amplios y avisos discretos, sin añadir pasos al marcar series. */

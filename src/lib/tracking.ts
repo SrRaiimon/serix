@@ -122,7 +122,7 @@ export function targetText(e: { tracking?: Tracking; sets: number; repsMin: numb
 
 // MARK: RPE (esfuerzo percibido)
 
-export const rpeValues = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+export const rpeValues = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
 
 /** "al fallo", "te quedaba 1 rep", "te quedaban 1-2 reps"… (RIR = 10 − RPE). */
 export function rpeMeaning(rpe: number): string {

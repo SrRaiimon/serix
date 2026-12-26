@@ -16,7 +16,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   const defaultAim: Aim = data.settings.goal === 'fatLoss' ? 'lose' : data.settings.goal === 'hypertrophy' ? 'gain' : 'keep'
   // Sin elegir de entrada: es un dato tuyo y no se da por hecho.
   const [sex, setSex] = useState<Sex | undefined>(saved?.sex)
-  const [age, setAge] = useState(saved?.age ? String(saved.age) : '')
+  const [age, setAge] = useState(saved?.age ?? data.settings.age ? String(saved?.age ?? data.settings.age) : '')
   const [height, setHeight] = useState(saved?.heightCm ?? data.settings.heightCm ? String(saved?.heightCm ?? data.settings.heightCm) : '')
   // Primero la última pesada: con el peso del cálculo anterior, «Guardar» apuntaba como de hoy uno antiguo.
   const [initialWeight] = useState(() => {

@@ -10,7 +10,7 @@ import { fullBodyA, fullBodyB, fullBodyC, legsA, legsB, lowerA, lowerB, pullA, p
 
 export type TrainingGoal = 'hypertrophy' | 'strength' | 'fatLoss' | 'general'
 export type TrainingLevel = 'beginner' | 'intermediate' | 'advanced'
-export type EquipmentProfile = 'gym' | 'dumbbells' | 'kettlebell' | 'bands' | 'suspension' | 'bodyweight'
+export type EquipmentProfile = 'gym' | 'dumbbells' | 'home' | 'kettlebell' | 'bands' | 'suspension' | 'bodyweight'
 
 // Los textos son getters para que salgan en el idioma actual cada vez que se leen.
 export const goals: { id: TrainingGoal; label: string; short: string; detail: string }[] = [
@@ -29,6 +29,7 @@ export const levels: { id: TrainingLevel; label: string; detail: string }[] = [
 export const equipmentProfiles: { id: EquipmentProfile; label: string; detail: string; allowed: string[] }[] = [
   { id: 'gym', get label() { return t('Gimnasio completo', 'Full gym') }, get detail() { return t('Barras, máquinas, poleas y mancuernas.', 'Barbells, machines, cables and dumbbells.') }, allowed: ['barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'band', 'kettlebell', 'ez-bar', 'medicine-ball', 'exercise-ball', 'suspension', 'smith', 'landmine', 'trap-bar'] },
   { id: 'dumbbells', get label() { return t('Mancuernas y banco', 'Dumbbells and bench') }, get detail() { return t('En casa o en un gimnasio pequeño, con pesos que puedas cambiar.', 'At home or in a small gym, with adjustable weights.') }, allowed: ['dumbbell', 'bodyweight'] },
+  { id: 'home', get label() { return t('Casa: mancuernas, bandas y pesas rusas', 'Home: dumbbells, bands and kettlebells') }, get detail() { return t('Si tienes varias cosas en casa: se mezclan en el programa.', 'If you have several things at home: they are mixed in the program.') }, allowed: ['dumbbell', 'band', 'kettlebell', 'bodyweight'] },
   { id: 'kettlebell', get label() { return t('Pesas rusas (kettlebells)', 'Kettlebells') }, get detail() { return t('Una o varias pesas rusas.', 'One or more kettlebells.') }, allowed: ['kettlebell', 'bodyweight'] },
   { id: 'bands', get label() { return t('Bandas elásticas', 'Resistance bands') }, get detail() { return t('Gomas de varias resistencias, para casa o de viaje.', 'Bands of several strengths, for home or travel.') }, allowed: ['band', 'bodyweight'] },
   { id: 'suspension', get label() { return t('Suspensión (TRX)', 'Suspension (TRX)') }, get detail() { return t('Cintas de suspensión con un anclaje seguro, en casa o en el gimnasio.', 'Suspension straps with a secure anchor, at home or in the gym.') }, allowed: ['suspension', 'bodyweight'] },
@@ -271,7 +272,7 @@ function suits(e: Exercise, r: PickRules): boolean {
   // El pino pide mucho aunque seas avanzado: habiendo algo que cargar, el hombro va con ello.
   if (r.generated && r.equipment !== 'bodyweight' && e.id === 'Handstand_Push-Ups') return false
   // Con material hay otro empuje que no sea una tercera flexión el mismo día (sin material o en suspensión, no).
-  if (r.generated && r.pushupsFull && (r.equipment === 'kettlebell' || r.equipment === 'bands' || r.equipment === 'dumbbells') && PUSHUP.test(e.id)) return false
+  if (r.generated && r.pushupsFull && (r.equipment === 'kettlebell' || r.equipment === 'bands' || r.equipment === 'dumbbells' || r.equipment === 'home') && PUSHUP.test(e.id)) return false
   // La flexión inclinada es la regresión para empezar: quien ya hace flexiones en el suelo no saca nada de ella.
   if (r.generated && r.level !== 'beginner' && e.id === 'Incline_Push-Up') return false
   // Bandas y suspensión son de casa: en un gimnasio hay barra, mancuernas y poleas.
@@ -1245,7 +1246,7 @@ function evenOut(w: Week) {
     if (presses.length < 2) return
     for (const { q, d, i } of presses.reverse()) {
       // Con material, un press de verdad: salía una flexión declinada en un gimnasio completo.
-      const loaded = c.equipment === 'gym' || c.equipment === 'dumbbells'
+      const loaded = c.equipment === 'gym' || c.equipment === 'dumbbells' || c.equipment === 'home'
       // Solo los preferidos del hueco (buscando en todo el catálogo entraban flexiones rarísimas), repitiendo el de otro día si hace falta.
       const usual = (slot: 'inclinePress' | 'chestPress', repeat: boolean) => {
         const x = add(d, slot, repeat)

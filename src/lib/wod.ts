@@ -85,6 +85,7 @@ const KITS: Record<EquipmentProfile, Kit[]> = {
   suspension: ['none'],
   gym: ['none', 'bar', 'box', 'rope', 'machine', 'ball', 'dumbbell', 'kettlebell', 'barbell'],
   dumbbells: ['none', 'dumbbell'],
+  home: ['none', 'dumbbell', 'kettlebell'],
   kettlebell: ['none', 'kettlebell'],
   bands: ['none'],
   bodyweight: ['none'],

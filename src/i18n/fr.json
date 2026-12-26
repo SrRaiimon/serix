@@ -3292,5 +3292,13 @@
 "LB EXTRA": "LB EN PLUS",
 "Entrenamiento guardado": "Séance enregistrée",
 "Se calcula sobre {0} kg (el peso de un IMC de 25), no sobre tu peso total.": "Calculé sur {0} kg (le poids d'un IMC de 25), pas sur ton poids total.",
-"Objetivo: tu gasto estimado ({0} kcal) menos {1}, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1}, un déficit de {2} %."
+"Objetivo: tu gasto estimado ({0} kcal) menos {1}, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1}, un déficit de {2} %.",
+"El cuestionario pide también tu edad (opcional) y Comidas la precarga.": "Le questionnaire demande aussi ton âge (facultatif) et Repas le précharge.",
+"Nuevo material «Casa: mancuernas, bandas y pesas rusas» para quien tiene varias cosas en casa.": "Nouveau matériel « Maison : haltères, bandes et kettlebells » pour qui a plusieurs choses chez soi.",
+"Altura, peso y edad del cuestionario se guardan al dejar de escribir, no solo al salir del campo.": "Taille, poids et âge du questionnaire s'enregistrent quand tu arrêtes d'écrire, pas seulement en quittant le champ.",
+"Casa: mancuernas, bandas y pesas rusas": "Maison : haltères, bandes et kettlebells",
+"Si tienes varias cosas en casa: se mezclan en el programa.": "Si tu as plusieurs choses chez toi : elles se mélangent dans le programme.",
+"Tu edad en años": "Ton âge en années",
+"La edad va de 14 a 100 años.": "L'âge va de 14 à 100 ans.",
+"El selector de esfuerzo incluye RPE 6,5 y los días del cuestionario se reparten en dos filas de botones de 44 px.": "Le sélecteur d'effort inclut RPE 6,5 et les jours du questionnaire se répartissent sur deux lignes de boutons de 44 px."
 }

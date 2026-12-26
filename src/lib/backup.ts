@@ -290,7 +290,7 @@ function settings(v: unknown): Settings {
     goal: oneOf(s.goal, ['hypertrophy', 'strength', 'fatLoss', 'general'] as const) ?? d.goal,
     level: oneOf(s.level, ['beginner', 'intermediate', 'advanced'] as const) ?? d.level,
     days: Math.round(num(s.days, 2, 6, d.days)), minutes: Math.round(num(s.minutes, 20, 120, d.minutes)),
-    equipment: oneOf(s.equipment, ['gym', 'dumbbells', 'kettlebell', 'bands', 'suspension', 'bodyweight'] as const) ?? d.equipment,
+    equipment: oneOf(s.equipment, ['gym', 'dumbbells', 'home', 'kettlebell', 'bands', 'suspension', 'bodyweight'] as const) ?? d.equipment,
     favorites: list(s.favorites, (x) => (typeof x === 'string' ? x.slice(0, 200) : undefined), 2000),
     restSound: bool(s.restSound, d.restSound), rpe: bool(s.rpe, d.rpe),
     lockScreenAlert: s.lockScreenAlert === true ? true : undefined,
@@ -329,6 +329,7 @@ function settings(v: unknown): Settings {
     easyWeek: optNum(s.easyWeek, EPOCH_MIN, EPOCH_MAX),
     pullupBar: s.pullupBar === true ? true : undefined,
     heightCm: optNum(s.heightCm, 100, 250),
+    age: optNum(s.age, 10, 110),
     coachHidden: isObj(s.coachHidden) && optNum(s.coachHidden.week, EPOCH_MIN, EPOCH_MAX)
       ? { week: s.coachHidden.week as number, ids: list(s.coachHidden.ids, (x) => (typeof x === 'string' ? x.slice(0, 80) : undefined), 30) } : undefined,
     measureGoals: measureGoals(s.measureGoals),
