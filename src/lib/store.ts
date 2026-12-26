@@ -864,7 +864,8 @@ export function resetData(): Promise<void> {
   const { language, theme, textScale, unit, seenVersion, catalogVersion } = state.settings
   replacing = true
   state = emptyData()
-  state.settings = { ...defaultSettings, unit, onboarded: true, language, theme, textScale, seenVersion, catalogVersion }
+  // Sin `onboarded`: la app vuelve al cuestionario de inicio para registrarse de nuevo, como la primera vez.
+  state.settings = { ...defaultSettings, unit, language, theme, textScale, seenVersion, catalogVersion }
   emit()
   return flush()
 }

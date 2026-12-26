@@ -51,7 +51,7 @@ test('borrar los datos conserva las preferencias del dispositivo y elimina el pe
   assert.equal(d.settings.theme, 'dark')
   assert.equal(d.settings.textScale, 1.12)
   assert.equal(d.settings.unit, 'lb')
-  assert.equal(d.settings.onboarded, true)
+  assert.ok(!d.settings.onboarded, 'tras borrar todo vuelve el cuestionario de inicio')
   assert.equal(d.settings.name, '')
   assert.equal(d.settings.nutrition, undefined)
   assert.equal(d.settings.weightGoal, undefined)
