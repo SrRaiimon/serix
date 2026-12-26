@@ -3253,5 +3253,9 @@
 "La altura va de 120 a 230 cm.": "La taille va de 120 à 230 cm.",
 "Peso para empezar, calculado con tu peso, tu altura y tu objetivo. Si pesa demasiado o se queda corto, cámbialo: desde la próxima vez Serix lo irá subiendo solo.": "Poids de départ, calculé avec ton poids, ta taille et ton objectif. S'il est trop lourd ou trop léger, change-le : dès la prochaine fois Serix l'augmentera tout seul.",
 "Tu cuerpo (opcional)": "Ton corps (facultatif)",
-"Tu peso": "Ton poids"
+"Tu peso": "Ton poids",
+"Al empezar con un ejercicio, la subida de peso llega antes: si vas sobrado (a una repetición del máximo y sin esfuerzo alto), sube sin esperar al máximo.": "Au début d'un exercice, le poids monte plus tôt : si tu es à l'aise (à une répétition du maximum et sans effort élevé), il monte sans attendre le maximum.",
+"Si te sobra mucho (tres repeticiones o más sobre el máximo), el salto es de dos escalones, nunca de más de un 25 %.": "Si tu as beaucoup de marge (trois répétitions ou plus au-dessus du maximum), le saut est de deux paliers, jamais de plus de 25 %.",
+"Un aviso en el ejercicio te explica por qué sube.": "Une note sur l'exercice t'explique pourquoi il monte.",
+"Vas sobrado: sube a {0} (la última vez fue cómodo con {1}). Al principio se sube más rápido para llegar a tu peso de trabajo.": "Tu es à l'aise : passe à {0} (la dernière fois c'était confortable avec {1}). Au début, ça monte plus vite pour atteindre ton poids de travail."
 }

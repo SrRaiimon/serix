@@ -131,7 +131,7 @@ export interface SessionExercise {
 
 export type AutoProgress =
   /** `assist`: máquina asistida; subir de nivel es MENOS ayuda (to < from). */
-  | { kind: 'up'; from: number; to: number; mode: 'double' | 'linear'; assist?: true }
+  | { kind: 'up'; from: number; to: number; mode: 'double' | 'linear'; assist?: true; fast?: true }
   /** reason 'rpe': se completó, pero al límite (RPE 9,5-10), así que aún no se sube. */
   /** `reps`: las que hacen falta para subir si no son el máximo del rango (escalón grande: el máximo + 2). */
   | { kind: 'hold'; mode: 'double' | 'linear'; reason?: 'rpe' | 'break'; reps?: number }

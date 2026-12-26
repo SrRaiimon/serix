@@ -58,7 +58,7 @@ function autoProgress(v: unknown): AutoProgress | undefined {
   const mode = oneOf(v.mode, ['double', 'linear'] as const)
   if (v.kind === 'up' && mode) {
     const from = optNum(v.from, 0, 2000), to = optNum(v.to, 0, 2000)
-    return from !== undefined && to !== undefined ? { kind: 'up', from, to, mode, ...(v.assist === true ? { assist: true as const } : {}) } : undefined
+    return from !== undefined && to !== undefined ? { kind: 'up', from, to, mode, ...(v.assist === true ? { assist: true as const } : {}), ...(v.fast === true ? { fast: true as const } : {}) } : undefined
   }
   if (v.kind === 'hold' && mode) {
     const reps = optNum(v.reps, 1, 200)

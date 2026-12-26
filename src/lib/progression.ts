@@ -207,6 +207,13 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
   const allRated = rpes.length === main.length
   const maxed = allRated && Math.max(...rpes) >= 9.5
   const easy = ex.progression === 'double' && allRated && main.length >= count && Math.max(...rpes) <= 7 && main.every((s) => s.reps >= goal - 1)
+  // Primeras semanas (tres sesiones o menos con el ejercicio): se sube también sin llegar al máximo del rango si vas sobrado
+  // (a 1 repetición del máximo y sin esfuerzo apuntado por encima de 8). Es cuando el peso de partida suele quedarse corto y
+  // esperar a «todas las series al máximo» frena la mejora.
+  const sessionsHere = history.filter((s) => s.exercises.some((e) => e.exerciseId === ex.exerciseId && workingSets(e).length)).length
+  const early = ex.progression === 'double' && sessionsHere <= 3 && main.length >= count && main.every((s) => s.reps >= goal - 1) && (!allRated || Math.max(...rpes) <= 8)
+  // Con mucho margen (3 repeticiones o más sobre el máximo en todas, o esfuerzo 6 o menos) el salto es de dos escalones.
+  const roomy = (completed || early || easy) && !bigJump && ((main.length >= count && main.every((s) => s.reps >= goal + 3)) || (allRated && Math.max(...rpes) <= 6 && sessionsHere <= 6))
   if (completed && maxed) {
     return { sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : (main[Math.min(i, main.length - 1)].reps || ex.repsMin))), auto: { kind: 'hold', mode: ex.progression, reason: 'rpe' } }
   }
@@ -233,15 +240,18 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
     const lower = easier(weight, load(ex, unit, usedWeights(ex.exerciseId, history)))
     if (lower > 0 && lower < weight) return { sets: Array.from({ length: count }, () => blank(lower, ex.progression === 'linear' ? ex.repsMax : ex.repsMin)), auto: { kind: 'down', from: weight, to: lower, mode: ex.progression, reason: 'break' } }
   }
-  if ((completed || easy) && lastDone && now - lastDone >= 21 * 86400000) {
+  if ((completed || easy || early) && lastDone && now - lastDone >= 21 * 86400000) {
     return { sets: Array.from({ length: count }, () => blank(weight, ex.progression === 'linear' ? ex.repsMax : ex.repsMin)), auto: { kind: 'hold', mode: ex.progression, reason: 'break' } }
   }
-  if (completed || easy) {
+  if (completed || easy || early) {
     // Solo las series de trabajo: el calentamiento (redondeado a 2,5) y los drop sets no dicen qué juego tienes.
     const used = usedWeights(ex.exerciseId, history)
-    const next = harder(weight, load(ex, unit, used))
+    const one = harder(weight, load(ex, unit, used))
+    const two = roomy ? harder(one, load(ex, unit, used)) : one
+    // El doble salto solo si no pasa de un 25 % más (con pesos ligeros, dos escalones son demasiado).
+    const next = two > one && two <= weight * 1.25 ? two : one
     const reps = ex.progression === 'double' ? ex.repsMin : ex.repsMax
-    return { sets: Array.from({ length: count }, () => blank(next, reps)), auto: { kind: 'up', from: weight, to: next, mode: ex.progression } }
+    return { sets: Array.from({ length: count }, () => blank(next, reps)), auto: { kind: 'up', from: weight, to: next, mode: ex.progression, ...(early && !completed || next > one ? { fast: true as const } : {}) } }
   }
   // Mismo peso; en lineal se vuelve a intentar el objetivo completo.
   return {

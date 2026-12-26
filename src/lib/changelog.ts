@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.124',
+    items: [
+      ['Al empezar con un ejercicio, la subida de peso llega antes: si vas sobrado (a una repetición del máximo y sin esfuerzo alto), sube sin esperar al máximo.', 'When you start an exercise, weight goes up sooner: if you are cruising (one rep from the top and no high effort), it goes up without waiting for the max.'],
+      ['Si te sobra mucho (tres repeticiones o más sobre el máximo), el salto es de dos escalones, nunca de más de un 25 %.', 'If you have a lot to spare (three reps or more over the top), the jump is two steps, never more than 25%.'],
+      ['Un aviso en el ejercicio te explica por qué sube.', 'A note on the exercise tells you why it goes up.'],
+    ],
+  },
+  {
     version: '0.1.123',
     items: [
       ['El cuestionario pide tu altura y tu peso (opcional) para calcular con qué peso empezar.', 'The questionnaire asks for your height and weight (optional) to work out your starting weights.'],

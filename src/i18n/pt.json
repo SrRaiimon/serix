@@ -3253,5 +3253,9 @@
 "La altura va de 120 a 230 cm.": "A altura vai de 120 a 230 cm.",
 "Peso para empezar, calculado con tu peso, tu altura y tu objetivo. Si pesa demasiado o se queda corto, cámbialo: desde la próxima vez Serix lo irá subiendo solo.": "Peso para começar, calculado com o teu peso, a tua altura e o teu objetivo. Se pesar demasiado ou ficar curto, muda-o: a partir da próxima vez o Serix vai subindo sozinho.",
 "Tu cuerpo (opcional)": "O teu corpo (opcional)",
-"Tu peso": "O teu peso"
+"Tu peso": "O teu peso",
+"Al empezar con un ejercicio, la subida de peso llega antes: si vas sobrado (a una repetición del máximo y sin esfuerzo alto), sube sin esperar al máximo.": "No início de um exercício, o peso sobe mais cedo: se estás à vontade (a uma repetição do máximo e sem esforço alto), sobe sem esperar pelo máximo.",
+"Si te sobra mucho (tres repeticiones o más sobre el máximo), el salto es de dos escalones, nunca de más de un 25 %.": "Se te sobra muito (três repetições ou mais acima do máximo), o salto é de dois escalões, nunca de mais de 25 %.",
+"Un aviso en el ejercicio te explica por qué sube.": "Um aviso no exercício explica-te porque sobe.",
+"Vas sobrado: sube a {0} (la última vez fue cómodo con {1}). Al principio se sube más rápido para llegar a tu peso de trabajo.": "Estás à vontade: sobe para {0} (da última vez foi confortável com {1}). No início sobe-se mais depressa para chegar ao teu peso de trabalho."
 }

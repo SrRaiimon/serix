@@ -82,8 +82,10 @@ test('progresión con RPE: al límite no se sube; sobrado, se sube antes', () =>
   assert.deepEqual(shape(hard), ['80x12', '80x12', '80x12'])
   const easy = plan(dbl, [set(80, 11, { rpe: 7 }), set(80, 11, { rpe: 7 }), set(80, 12, { rpe: 6 })], [], 'kg')
   assert.equal(easy?.auto?.kind, 'up')
-  // Sin RPE apuntado, como siempre.
-  assert.equal(plan(dbl, [set(80, 11), set(80, 11), set(80, 12)], [], 'kg')?.auto?.kind, 'hold')
+  // Sin RPE apuntado: en las primeras sesiones ya sube (a una repetición del máximo); con más historial, como siempre.
+  assert.equal(plan(dbl, [set(80, 11), set(80, 11), set(80, 12)], [], 'kg')?.auto?.kind, 'up')
+  const old = [8, 9, 10, 10, 11].map((r, d) => session(d, [exercise(base.exerciseId, [set(80, r), set(80, r), set(80, r)], { muscle: base.muscle })]))
+  assert.equal(plan(dbl, [set(80, 11), set(80, 11), set(80, 12)], old, 'kg')?.auto?.kind, 'hold')
 })
 
 test('aislamiento con polea o máquina: el paso de Ajustes (como los botones), sin doblarlo en pierna', () => {
