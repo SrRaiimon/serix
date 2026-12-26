@@ -255,6 +255,12 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       {/* En descarga, ni «para subir de peso» ni el aviso repetido: va una sola vez arriba del entreno. Estancado, un
           solo mensaje: «para subir de peso» y «3 sesiones sin superar tu marca» decían lo mismo apilados. */}
       {exercise.auto && !(exercise.deload && exercise.auto.kind !== 'wave') && !(stallShown && exercise.auto.kind === 'hold') && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
+      {exercise.startSuggested && !exercise.auto && !exercise.sets.some((x) => x.done) && (
+        <span className="small row" style={{ color: 'var(--text-2)', gap: 6, alignItems: 'flex-start' }}>
+          <TrendingUp size={16} style={{ flexShrink: 0 }} />
+          {t('Peso para empezar, calculado con tu peso, tu altura y tu objetivo. Si pesa demasiado o se queda corto, cámbialo: desde la próxima vez Serix lo irá subiendo solo.', 'Starting weight, worked out from your weight, height and goal. If it is too heavy or too light, change it: from next time Serix will raise it for you.')}
+        </span>
+      )}
 
       {exercise.deload && exercise.auto?.kind !== 'wave' && !deloadWeek(data, startedAt) ? (
         // «Volver con calma» los aligera todos: la explicación, una vez.

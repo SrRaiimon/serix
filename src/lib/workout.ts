@@ -12,6 +12,7 @@ import { playTone, resetRestView } from './timer'
 import { t } from './i18n'
 import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
+import { suggestStartWeight } from './startWeight'
 import { easier, equipmentOf, loadOf, unitFor, roundTo } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
@@ -134,7 +135,19 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
   // Con tu barra de Ajustes: un básico con barra no baja de ella.
   const input = { ...ex, barKg: getData().settings.barKg }
   const auto = trackingOf(ex) !== 'weight_reps' ? undefined : mode.assisted ? planAssisted(input, last, unit) : plan(input, last, history, unit)
-  const sets = auto?.sets ?? prefillSets(count, last)
+  let sets = auto?.sets ?? prefillSets(count, last)
+  // Un ejercicio nuevo con carga: peso de partida según tu peso, altura y objetivo (sin historial, no hay nada que copiar).
+  let startSuggested = false
+  if (!auto && !last.length && trackingOf(ex) === 'weight_reps' && !mode.assisted && !BODYWEIGHT_LIFTS.has(ex.exerciseId)) {
+    const d = getData()
+    const weightKg = bodyweightAt(d, Date.now())
+    const start = weightKg ? suggestStartWeight({ exerciseId: ex.exerciseId, equipment: equipmentOf(ex.exerciseId), muscle: ex.muscle, unit, barKg: d.settings.barKg },
+      { weightKg, heightCm: d.settings.heightCm ?? d.settings.nutrition?.heightCm }, d.settings.level, d.settings.goal) : undefined
+    if (start) {
+      sets = sets.map((x) => (x.warmup || x.kind === 'drop' ? x : { ...x, weight: start, reps: x.reps || ex.repsMin }))
+      startSuggested = true
+    }
+  }
   // Con otra unidad en este ejercicio, lo precargado también es un peso que existe en ella.
   if (mode.unit && mode.unit !== getData().settings.unit) for (const x of sets) if (x.weight > 0) x.weight = roundTo(x.weight, mode.unit)
   const bodyweight = BODYWEIGHT_LIFTS.has(ex.exerciseId) ? bodyweightAt(getData(), Date.now()) : undefined
@@ -159,6 +172,7 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
       : auto || !lastAll.some((x) => x.side === 'R') ? toSides(sets.map(({ side: _side, ...x }) => x))
         : interleave(prefillSets(count, last), prefillSets(count, lastAll.filter((x) => x.side === 'R'))),
     ...(auto?.auto ? { auto: auto.auto } : {}),
+    ...(startSuggested ? { startSuggested: true } : {}),
     ...(auto?.deload ? { deload: true } : {}),
     ...(bodyweight !== undefined ? { bodyweight } : {}),
   }

@@ -1714,8 +1714,8 @@ function build(c: GeneratorConfig, catalog: Catalog, variation: number): Generat
 }
 
 /** Con un índice de masa corporal de 30 o más (altura de Comidas y última pesada), programas sin saltos. */
-export function needsLowImpact(data: { measurements: { date: number; weight?: number }[]; settings: { nutrition?: { heightCm?: number; weightKg?: number } } }): boolean {
-  const height = data.settings.nutrition?.heightCm
+export function needsLowImpact(data: { measurements: { date: number; weight?: number }[]; settings: { heightCm?: number; nutrition?: { heightCm?: number; weightKg?: number } } }): boolean {
+  const height = data.settings.heightCm ?? data.settings.nutrition?.heightCm
   const weightKg = latestWeight(data.measurements) ?? data.settings.nutrition?.weightKg
   return !!height && !!weightKg && weightKg / (height / 100) ** 2 >= 30
 }

@@ -328,6 +328,7 @@ function settings(v: unknown): Settings {
     foodReminders: s.foodReminders === true ? true : undefined,
     easyWeek: optNum(s.easyWeek, EPOCH_MIN, EPOCH_MAX),
     pullupBar: s.pullupBar === true ? true : undefined,
+    heightCm: optNum(s.heightCm, 100, 250),
     coachHidden: isObj(s.coachHidden) && optNum(s.coachHidden.week, EPOCH_MIN, EPOCH_MAX)
       ? { week: s.coachHidden.week as number, ids: list(s.coachHidden.ids, (x) => (typeof x === 'string' ? x.slice(0, 80) : undefined), 30) } : undefined,
     measureGoals: measureGoals(s.measureGoals),

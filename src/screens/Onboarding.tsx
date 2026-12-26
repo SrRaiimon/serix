@@ -2,10 +2,11 @@ import { defaultTracking, programSeconds, targetText } from '../lib/tracking'
 import { Anchor, Anvil, ArrowRightLeft, Barcode, BicepsFlexed, Building2, ChartBar, ChartLine, ChevronLeft, ChevronRight, CircleCheck, Circle, Dumbbell, Flame, Heart, PersonStanding, RotateCcw, ShieldCheck, Sparkles, Target, Timer, Utensils, WandSparkles, Weight, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { CatalogContext, Chip, Segmented, StatBand } from '../components/ui'
-import { rest, type Unit } from '../lib/format'
+import { fromKg, parseDecimal, rest, toKg, uid, type Unit } from '../lib/format'
+import { bodyweightAt } from '../lib/bodyweight'
 import { dayMinutes, equipmentInfo, equipmentProfiles, exerciseCount, generate, goalInfo, goalPreview, goals, levelInfo, levels, needsLowImpact, splitPreview, type GeneratedProgram, type GeneratorConfig } from '../lib/generator'
 import { navigate } from '../lib/router'
-import { getData, updateSettings, useData } from '../lib/store'
+import { getData, update, updateSettings, useData } from '../lib/store'
 import { ProgramPreview, PullupBarRow } from '../components/Program'
 import { dropJumps, saveProgram } from '../lib/programs'
 import { SIMPLE_HIDDEN } from '../lib/features'
@@ -356,6 +357,7 @@ export function OnboardingScreen() {
               <p className="small onb-note">{t(`Unos ${perDay} ejercicios por sesión, con calentamiento incluido.`, `About ${perDay} exercises per session, warm-up included.`)}
                 {settings.level === 'beginner' && longest < settings.minutes - 10 && ` ${t(`Para empezar, sesiones de unos ${longest} min: más series aún no suman.`, `To start with, sessions of about ${longest} min: more sets do not add anything yet.`)}`}</p>
             </section>
+            <BodyBlock unit={settings.unit} />
           </>
         )}
         {step === 4 && (
@@ -510,4 +512,49 @@ function Option({ icon: Icon, title, detail, active, onClick, bars, meta }: { ic
 /** Opciones de una sola elección: botones con aria-pressed en un grupo con nombre (con Tab, sin flechas). */
 function Choices({ label, children }: { label: string; children: React.ReactNode }) {
   return <div role="group" aria-label={label} style={{ display: 'grid', gap: 12 }}>{children}</div>
+}
+
+
+/** Altura y peso (opcionales): con ellos Serix propone con qué peso empezar cada ejercicio y evita lo que castiga las articulaciones. */
+function BodyBlock({ unit }: { unit: Unit }) {
+  const data = useData()
+  const savedKg = bodyweightAt(data, Date.now())
+  const [height, setHeight] = useState(data.settings.heightCm ? String(data.settings.heightCm) : '')
+  const [weightText, setWeightText] = useState(savedKg ? String(Math.round(fromKg(savedKg, unit) * 10) / 10).replace('.', ',') : '')
+  const h = parseDecimal(height)
+  const w = parseDecimal(weightText)
+  const kg = w ? toKg(w, unit) : undefined
+  const heightOk = h !== null && h !== undefined && h >= 120 && h <= 230
+  const weightOk = kg !== undefined && kg >= 30 && kg <= 250
+  const saveHeight = () => { if (heightOk) updateSettings({ heightCm: Math.round(h!) }); else if (height.trim() === '') updateSettings({ heightCm: undefined }) }
+  const saveWeight = () => {
+    if (!weightOk) return
+    // La pesada de hoy se corrige en vez de duplicarse si se retoca el campo.
+    update((d) => {
+      const start = new Date().setHours(0, 0, 0, 0)
+      const today = d.measurements.find((m) => m.weight !== undefined && m.date >= start)
+      if (today) today.weight = kg
+      else d.measurements.push({ id: uid(), date: Date.now(), weight: kg })
+    })
+  }
+  return (
+    <section className="onb-block">
+      <h2 className="onb-label">{t('Tu cuerpo (opcional)', 'Your body (optional)')}</h2>
+      <div className="list">
+        <label className="list-row">
+          <span className="grow">{t('Altura', 'Height')}</span>
+          <input inputMode="numeric" placeholder="170" style={{ textAlign: 'right', width: 80, fontSize: 17 }} value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d]/g, '').slice(0, 3))} onBlur={saveHeight} aria-label={t('Altura en centímetros', 'Height in centimetres')} />
+          <span className="muted">cm</span>
+        </label>
+        <label className="list-row">
+          <span className="grow">{t('Peso', 'Weight')}</span>
+          <input inputMode="decimal" placeholder={unit === 'kg' ? '70' : '155'} style={{ textAlign: 'right', width: 80, fontSize: 17 }} value={weightText} onChange={(e) => setWeightText(e.target.value)} onBlur={saveWeight} aria-label={t('Tu peso', 'Your weight')} />
+          <span className="muted">{unit}</span>
+        </label>
+      </div>
+      <p className="small onb-note">{t('Con tu altura y tu peso, Serix propone con qué peso empezar cada ejercicio según tu objetivo, y evita saltos y ejercicios duros para las articulaciones si lo necesitas. Después va subiendo el peso a medida que progresas.', 'With your height and weight, Serix suggests a starting weight for each exercise based on your goal, and avoids jumps and joint-hard exercises if you need that. Then it raises the weight as you progress.')}</p>
+      {(height.trim() !== '' && !heightOk) && <span className="small muted" role="status">{t('La altura va de 120 a 230 cm.', 'Height goes from 120 to 230 cm.')}</span>}
+      {(weightText.trim() !== '' && !weightOk) && <span className="small muted" role="status">{t(`El peso va de ${Math.round(fromKg(30, unit))} a ${Math.round(fromKg(250, unit))} ${unit}.`, `Weight goes from ${Math.round(fromKg(30, unit))} to ${Math.round(fromKg(250, unit))} ${unit}.`)}</span>}
+    </section>
+  )
 }

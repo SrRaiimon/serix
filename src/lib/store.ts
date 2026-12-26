@@ -93,6 +93,8 @@ export interface SessionExercise {
   name: string
   muscle: string
   rest: number
+  /** El peso se propuso con tu peso, altura y objetivo (nunca habías hecho el ejercicio): se explica y se puede cambiar. */
+  startSuggested?: boolean
   /** El descanso de verdad, si «poco tiempo» lo ha acortado hoy: es el que se hereda al repetir o guardar como rutina. */
   fullRest?: number
   /** Objetivo heredado de la rutina (0 = sin objetivo). */
@@ -293,6 +295,8 @@ export interface Settings {
   easyWeek?: number
   /** Tiene barra de dominadas aunque no entrene en gimnasio (el generador propone dominadas). */
   pullupBar?: boolean
+  /** Altura en cm (cuestionario o Comidas): con el peso, calcula los pesos de partida y el bajo impacto. */
+  heightCm?: number
   /** Consejos del entrenador ocultos esta semana («Ahora no»). */
   coachHidden?: { week: number; ids: string[] }
   /** Meta de peso corporal con fecha opcional (ver lib/goals.ts). */

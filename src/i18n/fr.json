@@ -3243,5 +3243,15 @@
 "Sin pesas, Progreso cuenta las repeticiones totales en vez de «0 t»; Inicio no pone «0 kg la sem. pasada» y el cardio lleva icono de ruta y sin descanso.": "Sans poids, Progrès compte les répétitions totales au lieu de « 0 t » ; Accueil n'affiche plus « 0 kg la sem. passée » et le cardio a une icône de trajet et pas de repos.",
 "Top set y back-off": "Top set et back-off",
 "Una meta de peso por debajo de un IMC saludable ya no se guarda, y el tiempo de un WOD por tiempo no puede pasar del límite ni ser imposible.": "Un objectif de poids sous un IMC sain n'est plus enregistré, et le temps d'un WOD contre la montre ne peut ni dépasser la limite ni être impossible.",
-"Una rampa de pesos (100, 105, 110) sigue siendo rampa al subir: ya no se pone todo al peso de la serie más pesada.": "Une rampe de poids (100, 105, 110) reste une rampe quand tu progresses : tout n'est plus mis au poids de la série la plus lourde."
+"Una rampa de pesos (100, 105, 110) sigue siendo rampa al subir: ya no se pone todo al peso de la serie más pesada.": "Une rampe de poids (100, 105, 110) reste une rampe quand tu progresses : tout n'est plus mis au poids de la série la plus lourde.",
+"Altura en centímetros": "Taille en centimètres",
+"Con la altura y el peso desde el principio, el programa evita desde el primer día lo que castiga las articulaciones si tienes sobrepeso.": "Avec la taille et le poids dès le départ, le programme évite dès le premier jour ce qui abîme les articulations en cas de surpoids.",
+"Con tu altura y tu peso, Serix propone con qué peso empezar cada ejercicio según tu objetivo, y evita saltos y ejercicios duros para las articulaciones si lo necesitas. Después va subiendo el peso a medida que progresas.": "Avec ta taille et ton poids, Serix propose avec quel poids commencer chaque exercice selon ton objectif, et évite les sauts et les exercices durs pour les articulations si besoin. Ensuite il augmente le poids au fil de tes progrès.",
+"El cuestionario pide tu altura y tu peso (opcional) para calcular con qué peso empezar.": "Le questionnaire demande ta taille et ton poids (facultatif) pour calculer avec quel poids commencer.",
+"El peso va de {0} a {1} {2}.": "Le poids va de {0} à {1} {2}.",
+"En un ejercicio con carga que nunca has hecho, Serix propone el peso de partida según tu peso, tu altura, tu nivel y tu objetivo, y te lo explica. Después lo va subiendo solo.": "Pour un exercice avec charge que tu n'as jamais fait, Serix propose le poids de départ selon ton poids, ta taille, ton niveau et ton objectif, et te l'explique. Ensuite il l'augmente tout seul.",
+"La altura va de 120 a 230 cm.": "La taille va de 120 à 230 cm.",
+"Peso para empezar, calculado con tu peso, tu altura y tu objetivo. Si pesa demasiado o se queda corto, cámbialo: desde la próxima vez Serix lo irá subiendo solo.": "Poids de départ, calculé avec ton poids, ta taille et ton objectif. S'il est trop lourd ou trop léger, change-le : dès la prochaine fois Serix l'augmentera tout seul.",
+"Tu cuerpo (opcional)": "Ton corps (facultatif)",
+"Tu peso": "Ton poids"
 }

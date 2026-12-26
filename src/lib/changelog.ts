@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.123',
+    items: [
+      ['El cuestionario pide tu altura y tu peso (opcional) para calcular con qué peso empezar.', 'The questionnaire asks for your height and weight (optional) to work out your starting weights.'],
+      ['En un ejercicio con carga que nunca has hecho, Serix propone el peso de partida según tu peso, tu altura, tu nivel y tu objetivo, y te lo explica. Después lo va subiendo solo.', 'For a loaded exercise you have never done, Serix suggests a starting weight from your weight, height, level and goal, and explains it. Then it raises it for you.'],
+      ['Con la altura y el peso desde el principio, el programa evita desde el primer día lo que castiga las articulaciones si tienes sobrepeso.', 'With height and weight from the start, the program avoids joint-hard exercises from day one if you carry extra weight.'],
+    ],
+  },
+  {
     version: '0.1.122',
     items: [
       ['Una rampa de pesos (100, 105, 110) sigue siendo rampa al subir: ya no se pone todo al peso de la serie más pesada.', 'A weight ramp (100, 105, 110) stays a ramp when you progress: it is no longer flattened to the heaviest set.'],
