@@ -255,7 +255,9 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
       {/* En descarga, ni «para subir de peso» ni el aviso repetido: va una sola vez arriba del entreno. Estancado, un
           solo mensaje: «para subir de peso» y «3 sesiones sin superar tu marca» decían lo mismo apilados. */}
       {exercise.auto && !(exercise.deload && exercise.auto.kind !== 'wave') && !(stallShown && exercise.auto.kind === 'hold') && <AutoNote auto={exercise.auto} unit={unit} repsMax={exercise.repsMax} />}
-      {exercise.startSuggested && !exercise.auto && !exercise.sets.some((x) => x.done) && (
+      {/* Una sola vez por entreno, en el primer ejercicio con peso propuesto (antes salía en cada uno, 6 o 7 veces). */}
+      {exercise.startSuggested && !exercise.auto && !exercise.sets.some((x) => x.done)
+        && data.sessions.find((s) => s.exercises.some((x) => x.id === exercise.id))?.exercises.find((x) => x.startSuggested && !x.auto)?.id === exercise.id && (
         <span className="small row" style={{ color: 'var(--text-2)', gap: 6, alignItems: 'flex-start' }}>
           <TrendingUp size={16} style={{ flexShrink: 0 }} />
           {t('Peso para empezar, calculado con tu peso, tu altura y tu objetivo. Si pesa demasiado o se queda corto, cámbialo: desde la próxima vez Serix lo irá subiendo solo.', 'Starting weight, worked out from your weight, height and goal. If it is too heavy or too light, change it: from next time Serix will raise it for you.')}
@@ -638,7 +640,8 @@ export function AutoNote({ auto, unit, repsMax }: { auto: AutoProgress; unit: Un
         ? t('Lo completaste, pero al límite (RPE 9,5-10): mismo peso hasta que salga con algo de margen.', 'You completed it, but at your limit (RPE 9.5-10): same weight until it feels easier.')
         // Con la cifra de este ejercicio: la frase genérica salía igual debajo de cada ejercicio.
         : auto.reason === 'break' ? t('Llevas tres semanas o más sin este ejercicio: hoy el mismo peso, aunque la última vez llegaras al máximo.', 'You have not done this exercise for three weeks or more: same weight today, even though you hit the top last time.')
-        : repsMax && auto.reps && auto.reps > repsMax ? t(`El siguiente peso salta mucho: haz ${auto.reps} repeticiones en todas las series antes de subir.`, `The next weight is a big jump: do ${auto.reps} reps on every set before moving up.`)
+        : auto.reason === 'sets' ? t('Para subir de peso: completa todas las series previstas con las repeticiones del rango.', 'To move up in weight: complete all the planned sets with the reps in the range.')
+        : repsMax && auto.reps && auto.reps > repsMax ? t(`El siguiente peso salta mucho (el escalón es grande): llega a ${auto.reps} repeticiones en todas las series, por encima del rango, antes de subir.`, `The next weight is a big jump: reach ${auto.reps} reps on every set, above the range, before moving up.`)
         : repsMax ? t(`Para subir de peso: ${auto.reps ?? repsMax} repeticiones en todas las series.`, `To move up in weight: ${auto.reps ?? repsMax} reps on every set.`)
           : t('Mismo peso hasta completar todas las reps.', 'Same weight until you complete every rep.'))
       : auto.kind === 'percent'

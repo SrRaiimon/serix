@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.125',
+    items: [
+      ['Los pesos de partida de intermedios y avanzados son más altos en banca, sentadilla y peso muerto.', 'Starting weights for intermediates and advanced lifters are higher on bench, squat and deadlift.'],
+      ['El salto doble de peso solo se aplica en las primeras sesiones de un ejercicio.', 'The double weight jump only applies in the first sessions of an exercise.'],
+      ['Un ejercicio que repites en otro día no hereda repeticiones fuera del rango de hoy.', 'An exercise you repeat on another day no longer inherits reps outside today\'s range.'],
+      ['Si te faltan series (no repeticiones) para subir de peso, el aviso lo dice.', 'If you are short of sets (not reps) to move up in weight, the note says so.'],
+      ['En el 5/3/1, una sesión a medias ya no cuenta como semana del ciclo ni baja tu máximo de entrenamiento.', 'In 5/3/1, a half-done session no longer counts as a cycle week or lowers your training max.'],
+      ['El aviso del peso para empezar sale una vez por entreno, no en cada ejercicio.', 'The starting-weight note shows once per workout, not on every exercise.'],
+    ],
+  },
+  {
     version: '0.1.124',
     items: [
       ['Al empezar con un ejercicio, la subida de peso llega antes: si vas sobrado (a una repetición del máximo y sin esfuerzo alto), sube sin esperar al máximo.', 'When you start an exercise, weight goes up sooner: if you are cruising (one rep from the top and no high effort), it goes up without waiting for the max.'],

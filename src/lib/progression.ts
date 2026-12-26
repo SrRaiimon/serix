@@ -135,6 +135,11 @@ function keepRamp(p: Plan | undefined, top: SetEntry[]): Plan | undefined {
   return { ...p, sets: p.sets.map((s, i) => ({ ...s, weight: Math.max(0, weights[i] + shift) })) }
 }
 
+/** Las repeticiones de la última vez dentro del rango de hoy: la banca del día B (6-10) no hereda las 3 del día A (3-5). */
+function inRange(reps: number, ex: PlanInput): number {
+  return ex.repsMin > 0 && ex.repsMax >= ex.repsMin ? Math.min(Math.max(reps, ex.repsMin), ex.repsMax) : reps
+}
+
 function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Unit, now: number): Plan | undefined {
   if (ex.progression === 'wave531') {
     if (!ex.trainingMax) return undefined
@@ -144,7 +149,8 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
     // con su primera sesión de este ejercicio.
     const byWeek = new Map<number, SessionExercise>()
     for (const s of [...history].filter((x) => x.start >= since).sort((a, b) => a.start - b.start)) {
-      const e = s.exercises.find((x) => x.exerciseId === ex.exerciseId && workingSets(x).length)
+      // Una sesión a medias (menos de la mitad de las series de trabajo) no cuenta como semana del ciclo: un mal día no baja el TM.
+      const e = s.exercises.find((x) => x.exerciseId === ex.exerciseId && workingSets(x).length >= Math.ceil(x.sets.filter((y) => !y.warmup && y.kind !== 'drop').length / 2))
       const w = startOfWeek(s.start).getTime()
       if (e && !byWeek.has(w)) byWeek.set(w, e)
     }
@@ -213,7 +219,8 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
   const sessionsHere = history.filter((s) => s.exercises.some((e) => e.exerciseId === ex.exerciseId && workingSets(e).length)).length
   const early = ex.progression === 'double' && sessionsHere <= 3 && main.length >= count && main.every((s) => s.reps >= goal - 1) && (!allRated || Math.max(...rpes) <= 8)
   // Con mucho margen (3 repeticiones o más sobre el máximo en todas, o esfuerzo 6 o menos) el salto es de dos escalones.
-  const roomy = (completed || early || easy) && !bigJump && ((main.length >= count && main.every((s) => s.reps >= goal + 3)) || (allRated && Math.max(...rpes) <= 6 && sessionsHere <= 6))
+  // Solo en las primeras sesiones: con historial largo, +25 % de golpe en un lateral no es «ir cogiendo ritmo».
+  const roomy = sessionsHere <= 6 && (completed || early || easy) && !bigJump && ((main.length >= count && main.every((s) => s.reps >= goal + 3)) || (allRated && Math.max(...rpes) <= 6))
   if (completed && maxed) {
     return { sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : (main[Math.min(i, main.length - 1)].reps || ex.repsMin))), auto: { kind: 'hold', mode: ex.progression, reason: 'rpe' } }
   }
@@ -254,9 +261,11 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
     return { sets: Array.from({ length: count }, () => blank(next, reps)), auto: { kind: 'up', from: weight, to: next, mode: ex.progression, ...(early && !completed || next > one ? { fast: true as const } : {}) } }
   }
   // Mismo peso; en lineal se vuelve a intentar el objetivo completo.
+  // Si las repeticiones sí llegaron al máximo pero faltaron series, lo que falta son series (no repeticiones).
+  const missingSets = main.length < count && main.every((s) => s.reps >= goal)
   return {
-    sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : (main[Math.min(i, main.length - 1)].reps || ex.repsMin))),
-    auto: { kind: 'hold', mode: ex.progression, ...(bigJump ? { reps: goal } : {}) },
+    sets: Array.from({ length: count }, (_, i) => blank(weight, ex.progression === 'linear' ? ex.repsMax : inRange(main[Math.min(i, main.length - 1)].reps || ex.repsMin, ex))),
+    auto: { kind: 'hold', mode: ex.progression, ...(missingSets ? { reason: 'sets' as const } : bigJump ? { reps: goal } : {}) },
   }
 }
 

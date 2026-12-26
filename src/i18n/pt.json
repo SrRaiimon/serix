@@ -3010,7 +3010,6 @@
 "{0} de máximo estimado": "{0} de máximo estimado",
 "Con tu altura y tu peso, los programas nuevos y el WOD irán sin saltos. Si ya tienes un programa, puedes generarlo de nuevo en Rutinas.": "Com a tua altura e o teu peso, os novos programas e o WOD não terão saltos. Se já tens um programa, podes gerá-lo de novo em Rotinas.",
 "Cuenta atrás de {0}": "Contagem decrescente de {0}",
-"El siguiente peso salta mucho: haz {0} repeticiones en todas las series antes de subir.": "O peso seguinte dá um grande salto: faz {0} repetições em todas as séries antes de subir.",
 "Salto grande: llega a {0} reps": "Grande salto: chega a {0} reps",
 "Los programas y el menú, repasados: «HIIT en casa» con muchos menos burpees, un solo plato de huevo al día en el menú vegetariano y platos nuevos con tofu y legumbres.": "Programas e menu revistos: muito menos burpees no HIIT em casa, um só prato de ovo por dia no menu vegetariano e novos pratos com tofu e leguminosas.",
 "Con un IMC de 30 o más, tampoco hay saltos en la biblioteca, el WOD ni al cambiar de ejercicio.": "Com um IMC de 30 ou mais, também não há saltos na biblioteca, no WOD nem nas trocas de exercício.",
@@ -3257,5 +3256,13 @@
 "Al empezar con un ejercicio, la subida de peso llega antes: si vas sobrado (a una repetición del máximo y sin esfuerzo alto), sube sin esperar al máximo.": "No início de um exercício, o peso sobe mais cedo: se estás à vontade (a uma repetição do máximo e sem esforço alto), sobe sem esperar pelo máximo.",
 "Si te sobra mucho (tres repeticiones o más sobre el máximo), el salto es de dos escalones, nunca de más de un 25 %.": "Se te sobra muito (três repetições ou mais acima do máximo), o salto é de dois escalões, nunca de mais de 25 %.",
 "Un aviso en el ejercicio te explica por qué sube.": "Um aviso no exercício explica-te porque sobe.",
-"Vas sobrado: sube a {0} (la última vez fue cómodo con {1}). Al principio se sube más rápido para llegar a tu peso de trabajo.": "Estás à vontade: sobe para {0} (da última vez foi confortável com {1}). No início sobe-se mais depressa para chegar ao teu peso de trabalho."
+"Vas sobrado: sube a {0} (la última vez fue cómodo con {1}). Al principio se sube más rápido para llegar a tu peso de trabajo.": "Estás à vontade: sobe para {0} (da última vez foi confortável com {1}). No início sobe-se mais depressa para chegar ao teu peso de trabalho.",
+"Los pesos de partida de intermedios y avanzados son más altos en banca, sentadilla y peso muerto.": "Os pesos de partida de intermédios e avançados são mais altos no supino, agachamento e peso morto.",
+"El salto doble de peso solo se aplica en las primeras sesiones de un ejercicio.": "O salto duplo de peso só se aplica nas primeiras sessões de um exercício.",
+"Un ejercicio que repites en otro día no hereda repeticiones fuera del rango de hoy.": "Um exercício que repetes noutro dia já não herda repetições fora do intervalo de hoje.",
+"Si te faltan series (no repeticiones) para subir de peso, el aviso lo dice.": "Se te faltam séries (e não repetições) para subir de peso, o aviso di-lo.",
+"En el 5/3/1, una sesión a medias ya no cuenta como semana del ciclo ni baja tu máximo de entrenamiento.": "No 5/3/1, uma sessão a meio já não conta como semana do ciclo nem baixa o teu máximo de treino.",
+"El aviso del peso para empezar sale una vez por entreno, no en cada ejercicio.": "O aviso do peso para começar aparece uma vez por treino, não em cada exercício.",
+"Para subir de peso: completa todas las series previstas con las repeticiones del rango.": "Para subir de peso: completa todas as séries previstas com as repetições do intervalo.",
+"El siguiente peso salta mucho (el escalón es grande): llega a {0} repeticiones en todas las series, por encima del rango, antes de subir.": "O peso seguinte dá um grande salto (o escalão é grande): chega às {0} repetições em todas as séries, acima do intervalo, antes de subir."
 }

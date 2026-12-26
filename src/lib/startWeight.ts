@@ -16,6 +16,8 @@ export interface Body {
 
 /** Más fuerza con el nivel; el objetivo mueve el peso (con pocas repeticiones, más; con muchas, menos). */
 const LEVEL: Record<Level, number> = { beginner: 1, intermediate: 1.4, advanced: 1.8 }
+/** En los grandes básicos (proporción de 0,25 o más) la diferencia entre quien empieza y quien lleva años es mucho mayor que en los aislamientos. */
+const LEVEL_BIG: Record<Level, number> = { beginner: 1, intermediate: 2, advanced: 2.8 }
 const GOAL: Record<Goal, number> = { strength: 1.1, hypertrophy: 1, general: 0.9, fatLoss: 0.85 }
 
 /** El peso que cuenta para la fuerza: el del cuerpo, y de lo que pasa de un IMC de 25 solo una parte (la grasa no levanta). */
@@ -34,7 +36,7 @@ function ratio(id: string, equipment: string): number | undefined {
   const cable = e === 'cable'
   const kettle = e === 'kettlebell'
   if (!bar && !dumb && !machine && !cable && !kettle) return undefined
-  if (/deadlift|good_morning|rack_pull/i.test(id)) return bar ? 0.5 : dumb ? 0.15 : kettle ? 0.2 : 0.4
+  if (/deadlift|good_morning|rack_pull/i.test(id)) return bar ? 0.6 : dumb ? 0.15 : kettle ? 0.2 : 0.4
   if (/hip_thrust|glute_bridge/i.test(id)) return bar ? 0.5 : dumb ? 0.2 : 0.4
   if (/leg_press|hack_squat/i.test(id)) return 0.8
   if (/calf/i.test(id)) return machine ? 0.5 : bar ? 0.35 : 0.2
@@ -64,7 +66,7 @@ export function suggestStartWeight(
   if (!body || !(body.weightKg >= 30 && body.weightKg <= 250) || !x.equipment) return undefined
   const r = ratio(x.exerciseId, x.equipment)
   if (r === undefined) return undefined
-  let kg = effectiveWeight(body) * r * LEVEL[level] * GOAL[goal]
+  let kg = effectiveWeight(body) * r * (r >= 0.25 ? LEVEL_BIG : LEVEL)[level] * GOAL[goal]
   // Una barra libre no baja de la barra sola (la de tus Ajustes, 20 kg por defecto).
   const bar = x.equipment === 'barbell' || x.equipment === 'ez-bar'
   if (bar) kg = Math.max(kg, x.barKg ?? 20)
