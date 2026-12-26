@@ -406,6 +406,9 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
             ? <span className="small muted">{t(`Objetivo: tu gasto estimado (${int(burn)} kcal) menos ${int(burn - base.kcal)}, un déficit del ${Math.round((1 - base.kcal / burn) * 100)} %.`, `Goal: your estimated burn (${int(burn)} kcal) minus ${int(burn - base.kcal)}, a ${Math.round((1 - base.kcal / burn) * 100)}% deficit.`)}</span>
             : null
         })()}
+        {goals.training !== undefined && Math.abs(goals.shift ?? 0) >= 400 && (
+          <span className="tiny muted">{t('La diferencia es grande porque cuenta lo que gasta cada entreno; la semana suma lo mismo que tu objetivo.', 'The gap is big because it counts what each workout burns; the week adds up to your goal.')}</span>
+        )}
         {goals.training !== undefined && (
           <span className="day-kind small">
             {/* Respecto a qué: el objetivo de un día normal (el que pusiste), no solo «−200». */}

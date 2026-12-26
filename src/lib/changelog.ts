@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.130',
+    items: [
+      ['Las rutinas que crea Serix cambian de nombre al pasar entre español e inglés; las que nombras tú se quedan igual.', 'Routines Serix creates change name when you switch between Spanish and English; the ones you name yourself stay the same.'],
+      ['Con mancuernas en casa, los ejercicios de 6-10 repeticiones pasan a 8-12 para progresar por repeticiones.', 'With dumbbells at home, 6-10 rep exercises move to 8-12 so you progress by reps.'],
+      ['Comidas explica por qué hay tanta diferencia entre un día de entreno y uno de descanso.', 'Meals explains why training and rest days differ so much.'],
+    ],
+  },
+  {
     version: '0.1.129',
     items: [
       ['El cuestionario pide también tu edad (opcional) y Comidas la precarga.', 'The questionnaire also asks for your age (optional) and Meals preloads it.'],

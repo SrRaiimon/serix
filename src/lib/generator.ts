@@ -428,6 +428,8 @@ function fitScheme(e: Exercise, kind: Kind, s: { sets: number; repsMin: number; 
   else if (/hip_thrust|glute_bridge/i.test(e.id) && !unloadedLegs && out.repsMin < 6) Object.assign(out, { repsMin: 6, repsMax: 10, rest: Math.min(out.rest, 120) })
   // El rumano y el de piernas rígidas son de femoral, no de récord: a 6-8, también en fuerza (a 3-5 cede la espalda baja).
   else if (/romanian|stiff/i.test(e.id) && out.repsMin < 6) Object.assign(out, { repsMin: 6, repsMax: 8, rest: Math.min(out.rest, 150) })
+  // Mancuernas en casa: el peso no sube de a poco (saltos de 2 kg o más) y a 6-10 se acaba enseguida; a 8-12 se progresa por repeticiones.
+  else if ((profile === 'dumbbells' || profile === 'home') && e.equipment === 'dumbbell' && out.repsMin < 8 && out.repsMax <= 10) Object.assign(out, { repsMin: 8, repsMax: 12, rest: Math.min(out.rest, 90) })
   else if (isIsolation(e.id)) Object.assign(out, { repsMin: Math.max(out.repsMin, 8), repsMax: Math.max(out.repsMax, 12), rest: Math.min(out.rest, 90) })
   else if (/swing/i.test(e.id)) Object.assign(out, { repsMin: 10, repsMax: 15, rest: Math.min(out.rest, 90) })
   else if (unloadedLegs) Object.assign(out, { repsMin: 12, repsMax: 20, rest: Math.min(out.rest, 90) })

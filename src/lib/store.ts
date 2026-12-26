@@ -1,4 +1,5 @@
 import type { Pause } from './pause'
+import { translateGeneratedName } from './generatedNames'
 import type { MeasureGoals } from './measures'
 import type { Feature } from './features'
 import type { Cheer } from './friends'
@@ -890,7 +891,14 @@ export function setExerciseNote(exerciseId: string, text: string) {
 
 export function updateSettings(patch: Partial<Settings>) {
   update((d) => {
+    const before = (d.settings.language ?? systemLang()) === 'en'
     Object.assign(d.settings, patch)
+    // Las rutinas que creó el generador cambian de nombre con el idioma (inglés ↔ el resto).
+    const after = (d.settings.language ?? systemLang()) === 'en'
+    if ('language' in patch && before !== after) {
+      const tr = (n: string) => translateGeneratedName(n, after) ?? n
+      for (const r of d.routines) { r.name = tr(r.name); if (r.programName) r.programName = tr(r.programName) }
+    }
   })
   // Un ajuste (idioma, tema…) se escribe ya, sin esperar al guardado diferido: si se recarga enseguida, volvía al de antes.
   if (dirty) void flush()
