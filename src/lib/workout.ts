@@ -473,6 +473,19 @@ export function replaceSessionExercise(sessionId: string, sessionExerciseId: str
 }
 
 /** Cierra el entrenamiento quitando series sin marcar. Si no había nada hecho, lo descarta. */
+/**
+ * Cambia kg ↔ lb. Las series sin hacer del entreno abierto se redondean a los discos de la unidad nueva
+ * (72,5 kg salía como 159,84 lb): lo ya hecho no se toca.
+ */
+export function switchUnit(unit: Unit) {
+  update((d) => {
+    d.settings.unit = unit
+    const open = activeSession(d)
+    if (!open) return
+    for (const e of open.exercises) for (const s of e.sets) if (!s.done && s.weight > 0) s.weight = roundTo(s.weight, unit)
+  })
+}
+
 export function finishSession(id: string) {
   let saved = false
   update((d) => {

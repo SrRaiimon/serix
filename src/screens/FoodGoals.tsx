@@ -151,6 +151,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
           <div className="list-header">{t('Proteína por kilo de peso', 'Protein per kg of body weight')}</div>
           <Segmented value={String(perKgValue)} onChange={(v) => setPerKg(Number(v))}
             options={PROTEIN_PER_KG.map((x) => ({ value: String(x), label: `${editable(x)} g` }))} />
+          {capped && <p className="list-footer" style={{ margin: 0 }}>{t(`Con tus calorías sale ${editable(realPerKg)} g por kilo, menos de lo elegido: la proteína no pasa del 35 % de ellas, para dejar sitio a los hidratos.`, `With your calories it comes to ${editable(realPerKg)} g per kg, less than chosen: protein stays at 35% of them, to leave room for carbs.`)}</p>}
         </>
       )}
       {/* Lo que se aplica de verdad (`fitted`), no lo guardado: con el suelo o con otro objetivo el −150 se quedaba en el texto y no en el resultado. */}
@@ -191,6 +192,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
             ? t(`Proteína: ${editable(realPerKg)} g por kilo; al perder grasa ayuda a no perder músculo.`, `Protein: ${editable(realPerKg)} g per kg; when losing fat it helps keep muscle.`)
             : t(`Proteína: ${editable(realPerKg)} g por kilo (con 1,6 g basta a la mayoría).`, `Protein: ${editable(realPerKg)} g per kg (1.6 g is enough for most people).`)}
           {capped && ` ${t('Con estas calorías no pasa del 35 % de ellas, para dejar sitio a los hidratos.', 'With these calories it stays at 35% of them, to leave room for carbs.')}`}
+          {aim === 'lose' && maintenance !== undefined && computed && maintenance > computed.kcal && <><br />{t(`Objetivo: tu gasto estimado (${int(maintenance)} kcal) menos ${int(maintenance - computed.kcal)} kcal, un déficit del ${Math.round((1 - computed.kcal / maintenance) * 100)} %.`, `Goal: your estimated burn (${int(maintenance)} kcal) minus ${int(maintenance - computed.kcal)} kcal, a ${Math.round((1 - computed.kcal / maintenance) * 100)}% deficit.`)}</>}
           {smallDeficit && <><br />{t(`Gastas unas ${int(maintenance!)} kcal: con ${int(maintenance! - computed!.kcal)} menos al día perderás muy despacio. Sumar actividad (caminar, entrenar) lo acelera más que comer menos.`, `You burn about ${int(maintenance!)} kcal: ${int(maintenance! - computed!.kcal)} less a day means very slow loss. Adding activity (walking, training) speeds it up more than eating less.`)}</>}
           {noDeficit && <><br /><strong>{t(`Con tus datos gastas unas ${int(maintenance!)} kcal: comer menos no es recomendable sin supervisión médica. Para perder grasa, mejor sumar actividad (caminar, entrenar).`, `With your details you burn about ${int(maintenance!)} kcal: eating less is not advisable without medical supervision. To lose fat, add activity instead (walking, training).`)}</strong></>}
         </p>

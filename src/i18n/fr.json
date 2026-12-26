@@ -3275,5 +3275,11 @@
 "El resumen de importar y las fechas de récords lejanas llevan el año.": "Le résumé d'import et les dates de record lointaines affichent l'année.",
 "En Comidas, la actividad inicial sigue los días de entreno que elegiste.": "Dans Repas, l'activité de départ suit les jours d'entraînement choisis.",
 "Llegaste al máximo en todas las series: hoy {0} (una más que el máximo del rango; cuando te sobre, añade lastre).": "Tu as atteint le maximum sur toutes les séries : aujourd'hui {0} (une de plus que le haut de la plage ; quand ça devient facile, ajoute du poids).",
-"El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).": "Le programme du débutant évite le pont en suspension (et le swing kettlebell en cas de surpoids)."
+"El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).": "Le programme du débutant évite le pont en suspension (et le swing kettlebell en cas de surpoids).",
+"Al cambiar de kg a lb con un entreno abierto, las series por hacer se redondean a los discos de la unidad nueva.": "En passant de kg à lb avec une séance ouverte, les séries restantes sont arrondies aux disques de la nouvelle unité.",
+"En Comidas, el objetivo de pérdida explica tu gasto estimado y el déficit, y avisa cuando la proteína no llega a lo elegido por el tope del 35 %.": "Dans Repas, l'objectif de perte explique ta dépense estimée et le déficit, et signale quand les protéines n'atteignent pas ton choix à cause du plafond de 35 %.",
+"Una serie suelta ya no mantiene la racha: hacen falta tres series o veinte minutos.": "Une série isolée ne maintient plus la série de semaines : il faut trois séries ou vingt minutes.",
+"En el cuestionario, «Atrás» y «Saltar» ya no se pisan con el título al hacer scroll.": "Dans le questionnaire, Retour et Passer ne chevauchent plus le titre au défilement.",
+"Con tus calorías sale {0} g por kilo, menos de lo elegido: la proteína no pasa del 35 % de ellas, para dejar sitio a los hidratos.": "Avec tes calories, cela fait {0} g par kilo, moins que le choix : les protéines ne dépassent pas 35 % d'elles, pour laisser de la place aux glucides.",
+"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1} kcal, un déficit de {2} %."
 }

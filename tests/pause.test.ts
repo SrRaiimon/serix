@@ -8,7 +8,8 @@ import type { Session } from '../src/lib/store'
 // Miércoles a mediodía.
 const now = new Date(2026, 5, 17, 12).getTime()
 const ago = (days: number) => addDays(new Date(now), -days).getTime()
-const sessions = [28, 35].map((d) => ({ start: ago(d) }) as Session)
+// Con una hora de duración: una sesión sin series ni tiempo no cuenta para la racha.
+const sessions = [28, 35].map((d) => ({ start: ago(d), end: ago(d) + 3600000, exercises: [] }) as unknown as Session)
 
 test('pausa: las semanas en pausa no rompen la racha ni la suman', () => {
   assert.equal(streakWeeks(sessions, now), 0)

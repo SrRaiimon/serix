@@ -1,3 +1,4 @@
+import { switchUnit } from '../lib/workout'
 import { activePause, endPause, startPause, type Pause } from '../lib/pause'
 import { ArrowRightLeft, BookOpen, Bell, BellRing, Database, Dumbbell, SlidersHorizontal, Target, CloudOff, Bug, Lightbulb, Sparkles, Camera, Users, Calculator, FileUp, Table, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Disc, Download, HardDrive, Scale, Smartphone, ShieldCheck, Trash2, Upload, Volume2, WandSparkles } from 'lucide-react'
 import { shows, type Feature } from '../lib/features'
@@ -92,7 +93,7 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
         <div className="list-row">
           <span className="grow">{t('Unidad de peso', 'Weight unit')}</span>
           <div style={{ width: 120 }}>
-            <Segmented value={settings.unit} onChange={(u: Unit) => updateSettings({ unit: u })} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
+            <Segmented value={settings.unit} onChange={(u: Unit) => switchUnit(u)} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
           </div>
         </div>
         <label className="list-row">

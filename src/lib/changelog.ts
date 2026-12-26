@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.127',
+    items: [
+      ['Al cambiar de kg a lb con un entreno abierto, las series por hacer se redondean a los discos de la unidad nueva.', 'When you switch from kg to lb with a workout open, the sets still to do are rounded to the new unit\'s plates.'],
+      ['En Comidas, el objetivo de pérdida explica tu gasto estimado y el déficit, y avisa cuando la proteína no llega a lo elegido por el tope del 35 %.', 'In Meals, the fat-loss goal explains your estimated burn and the deficit, and tells you when protein falls short of your choice because of the 35% cap.'],
+      ['Una serie suelta ya no mantiene la racha: hacen falta tres series o veinte minutos.', 'A single set no longer keeps your streak: it takes three sets or twenty minutes.'],
+      ['En el cuestionario, «Atrás» y «Saltar» ya no se pisan con el título al hacer scroll.', 'In the questionnaire, Back and Skip no longer overlap the title when you scroll.'],
+    ],
+  },
+  {
     version: '0.1.126',
     items: [
       ['En el 5/3/1, una sesión que terminas con menos de la mitad de las series hechas ya no avanza el ciclo.', 'In 5/3/1, a workout you finish with less than half the sets done no longer moves the cycle forward.'],

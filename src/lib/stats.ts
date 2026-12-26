@@ -245,8 +245,12 @@ export function muscleLoad(sessions: Session[], since: number, secondaryOf: (exe
 }
 
 /** Semanas seguidas con al menos un entrenamiento; la semana actual no rompe la racha, y las de pausa tampoco (ni suman). */
+/** Un entreno de verdad para la racha: al menos 3 series hechas o 20 minutos. Una serie suelta no mantiene la racha. */
+export const countsForStreak = (s: Session) =>
+  s.exercises.reduce((n, e) => n + workingSets(e).length, 0) >= 3 || (s.end !== undefined && s.end - s.start >= 20 * 60000)
+
 export function streakWeeks(sessions: Session[], now = Date.now(), pauses?: Pause[]): number {
-  const weeks = new Set(sessions.map((s) => startOfWeek(s.start).getTime()))
+  const weeks = new Set(sessions.filter(countsForStreak).map((s) => startOfWeek(s.start).getTime()))
   let week = startOfWeek(now)
   if (!weeks.has(week.getTime())) week = addDays(week, -7)
   let streak = 0

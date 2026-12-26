@@ -3275,5 +3275,11 @@
 "El resumen de importar y las fechas de récords lejanas llevan el año.": "O resumo de importar e as datas de recordes distantes mostram o ano.",
 "En Comidas, la actividad inicial sigue los días de entreno que elegiste.": "Em Refeições, a atividade inicial segue os dias de treino que escolheste.",
 "Llegaste al máximo en todas las series: hoy {0} (una más que el máximo del rango; cuando te sobre, añade lastre).": "Chegaste ao máximo em todas as séries: hoje {0} (mais uma que o máximo do intervalo; quando te sobrar, acrescenta carga).",
-"El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).": "O programa do principiante evita a ponte em suspensão (e o swing de kettlebell se tiveres excesso de peso)."
+"El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).": "O programa do principiante evita a ponte em suspensão (e o swing de kettlebell se tiveres excesso de peso).",
+"Al cambiar de kg a lb con un entreno abierto, las series por hacer se redondean a los discos de la unidad nueva.": "Ao passar de kg para lb com um treino aberto, as séries por fazer são arredondadas aos discos da unidade nova.",
+"En Comidas, el objetivo de pérdida explica tu gasto estimado y el déficit, y avisa cuando la proteína no llega a lo elegido por el tope del 35 %.": "Em Refeições, o objetivo de perda explica o teu gasto estimado e o défice, e avisa quando a proteína não chega ao escolhido pelo limite de 35 %.",
+"Una serie suelta ya no mantiene la racha: hacen falta tres series o veinte minutos.": "Uma série solta já não mantém a sequência: são precisas três séries ou vinte minutos.",
+"En el cuestionario, «Atrás» y «Saltar» ya no se pisan con el título al hacer scroll.": "No questionário, Voltar e Saltar já não se sobrepõem ao título ao fazer scroll.",
+"Con tus calorías sale {0} g por kilo, menos de lo elegido: la proteína no pasa del 35 % de ellas, para dejar sitio a los hidratos.": "Com as tuas calorias dá {0} g por quilo, menos do que escolheste: a proteína não passa de 35 % delas, para deixar espaço aos hidratos.",
+"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objetivo: o teu gasto estimado ({0} kcal) menos {1} kcal, um défice de {2} %."
 }
