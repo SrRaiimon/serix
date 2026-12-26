@@ -3281,5 +3281,16 @@
 "Una serie suelta ya no mantiene la racha: hacen falta tres series o veinte minutos.": "Une série isolée ne maintient plus la série de semaines : il faut trois séries ou vingt minutes.",
 "En el cuestionario, «Atrás» y «Saltar» ya no se pisan con el título al hacer scroll.": "Dans le questionnaire, Retour et Passer ne chevauchent plus le titre au défilement.",
 "Con tus calorías sale {0} g por kilo, menos de lo elegido: la proteína no pasa del 35 % de ellas, para dejar sitio a los hidratos.": "Avec tes calories, cela fait {0} g par kilo, moins que le choix : les protéines ne dépassent pas 35 % d'elles, pour laisser de la place aux glucides.",
-"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1} kcal, un déficit de {2} %."
+"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1} kcal, un déficit de {2} %.",
+"Al cambiar de kg a lb con un entreno abierto, solo se redondean los pesos con barra; las mancuernas y máquinas mantienen su peso, y en lb los campos salen con un decimal.": "En passant de kg à lb avec une séance ouverte, seuls les poids à la barre sont arrondis ; haltères et machines gardent leur poids, et en lb les champs affichent une décimale.",
+"En lb, el encabezado de dominadas y fondos dice «LB EXTRA».": "En lb, l'en-tête des tractions et dips indique « LB EN PLUS ».",
+"El Informe del mes pone primero sentadilla, peso muerto, banca y press militar, y la pestaña Récords empieza por ellos.": "Le bilan du mois place d'abord squat, soulevé de terre, développé couché et développé militaire, et l'onglet Records commence par eux.",
+"El temporizador de intervalos empieza de cero tras Parar, aunque hubieras recargado la app.": "Le minuteur d'intervalles repart de zéro après Arrêter, même si tu avais rechargé l'appli.",
+"Una serie suelta ya no suma a la meta semanal, y el resumen dice «Entrenamiento guardado» en vez de «completado».": "Une série isolée n'ajoute plus à l'objectif hebdomadaire, et le résumé dit « Séance enregistrée » au lieu de « terminée ».",
+"Comidas muestra de dónde sale tu objetivo al perder grasa (gasto menos déficit) y la proteína dice sobre qué peso se calcula.": "Repas montre d'où vient ton objectif en perte de gras (dépense moins déficit) et les protéines indiquent sur quel poids elles sont calculées.",
+"Dominadas y fondos con lastre ya no avisan de «salto grande» por +2,5 kg, y las elevaciones laterales arrancan algo más altas.": "Tractions et dips lestés n'avertissent plus d'un « gros saut » pour +2,5 kg, et les élévations latérales démarrent un peu plus haut.",
+"LB EXTRA": "LB EN PLUS",
+"Entrenamiento guardado": "Séance enregistrée",
+"Se calcula sobre {0} kg (el peso de un IMC de 25), no sobre tu peso total.": "Calculé sur {0} kg (le poids d'un IMC de 25), pas sur ton poids total.",
+"Objetivo: tu gasto estimado ({0} kcal) menos {1}, un déficit del {2} %.": "Objectif : ta dépense estimée ({0} kcal) moins {1}, un déficit de {2} %."
 }

@@ -1,6 +1,7 @@
 import { startOfWeek, uid, type Unit } from './format'
 import { easier, harder, nearest, usedWeights, type LoadInfo } from './weightLadder'
 import { records, workingSets } from './stats'
+import { BODYWEIGHT_LIFTS } from './bodyweight'
 import type { AutoProgress, Progression, Session, SessionExercise, SetEntry } from './store'
 
 // Progresión automática del peso al empezar una rutina.
@@ -204,7 +205,8 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
   // Doble con un escalón grande para ese peso (más de un 15 %: una polea ligera de 10 a 12,5 kg es +25 %): antes de subir,
   // 2 repeticiones más que el máximo del rango; si no, con el peso nuevo no se llegaba al mínimo y volvía a bajar (10 ↔ 12,5).
   const usedHere = usedWeights(ex.exerciseId, history)
-  const bigJump = ex.progression === 'double' && (harder(weight, load(ex, unit, usedHere)) - weight) / weight > 0.15
+  // Dominadas y fondos: el escalón (+2,5 kg de lastre) se mide sobre el peso del cuerpo entero, no es un salto grande.
+  const bigJump = ex.progression === 'double' && !BODYWEIGHT_LIFTS.has(ex.exerciseId) && (harder(weight, load(ex, unit, usedHere)) - weight) / weight > 0.15
   const goal = ex.repsMax + (bigJump ? 2 : 0)
   const completed = main.length >= count && main.every((s) => s.reps >= goal)
   // El esfuerzo (si se apuntó) matiza: completar al límite (RPE 9,5-10) aún no es para subir, y en doble

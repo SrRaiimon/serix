@@ -3281,5 +3281,16 @@
 "Una serie suelta ya no mantiene la racha: hacen falta tres series o veinte minutos.": "Uma série solta já não mantém a sequência: são precisas três séries ou vinte minutos.",
 "En el cuestionario, «Atrás» y «Saltar» ya no se pisan con el título al hacer scroll.": "No questionário, Voltar e Saltar já não se sobrepõem ao título ao fazer scroll.",
 "Con tus calorías sale {0} g por kilo, menos de lo elegido: la proteína no pasa del 35 % de ellas, para dejar sitio a los hidratos.": "Com as tuas calorias dá {0} g por quilo, menos do que escolheste: a proteína não passa de 35 % delas, para deixar espaço aos hidratos.",
-"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objetivo: o teu gasto estimado ({0} kcal) menos {1} kcal, um défice de {2} %."
+"Objetivo: tu gasto estimado ({0} kcal) menos {1} kcal, un déficit del {2} %.": "Objetivo: o teu gasto estimado ({0} kcal) menos {1} kcal, um défice de {2} %.",
+"Al cambiar de kg a lb con un entreno abierto, solo se redondean los pesos con barra; las mancuernas y máquinas mantienen su peso, y en lb los campos salen con un decimal.": "Ao passar de kg para lb com um treino aberto, só se arredondam os pesos com barra; halteres e máquinas mantêm o peso, e em lb os campos mostram uma casa decimal.",
+"En lb, el encabezado de dominadas y fondos dice «LB EXTRA».": "Em lb, o cabeçalho de barras e fundos diz «LB EXTRA».",
+"El Informe del mes pone primero sentadilla, peso muerto, banca y press militar, y la pestaña Récords empieza por ellos.": "O relatório do mês põe primeiro agachamento, peso morto, supino e press militar, e o separador Recordes começa por eles.",
+"El temporizador de intervalos empieza de cero tras Parar, aunque hubieras recargado la app.": "O temporizador de intervalos recomeça do zero depois de Parar, mesmo que tivesses recarregado a app.",
+"Una serie suelta ya no suma a la meta semanal, y el resumen dice «Entrenamiento guardado» en vez de «completado».": "Uma série solta já não soma para a meta semanal, e o resumo diz «Treino guardado» em vez de «concluído».",
+"Comidas muestra de dónde sale tu objetivo al perder grasa (gasto menos déficit) y la proteína dice sobre qué peso se calcula.": "Refeições mostra de onde vem o teu objetivo ao perder gordura (gasto menos défice) e a proteína diz sobre que peso se calcula.",
+"Dominadas y fondos con lastre ya no avisan de «salto grande» por +2,5 kg, y las elevaciones laterales arrancan algo más altas.": "Barras e fundos com carga já não avisam de «salto grande» por +2,5 kg, e as elevações laterais começam um pouco mais alto.",
+"LB EXTRA": "LB EXTRA",
+"Entrenamiento guardado": "Treino guardado",
+"Se calcula sobre {0} kg (el peso de un IMC de 25), no sobre tu peso total.": "Calcula-se sobre {0} kg (o peso de um IMC de 25), não sobre o teu peso total.",
+"Objetivo: tu gasto estimado ({0} kcal) menos {1}, un déficit del {2} %.": "Objetivo: o teu gasto estimado ({0} kcal) menos {1}, um défice de {2} %."
 }

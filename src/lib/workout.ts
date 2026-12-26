@@ -474,15 +474,20 @@ export function replaceSessionExercise(sessionId: string, sessionExerciseId: str
 
 /** Cierra el entrenamiento quitando series sin marcar. Si no había nada hecho, lo descarta. */
 /**
- * Cambia kg ↔ lb. Las series sin hacer del entreno abierto se redondean a los discos de la unidad nueva
- * (72,5 kg salía como 159,84 lb): lo ya hecho no se toca.
+ * Cambia kg ↔ lb. Las series sin hacer de los ejercicios con barra del entreno abierto se redondean a los discos
+ * de la unidad nueva (72,5 kg salía como 159,84 lb): lo ya hecho no se toca.
  */
 export function switchUnit(unit: Unit) {
   update((d) => {
     d.settings.unit = unit
     const open = activeSession(d)
     if (!open) return
-    for (const e of open.exercises) for (const s of e.sets) if (!s.done && s.weight > 0) s.weight = roundTo(s.weight, unit)
+    // Solo con barra: ahí 72,5 kg son 159,8 lb y se redondea a discos. Mancuernas, kettlebells y máquinas tienen su propia serie
+    // en cada unidad (9 kg → 19,8 lb): redondearlas las movía a otro peso, y de vuelta en kg se perdía la progresión.
+    for (const e of open.exercises) {
+      if (!BARBELL_EQUIPMENT.has(equipmentOf(e.exerciseId) ?? '')) continue
+      for (const s of e.sets) if (!s.done && s.weight > 0) s.weight = roundTo(s.weight, unit)
+    }
   })
 }
 

@@ -1,7 +1,7 @@
 import { Play, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ActionSheet, announce, useTick } from '../components/ui'
-import { clock, editable, fromKg, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
+import { clock, editable, editableWeight, fromKg, num, parseDecimal, toKg, weight, type Unit } from '../lib/format'
 import { stepDown, stepUp, type LoadInfo } from '../lib/weightLadder'
 import { t, colon } from '../lib/i18n'
 import { getData, useData, withUndo, type SetEntry, type SetKind } from '../lib/store'
@@ -82,7 +82,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
   // Solo al marcar con el dedo: así no se animan todas las series hechas al abrir el entreno.
   const [pop, setPop] = useState(false)
   const weightInput = useRef<HTMLInputElement>(null)
-  const [weightText, setWeightText] = useState(set.weight > 0 ? editable(fromKg(set.weight, unit)) : '')
+  const [weightText, setWeightText] = useState(set.weight > 0 ? editableWeight(set.weight, unit) : '')
   // Peso escrito que no se puede apuntar (no es un número o pasa de 1000 kg): se marca en rojo.
   const typedWeight = parseDecimal(weightText)
   const badWeight = (typedWeight === null && weightText.trim() !== '') || toKg(typedWeight ?? 0, unit) > SET_LIMITS.kg
@@ -98,7 +98,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
   // Serie marcada: su cuenta atrás ya no vale.
   useEffect(() => { if (set.done) stopCountdown(set.id) }, [set.done])
   useEffect(() => {
-    setWeightText(set.weight > 0 ? editable(fromKg(set.weight, unit)) : '')
+    setWeightText(set.weight > 0 ? editableWeight(set.weight, unit) : '')
     // Solo al cambiar de unidad; mientras se escribe manda el texto.
   }, [unit])
 
@@ -106,7 +106,7 @@ export function SetRow({ set, label, previous, current, tempoHere, context, rpe,
   // guardado, se reescribe. Mientras se escribe coinciden y no se toca.
   useEffect(() => {
     setWeightText((text) => Math.abs(toKg(parseDecimal(text) ?? 0, unit) - set.weight) > 1e-6
-      ? (set.weight > 0 ? editable(fromKg(set.weight, unit)) : '') : text)
+      ? (set.weight > 0 ? editableWeight(set.weight, unit) : '') : text)
     setRepsText((text) => (Number(text) || 0) === set.reps ? text : (set.reps > 0 ? String(set.reps) : ''))
   }, [set.weight, set.reps])
 

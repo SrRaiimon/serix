@@ -49,7 +49,7 @@ const storeRun = (x: SavedRun | undefined) => {
 
 export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; cooldown?: WarmupFocus }) {
   // Desde un entrenamiento se llega con el calentamiento o la vuelta a la calma ya elegidos (#/timer/warmup/<zona>).
-  const [resume] = useState(() => (warmup || cooldown ? undefined : savedRun()))
+  const [resume, setResume] = useState(() => (warmup || cooldown ? undefined : savedRun()))
   const [config, setConfigState] = useState<IntervalConfig>(() => (resume ? resume.config : warmup ? { ...DEFAULTS.warmup, focus: warmup } : cooldown ? { ...DEFAULTS.cooldown, focus: cooldown } : lastConfig))
   const [running, setRunning] = useState(!!resume)
   const setConfig = (c: IntervalConfig) => {
@@ -120,7 +120,7 @@ export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; coo
           setRunning(true)
         }}><Play size={19} fill="currentColor" /> {t('Empezar', 'Start')}</button>
       </div>
-      {running && <IntervalRun config={config} segments={segments} resume={resume} onClose={() => { storeRun(undefined); setRunning(false) }} />}
+      {running && <IntervalRun config={config} segments={segments} resume={resume} onClose={() => { storeRun(undefined); setResume(undefined); setRunning(false) }} />}
     </>
   )
 }

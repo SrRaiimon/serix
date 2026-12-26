@@ -348,7 +348,7 @@ export function ExerciseBlock({ sessionId, exercise, index, total, slot, nextNam
         {tracking === 'weight_reps' && <>
           {exercise.assisted
             ? <span title={t('Ayuda de la máquina', 'Machine assistance')}>{t('AYUDA', 'ASSIST')}</span>
-            : <span title={bodyweight ? t('Peso extra añadido (0 = ninguno)', 'Added weight (0 = none)') : exercise.perHand ? t('Peso de cada mancuerna', 'Weight of each dumbbell') : undefined}>{bodyweight ? t('KG EXTRA', `+${unit.toUpperCase()}`) : exercise.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span>}
+            : <span title={bodyweight ? t('Peso extra añadido (0 = ninguno)', 'Added weight (0 = none)') : exercise.perHand ? t('Peso de cada mancuerna', 'Weight of each dumbbell') : undefined}>{bodyweight ? (unit === 'kg' ? t('KG EXTRA', '+KG') : t('LB EXTRA', '+LB')) : exercise.perHand ? `${unit.toUpperCase()} ${t('C/U', 'EACH')}` : unit.toUpperCase()}</span>}
           <span>REPS</span>
         </>}
         {tracking === 'time' && <span>{t('TIEMPO', 'TIME')}</span>}

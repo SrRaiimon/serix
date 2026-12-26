@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.128',
+    items: [
+      ['Al cambiar de kg a lb con un entreno abierto, solo se redondean los pesos con barra; las mancuernas y máquinas mantienen su peso, y en lb los campos salen con un decimal.', 'When you switch between kg and lb with a workout open, only barbell weights are rounded; dumbbells and machines keep their weight, and in lb the fields show one decimal.'],
+      ['En lb, el encabezado de dominadas y fondos dice «LB EXTRA».', 'In lb, the header for pull-ups and dips says +LB.'],
+      ['El Informe del mes pone primero sentadilla, peso muerto, banca y press militar, y la pestaña Récords empieza por ellos.', 'The monthly report lists squat, deadlift, bench and overhead press first, and the Records tab starts with them.'],
+      ['El temporizador de intervalos empieza de cero tras Parar, aunque hubieras recargado la app.', 'The interval timer starts from zero after Stop, even if you had reloaded the app.'],
+      ['Una serie suelta ya no suma a la meta semanal, y el resumen dice «Entrenamiento guardado» en vez de «completado».', 'A single set no longer adds to the weekly goal, and the summary says Workout saved instead of complete.'],
+      ['Comidas muestra de dónde sale tu objetivo al perder grasa (gasto menos déficit) y la proteína dice sobre qué peso se calcula.', 'Meals shows where your goal comes from when losing fat (burn minus deficit), and protein says what weight it is worked out on.'],
+      ['Dominadas y fondos con lastre ya no avisan de «salto grande» por +2,5 kg, y las elevaciones laterales arrancan algo más altas.', 'Pull-ups and dips with added weight no longer warn of a big jump for +2.5 kg, and lateral raises start a bit higher.'],
+    ],
+  },
+  {
     version: '0.1.127',
     items: [
       ['Al cambiar de kg a lb con un entreno abierto, las series por hacer se redondean a los discos de la unidad nueva.', 'When you switch from kg to lb with a workout open, the sets still to do are rounded to the new unit\'s plates.'],

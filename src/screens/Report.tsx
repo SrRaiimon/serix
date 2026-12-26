@@ -26,8 +26,7 @@ export function ReportScreen() {
     const sessions = all.filter((s) => s.start >= from && s.start < to).sort((a, b) => a.start - b.start)
     const stats = periodStats(all, from, to)
     const before = new Map(records(all.filter((s) => s.start < from)).map((x) => [x.exerciseId, x.e1rm]))
-    const beaten = records(all.filter((s) => s.start < to)).filter((x) => x.date >= from && x.e1rm > (before.get(x.exerciseId) ?? 0) + 0.01).sort(byLiftRank)
-      .sort((a, b) => b.e1rm - a.e1rm).slice(0, 8)
+    const beaten = records(all.filter((s) => s.start < to)).filter((x) => x.date >= from && x.e1rm > (before.get(x.exerciseId) ?? 0) + 0.01).sort(byLiftRank).slice(0, 8)
     const weights = data.measurements.filter((m) => m.weight !== undefined && m.date >= from && m.date < to).sort((a, b) => a.date - b.date)
     const lastMeasure = [...data.measurements].filter((m) => m.date < to).sort((a, b) => b.date - a.date)[0]
     const goals = data.settings.nutrition

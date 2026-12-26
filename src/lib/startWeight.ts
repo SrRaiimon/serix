@@ -49,7 +49,7 @@ function ratio(id: string, equipment: string): number | undefined {
   if (/overhead|shoulder_press|military_press|arnold/i.test(id)) return bar ? 0.2 : dumb ? 0.09 : 0.2
   if (/pulldown|pull-down|pull_down|lat_/i.test(id)) return 0.4
   if (/row/i.test(id)) return bar ? 0.3 : dumb ? 0.12 : 0.3
-  if (/lateral_raise|front_raise|rear_delt|reverse_fly|face_pull/i.test(id)) return dumb ? 0.03 : 0.05
+  if (/lateral_raise|front_raise|rear_delt|reverse_fly|face_pull/i.test(id)) return dumb ? 0.04 : 0.05
   if (/fly|flye|crossover|pec_deck/i.test(id)) return dumb ? 0.05 : 0.1
   if (/curl/i.test(id)) return bar ? 0.12 : dumb ? 0.06 : 0.12
   if (/tricep|pushdown|skull|kickback|extension/i.test(id)) return bar ? 0.1 : dumb ? 0.05 : 0.12

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, useRef } from 'react'
 import { ActionSheet, Card, LargeTitle, Sheet, useToast, Status } from '../components/ui'
 import { day as longDay, editable, int, uid } from '../lib/format'
 import { dataLang, locale, t } from '../lib/i18n'
-import { dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit, atCurrentWeight, underweight } from '../lib/nutrition'
+import { maintenanceKcal, dayText, dayFiber, dayOptional, SALT_MAX, weekdayOf, weekTemplate, FIBER_GOAL, waterGoal, dayGoalOptions, dayKey, goalsForDay, weightAdvice, type DayGoalOptions, dayTotals, entryTotals, fromDayKey, loadBasicFoods, entryName, ALL_MEALS, activeMeals, mealLabel, planFor, shiftDay, type BasicFood, type FoodEntry, type MealKey, type NutritionGoals, type DayPlan, type Per100, withoutDeficit, atCurrentWeight, underweight } from '../lib/nutrition'
 import { update, useData, withUndo } from '../lib/store'
 import { dueMeals, takePendingAdd } from '../lib/foodReminders'
 import { useRoute } from '../lib/router'
@@ -398,6 +398,14 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
           <strong className="food-big">{int(totals.kcal)}</strong>
           <span className="muted"> / {int(goals.kcal)} kcal</span>
         </span>
+        {(() => {
+          // Al perder grasa, de dónde sale el objetivo: antes solo se veía en el diálogo del objetivo.
+          const n = data.settings.nutrition
+          const burn = n && n.aim === 'lose' ? maintenanceKcal(n) : undefined
+          return burn && burn > base.kcal + 30
+            ? <span className="small muted">{t(`Objetivo: tu gasto estimado (${int(burn)} kcal) menos ${int(burn - base.kcal)}, un déficit del ${Math.round((1 - base.kcal / burn) * 100)} %.`, `Goal: your estimated burn (${int(burn)} kcal) minus ${int(burn - base.kcal)}, a ${Math.round((1 - base.kcal / burn) * 100)}% deficit.`)}</span>
+            : null
+        })()}
         {goals.training !== undefined && (
           <span className="day-kind small">
             {/* Respecto a qué: el objetivo de un día normal (el que pusiste), no solo «−200». */}

@@ -56,6 +56,9 @@ export function editable(value: number): string {
   return Number.isInteger(r) || lang() === 'en' ? String(r) : String(r).replace('.', ',')
 }
 
+/** Para un campo de peso: en libras, con un decimal (148,81 → 148,8), igual que lo que se enseña en las listas. */
+export const editableWeight = (kg: number, unit: Unit) => editable(unit === 'lb' ? Math.round(fromKg(kg, unit) * 10) / 10 : fromKg(kg, unit))
+
 export function parseDecimal(text: string): number | null {
   const clean = text.trim().replace(',', '.')
   // Solo números escritos a mano («82,5», «-3», «.5»): «1e9», «0x10» o «Infinity» pegados no son un peso.

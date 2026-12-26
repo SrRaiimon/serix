@@ -8,7 +8,7 @@ import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown, ChevronRight, Clipboar
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ActionSheet, Empty, LargeTitle, NavBar, Sheet, Stepper, StatBand, Thumb, useCatalog, useToast } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
-import { clock, day, duration as durationText, editable, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
+import { clock, day, duration as durationText, editable, editableWeight, fromKg, parseDecimal, relative, rest, restOptions, toKg, tons, uid, weight } from '../lib/format'
 import { BARBELL_EQUIPMENT } from '../lib/warmup'
 import { GeneratorSheet, LibrarySheet, Program531Sheet } from './RoutinesPrograms'
 import { muscleLabel, muscleSummary } from '../lib/labels'
@@ -581,7 +581,7 @@ export function RoutineEditor({ id, isNew, onClose }: { id: string; isNew?: bool
               <label className="edit-field">
                 <span className="grow bold" style={{ fontSize: 15 }}>{t('Máx. de entreno (TM)', 'Training max (TM)')}</span>
                 <input className="field" inputMode="decimal" style={{ width: 90 }}
-                  defaultValue={e.trainingMax ? editable(fromKg(e.trainingMax, exerciseUnit(e.exerciseId, data.settings.unit))) : ''} placeholder={exerciseUnit(e.exerciseId, data.settings.unit)}
+                  defaultValue={e.trainingMax ? editableWeight(e.trainingMax, exerciseUnit(e.exerciseId, data.settings.unit)) : ''} placeholder={exerciseUnit(e.exerciseId, data.settings.unit)}
                   aria-label={t('Máximo de entrenamiento', 'Training max')}
                   onChange={(ev) => {
                     const v = parseDecimal(ev.target.value)

@@ -13,7 +13,7 @@ import { focusFor } from '../lib/warmupRoutine'
 import { back, navigate } from '../lib/router'
 import { dayGoalOptions, dayKey, dayTotals, goalsForDay } from '../lib/nutrition'
 import { recordCardSVG, shareCardSVG, shareImage, svgToPng } from '../lib/shareCard'
-import { compareWithLast, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, cardioStat, loadLabel, workingSets, type PersonalRecord } from '../lib/stats'
+import { compareWithLast, countsForStreak, newRecords, records, weekProgress, sessionMood, streakMilestone, sessionDuration, type ExerciseChange, sessionReps, sessionSets, sessionVolume, cardioStat, loadLabel, workingSets, type PersonalRecord } from '../lib/stats'
 import { getData, finishedSessions, update, useData, withUndo, type Session } from '../lib/store'
 import { groupSlots } from '../lib/groups'
 import { setShortText, setText, trackingOf } from '../lib/tracking'
@@ -284,7 +284,7 @@ export function SummarySheet({ session, onClose }: { session: Session; onClose: 
         <div className={records.length ? 'done-badge gold' : 'done-badge'}>
           {records.length ? <Trophy size={52} color="var(--gold)" /> : <BadgeCheck size={52} color="var(--accent-text)" />}
         </div>
-        <h2 className="done-title">{t('¡Entrenamiento completado!', 'Workout complete!')}</h2>
+        <h2 className="done-title">{countsForStreak(session) ? t('¡Entrenamiento completado!', 'Workout complete!') : t('Entrenamiento guardado', 'Workout saved')}</h2>
         <span className="muted small done-sub">{session.name} · {day(session.start)}</span>
         {mood && (
           <p className="done-note">

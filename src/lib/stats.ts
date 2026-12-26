@@ -293,7 +293,8 @@ export function sessionMood(session: Session, history: Session[]): { kind: 'firs
 export function weekProgress(session: Session, history: Session[], pauses?: Pause[]): { count: number; streak: number } {
   const week = startOfWeek(session.start).getTime()
   const until = history.filter((s) => s.end !== undefined && s.start <= session.start)
-  const count = until.filter((s) => startOfWeek(s.start).getTime() === week).length
+  // Solo entrenos de verdad (como en la racha): una serie suelta no suma a la meta semanal.
+  const count = until.filter((s) => startOfWeek(s.start).getTime() === week && countsForStreak(s)).length
   return { count: Math.max(count, 1), streak: streakWeeks(until, session.start, pauses) }
 }
 

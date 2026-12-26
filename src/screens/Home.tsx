@@ -12,7 +12,7 @@ import { dayGoalOptions, dayKey, dayTotals, goalsForDay, mealLabel } from '../li
 import { dueMeals } from '../lib/foodReminders'
 import { isIOS, isStandalone, promptInstall, useCanPromptInstall } from '../lib/pwa'
 import { navigate } from '../lib/router'
-import { sessionVolume, streakWeeks } from '../lib/stats'
+import { countsForStreak, sessionVolume, streakWeeks } from '../lib/stats'
 import { activeSession, finishedSessions, update, updateSettings, useData, type Routine, type Session } from '../lib/store'
 import { nextRoutine, openWorkout, previewRoutine, routineFacts, startEmpty, startRoutine } from '../lib/workout'
 import { backupNotice, exportBackup, snoozeBackup } from '../lib/protect'
@@ -44,7 +44,7 @@ export function HomeScreen() {
   const { name, weeklyGoal, unit } = data.settings
   const { settings } = data
   const weekStart = startOfWeek(Date.now()).getTime()
-  const thisWeek = sessions.filter((s) => s.start >= weekStart)
+  const thisWeek = sessions.filter((s) => s.start >= weekStart && countsForStreak(s))
   // Semanas del calendario (no 7 × 24 h): con el cambio de hora no cuadraban.
   const prevWeekStart = addDays(new Date(weekStart), -7).getTime()
   const lastWeek = sessions.filter((s) => s.start >= prevWeekStart && s.start < weekStart)

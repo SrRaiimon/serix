@@ -789,7 +789,8 @@ function History({ sessions: all, unit }: { sessions: Session[]; unit: Unit }) {
 }
 
 function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
-  const list = records(sessions)
+  // Los grandes básicos con barra primero; el resto, por orden alfabético (el sort es estable).
+  const list = records(sessions).sort((a, b) => (MAIN_LIFTS.test(a.exerciseId) ? 0 : 1) - (MAIN_LIFTS.test(b.exerciseId) ? 0 : 1))
   // En modo sencillo, la mejor serie tal cual: «8 kg · máx. est.» tras una serie de 6 × 10 parecía que se había levantado 8.
   const simple = useData().settings.simpleMode === true
   if (!list.length) return <Empty icon={Trophy} title={t('Sin récords', 'No records')} message={t('Los récords aparecen al registrar series con peso.', 'Records appear when you log sets with weight.')} />
