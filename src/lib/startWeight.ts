@@ -38,11 +38,13 @@ function ratio(id: string, equipment: string): number | undefined {
   if (!bar && !dumb && !machine && !cable && !kettle) return undefined
   if (/deadlift|good_morning|rack_pull/i.test(id)) return bar ? 0.6 : dumb ? 0.15 : kettle ? 0.2 : 0.4
   if (/hip_thrust|glute_bridge/i.test(id)) return bar ? 0.5 : dumb ? 0.2 : 0.4
-  if (/leg_press|hack_squat/i.test(id)) return 0.8
+  if (/hack_squat/i.test(id)) return 0.5
+  if (/leg_press/i.test(id)) return 0.8
   if (/calf/i.test(id)) return machine ? 0.5 : bar ? 0.35 : 0.2
   if (/squat/i.test(id) && !/split/i.test(id)) return bar ? 0.4 : dumb ? 0.15 : kettle ? 0.2 : 0.5
   if (/lunge|split_squat|step[-_]?up/i.test(id)) return bar ? 0.25 : 0.12
   if (/leg_curl|leg_extension/i.test(id)) return 0.2
+  if (/incline|decline/i.test(id) && /press/i.test(id)) return bar ? 0.3 : dumb ? 0.12 : cable ? 0.1 : 0.25
   if (/bench_press|chest_press|floor_press|push_press/i.test(id)) return bar ? 0.35 : dumb ? 0.14 : cable ? 0.12 : 0.3
   if (/overhead|shoulder_press|military_press|arnold/i.test(id)) return bar ? 0.2 : dumb ? 0.09 : 0.2
   if (/pulldown|pull-down|pull_down|lat_/i.test(id)) return 0.4
@@ -66,7 +68,9 @@ export function suggestStartWeight(
   if (!body || !(body.weightKg >= 30 && body.weightKg <= 250) || !x.equipment) return undefined
   const r = ratio(x.exerciseId, x.equipment)
   if (r === undefined) return undefined
-  let kg = effectiveWeight(body) * r * (r >= 0.25 ? LEVEL_BIG : LEVEL)[level] * GOAL[goal]
+  // Con barra libre y en los grandes básicos de mancuerna/kettlebell la diferencia de nivel es grande; en máquinas y poleas, la normal.
+  const big = x.equipment === 'barbell' || x.equipment === 'ez-bar' || (r >= 0.25 && x.equipment !== 'machine' && x.equipment !== 'cable')
+  let kg = effectiveWeight(body) * r * (big ? LEVEL_BIG : LEVEL)[level] * GOAL[goal]
   // Una barra libre no baja de la barra sola (la de tus Ajustes, 20 kg por defecto).
   const bar = x.equipment === 'barbell' || x.equipment === 'ez-bar'
   if (bar) kg = Math.max(kg, x.barKg ?? 20)

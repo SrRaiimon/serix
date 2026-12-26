@@ -634,7 +634,7 @@ export function AutoNote({ auto, unit, repsMax }: { auto: AutoProgress; unit: Un
     : auto.kind === 'reps'
       ? (auto.harder
         ? t(`Ya haces ${auto.from} repeticiones en todas las series: prueba una variante más difícil o añade lastre.`, `You already do ${auto.from} reps on every set: try a harder variation or add weight.`)
-        : t(`Llegaste al máximo en todas las series: hoy ${auto.to} repeticiones en cada una.`, `You hit the top of the range on every set: today ${auto.to} reps on each.`))
+        : t(`Llegaste al máximo en todas las series: hoy ${auto.to} (una más que el máximo del rango; cuando te sobre, añade lastre).`, `You hit the top of the range on every set: today ${auto.to} (one over the top of the range; when it gets easy, add weight).`))
     : auto.kind === 'hold'
       ? (auto.reason === 'rpe'
         ? t('Lo completaste, pero al límite (RPE 9,5-10): mismo peso hasta que salga con algo de margen.', 'You completed it, but at your limit (RPE 9.5-10): same weight until it feels easier.')

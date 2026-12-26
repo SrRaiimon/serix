@@ -25,7 +25,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
   })
   const [weightText, setWeightText] = useState(initialWeight)
   // «Poco activo» de partida: con «Activo» a quien empieza le salían unas 300 kcal de más (y el ajuste de las semanas ya sube si hace falta).
-  const [activity, setActivity] = useState(saved?.activity ?? 1.375)
+  const [activity, setActivity] = useState(saved?.activity ?? (data.settings.days >= 6 ? 1.725 : data.settings.days >= 4 ? 1.55 : 1.375))
   const [chosenAim, setAim] = useState<Aim>(saved?.aim ?? defaultAim)
   const [manual, setManual] = useState(!!saved && saved.sex === undefined)
   const [proteinOnly, setProteinOnly] = useState(saved?.proteinOnly === true)

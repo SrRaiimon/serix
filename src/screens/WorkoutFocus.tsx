@@ -117,18 +117,20 @@ export function FocusMode({ session, unit: appUnit, onClose, onFinish, auto, rpe
   const now = useTick(250)
   // El ejercicio que toca: el primero con series pendientes y, en una superserie o circuito, el del grupo con menos series hechas
   // (así se alterna A1, A2, A1, A2… en vez de hacer todas las de A1 primero).
+  // Un calentamiento sin hacer, con una serie de trabajo ya hecha, es un calentamiento saltado: no vuelve a salir al reanudar.
+  const pending = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => !x.done && !(x.warmup && e.sets.some((y) => !y.warmup && y.done)))
   const exIndex = (() => {
-    const first = session.exercises.findIndex((e) => e.sets.some((x) => !x.done))
+    const first = session.exercises.findIndex((e) => pending(e).length > 0)
     if (first < 0) return -1
     const gid = session.exercises[first].groupId
     if (!gid) return first
     const done = (e: (typeof session.exercises)[number]) => e.sets.filter((x) => x.done && !x.warmup && x.kind !== 'drop').length
     let best = first
-    session.exercises.forEach((e, i) => { if (e.groupId === gid && e.sets.some((x) => !x.done) && done(e) < done(session.exercises[best])) best = i })
+    session.exercises.forEach((e, i) => { if (e.groupId === gid && pending(e).length > 0 && done(e) < done(session.exercises[best])) best = i })
     return best
   })()
   const exercise = exIndex >= 0 ? session.exercises[exIndex] : undefined
-  const set = exercise?.sets.find((x) => !x.done)
+  const set = exercise ? pending(exercise)[0] : undefined
   const edit = (patch: Partial<SetEntry>) => editSession(session.id, (s) => {
     const x = s.exercises.find((e) => e.id === exercise?.id)?.sets.find((y) => y.id === set?.id)
     if (x) Object.assign(x, patch)

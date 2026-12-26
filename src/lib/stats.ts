@@ -110,6 +110,15 @@ export function records(sessions: Session[]): PersonalRecord[] {
   return [...best.values()].sort((a, b) => a.name.localeCompare(b.name, locale()))
 }
 
+/** Los grandes básicos con barra: en listas de «mejores marcas» van antes que máquinas y aislamientos. */
+export const MAIN_LIFTS = /^(Barbell_Squat|Barbell_Deadlift|Barbell_Bench_Press_-_Medium_Grip|Standing_Military_Press|Barbell_Full_Squat|Front_Barbell_Squat)$/
+
+/** Orden para mostrar récords: los básicos con barra primero, luego lo demás, y al final dominadas y fondos (que mezclan peso corporal). */
+export function byLiftRank(a: PersonalRecord, b: PersonalRecord): number {
+  const rank = (r: PersonalRecord) => (r.added !== undefined ? 2 : MAIN_LIFTS.test(r.exerciseId) ? 0 : 1)
+  return rank(a) - rank(b) || b.e1rm - a.e1rm
+}
+
 // MARK: Récords por repeticiones
 
 /** Récords reales por número de repeticiones: el mayor peso movido al menos 1, 3, 5 y 10 veces. */

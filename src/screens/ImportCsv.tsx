@@ -2,7 +2,7 @@ import { ArrowRightLeft, FileUp, Link2Off } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Card, Segmented, Sheet, Thumb, useCatalog } from '../components/ui'
 import type { Exercise } from '../lib/catalog'
-import { shortDay, type Unit } from '../lib/format'
+import { dateYear, type Unit } from '../lib/format'
 import { SIMPLE_HIDDEN } from '../lib/features'
 import { plural, t } from '../lib/i18n'
 import { matchExercise, parseWorkouts, toSessions } from '../lib/importCsv'
@@ -80,7 +80,7 @@ export function ImportCsvSheet({ text, onClose, onDone }: { text: string; onClos
         <FileUp size={19} /> {sessions.length ? `${t('Importar', 'Import')} ${plural(sessions.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])}` : t('Nada nuevo que importar', 'Nothing new to import')}
       </button>}>
       <Card>
-        <strong>{plural(workouts.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])}{workouts.length > 0 && ` · ${shortDay(workouts[0].start)}${shortDay(workouts[0].start) === shortDay(workouts[workouts.length - 1].start) ? '' : ` – ${shortDay(workouts[workouts.length - 1].start)}`}`}</strong>
+        <strong>{plural(workouts.length, ['entrenamiento', 'entrenamientos'], ['workout', 'workouts'])}{workouts.length > 0 && ` · ${(() => { const a = Math.min(...workouts.map((w) => w.start)); const b = Math.max(...workouts.map((w) => w.start)); return dateYear(a) === dateYear(b) ? dateYear(a) : `${dateYear(a)} – ${dateYear(b)}` })()}`}</strong>
         {dropped > 0 && <span className="small muted">{t(`${dropped} series se han omitido por tener valores imposibles (más de 2.000 kg, 1.000 repeticiones, 1.000 km o 24 h).`, `${dropped} sets were skipped for having impossible values (over 2,000 kg, 1,000 reps, 1,000 km or 24 h).`)}</span>}
         {unreadable > 0 && <span className="small bold" role="status" style={{ color: 'var(--amber-text)' }}>{t(`Fechas que no se han podido leer: ${unreadable}. Sus entrenamientos no se importan.`, `Dates that could not be read: ${unreadable}. Their workouts are not imported.`)}</span>}
         {leaveSimple && <span className="small muted">{t('Con tanto historial se desactiva el modo sencillo: verás el esfuerzo (RPE), los tipos de serie y Comidas, Amigos y Calculadoras.', 'With this much history, simple mode is switched off: you will see effort (RPE), set types, and Food, Friends and Calculators.')}</span>}

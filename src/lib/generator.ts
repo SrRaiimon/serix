@@ -244,6 +244,9 @@ function suits(e: Exercise, r: PickRules): boolean {
   if ((r.noImpact || (r.generated && r.level === 'beginner')) && isHighImpact(e.id)) return false
   // A una pierna y de equilibrio (búlgara, peso muerto a una pierna): no para quien empieza, que antes ha de dominar la sentadilla y la zancada.
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift|Single_Leg_Glute_Bridge|Crab_Walk/i.test(e.id)) return false
+  // De técnica exigente para quien empieza (puente en suspensión): en los programas generados hay alternativas más sencillas.
+  // El swing de kettlebell (balístico) también, pero solo con sobrepeso: en el perfil de pesas rusas es la bisagra de cadera que se enseña.
+  if (r.generated && r.level === 'beginner' && (/Suspension_Hip_Bridge/i.test(e.id) || (r.noImpact && /Kettlebell_Swing/i.test(e.id)))) return false
   // Con sobrepeso, tampoco escaladores ni gateo (muñecas, hombros y rodillas bajo mucha carga).
   if (r.noImpact && /^(Mountain_Climbers|Bear_Crawl)$/.test(e.id)) return false
   // El peso muerto rígido o rumano pide una técnica de bisagra que se aprende antes con el puente de glúteo o la elevación de cadera:

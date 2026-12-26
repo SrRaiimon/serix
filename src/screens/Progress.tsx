@@ -7,10 +7,10 @@ import { MuscleHeatMap } from '../components/MuscleMap'
 import { ActionSheet, Card, Sheet, StatBand, Empty, LargeTitle, NavBar, Segmented, Thumb, useCatalog, useProgressive, useToast } from '../components/ui'
 import { periodCardSVG, periodLabel, summarize, yearFacts, yearFactsSVG, yearMarks, yearMarksSVG, type Period } from '../lib/periodCard'
 import { shareImage, svgToPng } from '../lib/shareCard'
-import { addDays, clock, dayKey, duration, fromKg, int, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
+import { addDays, clock, dayKey, duration, fromKg, int, dateNear, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
-import { exerciseHistory, monthToDate, newRecords, type ExercisePoint, sessionReps, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
+import { exerciseHistory, MAIN_LIFTS, monthToDate, newRecords, type ExercisePoint, sessionReps, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
 import { getData, finishedSessions, updateSettings, useData, withUndo, type Session } from '../lib/store'
 import type { Unit } from '../lib/format'
 import { ExerciseSheet } from './Exercises'
@@ -482,7 +482,7 @@ function BestLifts({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
       // Primero las marcas con barra o máquina: «con tu peso» (dominadas, fondos) mezclaba el peso corporal con kilos levantados.
       // Y los básicos (con músculos secundarios) antes que los aislados: unas aperturas con 79 kg en polea no son «tu mejor marca» frente a la sentadilla.
       top: records(sessions).sort((a, b) => (a.added === undefined ? 0 : 1) - (b.added === undefined ? 0 : 1)
-        || (compound(catalog, a.exerciseId) ? 0 : 1) - (compound(catalog, b.exerciseId) ? 0 : 1) || b.e1rm - a.e1rm).slice(0, 3),
+        || (MAIN_LIFTS.test(a.exerciseId) ? 0 : 1) - (MAIN_LIFTS.test(b.exerciseId) ? 0 : 1) || (compound(catalog, a.exerciseId) ? 0 : 1) - (compound(catalog, b.exerciseId) ? 0 : 1) || b.e1rm - a.e1rm).slice(0, 3),
       before: new Map(records(sessions.filter((s) => s.start < monthAgo)).map((r) => [r.exerciseId, r.e1rm])),
     }
   }, [sessions, catalog])
@@ -801,7 +801,7 @@ function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
             <Thumb exerciseId={r.exerciseId} size={44} />
             <span className="grow">
               <span className="bold clamp-2" style={{ fontSize: 15 }}>{r.name}</span>
-              <span className="small muted">{liftText(r, exerciseUnit(r.exerciseId, unit), addsLoad(r))} × {r.reps} · {shortDay(r.date)}</span>
+              <span className="small muted">{liftText(r, exerciseUnit(r.exerciseId, unit), addsLoad(r))} × {r.reps} · {dateNear(r.date)}</span>
             </span>
             {!simple && <span style={{ textAlign: 'right' }}>
               <span className="bold" style={{ display: 'block' }}>{r.added === undefined && addsLoad(r) ? '+' : ''}{int(fromKg(r.e1rm, exerciseUnit(r.exerciseId, unit)))} {exerciseUnit(r.exerciseId, unit)}</span>
@@ -915,7 +915,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
             <div className="list">
               {[...points].reverse().map((p) => (
                 <div key={p.date} className="list-row">
-                  <span className="grow">{shortDay(p.date)}</span>
+                  <span className="grow">{dateNear(p.date)}</span>
                   <span className="bold">{[p.maxDistance > 0 ? `${num(p.maxDistance)} km` : '', p.maxDuration > 0 ? clock(p.maxDuration) : ''].filter(Boolean).join(' · ')}</span>
                 </div>
               ))}

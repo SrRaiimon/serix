@@ -5,7 +5,7 @@ import { addsLoad, liftText } from '../lib/bodyweight'
 import { day, duration, editable, fromKg, int, shortDay, tons, weight } from '../lib/format'
 import { locale, plural, t } from '../lib/i18n'
 import { dayGoalOptions, dayStatus, dayTotals, goalsForDay } from '../lib/nutrition'
-import { loadLabel, periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
+import { byLiftRank, loadLabel, periodStats, records, sessionDuration, sessionVolume, streakWeeks } from '../lib/stats'
 import { finishedSessions, useData } from '../lib/store'
 
 // Informe de un mes en una página, para enseñarlo a un entrenador o nutricionista: se imprime o se
@@ -26,7 +26,7 @@ export function ReportScreen() {
     const sessions = all.filter((s) => s.start >= from && s.start < to).sort((a, b) => a.start - b.start)
     const stats = periodStats(all, from, to)
     const before = new Map(records(all.filter((s) => s.start < from)).map((x) => [x.exerciseId, x.e1rm]))
-    const beaten = records(all.filter((s) => s.start < to)).filter((x) => x.date >= from && x.e1rm > (before.get(x.exerciseId) ?? 0) + 0.01)
+    const beaten = records(all.filter((s) => s.start < to)).filter((x) => x.date >= from && x.e1rm > (before.get(x.exerciseId) ?? 0) + 0.01).sort(byLiftRank)
       .sort((a, b) => b.e1rm - a.e1rm).slice(0, 8)
     const weights = data.measurements.filter((m) => m.weight !== undefined && m.date >= from && m.date < to).sort((a, b) => a.date - b.date)
     const lastMeasure = [...data.measurements].filter((m) => m.date < to).sort((a, b) => b.date - a.date)[0]

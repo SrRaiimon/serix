@@ -1078,7 +1078,6 @@
 "Listo": "Pronto",
 "Listo: todo funciona sin conexión": "Pronto: tudo funciona sem ligação",
 "Llegaste a tu proteína (al menos un 90 %) {0} días.": "Chegaste à tua proteína (pelo menos 90 %) {0} dias.",
-"Llegaste al máximo en todas las series: hoy {0} repeticiones en cada una.": "Chegaste ao máximo em todas as séries: hoje {0} repetições em cada uma.",
 "Lleva la rodilla por encima de la punta del pie sin levantar el talón. Cambia a mitad.": "Leva o joelho por cima da ponta do pé sem levantar o calcanhar. Troca a meio.",
 "Lleva un brazo estirado por delante del pecho y sujétalo con el otro. Cambia a mitad.": "Leva um braço esticado à frente do peito e segura-o com o outro. Troca a meio.",
 "Llevas": "Levas",
@@ -3264,5 +3263,17 @@
 "En el 5/3/1, una sesión a medias ya no cuenta como semana del ciclo ni baja tu máximo de entrenamiento.": "No 5/3/1, uma sessão a meio já não conta como semana do ciclo nem baixa o teu máximo de treino.",
 "El aviso del peso para empezar sale una vez por entreno, no en cada ejercicio.": "O aviso do peso para começar aparece uma vez por treino, não em cada exercício.",
 "Para subir de peso: completa todas las series previstas con las repeticiones del rango.": "Para subir de peso: completa todas as séries previstas com as repetições do intervalo.",
-"El siguiente peso salta mucho (el escalón es grande): llega a {0} repeticiones en todas las series, por encima del rango, antes de subir.": "O peso seguinte dá um grande salto (o escalão é grande): chega às {0} repetições em todas as séries, acima do intervalo, antes de subir."
+"El siguiente peso salta mucho (el escalón es grande): llega a {0} repeticiones en todas las series, por encima del rango, antes de subir.": "O peso seguinte dá um grande salto (o escalão é grande): chega às {0} repetições em todas as séries, acima do intervalo, antes de subir.",
+"En el 5/3/1, una sesión que terminas con menos de la mitad de las series hechas ya no avanza el ciclo.": "No 5/3/1, um treino que terminas com menos de metade das séries feitas já não avança o ciclo.",
+"Pesos de partida más coherentes: el press inclinado cerca del plano, la sentadilla hack por debajo de la de barra y el press militar proporcional.": "Pesos de partida mais coerentes: supino inclinado perto do plano, agachamento hack abaixo do de barra e press militar proporcional.",
+"Con esfuerzo 6,5 o menos en todas las series (4 repeticiones o más en reserva), el peso sube aunque no llegues al máximo del rango.": "Com esforço 6,5 ou menos em todas as séries (4 repetições ou mais de reserva), o peso sobe mesmo sem chegares ao máximo do intervalo.",
+"Un ejercicio que repites tras otro tipo de entreno copia las repeticiones dentro del rango de hoy y sin la serie AMRAP.": "Um exercício que repetes depois de outro tipo de treino copia as repetições dentro do intervalo de hoje e sem a série AMRAP.",
+"Las mejores marcas (Informe y Progreso) ponen primero sentadilla, peso muerto, banca y press militar; dominadas y fondos, al final.": "As melhores marcas (Relatório e Progresso) põem primeiro agachamento, peso morto, supino e press militar; barras e fundos no fim.",
+"Las dominadas explican por qué piden una repetición más allá del rango.": "As barras explicam porque pedem mais uma repetição além do intervalo.",
+"El temporizador de intervalos se sigue donde iba si recargas la app.": "O temporizador de intervalos retoma onde ia se recarregares a app.",
+"En el modo Foco, un calentamiento saltado no vuelve a salir al reanudar el entreno.": "No modo Foco, um aquecimento saltado já não volta ao retomar o treino.",
+"El resumen de importar y las fechas de récords lejanas llevan el año.": "O resumo de importar e as datas de recordes distantes mostram o ano.",
+"En Comidas, la actividad inicial sigue los días de entreno que elegiste.": "Em Refeições, a atividade inicial segue os dias de treino que escolheste.",
+"Llegaste al máximo en todas las series: hoy {0} (una más que el máximo del rango; cuando te sobre, añade lastre).": "Chegaste ao máximo em todas as séries: hoje {0} (mais uma que o máximo do intervalo; quando te sobrar, acrescenta carga).",
+"El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).": "O programa do principiante evita a ponte em suspensão (e o swing de kettlebell se tiveres excesso de peso)."
 }

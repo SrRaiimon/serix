@@ -7,12 +7,14 @@ import { DEFAULT_SESSION_NAMES, exerciseKey, lastSets, setUnits, workingSets } f
 import { BODYWEIGHT_LIFTS, bodyweightAt } from './bodyweight'
 import { normalizeGroups } from './groups'
 import { defaultTracking, isSetFilled, trackingOf, type Tracking } from './tracking'
-import { activeSession, expectedMinutes, finishedSessions, getData, lastPerformed, routineMinutes, routineSets, update, type AppData, type Routine, type Session, type SessionExercise, type Progression, type SetEntry, type SetKind, withUndo } from './store'
+import { activeSession, expectedMinutes, finishedSessions, getData, lastPerformed, routineMinutes, routineSets, update, type AppData, type Routine, type Session, type SessionExercise, type Progression, type SetEntry, withUndo } from './store'
 import { playTone, resetRestView } from './timer'
 import { t } from './i18n'
 import { partnerSets } from './partner'
 import { plan, planAssisted, usedWeights } from './progression'
 import { suggestStartWeight } from './startWeight'
+import { prefillSets } from './prefill'
+export { prefillSets }
 import { easier, equipmentOf, loadOf, unitFor, roundTo } from './weightLadder'
 import { BARBELL_EQUIPMENT, plannedWarmup } from './warmup'
 import { BARS } from './plates'
@@ -135,7 +137,9 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
   // Con tu barra de Ajustes: un básico con barra no baja de ella.
   const input = { ...ex, barKg: getData().settings.barKg }
   const auto = trackingOf(ex) !== 'weight_reps' ? undefined : mode.assisted ? planAssisted(input, last, unit) : plan(input, last, history, unit)
-  let sets = auto?.sets ?? prefillSets(count, last)
+  // Sin progresión automática, copiar de la última vez ajustando al rango de hoy (una banca 8-12 tras un 5/3/1 no copia 5 repeticiones ni la serie AMRAP).
+  const range = trackingOf(ex) === 'weight_reps' && ex.progression !== 'wave531' && ex.repsMin > 0 && ex.repsMax >= ex.repsMin ? { min: ex.repsMin, max: ex.repsMax } : undefined
+  let sets = auto?.sets ?? prefillSets(count, last, range)
   // Un ejercicio nuevo con carga: peso de partida según tu peso, altura y objetivo (sin historial, no hay nada que copiar).
   let startSuggested = false
   if (!auto && !last.length && trackingOf(ex) === 'weight_reps' && !mode.assisted && !BODYWEIGHT_LIFTS.has(ex.exerciseId)) {
@@ -176,37 +180,6 @@ function sessionExercise(ex: PlannedExercise, history: Session[], unit: Unit = g
     ...(auto?.deload ? { deload: true } : {}),
     ...(bodyweight !== undefined ? { bodyweight } : {}),
   }
-}
-
-/**
- * Series nuevas copiando la última vez: cada serie con su tipo y, detrás, los drop sets que la
- * siguieron (solo en las series que ya existían; las de más se añaden normales).
- */
-export function prefillSets(count: number, last: SetEntry[]): SetEntry[] {
-  const chunks: SetEntry[][] = []
-  for (const set of last) {
-    if (set.kind === 'drop' && chunks.length) chunks[chunks.length - 1].push(set)
-    else chunks.push([set])
-  }
-  const copy = (prev: SetEntry | undefined, kind?: SetKind): SetEntry => ({
-    id: uid(), weight: prev?.weight ?? 0, reps: prev?.reps ?? 0, done: false, warmup: false,
-    ...(prev?.duration ? { duration: prev.duration } : {}),
-    ...(prev?.distance ? { distance: prev.distance } : {}),
-    ...(kind ? { kind } : {}),
-  })
-  const sets: SetEntry[] = []
-  for (let i = 0; i < count; i++) {
-    const chunk = chunks[Math.min(i, chunks.length - 1)]
-    if (!chunk) {
-      sets.push(copy(undefined))
-      continue
-    }
-    const [main, ...drops] = chunk
-    // Una serie suelta que fue drop set (sin otra delante) se copia como normal.
-    sets.push(copy(main, main.kind === 'drop' ? undefined : main.kind))
-    if (i < chunks.length) for (const d of drops) sets.push(copy(d, 'drop'))
-  }
-  return sets
 }
 
 /** Series que quedan en descarga: ~60 %, y nunca una sola si había dos o más (el press francés se quedaba en 1). */
@@ -507,7 +480,12 @@ export function finishSession(id: string) {
     if (!session) return
     // Sin la copia de antes de la descarga: solo sirve durante el entreno (para quitarla) y se guardaba para siempre.
     session.exercises = session.exercises
-      .map(({ beforeDeload: _before, ...e }) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
+      .map(({ beforeDeload: _before, ...e }) => {
+        const work = (list: SetEntry[]) => list.filter((s) => !s.warmup && s.kind !== 'drop').length
+        const kept = e.sets.filter((s) => s.done)
+        // Las series sin marcar no se guardan: se apunta cuántas había previstas para saber si fue una sesión a medias.
+        return { ...e, sets: kept, ...(work(e.sets) > work(kept) && work(kept) > 0 ? { planned: work(e.sets) } : {}) }
+      })
       // Y los que solo tienen series de la pareja: si no, esas series quedaban sueltas, sin ejercicio al que unirse.
       .filter((e) => e.sets.length > 0 || e.discomfort || partnerSets(session, e.id).length > 0)
     normalizeGroups(session.exercises)

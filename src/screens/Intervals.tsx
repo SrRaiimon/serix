@@ -28,10 +28,30 @@ function Select({ label, value, options, format, onChange }: { label: string; va
   )
 }
 
+// El temporizador en marcha, en el móvil: si el sistema descarta la app o se recarga, se sigue por donde iba (como el WOD).
+const RUN_KEY = 'serix-interval-run'
+interface SavedRun { config: IntervalConfig; startAt: number; pausedTotal: number; pausedAt?: number; rounds: number }
+function savedRun(): SavedRun | undefined {
+  try {
+    const x = JSON.parse(localStorage.getItem(RUN_KEY) ?? 'null') as SavedRun | null
+    // Más de tres horas es un temporizador olvidado, no uno en marcha.
+    return x && x.config && typeof x.startAt === 'number' && Date.now() - x.startAt < 3 * 3600_000 ? x : undefined
+  } catch {
+    return undefined
+  }
+}
+const storeRun = (x: SavedRun | undefined) => {
+  try {
+    if (x) localStorage.setItem(RUN_KEY, JSON.stringify(x))
+    else localStorage.removeItem(RUN_KEY)
+  } catch { /* sin almacenamiento: no se recuerda */ }
+}
+
 export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; cooldown?: WarmupFocus }) {
   // Desde un entrenamiento se llega con el calentamiento o la vuelta a la calma ya elegidos (#/timer/warmup/<zona>).
-  const [config, setConfigState] = useState<IntervalConfig>(() => (warmup ? { ...DEFAULTS.warmup, focus: warmup } : cooldown ? { ...DEFAULTS.cooldown, focus: cooldown } : lastConfig))
-  const [running, setRunning] = useState(false)
+  const [resume] = useState(() => (warmup || cooldown ? undefined : savedRun()))
+  const [config, setConfigState] = useState<IntervalConfig>(() => (resume ? resume.config : warmup ? { ...DEFAULTS.warmup, focus: warmup } : cooldown ? { ...DEFAULTS.cooldown, focus: cooldown } : lastConfig))
+  const [running, setRunning] = useState(!!resume)
   const setConfig = (c: IntervalConfig) => {
     lastConfig = c
     setConfigState(c)
@@ -100,7 +120,7 @@ export function IntervalScreen({ warmup, cooldown }: { warmup?: WarmupFocus; coo
           setRunning(true)
         }}><Play size={19} fill="currentColor" /> {t('Empezar', 'Start')}</button>
       </div>
-      {running && <IntervalRun config={config} segments={segments} onClose={() => setRunning(false)} />}
+      {running && <IntervalRun config={config} segments={segments} resume={resume} onClose={() => { storeRun(undefined); setRunning(false) }} />}
     </>
   )
 }
@@ -110,23 +130,24 @@ const phaseName = (s: Segment, mode: IntervalMode) =>
     : guided(mode) ? (s.kind === 'rest' ? t('SIGUIENTE', 'NEXT') : s.label ?? '')
       : s.kind === 'rest' ? t('DESCANSO', 'REST') : mode === 'amrap' ? 'AMRAP' : t('TRABAJO', 'WORK')
 
-function IntervalRun({ config, segments, onClose }: { config: IntervalConfig; segments: Segment[]; onClose: () => void }) {
+function IntervalRun({ config, segments, resume, onClose }: { config: IntervalConfig; segments: Segment[]; resume?: SavedRun; onClose: () => void }) {
   useScrollLock()
   // Una versión nueva no recarga la app con la cuenta en marcha.
   useEffect(() => holdReload(), [])
   const box = useRef<HTMLDivElement>(null)
   useCover(box)
   const now = useTick(200)
-  const [startAt] = useState(() => Date.now())
-  const [paused, setPaused] = useState<{ at: number } | undefined>()
-  const [pausedTotal, setPausedTotal] = useState(0)
-  const [amrapRounds, setAmrapRounds] = useState(0)
+  const [startAt] = useState(() => resume?.startAt ?? Date.now())
+  const [paused, setPaused] = useState<{ at: number } | undefined>(resume?.pausedAt ? { at: resume.pausedAt } : undefined)
+  const [pausedTotal, setPausedTotal] = useState(resume?.pausedTotal ?? 0)
+  const [amrapRounds, setAmrapRounds] = useState(resume?.rounds ?? 0)
+  useEffect(() => { storeRun({ config, startAt, pausedTotal, ...(paused ? { pausedAt: paused.at } : {}), rounds: amrapRounds }) }, [config, startAt, pausedTotal, paused, amrapRounds])
   const elapsed = (paused?.at ?? now) - startAt - pausedTotal
   const pos = positionAt(segments, elapsed)
   const work = segments.filter((s) => s.kind === 'work').length
   const lastIndex = useRef(-1)
   const lastSecond = useRef(-1)
-  const finished = useRef(false)
+  const finished = useRef(!!resume && pos.done)
 
   // Pantalla encendida mientras dure. El sistema suelta el bloqueo al salir de la app (p. ej. a la música):
   // se vuelve a pedir al volver, si no a mitad de un Tabata se apagaba la pantalla.

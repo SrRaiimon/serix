@@ -9,6 +9,22 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.126',
+    items: [
+      ['En el 5/3/1, una sesión que terminas con menos de la mitad de las series hechas ya no avanza el ciclo.', 'In 5/3/1, a workout you finish with less than half the sets done no longer moves the cycle forward.'],
+      ['Pesos de partida más coherentes: el press inclinado cerca del plano, la sentadilla hack por debajo de la de barra y el press militar proporcional.', 'More consistent starting weights: incline press close to flat, hack squat below the barbell squat, and a proportional overhead press.'],
+      ['Con esfuerzo 6,5 o menos en todas las series (4 repeticiones o más en reserva), el peso sube aunque no llegues al máximo del rango.', 'With effort 6.5 or less on every set (4 or more reps in reserve), the weight goes up even if you did not reach the top of the range.'],
+      ['Un ejercicio que repites tras otro tipo de entreno copia las repeticiones dentro del rango de hoy y sin la serie AMRAP.', 'An exercise you repeat after another kind of workout copies reps within today\'s range and without the AMRAP set.'],
+      ['Las mejores marcas (Informe y Progreso) ponen primero sentadilla, peso muerto, banca y press militar; dominadas y fondos, al final.', 'Best lifts (Report and Progress) list squat, deadlift, bench and overhead press first; pull-ups and dips go last.'],
+      ['Las dominadas explican por qué piden una repetición más allá del rango.', 'Pull-ups explain why they ask for one more rep beyond the range.'],
+      ['El programa del principiante evita el puente en suspensión (y el swing de kettlebell si tienes sobrepeso).', 'The beginner program avoids the suspension bridge (and the kettlebell swing if you carry extra weight).'],
+      ['El temporizador de intervalos se sigue donde iba si recargas la app.', 'The interval timer resumes where it was if you reload the app.'],
+      ['En el modo Foco, un calentamiento saltado no vuelve a salir al reanudar el entreno.', 'In Focus mode, a skipped warm-up does not come back when you resume the workout.'],
+      ['El resumen de importar y las fechas de récords lejanas llevan el año.', 'The import summary and distant record dates now show the year.'],
+      ['En Comidas, la actividad inicial sigue los días de entreno que elegiste.', 'In Meals, the starting activity follows the training days you chose.'],
+    ],
+  },
+  {
     version: '0.1.125',
     items: [
       ['Los pesos de partida de intermedios y avanzados son más altos en banca, sentadilla y peso muerto.', 'Starting weights for intermediates and advanced lifters are higher on bench, squat and deadlift.'],

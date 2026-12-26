@@ -150,7 +150,7 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
     const byWeek = new Map<number, SessionExercise>()
     for (const s of [...history].filter((x) => x.start >= since).sort((a, b) => a.start - b.start)) {
       // Una sesión a medias (menos de la mitad de las series de trabajo) no cuenta como semana del ciclo: un mal día no baja el TM.
-      const e = s.exercises.find((x) => x.exerciseId === ex.exerciseId && workingSets(x).length >= Math.ceil(x.sets.filter((y) => !y.warmup && y.kind !== 'drop').length / 2))
+      const e = s.exercises.find((x) => x.exerciseId === ex.exerciseId && workingSets(x).length >= Math.ceil(Math.max(x.planned ?? 0, x.sets.filter((y) => !y.warmup && y.kind !== 'drop').length) / 2))
       const w = startOfWeek(s.start).getTime()
       if (e && !byWeek.has(w)) byWeek.set(w, e)
     }
@@ -212,7 +212,9 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
   const rpes = main.map((s) => s.rpe).filter((r): r is number => r !== undefined)
   const allRated = rpes.length === main.length
   const maxed = allRated && Math.max(...rpes) >= 9.5
-  const easy = ex.progression === 'double' && allRated && main.length >= count && Math.max(...rpes) <= 7 && main.every((s) => s.reps >= goal - 1)
+  // Con 4 repeticiones o más en reserva (RPE 6,5 o menos) en todas, y dentro del rango, sobra peso aunque no se llegara al máximo.
+  const easy = ex.progression === 'double' && allRated && main.length >= count
+    && ((Math.max(...rpes) <= 7 && main.every((s) => s.reps >= goal - 1)) || (Math.max(...rpes) <= 6.5 && main.every((s) => s.reps >= ex.repsMin)))
   // Primeras semanas (tres sesiones o menos con el ejercicio): se sube también sin llegar al máximo del rango si vas sobrado
   // (a 1 repetición del máximo y sin esfuerzo apuntado por encima de 8). Es cuando el peso de partida suele quedarse corto y
   // esperar a «todas las series al máximo» frena la mejora.

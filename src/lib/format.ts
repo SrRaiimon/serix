@@ -97,6 +97,8 @@ export const day = (d: Date | number) =>
   capFirst(new Date(d).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))
 export const shortDay = (d: Date | number) =>
   new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
+/** Día y mes; con el año si la fecha queda lejos (un récord de «6 ene» puede ser de hace dos años). */
+export const dateNear = (d: Date | number) => (Math.abs(Date.now() - new Date(d).getTime()) > 300 * 864e5 ? dateYear(d) : shortDay(d))
 export const dateYear = (d: Date | number) =>
   new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })
 export const time = (d: Date | number) =>

@@ -95,6 +95,8 @@ export interface SessionExercise {
   rest: number
   /** El peso se propuso con tu peso, altura y objetivo (nunca habías hecho el ejercicio): se explica y se puede cambiar. */
   startSuggested?: boolean
+  /** Series de trabajo previstas cuando se terminó con alguna sin hacer (las sin marcar no se guardan): sirve al ciclo 5/3/1 para saber si fue una sesión a medias. */
+  planned?: number
   /** El descanso de verdad, si «poco tiempo» lo ha acortado hoy: es el que se hereda al repetir o guardar como rutina. */
   fullRest?: number
   /** Objetivo heredado de la rutina (0 = sin objetivo). */

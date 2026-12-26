@@ -162,9 +162,9 @@ test('doble: una sesión cortada no cuenta como estancamiento, y con RPE bajo se
   // Tres sesiones buenas iguales y una abandonada con 1 serie: solo hay 3 completas, no 4 → no baja.
   const cut = [at(0, [10, 9, 9]), at(3, [10, 9, 9]), at(6, [9]), at(9, [10, 9, 9])]
   assert.equal(plan(press, [set(60, 10), set(60, 9), set(60, 9)], cut, 'kg')?.auto?.kind, 'hold')
-  // Estancado pero con RPE 6: sobra fuerza, se mantiene.
+  // Estancado pero con RPE 6 (4 repeticiones en reserva): sobra fuerza, no baja el peso y sube.
   const easy = [at(0, [10, 9, 9], 6), at(3, [10, 9, 9], 6), at(6, [10, 9, 8], 6), at(9, [10, 9, 9], 6)]
-  assert.equal(plan(press, [{ ...set(60, 10), rpe: 6 }, { ...set(60, 9), rpe: 6 }, { ...set(60, 9), rpe: 6 }], easy, 'kg')?.auto?.kind, 'hold')
+  assert.equal(plan(press, [{ ...set(60, 10), rpe: 6 }, { ...set(60, 9), rpe: 6 }, { ...set(60, 9), rpe: 6 }], easy, 'kg')?.auto?.kind, 'up')
 })
 
 test('lineal: tras 3 sesiones sin completar, un 10 % menos', () => {
