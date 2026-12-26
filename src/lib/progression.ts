@@ -206,7 +206,7 @@ function planCore(ex: PlanInput, last: SetEntry[], history: Session[], unit: Uni
   // 2 repeticiones más que el máximo del rango; si no, con el peso nuevo no se llegaba al mínimo y volvía a bajar (10 ↔ 12,5).
   const usedHere = usedWeights(ex.exerciseId, history)
   // Dominadas y fondos: el escalón (+2,5 kg de lastre) se mide sobre el peso del cuerpo entero, no es un salto grande.
-  const bigJump = ex.progression === 'double' && !BODYWEIGHT_LIFTS.has(ex.exerciseId) && (harder(weight, load(ex, unit, usedHere)) - weight) / weight > 0.15
+  const bigJump = ex.progression === 'double' && !BODYWEIGHT_LIFTS.has(ex.exerciseId) && (harder(weight, load(ex, unit, usedHere)) - weight) / weight > 0.2
   const goal = ex.repsMax + (bigJump ? 2 : 0)
   const completed = main.length >= count && main.every((s) => s.reps >= goal)
   // El esfuerzo (si se apuntó) matiza: completar al límite (RPE 9,5-10) aún no es para subir, y en doble

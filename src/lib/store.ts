@@ -899,6 +899,8 @@ export function updateSettings(patch: Partial<Settings>) {
     if ('language' in patch && before !== after) {
       const tr = (n: string) => translateGeneratedName(n, after) ?? n
       for (const r of d.routines) { r.name = tr(r.name); if (r.programName) r.programName = tr(r.programName) }
+      // También el historial, que guarda el nombre que tenía la rutina al entrenar.
+      for (const s of d.sessions) s.name = tr(s.name)
     }
   })
   // Un ajuste (idioma, tema…) se escribe ya, sin esperar al guardado diferido: si se recarga enseguida, volvía al de antes.

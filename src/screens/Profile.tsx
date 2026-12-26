@@ -416,9 +416,9 @@ export function ProfileScreen({ section }: { section?: ProfileSection }) {
       {confirmReset && (
         <ActionSheet title={t('¿Borrar todos los datos?', 'Delete all data?')} message={t('Se eliminarán rutinas, historial, comidas, medidas, tu nombre y tus objetivos. Solo se quedan el idioma, el tema y la unidad.', 'Routines, history, food, measurements, your name and your goals will be deleted. Only language, theme and unit are kept.')} onClose={() => setConfirmReset(false)}
           options={[
-            { label: t('Borrar todo', 'Delete everything'), destructive: true, onSelect: () => withUndo(t('Datos borrados', 'Data deleted'), resetData) },
+            { label: t('Borrar todo', 'Delete everything'), destructive: true, onSelect: () => { navigate('home'); withUndo(t('Datos borrados', 'Data deleted'), resetData) } },
             // Las fotos van en su propio almacén y no se pueden deshacer: aparte, para quien quiere irse sin dejar nada.
-            { label: t('Borrar todo y también las fotos', 'Delete everything, photos too'), destructive: true, onSelect: () => { void resetData(); void import('../lib/photos').then((m) => m.deleteAllPhotos()).catch(() => alert(t('Los datos se han borrado, pero las fotos no. Bórralas desde Fotos de progreso.', 'Your data was deleted, but not the photos. Delete them from Progress photos.'))) } },
+            { label: t('Borrar todo y también las fotos', 'Delete everything, photos too'), destructive: true, onSelect: () => { navigate('home'); void resetData(); void import('../lib/photos').then((m) => m.deleteAllPhotos()).catch(() => alert(t('Los datos se han borrado, pero las fotos no. Bórralas desde Fotos de progreso.', 'Your data was deleted, but not the photos. Delete them from Progress photos.'))) } },
           ]} />
       )}
       {/* Fuera de las pantallas: también se abren desde «Ayuda y novedades». */}

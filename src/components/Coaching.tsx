@@ -11,6 +11,9 @@ import { Chip, Sheet, Status } from './ui'
 // ejercicio molestó la última vez. Siempre son propuestas: nada cambia sin tocar «Aplicar».
 
 /** Propuesta de peso para las series que faltan según el RPE de la última. */
+// Con coma en español y con punto en inglés, como la etiqueta del selector.
+const rpeText = (v: number) => (Number.isInteger(v) ? String(v) : String(v).replace('.', t(',', '.')))
+
 export function EffortSuggestion({ exercise, settings, at, onApply }: {
   exercise: SessionExercise
   settings: Settings
@@ -31,12 +34,12 @@ export function EffortSuggestion({ exercise, settings, at, onApply }: {
         <span>
           {down
             ? n === 1
-              ? t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} la que queda para mantener la técnica.`,
-                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the remaining set to keep good form.`)
-              : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} las ${n} que quedan para mantener la técnica.`,
-                `That set was RPE ${s.rpe} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the ${n} remaining sets to keep good form.`)
-            : t(`Esa serie fue RPE ${s.rpe} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, unit)}.`,
-              `That set was RPE ${s.rpe} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, unit)}.`)}
+              ? t(`Esa serie fue RPE ${rpeText(s.rpe)} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} la que queda para mantener la técnica.`,
+                `That set was RPE ${rpeText(s.rpe)} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the remaining set to keep good form.`)
+              : t(`Esa serie fue RPE ${rpeText(s.rpe)} y tocaba ~${s.target}: baja a ${weight(s.to, unit)} las ${n} que quedan para mantener la técnica.`,
+                `That set was RPE ${rpeText(s.rpe)} and ~${s.target} was planned: drop to ${weight(s.to, unit)} for the ${n} remaining sets to keep good form.`)
+            : t(`Esa serie fue RPE ${rpeText(s.rpe)} y tocaba ~${s.target}: te sobra fuerza, puedes subir a ${weight(s.to, unit)}.`,
+              `That set was RPE ${rpeText(s.rpe)} and ~${s.target} was planned: you had reps to spare, so you can go up to ${weight(s.to, unit)}.`)}
         </span>
       </Status>
       <div className="row" style={{ gap: 8 }}>

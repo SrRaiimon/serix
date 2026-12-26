@@ -111,7 +111,7 @@ export function records(sessions: Session[]): PersonalRecord[] {
 }
 
 /** Los grandes básicos con barra: en listas de «mejores marcas» van antes que máquinas y aislamientos. */
-export const MAIN_LIFTS = /^(Barbell_Squat|Barbell_Deadlift|Barbell_Bench_Press_-_Medium_Grip|Standing_Military_Press|Barbell_Full_Squat|Front_Barbell_Squat)$/
+export const MAIN_LIFTS = /^(Barbell_Squat|Barbell_Deadlift|Barbell_Bench_Press_-_Medium_Grip|Standing_Military_Press|Bent_Over_Barbell_Row|Barbell_Full_Squat|Front_Barbell_Squat)$/
 
 /** Orden para mostrar récords: los básicos con barra primero, luego lo demás, y al final dominadas y fondos (que mezclan peso corporal). */
 export function byLiftRank(a: PersonalRecord, b: PersonalRecord): number {

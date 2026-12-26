@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.131',
+    items: [
+      ['Al borrar todos los datos vuelves a Inicio, y la bienvenida deja restaurar una copia de seguridad (.json).', 'After deleting all data you go back to Home, and the welcome screen lets you restore a backup (.json).'],
+      ['Los días del 5/3/1 y los nombres del historial también se traducen al cambiar de idioma.', 'The 5/3/1 days and the history names are also translated when you change language.'],
+      ['El aviso de «salto grande» ya no pide repeticiones extra en pesos ligeros con escalón del 20 %.', 'The big-jump warning no longer asks for extra reps on light weights with a 20% step.'],
+      ['Récords e Informe ordenan igual (básicos primero, con press militar y remo con barra), y el Informe muestra hasta 12 marcas.', 'Records and the report sort the same way (main lifts first, with overhead press and barbell row), and the report shows up to 12 marks.'],
+      ['Importar CSV descarta las filas sin repeticiones, tiempo ni distancia.', 'CSV import skips rows with no reps, time or distance.'],
+      ['Los principiantes ya no reciben zancada con pase, buenos días con banda ni press en el suelo alterno, y el RPE se escribe con coma en español.', 'Beginners no longer get lunge pass-through, band good mornings or alternating floor press, and RPE is written with a comma in Spanish.'],
+      ['Comidas dice «ese día» en vez de «hoy» al mirar otros días, y el Informe no dice «ningún día» con un solo día apuntado.', 'Meals says that day instead of today when you look at other days, and the report no longer says no day with just one day logged.'],
+    ],
+  },
+  {
     version: '0.1.130',
     items: [
       ['Al borrar todos los datos, la app vuelve al cuestionario de inicio para registrarte de nuevo.', 'When you delete all data, the app goes back to the welcome questionnaire so you can sign up again.'],

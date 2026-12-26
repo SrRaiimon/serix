@@ -429,7 +429,7 @@ function DaySummary({ totals, entries, goals, base, day, canMark }: { totals: Pe
                   : t(`Sin entreno aún hoy: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}. Si vas a entrenar, márcalo.`, `No workout yet today: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}. If you are training, mark it.`))
                 : t(`Día de descanso: −${int(-(goals.shift ?? 0))} kcal de tus ${int(base.kcal)}`, `Rest day: −${int(-(goals.shift ?? 0))} kcal from your ${int(base.kcal)}`)}
               {/* La cifra del anillo es la de hoy: sin esto se veían tres metas distintas (2310, 2500 y 2750). */}
-              {Math.abs(goals.shift ?? 0) >= 30 ? t(` → hoy ${int(goals.kcal)} kcal`, ` → today ${int(goals.kcal)} kcal`) : ''}</span>
+              {Math.abs(goals.shift ?? 0) >= 30 ? (day === dayKey() ? t(` → hoy ${int(goals.kcal)} kcal`, ` → today ${int(goals.kcal)} kcal`) : t(` → ese día ${int(goals.kcal)} kcal`, ` → that day ${int(goals.kcal)} kcal`)) : ''}</span>
           </span>
         )}
         {!!goals.carried && <span className="small muted">{day > dayKey()

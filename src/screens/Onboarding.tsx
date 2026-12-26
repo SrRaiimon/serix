@@ -1,12 +1,15 @@
 import { defaultTracking, programSeconds, targetText } from '../lib/tracking'
-import { Anchor, Anvil, ArrowRightLeft, Barcode, BicepsFlexed, Building2, ChartBar, ChartLine, ChevronLeft, ChevronRight, CircleCheck, Circle, Dumbbell, Flame, Heart, PersonStanding, RotateCcw, ShieldCheck, Sparkles, Target, Timer, Utensils, WandSparkles, Weight, type LucideIcon } from 'lucide-react'
+import { Anchor, Anvil, ArrowRightLeft, Barcode, BicepsFlexed, Building2, ChartBar, ChartLine, ChevronLeft, ChevronRight, CircleCheck, Circle, Dumbbell, Flame, Heart, PersonStanding, RotateCcw, Upload, ShieldCheck, Sparkles, Target, Timer, Utensils, WandSparkles, Weight, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { CatalogContext, Chip, Segmented, StatBand } from '../components/ui'
 import { fromKg, parseDecimal, rest, toKg, uid, type Unit } from '../lib/format'
 import { bodyweightAt } from '../lib/bodyweight'
 import { dayMinutes, equipmentInfo, equipmentProfiles, exerciseCount, generate, goalInfo, goalPreview, goals, levelInfo, levels, needsLowImpact, splitPreview, type GeneratedProgram, type GeneratorConfig } from '../lib/generator'
 import { navigate } from '../lib/router'
-import { getData, update, updateSettings, useData } from '../lib/store'
+import { flush, getData, storageProblem, update, updateSettings, useData } from '../lib/store'
+import { restoreData } from '../lib/protect'
+import { MAX_BACKUP_BYTES, parseBackup } from '../lib/backup'
+import { migrateCatalog } from '../lib/migrate'
 import { ProgramPreview, PullupBarRow } from '../components/Program'
 import { dropJumps, saveProgram } from '../lib/programs'
 import { SIMPLE_HIDDEN } from '../lib/features'
@@ -28,6 +31,22 @@ export function OnboardingScreen() {
   // y para entonces ya está (tarda ~1 s; el cuestionario, bastante más).
   const catalog = useContext(CatalogContext)
   const data = useData()
+  const backupInput = useRef<HTMLInputElement>(null)
+  const [backupError, setBackupError] = useState('')
+  // Sin nada que sustituir (es la bienvenida): no hace falta preguntar antes de cargar la copia.
+  const restoreBackupFile = async (file: File) => {
+    setBackupError('')
+    if (file.size > MAX_BACKUP_BYTES) return setBackupError(t('El archivo es demasiado grande', 'The file is too large'))
+    try {
+      const parsed = parseBackup(await file.text())
+      restoreData(parsed, t('Copia restaurada', 'Backup restored'), () => { if (catalog) migrateCatalog(catalog) })
+      await flush()
+      if (storageProblem()) setBackupError(t('Copia cargada, pero no se ha podido guardar', 'Backup loaded, but it could not be saved'))
+      else navigate('home')
+    } catch (e) {
+      setBackupError(e instanceof Error && !(e instanceof SyntaxError) && e.message ? e.message : t('El archivo no es una copia válida', 'The file is not a valid backup'))
+    }
+  }
   const { settings } = data
   const noImpact = needsLowImpact(data)
   // Si se cierra la app a mitad, se vuelve al paso en que ibas (las respuestas ya se guardan en los ajustes).
@@ -300,6 +319,11 @@ export function OnboardingScreen() {
             <button className="link-btn small onb-privacy" onClick={() => navigate('legal')}>
               <ShieldCheck size={14} aria-hidden="true" /> {t('Leer la privacidad antes de empezar', 'Read the privacy notice first')}
             </button>
+            <button className="btn plain block" onClick={() => backupInput.current?.click()}>
+              <Upload size={18} /> {t('Restaurar una copia de seguridad (.json)', 'Restore a backup (.json)')}
+            </button>
+            {backupError && <p className="small down-text" role="alert" style={{ margin: 0, textAlign: 'center' }}>{backupError}</p>}
+            <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void restoreBackupFile(f); e.target.value = '' }} />
             <button className="btn plain block" onClick={() => navigate('transfer', 'receive')}>
               <ArrowRightLeft size={18} /> {t('¿Vienes de otro móvil? Pasa tus datos', 'Coming from another phone? Move your data')}
             </button>

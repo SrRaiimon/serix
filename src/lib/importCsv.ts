@@ -236,6 +236,11 @@ export function parseWorkouts(text: string, unit: Unit): { format: CsvFormat; wo
     const reps = Math.max(0, Math.round(num(get(row, isStrong ? 'Reps' : 'reps'))))
     const seconds = num(get(row, isStrong ? 'Seconds' : 'duration_seconds'))
     // Topes: un archivo con 99999999999 kg o 1e9 repeticiones entraba tal cual y rompía récords, 1RM y volumen. La fila se salta.
+    // Una fila sin repeticiones, tiempo ni distancia no es una serie hecha (50 kg × 0 se contaba y llegaba a Récords).
+    if (reps === 0 && seconds === 0 && distance === 0) {
+      dropped++
+      continue
+    }
     if (Math.abs(weight) > MAX_WEIGHT_KG || reps > MAX_REPS || seconds > MAX_SECONDS || distance > MAX_KM) {
       dropped++
       continue

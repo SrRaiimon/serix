@@ -29,7 +29,7 @@ export const levels: { id: TrainingLevel; label: string; detail: string }[] = [
 export const equipmentProfiles: { id: EquipmentProfile; label: string; detail: string; allowed: string[] }[] = [
   { id: 'gym', get label() { return t('Gimnasio completo', 'Full gym') }, get detail() { return t('Barras, máquinas, poleas y mancuernas.', 'Barbells, machines, cables and dumbbells.') }, allowed: ['barbell', 'dumbbell', 'cable', 'machine', 'bodyweight', 'band', 'kettlebell', 'ez-bar', 'medicine-ball', 'exercise-ball', 'suspension', 'smith', 'landmine', 'trap-bar'] },
   { id: 'dumbbells', get label() { return t('Mancuernas y banco', 'Dumbbells and bench') }, get detail() { return t('En casa o en un gimnasio pequeño, con pesos que puedas cambiar.', 'At home or in a small gym, with adjustable weights.') }, allowed: ['dumbbell', 'bodyweight'] },
-  { id: 'home', get label() { return t('Casa: mancuernas, bandas y pesas rusas', 'Home: dumbbells, bands and kettlebells') }, get detail() { return t('Si tienes varias cosas en casa: se mezclan en el programa.', 'If you have several things at home: they are mixed in the program.') }, allowed: ['dumbbell', 'band', 'kettlebell', 'bodyweight'] },
+  { id: 'home', get label() { return t('Casa: mancuernas, bandas y pesas rusas', 'Home: dumbbells, bands and kettlebells') }, get detail() { return t('Si tienes varias cosas en casa: se mezclan en el programa. Incluye algún ejercicio con banco.', 'If you have several things at home: they are mixed in the program. Includes some bench exercises.') }, allowed: ['dumbbell', 'band', 'kettlebell', 'bodyweight'] },
   { id: 'kettlebell', get label() { return t('Pesas rusas (kettlebells)', 'Kettlebells') }, get detail() { return t('Una o varias pesas rusas.', 'One or more kettlebells.') }, allowed: ['kettlebell', 'bodyweight'] },
   { id: 'bands', get label() { return t('Bandas elásticas', 'Resistance bands') }, get detail() { return t('Gomas de varias resistencias, para casa o de viaje.', 'Bands of several strengths, for home or travel.') }, allowed: ['band', 'bodyweight'] },
   { id: 'suspension', get label() { return t('Suspensión (TRX)', 'Suspension (TRX)') }, get detail() { return t('Cintas de suspensión con un anclaje seguro, en casa o en el gimnasio.', 'Suspension straps with a secure anchor, at home or in the gym.') }, allowed: ['suspension', 'bodyweight'] },
@@ -247,6 +247,8 @@ function suits(e: Exercise, r: PickRules): boolean {
   if (r.level === 'beginner' && /Bulgarian|Single_Leg_Deadlift|Single_Leg_Glute_Bridge|Crab_Walk/i.test(e.id)) return false
   // De técnica exigente para quien empieza (puente en suspensión): en los programas generados hay alternativas más sencillas.
   // El swing de kettlebell (balístico) también, pero solo con sobrepeso: en el perfil de pesas rusas es la bisagra de cadera que se enseña.
+  // Principiante: nada de ejercicios de coordinación avanzada ni que cargan la zona lumbar con goma (zancada con pase, buenos días con banda, suelo alterno).
+  if (r.generated && r.level === 'beginner' && /^(Lunge_Pass_Through|Band_Good_Morning|Alternating_Floor_Press)$/.test(e.id)) return false
   if (r.generated && r.level === 'beginner' && (/Suspension_Hip_Bridge/i.test(e.id) || (r.noImpact && /Kettlebell_Swing/i.test(e.id)))) return false
   // Con sobrepeso, tampoco escaladores ni gateo (muñecas, hombros y rodillas bajo mucha carga).
   if (r.noImpact && /^(Mountain_Climbers|Bear_Crawl)$/.test(e.id)) return false

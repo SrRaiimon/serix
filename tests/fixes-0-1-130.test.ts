@@ -13,3 +13,9 @@ test('un nombre puesto a mano no se traduce', () => {
   assert.equal(translateGeneratedName('Casa de Pedro', true), undefined)
   assert.equal(translateGeneratedName('Mi rutina', true), undefined)
 })
+
+test('días del 5/3/1 y sesiones guardadas se traducen', () => {
+  assert.equal(translateGeneratedName('Día 2 · Peso muerto', true), 'Day 2 · Deadlift')
+  assert.equal(translateGeneratedName('Day 1 · Overhead press', false), 'Día 1 · Press militar')
+  assert.equal(translateGeneratedName('5/3/1', true), '5/3/1')
+})

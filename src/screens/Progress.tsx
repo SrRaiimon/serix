@@ -10,7 +10,7 @@ import { shareImage, svgToPng } from '../lib/shareCard'
 import { addDays, clock, dayKey, duration, fromKg, int, dateNear, dateYear, monthYear, num, parseDecimal, shortDay, toKg, uid, tonnes, tons, weight, weightValue } from '../lib/format'
 import { MAIN_GROUPS, muscleLabel } from '../lib/labels'
 import { navigate } from '../lib/router'
-import { exerciseHistory, MAIN_LIFTS, monthToDate, newRecords, type ExercisePoint, sessionReps, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
+import { byLiftRank, exerciseHistory, MAIN_LIFTS, monthToDate, newRecords, type ExercisePoint, sessionReps, sessionVolume, streakWeeks, muscleLoad, records, sessionDuration, setsByMuscle, STALL_SESSIONS, stalls, weekly, type PeriodStats } from '../lib/stats'
 import { getData, finishedSessions, updateSettings, useData, withUndo, type Session } from '../lib/store'
 import type { Unit } from '../lib/format'
 import { ExerciseSheet } from './Exercises'
@@ -790,7 +790,8 @@ function History({ sessions: all, unit }: { sessions: Session[]; unit: Unit }) {
 
 function Records({ sessions, unit }: { sessions: Session[]; unit: Unit }) {
   // Los grandes básicos con barra primero; el resto, por orden alfabético (el sort es estable).
-  const list = records(sessions).sort((a, b) => (MAIN_LIFTS.test(a.exerciseId) ? 0 : 1) - (MAIN_LIFTS.test(b.exerciseId) ? 0 : 1))
+  // Mismo criterio que el Informe: los básicos primero (por 1RM estimado) y luego el resto.
+  const list = records(sessions).sort(byLiftRank)
   // En modo sencillo, la mejor serie tal cual: «8 kg · máx. est.» tras una serie de 6 × 10 parecía que se había levantado 8.
   const simple = useData().settings.simpleMode === true
   if (!list.length) return <Empty icon={Trophy} title={t('Sin récords', 'No records')} message={t('Los récords aparecen al registrar series con peso.', 'Records appear when you log sets with weight.')} />

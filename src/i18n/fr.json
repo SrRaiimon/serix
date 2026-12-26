@@ -3297,7 +3297,6 @@
 "Nuevo material «Casa: mancuernas, bandas y pesas rusas» para quien tiene varias cosas en casa.": "Nouveau matériel « Maison : haltères, bandes et kettlebells » pour qui a plusieurs choses chez soi.",
 "Altura, peso y edad del cuestionario se guardan al dejar de escribir, no solo al salir del campo.": "Taille, poids et âge du questionnaire s'enregistrent quand tu arrêtes d'écrire, pas seulement en quittant le champ.",
 "Casa: mancuernas, bandas y pesas rusas": "Maison : haltères, bandes et kettlebells",
-"Si tienes varias cosas en casa: se mezclan en el programa.": "Si tu as plusieurs choses chez toi : elles se mélangent dans le programme.",
 "Tu edad en años": "Ton âge en années",
 "La edad va de 14 a 100 años.": "L'âge va de 14 à 100 ans.",
 "El selector de esfuerzo incluye RPE 6,5 y los días del cuestionario se reparten en dos filas de botones de 44 px.": "Le sélecteur d'effort inclut RPE 6,5 et les jours du questionnaire se répartissent sur deux lignes de boutons de 44 px.",
@@ -3311,5 +3310,15 @@
 "Exprés": "Express",
 "Fuerza 5×5": "Force 5×5",
 "HIIT en casa": "HIIT à la maison",
-"Al borrar todos los datos, la app vuelve al cuestionario de inicio para registrarte de nuevo.": "En supprimant toutes les données, l'appli revient au questionnaire de bienvenue pour t'inscrire de nouveau."
+"Al borrar todos los datos, la app vuelve al cuestionario de inicio para registrarte de nuevo.": "En supprimant toutes les données, l'appli revient au questionnaire de bienvenue pour t'inscrire de nouveau.",
+" → ese día {0} kcal": " → ce jour-là {0} kcal",
+"Restaurar una copia de seguridad (.json)": "Restaurer une sauvegarde (.json)",
+"Si tienes varias cosas en casa: se mezclan en el programa. Incluye algún ejercicio con banco.": "Si tu as plusieurs choses chez toi : elles se mélangent dans le programme. Inclut quelques exercices avec banc.",
+"Al borrar todos los datos vuelves a Inicio, y la bienvenida deja restaurar una copia de seguridad (.json).": "En supprimant toutes les données tu reviens à l'accueil, et l'écran de bienvenue permet de restaurer une sauvegarde (.json).",
+"Los días del 5/3/1 y los nombres del historial también se traducen al cambiar de idioma.": "Les jours du 5/3/1 et les noms de l'historique se traduisent aussi quand tu changes de langue.",
+"El aviso de «salto grande» ya no pide repeticiones extra en pesos ligeros con escalón del 20 %.": "L'avertissement de « gros saut » ne demande plus de répétitions en plus sur les poids légers avec un palier de 20 %.",
+"Récords e Informe ordenan igual (básicos primero, con press militar y remo con barra), y el Informe muestra hasta 12 marcas.": "Records et bilan trient de la même façon (bases d'abord, avec développé militaire et rowing barre), et le bilan montre jusqu'à 12 marques.",
+"Importar CSV descarta las filas sin repeticiones, tiempo ni distancia.": "L'import CSV ignore les lignes sans répétitions, durée ni distance.",
+"Los principiantes ya no reciben zancada con pase, buenos días con banda ni press en el suelo alterno, y el RPE se escribe con coma en español.": "Les débutants ne reçoivent plus fente avec passage, good morning avec bande ni développé au sol alterné, et le RPE s'écrit avec une virgule en espagnol.",
+"Comidas dice «ese día» en vez de «hoy» al mirar otros días, y el Informe no dice «ningún día» con un solo día apuntado.": "Repas dit « ce jour-là » au lieu d'« aujourd'hui » pour les autres jours, et le bilan ne dit plus « aucun jour » avec un seul jour saisi."
 }
